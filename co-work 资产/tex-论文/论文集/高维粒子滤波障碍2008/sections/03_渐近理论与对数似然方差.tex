@@ -1,0 +1,61 @@
+\section{渐近理论与对数似然方差}\label{sec:theory}
+
+\subsection{次序统计量表达与对数似然方差 $\tau^2$}\label{sec:order-stat}
+
+为了从一般数学结构上解释 第~\ref{sec:example}~节 中的指数维数灾难，并区分「名义状态维数」与「真正驱动权重塌缩的统计量」，下面引入基于次序统计量与大维极限定理的渐近分析框架 \cite{r08,r09,r10}。
+
+固定观测样本 $\bm{y}$，将 $N_e$ 个独立同分布的负对数似然 $\phi_1, \dots, \phi_{N_e}$ 按其条件均值 $\mu(\bm{y}) := \mathbb{E}[\phi_i \mid \bm{y}]$ 与条件方差
+\begin{equation}\label{eq:7}
+\tau^2(\bm{y}) := \operatorname{Var}(\phi_i \mid \bm{y}), \qquad \tau^2 := \mathbb{E}_{\bm{Y}}\bigl[\operatorname{Var}(\phi_i \mid \bm{Y})\bigr]
+\end{equation}
+标准化为无量纲随机变量：
+\begin{equation}\label{eq:8}
+S_i := \frac{\phi_i - \mu(\bm{y})}{\tau(\bm{y})}, \qquad i = 1, \dots, N_e
+\end{equation}
+将 $\{S_i\}_{i=1}^{N_e}$ 按从小到大排列为次序统计量 $S_{(1)} \le S_{(2)} \le \cdots \le S_{(N_e)}$，其中 $S_{(1)}$ 对应负对数似然最小、因而权重最大的粒子。将式 \eqref{eq:8} 代入权重公式 \eqref{eq:2}，最大归一化权重可精确改写为 \cite{r10}：
+\begin{equation}\label{eq:9}
+w_{\max} = \left[1 + \sum_{i=2}^{N_e} \exp\Bigl\{-\tau(\bm{y})\bigl[S_{(i)} - S_{(1)}\bigr]\Bigr\}\right]^{-1}
+\end{equation}
+
+式 \eqref{eq:9} 直观地揭示了权重塌缩的竞争机制：一方面，增大集合规模 $N_e$ 会加密样本点在左尾极小值 $S_{(1)}$ 附近的排布，从而缩小相邻次序统计量的间距 $S_{(i)} - S_{(1)}$；另一方面，增大 $\tau(\bm{y})$ 会将任意正间距 $S_{(i)} - S_{(1)} > 0$ 在指数上剧烈拉伸，迫使求和项 $\sum_{i=2}^{N_e} \exp\{-\tau(\bm{y})[S_{(i)} - S_{(1)}]\}$ 趋于零，从而使 $w_{\max} \to 1$。
+
+\subsection{权重塌缩的渐近定理与标度律}\label{sec:asymptotic-thm}
+
+当观测向量包含大量弱相关或独立分量时，依据中心极限定理，标准化负对数似然 $S_i$ 的主体分布渐近趋近于标准正态分布 $\mathcal{N}(0, 1)$。由极值理论可知，$N_e$ 个独立标准正态变量的左尾极小值位于 $S_{(1)} \approx -\sqrt{2\ln N_e}$ 附近，且超额间距序列 $\bigl\{\sqrt{2\ln N_e}\,[S_{(i)} - S_{(1)}]\bigr\}_{i \ge 2}$ 在 $N_e \to \infty$ 时渐近收敛为强度为 $1$ 的齐次点过程。据此可导出关于最大权重倒数与权重塌缩临界条件的核心渐近结论 \cite{r08,r09,r10}：
+
+\begin{theorem}\label{thm:collapse}
+\textbf{高维粒子滤波权重塌缩的渐近标度律}　设当观测维数 $N_y \to \infty$ 且集合规模 $N_e \to \infty$ 时，负对数观测似然 $\phi_i = -\ln p_{\bm{Y}\mid\bm{X}}(\bm{y}\mid \bm{x}^{-,(i)})$ 的条件方差满足 $\tau^2 \to \infty$。在 $\frac{\ln N_e}{\tau^2} \to 0$ 的大维塌缩区内，最大归一化权重满足渐近关系：
+\begin{equation}\label{eq:10}
+\mathbb{E}\!\left[\frac{1}{w_{\max}}\right] \approx 1 + \frac{\sqrt{2\ln N_e}}{\tau} \implies \mathbb{E}[w_{\max}] \approx \frac{1}{1 + \sqrt{2\ln N_e} / \tau}
+\end{equation}
+相应地，若要求粒子滤波避免权重塌缩（即保证 $w_{\max}$ 严格远离 $1$，例如 $\mathbb{E}[w_{\max}] \le c < 1$），集合规模的对数必须至少与对数似然方差同阶增长：
+\begin{equation}\label{eq:11}
+\ln N_e = \Omega(\tau^2) \iff N_e \sim \exp\bigl(\alpha \, \tau^2\bigr)
+\end{equation}
+其中正常数 $\alpha > 0$ 取决于负对数似然左尾的精确大偏差率函数。
+
+\end{theorem}
+
+需要特别指出两点关键的理论细节。第一，\textbf{左尾大偏差修正}：在独立正态基准 \eqref{eq:6} 中，$\phi_i$ 严格非负，服从非中心平方和分布而非严格正态分布，其左尾衰减速度慢于对称正态分布的对应尾部。因此，将式 \eqref{eq:10} 直接反解得到的正态尾界 $N_e \sim \exp(\tau^2/2)$ 在定量上偏保守，而精确的非中心平方和左尾大偏差率由后验与先验之间的相对熵（信息散度）给出：
+\begin{equation}\label{eq:12}
+D_{\mathrm{KL}}\bigl(\mathbb{P}_{\bm{X}\mid\bm{Y}} \,\|\, \mathbb{P}_{\bm{X}}\bigr) = \frac{N_y}{2}\ln\!\left(1 + \frac{1}{\sigma_o^2}\right)
+\end{equation}
+其对应的精确渐近增长率为 $N_e \sim N_y^{-1/2}\bigl(1 + \sigma_o^{-2}\bigr)^{N_y/2}$。尽管系数从 $\tau^2/2$ 温和修正为相对熵，\textbf{$N_e$ 随 $N_y$ 呈指数爆炸的定性本质丝毫未变}。
+
+第二，\textbf{线性正态模型下 $\tau^2$ 的精确解析式}：对于一般线性正态观测模型 $\bm{y} = \bm{H}\bm{x} + \bm{N}_y$（其中先验 $\bm{x} \sim \mathcal{N}(\bar{\bm{x}}, \bm{P}^-)$，观测噪声 $\bm{N}_y \sim \mathcal{N}(\bm{0}, \bm{R})$），定义新息无量纲化矩阵 $\bm{A} := \bm{R}^{-1/2}\bm{H}\bm{P}^-\bm{H}^{\mathrm{T}}\bm{R}^{-1/2}$，经直接矩阵迹运算可得对数似然条件方差的期望精确等于 \cite{r10}：
+\begin{equation}\label{eq:13}
+\tau^2 = \frac{1}{2}\operatorname{tr}(\bm{A}^2) + \operatorname{tr}\!\left(\bm{A}^2 + \bm{A}\right) = \frac{3}{2}\operatorname{tr}(\bm{A}^2) + \operatorname{tr}(\bm{A})
+\end{equation}
+特别地，当 $\bm{H} = \bm{I}_{N_y}, \bm{P}^- = \bm{I}_{N_y}, \bm{R} = \sigma_o^2 \bm{I}_{N_y}$ 时，有 $\bm{A} = \sigma_o^{-2}\bm{I}_{N_y}$，立得
+\begin{equation}\label{eq:14}
+\tau^2 = N_y \frac{3 + 2\sigma_o^2}{2\sigma_o^4}
+\end{equation}
+当 $\sigma_o^2 = 1$ 时，$\tau^2 = \frac{5}{2} N_y$。
+
+\subsection{物理含义：决定维数灾难的是 $\tau^2$ 而非 $N_x$}\label{sec:tau2-insight}
+
+式 \eqref{eq:13} 与式 \eqref{eq:14} 揭示了高维粒子滤波最核心的物理洞察 \cite{r10}：
+\begin{itemize}
+\item \textbf{状态维数 $N_x$ 本身并不直接导致塌缩}：若系统状态维数高达 $N_x = 10^6$，但单次仅同化 $N_y = 1$ 个标量观测，则 $\bm{A}$ 的秩为 $1$，$\tau^2 = O(1)$，标准粒子滤波仍可顺畅工作；
+\item \textbf{真正决定塌缩的是观测空间的独立信息量 $\tau^2$}：只要单次同化的独立观测数目 $N_y$ 增大，或单个观测的信噪比 $\sigma_p^2 / \sigma_o^2$ 升高，$\tau^2$ 便迅速攀升。反之，若观测误差方差 $\sigma_o^2$ 极大（观测极弱、几乎不提供新信息），即使 $N_y$ 较大，$\tau^2$ 依然很小，粒子权重也不会塌缩——但此时滤波器亦几乎无法改善先验估计。这构成了标准粒子滤波在高维数据同化中无法调和的根本悖论：\textbf{凡是信息量足以显著压低预报误差的观测网络，必然产生足以令标准粒子滤波瞬间塌缩的 $\tau^2$}。
+\end{itemize}

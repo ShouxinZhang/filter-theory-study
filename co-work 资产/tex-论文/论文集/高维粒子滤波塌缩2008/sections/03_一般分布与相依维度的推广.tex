@@ -1,0 +1,47 @@
+\section{一般分布与相依维度的推广}\label{sec:general}
+
+在实际的高维非线性滤波问题中，先验分布与观测似然往往既非正态、各坐标分量之间亦存在空间或动力学耦合。一个自然的问题是：能否通过改用更重尾的似然函数、或利用分量间的相关性来规避 定理~\ref{thm:collapse-iid} 所揭示的权重塌缩？本节依据文献 \cite{r04} 的一般化框架，分别从非正态乘积似然、重尾观测模型以及弱相依高维结构三个层面给出定量回答。
+
+\subsection{一般独立同分布非正态与重尾似然模型}\label{sec:general-nonnormal}
+
+考虑一般乘积结构的高维状态与观测模型：先验分量 $X_1, \dots, X_d$ 独立同分布，观测似然按分量分解为 $p_{\bm{Y} \mid \bm{X}}(\bm{y} \mid \bm{x}) = \prod_{j=1}^d \ell(y_j \mid x_j)$。此时第 $i$ 个粒子的负对数似然仍表示为 $d$ 个条件独立随机变量之和：
+\begin{equation}\label{eq:17}
+D_i = -\sum_{j=1}^d \ln \ell\bigl(y_j \mid X_j^{(i)}\bigr) =: \sum_{j=1}^d \xi_{i,j}
+\end{equation}
+只要单维负对数似然 $\xi_{i,j}$ 具有有限且严格为正的条件方差 $\tau_1^2(\bm{y}) := d^{-1}\sum_{j=1}^d \operatorname{Var}(\xi_{i,j} \mid y_j) \to \tau_1^2 \in (0, \infty)$ 并满足三阶矩或截断正则条件，总负对数似然的条件方差仍严格按维数线性增长：
+\begin{equation}\label{eq:18}
+\tau_d^2(\bm{y}) = \sum_{j=1}^d \operatorname{Var}(\xi_{i,j} \mid y_j) = d\,\tau_1^2\bigl(1 + o_{\mathbb{P}}(1)\bigr)
+\end{equation}
+以常见的自由度为 $\nu > 0$ 的对称重尾分布似然为例，其单维条件密度具有幂律尾部：
+\begin{equation}\label{eq:19}
+\ell_{\nu}(y_j \mid x_j) \propto \left(1 + \frac{(y_j - x_j)^2}{\nu \sigma^2}\right)^{-(\nu + 1)/2}, \qquad \xi_{i,j} = \frac{\nu + 1}{2} \ln\!\left(1 + \frac{(y_j - X_j^{(i)})^2}{\nu \sigma^2}\right)
+\end{equation}
+与正态似然的二次惩罚项 $(y_j - X_j^{(i)})^2 / (2\sigma^2)$ 相比，式 \eqref{eq:19} 中的对数惩罚增长极为平缓，从而使单维方差常数 $\tau_1^2(\nu)$ 显著小于正态情形（特别当 $\nu = 1$ 时退化为极重尾对称分布）。然而，由于 $\xi_{i,j}$ 依然非退化且在各维度间独立累加，只要 $\tau_1^2(\nu) > 0$，总标准差 $\tau = \sqrt{d}\,\tau_1(\nu)$ 仍随 $\sqrt{d}$ 发散。
+
+\begin{proposition}\label{prop:heavy-tail}
+\textbf{重尾似然的局限性}　在独立乘积观测结构 \eqref{eq:17} 下，采用自由度为 $\nu$ 的对称重尾似然 \eqref{eq:19} 仅能通过减小单维对数似然方差常数 $\tau_1^2(\nu) < \tau_1^2(\infty)$ 来缩小塌缩参数 $\beta = \sqrt{d}\,\tau_1(\nu)/\sqrt{2\ln N}$ 的比例系数，从而在中低维区段显著延缓权重退化；但当 $d \to \infty$ 且 $\ln N / d \to 0$ 时，仍必有 $w_{(1)} \xrightarrow{\mathbb{P}} 1$，无法从根本上消除指数级维数灾难 \cite{r04}。
+
+\end{proposition}
+
+\subsection{相依维度与有效自由度 $d_{\mathrm{eff}}$}\label{sec:general-dependent}
+
+在大气、海洋或网格场同化系统中，不同空间格点上的状态分量与观测误差通常存在显著相关性。设总体先验协方差矩阵为 $\bm{\Sigma}_X \in \mathbb{R}^{d \times d}$，观测方程为线性映射 $\bm{Y} = \bm{H}\bm{X} + \bm{N}_y$，其中观测噪声 $\bm{N}_y \sim \mathcal{N}(\bm{0}, \bm{R})$。此时负对数似然为二次型：
+\begin{equation}\label{eq:20}
+D_i = \frac{1}{2} (\bm{y} - \bm{H}\bm{X}^{(i)})^{\mathrm{T}} \bm{R}^{-1} (\bm{y} - \bm{H}\bm{X}^{(i)})
+\end{equation}
+令对称半正定矩阵 $\bm{A} := \bm{\Sigma}_X^{1/2} \bm{H}^{\mathrm{T}} \bm{R}^{-1} \bm{H} \bm{\Sigma}_X^{1/2}$ 具有特征值 $\lambda_1, \dots, \lambda_d \ge 0$。通过正交对角化并将观测残差投影至特征基，利用矩阵迹算子可直接写出 $D_i$ 给定 $\bm{y}$ 的精确条件方差：
+\begin{equation}\label{eq:21}
+\tau_d^2(\bm{y}) = \frac{1}{2}\operatorname{tr}(\bm{A}^2) + \bm{y}^{\mathrm{T}} \bm{R}^{-1} \bm{H} \bm{\Sigma}_X \bm{H}^{\mathrm{T}} \bm{R}^{-1} \bm{y}
+\end{equation}
+对边际观测分布 $\bm{Y} \sim \mathcal{N}(\bm{0}, \bm{R} + \bm{H}\bm{\Sigma}_X\bm{H}^{\mathrm{T}})$ 取数学期望，得到一般线性相依正态模型的期望对数似然方差：
+\begin{equation}\label{eq:22}
+\tau^2 := \mathbb{E}\bigl[\tau_d^2(\bm{Y})\bigr] = \frac{1}{2}\operatorname{tr}(\bm{A}^2) + \operatorname{tr}\!\bigl(\bm{A}(\bm{I}_d + \bm{A})\bigr) = \sum_{j=1}^d \left(\lambda_j + \frac{3}{2}\lambda_j^2\right)
+\end{equation}
+易见，当 $\bm{\Sigma}_X = \bm{I}_d$、$\bm{H} = \bm{I}_d$、$\bm{R} = \sigma^2 \bm{I}_d$ 时，所有特征值 $\lambda_j = \sigma^{-2}$，式 \eqref{eq:22} 立即还原为式 \eqref{eq:10} 中的 $\tau^2 = d(3 + 2\sigma^2)/(2\sigma^4)$。
+
+\begin{corollary}\label{cor:eff-dim}
+\textbf{相依系统中的有效维数判据}　在具有任意协方差结构的相依高维系统中，主导粒子滤波权重塌缩的真正尺度并非名义状态维数 $d$，而是由式 \eqref{eq:22} 确定的对数似然方差 $\tau^2$（亦常记为等效独立观测维数 $d_{\mathrm{eff}} \propto \tau^2$）。若系统空间相关性足够强，使得特征值快速衰减并满足 $\sum_{j=1}^{\infty} (\lambda_j + \frac{3}{2}\lambda_j^2) < \infty$，则即便名义维数 $d \to \infty$，滤波器亦不会发生渐近塌缩；反之，只要在大尺度物理场中存在随区域面积或观测网密度线性增长的有效独立自由度（$\tau^2 \to \infty$），则必须满足 $\ln N = \Omega(\tau^2)$ 方能避免权重向单一粒子塌缩 \cite{r04,r06}。
+
+\end{corollary}
+
+这一结论亦揭示了突破高维粒子滤波瓶颈的唯一出路：单纯增加粒子数或微调全局似然尾部均属杯水车薪，必须从算法结构上打破全局权重乘积——例如通过空间局地化（localization）将高维更新拆分为低有效维度的局部更新、或设计逼近最优提议分布的混合粒子-集合滤波架构 \cite{r06}。

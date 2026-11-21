@@ -1,0 +1,73 @@
+\section{独立同分布正态模型权重塌缩定理}\label{sec:iid-normal}
+
+\subsection{基准单步滤波模型与对数似然统计量}\label{sec:iid-model}
+
+为剥离动力学时间演化误差、直击高维权重退化的几何本质，考察如下规范化的单步观测更新模型 \cite{r04}。设 $d$ 维真实潜状态向量 $\bm{X} \in \mathbb{R}^d$ 服从标准正态先验分布，观测向量 $\bm{Y} \in \mathbb{R}^d$ 由加性独立同分布正态观测噪声生成：
+\begin{equation}\label{eq:4}
+\bm{X} \sim \mathcal{N}(\bm{0}, \bm{I}_d), \qquad \bm{Y} \mid \bm{X} = \bm{x} \sim \mathcal{N}(\bm{x}, \sigma^2 \bm{I}_d)
+\end{equation}
+其中 $\sigma^2 > 0$ 为单维观测噪声方差。由联合分布的边缘化性质，观测向量 $\bm{Y}$ 的边际分布为 $\bm{Y} \sim \mathcal{N}\bigl(\bm{0}, (1 + \sigma^2)\bm{I}_d\bigr)$。在给定单次观测实现 $\bm{y}$ 后，粒子滤波器从先验分布独立抽取 $N$ 个预测粒子 $\bm{X}^{(1)}, \dots, \bm{X}^{(N)} \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(\bm{0}, \bm{I}_d)$（且与 $\bm{Y}$ 相互独立），并按式 \eqref{eq:1} 计算未归一化权重与归一化权重：
+\begin{equation}\label{eq:5}
+W_i := \exp(-D_i), \qquad D_i := \frac{1}{2\sigma^2} \|\bm{y} - \bm{X}^{(i)}\|_2^2 = \frac{1}{2\sigma^2} \sum_{j=1}^d \bigl(y_j - X_j^{(i)}\bigr)^2
+\end{equation}
+\begin{equation}\label{eq:6}
+w_i = \frac{W_i}{\sum_{m=1}^N W_m} = \frac{\exp(-D_i)}{\sum_{m=1}^N \exp(-D_m)}, \qquad i = 1, \dots, N
+\end{equation}
+此处 $D_i$ 为第 $i$ 个粒子的负对数似然（相差与 $i$ 无关的常数项）。记次序统计量 $D_{(1)} \le D_{(2)} \le \cdots \le D_{(N)}$，则最大归一化权重可写成指数间距之和的倒数形式：
+\begin{equation}\label{eq:7}
+\frac{1}{w_{(1)}} = 1 + \sum_{m=2}^N \exp\Bigl(-\bigl(D_{(m)} - D_{(1)}\bigr)\Bigr)
+\end{equation}
+由此可见，权重是否塌缩至 $1$ 完全取决于最小负对数似然 $D_{(1)}$ 与其余粒子的负对数似然 $D_{(m)}$（$m \ge 2$）之间的间距尺度。
+
+\subsection{条件矩分解与对数似然方差 $\tau^2$}\label{sec:iid-moments}
+
+固定观测向量 $\bm{y}$ 后，随机变量 $D_1, \dots, D_N$ 在条件分布 $\mathbb{P}_{\bm{X}_{1..N} \mid \bm{Y} = \bm{y}}$ 下相互独立同分布。对单个分量 $j \in \{1, \dots, d\}$，因 $X_j^{(i)} \sim \mathcal{N}(0, 1)$，利用标准正态变量的前四阶矩可直接求得：
+\begin{equation}\label{eq:8}
+\mathbb{E}\bigl[(y_j - X_j^{(i)})^2 \mid y_j\bigr] = 1 + y_j^2, \qquad \operatorname{Var}\bigl((y_j - X_j^{(i)})^2 \mid y_j\bigr) = 2 + 4y_j^2
+\end{equation}
+将各独立分量求和，即得 $D_i$ 给定 $\bm{y}$ 时的精确条件均值与条件方差：
+\begin{equation}\label{eq:9}
+\mu_D(\bm{y}) := \mathbb{E}[D_i \mid \bm{y}] = \frac{d + \|\bm{y}\|_2^2}{2\sigma^2}, \qquad \tau_d^2(\bm{y}) := \operatorname{Var}(D_i \mid \bm{y}) = \frac{d + 2\|\bm{y}\|_2^2}{2\sigma^4}
+\end{equation}
+由于 $\bm{Y} \sim \mathcal{N}\bigl(\bm{0}, (1 + \sigma^2)\bm{I}_d\bigr)$，由大数定律知当 $d \to \infty$ 时几乎必然有 $d^{-1}\|\bm{y}\|_2^2 \to 1 + \sigma^2$。将其代入式 \eqref{eq:9}，得到对数似然条件方差的渐近确定性尺度：
+\begin{equation}\label{eq:10}
+\tau^2 := \mathbb{E}\bigl[\tau_d^2(\bm{Y})\bigr] = \frac{3 + 2\sigma^2}{2\sigma^4}\, d
+\end{equation}
+特别地，在标准单位噪声基准 $\sigma^2 = 1$ 下，有 $\tau^2 = \frac{5}{2}d$，即负对数似然的标准差随状态维数按 $\tau = \sqrt{\frac{5}{2}d}$ 的速率发散。
+
+进一步地，由球对称正态分布的正交旋转不变性，任取正交矩阵 $\bm{Q} \in \mathbb{R}^{d \times d}$ 使 $\bm{Q}\bm{y} = (\|\bm{y}\|_2, 0, \dots, 0)^{\mathrm{T}}$，记 $\tilde{\bm{X}}^{(i)} = \bm{Q}\bm{X}^{(i)} \sim \mathcal{N}(\bm{0}, \bm{I}_d)$，则有精确同分布恒等式：
+\begin{equation}\label{eq:11}
+\|\bm{y} - \bm{X}^{(i)}\|_2^2 = \bigl(\|\bm{y}\|_2 - \tilde{X}_1^{(i)}\bigr)^2 + \sum_{j=2}^d \bigl(\tilde{X}_j^{(i)}\bigr)^2
+\end{equation}
+其中第二项服从自由度为 $d - 1$ 的平方和分布且与 $\tilde{X}_1^{(i)}$ 独立。这一几何约化不仅揭示了 $2\sigma^2 D_i$ 的精确非中心平方和分布结构，也为 第~\ref{sec:sim}~节 中 $O(N)$ 复杂度的精确高维仿真提供了无近似计算途径。
+
+\subsection{主塌缩定理与临界标度律}\label{sec:iid-theorem}
+
+将负对数似然标准化为 $Z_i := \bigl(D_i - \mu_D(\bm{y})\bigr) / \tau_d(\bm{y})$。当 $d \to \infty$ 且粒子数满足 $\ln N / d \to 0$ 时，由中心极限定理与大偏差渐近分析可知，$Z_1, \dots, Z_N$ 的最小值 $Z_{(1)}$ 与次小值 $Z_{(2)}$ 的行为由标准正态极值理论主导 \cite{r04,r10}：
+\begin{equation}\label{eq:12}
+Z_{(1)} = -\sqrt{2\ln N} + O_{\mathbb{P}}\!\left(\frac{\ln\ln N}{\sqrt{\ln N}}\right), \qquad Z_{(2)} - Z_{(1)} = \frac{E_1}{\sqrt{2\ln N}}\bigl(1 + o_{\mathbb{P}}(1)\bigr)
+\end{equation}
+其中 $E_1$ 为单位速率标准指数随机变量。由此直接导出决定高维粒子滤波生死的无量纲塌缩控制参数：
+\begin{equation}\label{eq:13}
+\beta := \frac{\tau}{\sqrt{2\ln N}}
+\end{equation}
+当 $\beta \to \infty$ 时，前两大粒子之间的对数权重差满足 $D_{(2)} - D_{(1)} = \tau_d(\bm{y})(Z_{(2)} - Z_{(1)}) \approx \beta E_1 \to \infty$，从而其余全部 $N - 1$ 个粒子的权重之和相对最大权重趋于零。文献 \cite{r04} 建立了如下核心定理：
+
+\begin{theorem}\label{thm:collapse-iid}
+\textbf{独立同分布正态模型下的粒子滤波权重塌缩定理}　在模型 \eqref{eq:4}–\eqref{eq:6} 下，设状态维数 $d \to \infty$ 且粒子数 $N = N(d) \to \infty$。若
+\begin{equation}\label{eq:14}
+\frac{\ln N}{d} \longrightarrow 0 \qquad \Bigl(\text{等价地，}\frac{\sqrt{2\ln N}}{\tau} \longrightarrow 0\Bigr)
+\end{equation}
+则最大归一化权重满足
+\begin{equation}\label{eq:15}
+\frac{1}{w_{(1)}} = 1 + O_{\mathbb{P}}\!\left(\frac{\sqrt{2\ln N}}{\tau}\right) \xrightarrow{\;\mathbb{P}\;} 1
+\end{equation}
+从而 $w_{(1)} \xrightarrow{\mathbb{P}} 1$ 且有效样本量 $N_{\mathrm{eff}} \xrightarrow{\mathbb{P}} 1$。反之，若要避免权重塌缩（即保持 $\mathbb{E}[w_{(1)}] \le 1 - \varepsilon$ 或 $N_{\mathrm{eff}}$ 有界远离 $1$），粒子数 $N$ 必须随维数 $d$ 呈指数级增长：
+\begin{equation}\label{eq:16}
+\ln N = \Omega(\tau^2) = \Omega(d), \qquad \text{即} \quad N \ge \exp(c\, d)
+\end{equation}
+其中常数 $c > 0$ 仅依赖于噪声方差 $\sigma^2$ 与设定的最大权重阈值 \cite{r04,r05}。
+
+\end{theorem}
+
+上述定理揭示了维数灾难的本质所在：在极值统计中，将样本规模 $N$ 增大只能以极其缓慢的 $\sqrt{2\ln N}$ 速率向左拉低最小负对数似然 $Z_{(1)}$；而状态维数 $d$ 的增加却使对数似然的涨落标准差 $\tau$ 按 $\sqrt{d}$ 速率放大。两者竞争的平衡条件 $\tau \asymp \sqrt{2\ln N}$ 直接迫使 $N \asymp \exp(c\,d)$。需要补充的是，在式 \eqref{eq:11} 的精确非中心平方和分布下，$D_i$ 具有严格正偏度且左尾有下界 $0$，因此在有限维数下，大偏差速率函数给出的精确指数增长率 $c$ 略小于纯粹二阶正态近似预言的 $\frac{3+2\sigma^2}{4\sigma^4}$，但其关于维数 $d$ 的严格指数标度律完全不变 \cite{r04,r05}。

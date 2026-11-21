@@ -1,0 +1,38 @@
+\section{标准粒子滤波的高维退化实例}\label{sec:example}
+
+\subsection{单步顺序重要性更新与权重退化度量}\label{sec:pf-update}
+
+考虑离散时间非线性状态空间模型在单次量测更新时的标准粒子滤波步骤 \cite{r02,r10}。设时刻 $k$ 的 $N_e$ 个先验预测粒子 $\bm{x}_k^{-,(1)}, \dots, \bm{x}_k^{-,(N_e)} \in \mathbb{R}^{N_x}$ 独立同分布地抽自先验密度 $p_{\bm{X}_k \mid \bm{Y}_{1:k-1}}(\bm{x} \mid \bm{y}_{1:k-1})$（在不致混淆时简记为 $p_{\bm{X}}(\bm{x})$），当前观测向量为 $\bm{y} \in \mathbb{R}^{N_y}$，其观测似然密度为 $p_{\bm{Y} \mid \bm{X}}(\bm{y} \mid \bm{x})$。在标准自举粒子滤波中，直接以先验转移作为提议分布，各粒子的归一化重要性权重由观测似然确定：
+\begin{equation}\label{eq:2}
+w_i = \frac{p_{\bm{Y} \mid \bm{X}}\bigl(\bm{y} \mid \bm{x}^{-,(i)}\bigr)}{\sum_{j=1}^{N_e} p_{\bm{Y} \mid \bm{X}}\bigl(\bm{y} \mid \bm{x}^{-,(j)}\bigr)} = \frac{\exp(-\phi_i)}{\sum_{j=1}^{N_e} \exp(-\phi_j)}, \qquad i = 1, \dots, N_e
+\end{equation}
+其中
+\begin{equation}\label{eq:3}
+\phi_i := -\ln p_{\bm{Y} \mid \bm{X}}\bigl(\bm{y} \mid \bm{x}^{-,(i)}\bigr)
+\end{equation}
+称为第 $i$ 个粒子的\textbf{负对数观测似然}（亦称观测代价泛函）。权重向量 $\bm{w} = (w_1, \dots, w_{N_e})^{\mathrm{T}}$ 位于概率单纯形 $\Delta^{N_e - 1}$ 中。为定量衡量样本权重的退化程度，本文使用两项互补指标 \cite{r06,r10}：
+\begin{equation}\label{eq:4}
+w_{\max} := \max_{1 \le i \le N_e} w_i \in \bigl[N_e^{-1}, 1\bigr], \qquad N_{\mathrm{eff}} := \left(\sum_{i=1}^{N_e} w_i^2\right)^{-1} \in [1, N_e]
+\end{equation}
+其中 $w_{\max}$ 刻画单个最大粒子独占后验概率质量的程度，$N_{\mathrm{eff}}$ 为\textbf{有效集合规模}。理想均匀权重对应 $w_{\max} = N_e^{-1}$ 与 $N_{\mathrm{eff}} = N_e$；而当 $w_{\max} \to 1$（等价地 $N_{\mathrm{eff}} \to 1$）时，全部后验概率质量坍缩至单一粒子，滤波器发生彻底退化。
+
+\subsection{独立正态基准算例与指数维数灾难}\label{sec:normal-benchmark}
+
+为剥离非线性动力学与空间相关性的干扰、直击高维权重退化的核心机理，考虑如下分量相互独立的标准正态线性观测基准模型 \cite{r10}：设真实状态 $\bm{x}^t \in \mathbb{R}^{N_y}$ 与先验粒子 $\bm{x}^{-,(i)} \in \mathbb{R}^{N_y}$ 均独立抽自标准正态分布 $\mathcal{N}(\bm{0}, \bm{I}_{N_y})$，观测向量满足
+\begin{equation}\label{eq:5}
+\bm{y} = \bm{x}^t + \bm{N}_y, \qquad \bm{N}_y \sim \mathcal{N}\bigl(\bm{0}, \sigma_o^2 \bm{I}_{N_y}\bigr)
+\end{equation}
+其中观测噪声 $\bm{N}_y$ 与 $\bm{x}^t$ 相互独立，在标准单位方差基准中取 $\sigma_o^2 = 1$。此时各粒子的负对数观测似然（略去与粒子编号 $i$ 无关的常数项）即为加权二次距离：
+\begin{equation}\label{eq:6}
+\phi_i = \frac{1}{2\sigma_o^2} \bigl\|\bm{y} - \bm{x}^{-,(i)}\bigr\|_2^2 = \frac{1}{2\sigma_o^2} \sum_{m=1}^{N_y} \bigl(y_m - x_m^{-,(i)}\bigr)^2
+\end{equation}
+
+在低维空间（如 $N_y = 1$ 或 $N_y = 2$）中，以 $N_e = 100$ 个先验粒子覆盖观测点 $\bm{y}$ 附近的高似然球域轻而易举，大量粒子获得可观权重。然而随着观测维数 $N_y$ 增大，高维球壳测度集中效应使得随机先验粒子与观测向量 $\bm{y}$ 之间的平方距离涨落急剧放大，且任意两个粒子之间的负对数似然差 $\phi_j - \phi_i$ 随 $\sqrt{N_y}$ 增长，经由指数映射 $\exp(-\phi_i)$ 放大后，距离最接近观测的极少数粒子会瞬间吞噬几乎全部权重。
+
+图~\ref{fig:1} 展示了单位观测方差（$\sigma_o^2 = 1$）下最大权重期望 $\mathbb{E}[\max_i w_i]$ 随观测维数 $N_y \in [1, 200]$ 的确定性随机抽样仿真结果（利用标准正态分布的正交旋转不变性，在 $O(1)$ 单粒子复杂度下精确抽样）。在 $N_y = 40, N_e = 1000$ 时，$\mathbb{E}[\max_i w_i]$ 已升至 $0.6714$；当 $N_y = 200$ 时，即使将粒子数从 $N_e = 100$ 扩大两个数量级至 $N_e = 10000$，最大权重期望仍仅从 $0.9075$ 缓慢降至 $0.8293$（$N_e = 1000$ 时为 $0.8782$），与 第~\ref{sec:theory}~节 导出的渐近理论曲线（$0.8575$）高度吻合。
+
+\htdfig{figs/fig1.svg}{fig:1}{独立正态基准下最大粒子权重期望 $\mathbb{E}[\max_i w_i]$ 随观测维数 $N_y \in [1, 200]$ 的演化（$N_e \in \{100, 1000, 10000\}$），并叠加 $N_e = 1000$ 时的渐近理论曲线。}
+
+更严峻的结论来自反问题：若要求标准粒子滤波避免严重权重塌缩——例如设定温和门槛 $\mathbb{E}[\max_i w_i] \le 0.5$——所需的最小集合规模 $N_e$ 随观测维数 $N_y$ 如何增长？图~\ref{fig:2} 通过直接二分仿真与大偏差渐近标度给出了定量答案：$\log_{10} N_e$ 随 $N_y$ 呈严格线性增长，亦即 $N_e$ 随 $N_y$ 呈\textbf{指数爆炸}。在单位观测方差（$\sigma_o^2 = 1$）下，直接二分仿真给出 $\log_{10} N_e$ 的增长斜率高达每维 $0.0945$ 个数量级，外推至 $N_y = 200$ 时所需粒子数高达 $10^{19.74}$；即使在观测噪声放大三倍的弱观测情形（$\sigma_o^2 = 3$）下，$N_y = 200$ 处仍要求 $N_e \approx 10^{11.46}$，印证了原论文提出的标志性下界里程碑——仅在 $N_y = 200$ 维下，标准粒子滤波就至少需要 $N_e \approx 10^{11}$ 个集合成员 \cite{r10}。对于维数动辄 $10^6\text{--}10^8$ 的大气与海洋业务同化系统而言，这一指数障碍在可预见的未来绝对无法依靠堆砌算力跨越。
+
+\htdfig{figs/fig2.svg}{fig:2}{避免权重塌缩（$\mathbb{E}[\max_i w_i] \le 0.5$）所需集合规模 $\log_{10} N_e$ 随观测维数 $N_y \in [10, 220]$ 的指数增长曲线，显式标注 $N_y = 200 \Rightarrow N_e \approx 10^{11}$ 里程碑。}

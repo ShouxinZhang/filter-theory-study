@@ -1,0 +1,27 @@
+\section{引言与高维滤波背景}\label{sec:intro}
+
+\subsection{状态空间递推滤波与高维同化挑战}\label{sec:intro-bg}
+
+在动态系统状态估计与地球物理数据同化中，离散时间状态空间模型由潜状态序列 $\{\bm{X}_k\}_{k \ge 0} \subset \mathbb{R}^d$ 与观测序列 $\{\bm{Y}_k\}_{k \ge 1} \subset \mathbb{R}^{d_y}$ 联合刻画：状态演化服从转移概率核 $\mathbb{P}_{\bm{X}_k \mid \bm{X}_{k-1}}$，观测过程服从条件似然 $p_{\bm{Y}_k \mid \bm{X}_k}(\bm{y}_k \mid \bm{x}_k)$。在线性正态假设下，最优递推后验分布可由线性最小均方递推滤波给出解析闭合解 \cite{r01}；然而当系统动力学或观测算子呈强非线性、或分布偏离正态结构时，通常需借助基于样本集合的随机抽样仿真方法来逼近后验概率测度 \cite{r02,r03,r07}。
+
+自举粒子滤波（序贯重要性重采样滤波）\cite{r02,r03} 是此类非线性滤波方法中最具代表性的无参数框架。其核心机制可概括为两步：在时刻 $k$，先将上一时刻的后验粒子集合经由系统转移核前向推进，得到 $N$ 个先验预测粒子 $\{\bm{X}_k^{-,(i)}\}_{i=1}^N$；随后依据当前观测 $\bm{y}_k$ 的似然密度赋予每个粒子归一化重要性权重 $\bm{w}_k = (w_{k,1}, \dots, w_{k,N})^{\mathrm{T}} \in \Delta^{N-1}$：
+\begin{equation}\label{eq:1}
+w_{k,i} = \frac{p_{\bm{Y}_k \mid \bm{X}_k}\bigl(\bm{y}_k \mid \bm{X}_k^{-,(i)}\bigr)}{\sum_{m=1}^N p_{\bm{Y}_k \mid \bm{X}_k}\bigl(\bm{y}_k \mid \bm{X}_k^{-,(m)}\bigr)}, \qquad i = 1, \dots, N
+\end{equation}
+从而以加权经验概率测度 $\hat{\mu}_k^{+} = \sum_{i=1}^N w_{k,i}\,\delta_{\bm{X}_k^{-,(i)}} \in \mathcal{M}^1(\mathbb{R}^d)$ 近似真实后验分布 $\mathbb{P}_{\bm{X}_k \mid \bm{Y}_{1:k}}$，并在必要时按权重重采样生成等权后验粒子 $\{\bm{X}_k^{+,(i)}\}_{i=1}^N$。
+
+\subsection{权重退化与「塌缩」问题的提出}\label{sec:intro-collapse}
+
+尽管序贯重要性重采样在 $d \le 10$ 的低维非线性问题中表现优异，但在数值天气预报、海洋环流同化与大规模传感网络等超大规模系统中，状态与观测维数常高达 $d \sim 10^4\text{--}10^8$，而受计算预算限制，粒子集合规模 $N$ 通常仅在 $10^2\text{--}10^4$ 量级 \cite{r06,r07}。大量工程实践表明，在此类高维情形下，\textbf{仅仅经过单次观测更新}，绝大多数粒子的权重便会趋近于零，几乎全部后验概率质量集中于单一粒子之上——即所谓\textbf{权重塌缩（collapse）}现象 \cite{r04,r05}。
+
+为定量度量粒子权重的集中程度，引入两项核心统计量：其一为最大归一化权重
+\begin{equation}\label{eq:2}
+w_{(1)} := \max_{1 \le i \le N} w_i \in \Bigl[\frac{1}{N}, 1\Bigr]
+\end{equation}
+其二为经典的有效样本量（effective sample size）\cite{r08,r09}：
+\begin{equation}\label{eq:3}
+N_{\mathrm{eff}} := \frac{1}{\sum_{i=1}^N w_i^2} \in [1, N]
+\end{equation}
+二者满足直接的代数控制关系 $w_{(1)}^2 \le \sum_{i=1}^N w_i^2 \le w_{(1)}$，从而 $1/w_{(1)} \le N_{\mathrm{eff}} \le 1/w_{(1)}^2$。当 $w_{(1)} \xrightarrow{\mathbb{P}} 1$ 时，必有 $N_{\mathrm{eff}} \xrightarrow{\mathbb{P}} 1$ 且有效样本比 $N_{\mathrm{eff}}/N \xrightarrow{\mathbb{P}} 0$，此时经验后验测度 $\hat{\mu}^{+}$ 退化为单点质量测度 $\delta_{\bm{X}^{-,(i^*)}}$，滤波器完全丧失对后验不确定性的表征能力。
+
+本文聚焦于单步更新的渐近理论分析 \cite{r04}：首先在独立同分布正态基准模型下精确刻画最大权重向 $1$ 塌缩的速率与粒子数增长下界（第~\ref{sec:iid-normal}~节）；继而将其推广至一般非正态分布、对称重尾似然与相依高维结构（第~\ref{sec:general}~节）；最后通过四组确定性高维数值实验定量验证理论预言（第~\ref{sec:sim}~节）。
