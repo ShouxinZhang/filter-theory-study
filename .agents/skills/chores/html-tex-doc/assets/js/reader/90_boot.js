@@ -21,6 +21,7 @@
 
   window.addEventListener("doc:patched", () => {
     bindInlineToc();
+    lastActiveId = null;
     if (drawer?.classList.contains("open")) renderDrawerTree();
     else {
       const { total } = collectHeadingsTree();

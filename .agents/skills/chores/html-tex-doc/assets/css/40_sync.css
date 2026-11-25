@@ -1,5 +1,6 @@
 /* ---------- 类 SyncTeX 行级瞄准与正反向配对高亮 ---------- */
-span.sl { border-radius: var(--r-3); transition: background-color .22s, box-shadow .22s; }
+span.sl { border-radius: var(--r-3); }
+span.sl.sync-aim, span.sl.sync-peer, span.sl.sync-target-hl { transition: background-color .22s, box-shadow .22s; }
 .sync-aim {
   cursor: pointer;
   outline: 1.5px dashed var(--sync-border) !important;

@@ -1,50 +1,4 @@
-  /* ---------------- 4. 类 SyncTeX 正反向精准匹配与配对高亮 ---------------- */
-  function extractClickProbe(clientX, clientY) {
-    try {
-      let node = null, off = 0;
-      if (document.caretRangeFromPoint) {
-        const rg = document.caretRangeFromPoint(clientX, clientY);
-        if (rg) { node = rg.startContainer; off = rg.startOffset; }
-      } else if (document.caretPositionFromPoint) {
-        const pos = document.caretPositionFromPoint(clientX, clientY);
-        if (pos) { node = pos.offsetNode; off = pos.offset; }
-      }
-      if (node && node.nodeType === Node.TEXT_NODE) {
-        const txt = node.nodeValue || "";
-        const s = Math.max(0, off - 3);
-        const snippet = txt.slice(s, s + 9).trim();
-        if (snippet.length >= 2) return snippet;
-      }
-    } catch {}
-    return "";
-  }
-
-  function resolveRightTarget(el, preferWrapper = false) {
-    if (!el || !docRoot?.contains(el)) return null;
-    // 若点击在独立 TeX 图/算法内部，默认跳往对应 .tex 源文件（按住 Shift 则跳往引用它的 .md 行）
-    const figTex = el.closest("figure[data-tex]");
-    if (figTex && !preferWrapper && !el.closest("figcaption")) {
-      return {
-        el: figTex,
-        file: figTex.dataset.tex,
-        line: 1,
-        l1: 1,
-        l2: 1,
-        badge: `${figTex.dataset.tex}（Ctrl+Shift+单击 跳至调用处）`,
-      };
-    }
-    const fine = el.closest("[data-file][data-l]");
-    const block = el.closest("[data-file][data-l1]");
-    const chosen = fine || block;
-    if (!chosen) return null;
-    const file = chosen.dataset.file;
-    const line = Number(chosen.dataset.l || chosen.dataset.l1 || 1);
-    const l1 = Number(chosen.dataset.l1 || line);
-    const l2 = Number(chosen.dataset.l2 || line);
-    const rangeStr = l1 === l2 ? `${line}` : `${line} (${l1}-${l2})`;
-    return { el: chosen, file, line, l1, l2, badge: `${file} : ${rangeStr}` };
-  }
-
+  /* ---------------- 4. 类 SyncTeX 源码映射、配对高亮与统一阅读锚点引擎 ---------------- */
   function findRenderedForSource(file, line) {
     if (!docRoot || !file) return null;
     const ef = CSS.escape(file);
@@ -55,101 +9,96 @@
     // 2. 精确行匹配（如段内 <span class="sl" data-l="L">、标题、表格行）
     const exact = docRoot.querySelector(`[data-file="${ef}"][data-l="${line}"]`);
     if (exact) {
-      const parentBlock = exact.closest(`[data-file="${ef}"][data-l1]`);
-      return {
-        el: exact,
-        l1: line,
-        l2: line,
-        parent: parentBlock,
-      };
+      return { el: exact, l1: line, l2: line, parent: exact.closest(`[data-file="${ef}"][data-l1]`) };
     }
 
     // 3. 最内层包络区间 l1 <= line <= l2（如多行公式、列表项、定理盒）
-    const blocks = Array.from(docRoot.querySelectorAll(`[data-file="${ef}"][data-l1]`));
     let best = null, bestSpan = Infinity;
-    for (const b of blocks) {
+    for (const b of docRoot.querySelectorAll(`[data-file="${ef}"][data-l1]`)) {
       const l1 = Number(b.dataset.l1), l2 = Number(b.dataset.l2 || l1);
-      if (line >= l1 && line <= l2) {
-        const span = l2 - l1;
-        if (span <= bestSpan) { best = b; bestSpan = span; }
-      }
+      if (line >= l1 && line <= l2 && (l2 - l1) <= bestSpan) { best = b; bestSpan = l2 - l1; }
     }
-    if (best) {
-      return { el: best, l1: Number(best.dataset.l1), l2: Number(best.dataset.l2 || best.dataset.l1) };
-    }
+    if (best) return { el: best, l1: Number(best.dataset.l1), l2: Number(best.dataset.l2 || best.dataset.l1) };
 
     // 4. 光标位于空行时，吸附同文件距离最近的相邻锚点
-    const all = Array.from(docRoot.querySelectorAll(`[data-file="${ef}"][data-l], [data-file="${ef}"][data-l1]`));
     let near = null, nearDist = Infinity;
-    for (const node of all) {
-      const l1 = Number(node.dataset.l || node.dataset.l1);
-      const l2 = Number(node.dataset.l2 || l1);
+    for (const node of docRoot.querySelectorAll(`[data-file="${ef}"][data-l], [data-file="${ef}"][data-l1]`)) {
+      const l1 = Number(node.dataset.l || node.dataset.l1), l2 = Number(node.dataset.l2 || l1);
       const d = line < l1 ? l1 - line : line > l2 ? line - l2 : 0;
       if (d < nearDist) { near = node; nearDist = d; }
     }
-    if (near) {
-      const l1 = Number(near.dataset.l || near.dataset.l1);
-      const l2 = Number(near.dataset.l2 || l1);
-      return { el: near, l1, l2 };
+    if (!near) return null;
+    const l1 = Number(near.dataset.l || near.dataset.l1);
+    return { el: near, l1, l2: Number(near.dataset.l2 || l1) };
+  }
+
+  let lastTargetHlEl = null;
+  let lastPeerEl = null;
+
+  function clearPeerIndicator() {
+    if (lastPeerEl) {
+      lastPeerEl.classList.remove("sync-peer");
+      lastPeerEl = null;
     }
-    return null;
+  }
+
+  function ensureRightElVisible(el, ratio = 0.38) {
+    if (!el || !docRoot || !isSplit) return;
+    const pr = docRoot.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    if (er.top < pr.top + 40 || er.bottom > pr.bottom - 40) {
+      const offsetInPane = er.top - pr.top + docRoot.scrollTop;
+      docRoot.scrollTo({ top: Math.max(0, offsetInPane - docRoot.clientHeight * ratio), behavior: "auto" });
+    }
   }
 
   function flashPairedHighlight(rightEl, l1, l2, scrollRight = false) {
     clearTimeout(hlClearTimer);
-    docRoot?.querySelectorAll(".sync-target-hl").forEach((e) => e.classList.remove("sync-target-hl"));
+    let scrollTargetTop = null;
+    if (rightEl && scrollRight && docRoot && isSplit) {
+      const paneRect = docRoot.getBoundingClientRect();
+      const r = rightEl.getBoundingClientRect();
+      scrollTargetTop = Math.max(0, r.top - paneRect.top + docRoot.scrollTop - docRoot.clientHeight * 0.32);
+    }
+    if (lastTargetHlEl && lastTargetHlEl !== rightEl) {
+      lastTargetHlEl.classList.remove("sync-target-hl");
+    }
+    lastTargetHlEl = rightEl || null;
     if (rightEl) {
       rightEl.classList.add("sync-target-hl");
       if (scrollRight) {
-        const paneRect = docRoot.getBoundingClientRect();
-        const r = rightEl.getBoundingClientRect();
-        if (isSplit) {
-          const offsetInPane = r.top - paneRect.top + docRoot.scrollTop;
-          docRoot.scrollTo({ top: Math.max(0, offsetInPane - docRoot.clientHeight * 0.32), behavior: "auto" });
-        } else {
-          rightEl.scrollIntoView({ behavior: "auto", block: "center" });
-        }
+        if (scrollTargetTop != null) docRoot.scrollTo({ top: scrollTargetTop, behavior: "auto" });
+        else if (!isSplit) rightEl.scrollIntoView({ behavior: "auto", block: "center" });
       }
     }
-    syncRange = l1 != null ? { l1, l2: l2 ?? l1 } : null;
-    renderBackdrop();
+    updateSyncRangeHighlight(l1 != null ? { l1, l2: l2 ?? l1 } : null);
     hlClearTimer = setTimeout(() => {
-      docRoot?.querySelectorAll(".sync-target-hl").forEach((e) => e.classList.remove("sync-target-hl"));
-      syncRange = null;
-      renderBackdrop();
+      if (lastTargetHlEl) {
+        lastTargetHlEl.classList.remove("sync-target-hl");
+        lastTargetHlEl = null;
+      }
+      updateSyncRangeHighlight(null);
     }, 2400);
   }
 
   function updatePeerIndicator(scrollIfOut = false) {
     if (!docRoot) return;
-    docRoot.querySelectorAll(".sync-peer").forEach((e) => e.classList.remove("sync-peer"));
-    if (!isSplit || !linkSync || !curFile) return;
-    const hit = findRenderedForSource(curFile, curLine);
-    if (!hit?.el) return;
-    hit.el.classList.add("sync-peer");
-    if (scrollIfOut) {
+    const hit = isSplit && linkSync && curFile ? findRenderedForSource(curFile, curLine) : null;
+    const target = hit?.el || null;
+    let nextScrollTop = null;
+    if (target && scrollIfOut) {
       const pr = docRoot.getBoundingClientRect();
-      const er = hit.el.getBoundingClientRect();
+      const er = target.getBoundingClientRect();
       if (er.top < pr.top + 40 || er.bottom > pr.bottom - 40) {
-        const offsetInPane = er.top - pr.top + docRoot.scrollTop;
-        docRoot.scrollTo({ top: Math.max(0, offsetInPane - docRoot.clientHeight * 0.35), behavior: "auto" });
+        nextScrollTop = Math.max(0, er.top - pr.top + docRoot.scrollTop - docRoot.clientHeight * 0.35);
       }
     }
-  }
-
-  async function triggerInverseSync(e) {
-    const info = resolveRightTarget(e.target, e.shiftKey);
-    if (!info) return;
-    e.preventDefault();
-    e.stopPropagation();
-    clearAim();
-    const probe = extractClickProbe(e.clientX, e.clientY);
-    if (!isSplit) await setSplitMode(true, { skipAnchorSync: true });
-    const ok = await openFile(info.file, info.line, probe);
-    if (ok) {
-      flashPairedHighlight(info.el, info.l1, info.l2, false);
-      setStatus(`反向对齐 → ${info.file}:${info.line}`);
+    if (lastPeerEl !== target) {
+      if (lastPeerEl) lastPeerEl.classList.remove("sync-peer");
+      lastPeerEl = target;
+      if (lastPeerEl) lastPeerEl.classList.add("sync-peer");
     }
+    if (nextScrollTop != null) docRoot.scrollTo({ top: nextScrollTop, behavior: "auto" });
   }
 
   function triggerForwardSync() {
@@ -167,25 +116,77 @@
 
   let anchorSaveTimer = null;
   let anchorLockUntil = 0;
+  let anchorRestoreSeq = 0;
+  let anchorRafId = 0;
+
+  function lockAnchor(ms = 450) {
+    anchorLockUntil = Date.now() + ms;
+    clearTimeout(anchorSaveTimer);
+  }
+
+  function unlockAnchorByUser() {
+    anchorLockUntil = 0;
+    anchorRestoreSeq++;
+    if (anchorRafId) { cancelAnimationFrame(anchorRafId); anchorRafId = 0; }
+  }
+
+  function pickFinestAnchor(el, probeY) {
+    if (el.matches("[data-file][data-l]")) return { el, kind: "line" };
+    const subs = el.querySelectorAll("[data-file][data-l], [data-file][data-l1]");
+    if (!subs.length) return { el, kind: "block" };
+    let best = null;
+    for (const sub of subs) {
+      const r = sub.getBoundingClientRect();
+      if (r.height <= 0 || r.bottom <= probeY) continue;
+      if (sub.matches("[data-file][data-l]")) return { el: sub, kind: "line" };
+      if (!best || best.contains(sub)) best = sub;
+      else break;
+    }
+    return best ? { el: best, kind: "block" } : { el, kind: "block" };
+  }
+
+  function probeAnchorAt(px, py) {
+    if (px < 0 || py < 0 || px >= window.innerWidth || py >= window.innerHeight) return null;
+    const stack = document.elementsFromPoint(px, py);
+    let blockCand = null;
+    for (const el of stack) {
+      if (!docRoot.contains(el) || el === docRoot) continue;
+      if (el.closest("nav.toc")) continue;
+      if (el.matches("[data-file][data-l]")) return { el, kind: "line" };
+      if (!blockCand && el.matches("[data-file][data-l1]")) blockCand = el;
+    }
+    return blockCand ? pickFinestAnchor(blockCand, py) : null;
+  }
 
   function captureReadingAnchor() {
     if (!docRoot) return null;
     const scrolled = isSplit ? docRoot.scrollTop : window.scrollY;
-    if (scrolled < 16) return null;
-    const paneTop = isSplit ? docRoot.getBoundingClientRect().top : 0;
-    const probeY = paneTop + 48;
-    const blocks = docRoot.querySelectorAll("[data-file][data-l1]");
+    if (scrolled < 16) return { atTop: true };
+    const dr = docRoot.getBoundingClientRect();
+    const paneTop = isSplit ? dr.top : 0;
+    const viewH = isSplit ? docRoot.clientHeight : window.innerHeight;
+    const anchorY = paneTop + 48;
+    const xs = [dr.left + dr.width * 0.5, dr.left + dr.width * 0.32, dr.left + dr.width * 0.68];
+    const ys = [anchorY, anchorY + 24, anchorY + 48, anchorY + 84, paneTop + viewH * 0.42];
     let chosen = null;
-    for (const el of blocks) {
-      const r = el.getBoundingClientRect();
-      if (r.height <= 0) continue;
-      if (r.bottom > probeY) { chosen = { el, r }; break; }
+    for (const py of ys) {
+      for (const px of xs) {
+        chosen = probeAnchorAt(px, py);
+        if (chosen) break;
+      }
+      if (chosen) break;
     }
     if (!chosen) return null;
+    const r = chosen.el.getBoundingClientRect();
+    if (r.height <= 0) return null;
+    const ratio = Math.max(0, Math.min(1, (anchorY - r.top) / Math.max(1, r.height)));
     return {
       file: chosen.el.dataset.file,
       line: Number(chosen.el.dataset.l || chosen.el.dataset.l1 || 1),
-      offsetY: Math.round(chosen.r.top - paneTop),
+      kind: chosen.kind,
+      ratio: Number(ratio.toFixed(4)),
+      offsetY: Math.round(r.top - paneTop),
+      atTop: false,
     };
   }
 
@@ -194,7 +195,7 @@
       const raw = store.get("reader.anchor");
       if (!raw) return null;
       const obj = JSON.parse(raw);
-      return obj?.file ? obj : null;
+      return obj && (obj.atTop || obj.file) ? obj : null;
     } catch { return null; }
   }
 
@@ -204,25 +205,74 @@
     store.set("reader.anchor", a ? JSON.stringify(a) : null);
   }
 
-  function restoreReadingAnchor(anchor) {
-    if (!anchor?.file || !docRoot) return;
-    const hit = findRenderedForSource(anchor.file, anchor.line || 1);
-    if (!hit?.el) return;
-    anchorLockUntil = Date.now() + 450;
-    const apply = () => {
-      const el = hit.el;
-      if (isSplit) {
-        const pr = docRoot.getBoundingClientRect();
-        const er = el.getBoundingClientRect();
-        const off = Math.max(-240, Math.min(docRoot.clientHeight * 0.6, anchor.offsetY ?? 48));
-        docRoot.scrollTo({ top: Math.max(0, er.top - pr.top + docRoot.scrollTop - off), behavior: "auto" });
-      } else {
-        const er = el.getBoundingClientRect();
-        const off = Math.max(-240, Math.min(window.innerHeight * 0.6, anchor.offsetY ?? 48));
-        window.scrollTo({ top: Math.max(0, er.top + window.scrollY - off), behavior: "auto" });
-      }
+  function findAnchorElement(anchor) {
+    if (!anchor?.file || !docRoot) return null;
+    const ef = CSS.escape(anchor.file);
+    const line = anchor.line || 1;
+    if (anchor.kind === "line") {
+      const exact = docRoot.querySelector(`[data-file="${ef}"][data-l="${line}"]`);
+      if (exact) return exact;
+    } else if (anchor.kind === "block") {
+      const matches = docRoot.querySelectorAll(`[data-file="${ef}"][data-l1="${line}"]`);
+      if (matches.length) return matches[matches.length - 1];
+    }
+    return findRenderedForSource(anchor.file, line)?.el || null;
+  }
+
+  function computeAnchorDelta(el, anchor) {
+    if (!el || !el.isConnected || !docRoot) return 0;
+    const er = el.getBoundingClientRect();
+    if (er.height <= 0) return 0;
+    const paneTop = isSplit ? docRoot.getBoundingClientRect().top : 0;
+    const viewH = isSplit ? docRoot.clientHeight : window.innerHeight;
+    const desired = anchor.offsetY != null && anchor.offsetY > 48
+      ? Math.min(viewH * 0.65, anchor.offsetY)
+      : typeof anchor.ratio === "number"
+        ? 48 - anchor.ratio * er.height
+        : (anchor.offsetY ?? 48);
+    return (er.top - paneTop) - desired;
+  }
+
+  function scrollByAnchorDelta(delta) {
+    if (isSplit) docRoot.scrollTo({ top: Math.max(0, docRoot.scrollTop + delta), behavior: "auto" });
+    else window.scrollTo({ top: Math.max(0, window.scrollY + delta), behavior: "auto" });
+  }
+
+  function syncAnchorOnce(anchor) {
+    if (!anchor || !docRoot) return;
+    if (anchor.atTop) {
+      if (isSplit) docRoot.scrollTo({ top: 0, behavior: "auto" });
+      else window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+    const el = findAnchorElement(anchor);
+    if (!el) return;
+    const d = computeAnchorDelta(el, anchor);
+    if (Math.abs(d) > 1) scrollByAnchorDelta(d);
+  }
+
+  function restoreReadingAnchor(anchor, opts = {}) {
+    if (!anchor || !docRoot) return;
+    if (anchorRafId) { cancelAnimationFrame(anchorRafId); anchorRafId = 0; }
+    const token = ++anchorRestoreSeq;
+    lockAnchor(opts.lockMs ?? 450);
+    if (anchor.atTop) {
+      if (isSplit) docRoot.scrollTo({ top: 0, behavior: "auto" });
+      else window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+    const el = findAnchorElement(anchor);
+    if (!el) return;
+    scrollByAnchorDelta(computeAnchorDelta(el, anchor));
+    let framesLeft = 2;
+    const refine = () => {
+      anchorRafId = 0;
+      if (token !== anchorRestoreSeq || Date.now() >= anchorLockUntil) return;
+      const d = computeAnchorDelta(el, anchor);
+      if (Math.abs(d) > 3) scrollByAnchorDelta(d);
+      if (--framesLeft > 0) anchorRafId = requestAnimationFrame(refine);
     };
-    requestAnimationFrame(() => requestAnimationFrame(apply));
+    anchorRafId = requestAnimationFrame(refine);
   }
 
   function setupReadingAnchorTracking() {
@@ -233,6 +283,9 @@
     };
     window.addEventListener("scroll", () => onScroll(false), { passive: true });
     docRoot?.addEventListener("scroll", () => onScroll(true), { passive: true });
+    for (const ev of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      window.addEventListener(ev, unlockAnchorByUser, { passive: true });
+    }
   }
 
 

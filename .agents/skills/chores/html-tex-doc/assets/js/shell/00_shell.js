@@ -13,8 +13,6 @@
   const setLS = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
   const getJSON = (k, fb) => { try { return JSON.parse(getLS(k) || "null") ?? fb; } catch { return fb; } };
   const setJSON = (k, v) => setLS(k, JSON.stringify(v));
-  const getScroll = (id) => { try { return JSON.parse(sessionStorage.getItem(`htd:shell:scroll:${id}`) || "null"); } catch { return null; } };
-  const setScroll = (id, pos) => { try { sessionStorage.setItem(`htd:shell:scroll:${id}`, JSON.stringify(pos)); } catch {} };
 
   const applyTheme = () => { const t = getLS("reader.theme"); t === "light" || t === "dark" ? root.setAttribute("data-theme", t) : root.removeAttribute("data-theme"); };
   applyTheme();
@@ -72,13 +70,6 @@
     syncRailState();
   }
 
-  function saveFrameScroll(id, rec) {
-    try {
-      const win = rec.el.contentWindow, doc = rec.el.contentDocument;
-      if (win && doc) setScroll(id, { winY: Math.round(win.scrollY || doc.documentElement?.scrollTop || 0), docTop: Math.round(doc.getElementById("doc-root")?.scrollTop || 0), edTop: Math.round(doc.querySelector(".ed-scroll")?.scrollTop || 0) });
-    } catch {}
-  }
-
   function bindFrameHotkeys(iframe) {
     try { iframe.contentWindow?.addEventListener("keydown", (e) => { if (e.altKey && (e.key === "b" || e.key === "B")) { e.preventDefault(); setSidebarOpen(!sideOpen); } }); } catch {}
   }
@@ -92,7 +83,7 @@
       if (!cands.length) break;
       cands.sort((a, b) => (a[0] === activeId) - (b[0] === activeId) || a[1].lastUsed - b[1].lastUsed);
       const [vid, vrec] = cands[0];
-      saveFrameScroll(vid, vrec); vrec.el.remove(); frames.delete(vid);
+      vrec.el.remove(); frames.delete(vid);
     }
     const iframe = Object.assign(document.createElement("iframe"), { className: "sh-frame", src: p.url });
     iframe.dataset.id = id;
@@ -101,18 +92,6 @@
     iframe.addEventListener("load", () => {
       rec.loaded = true; bindFrameHotkeys(iframe);
       if (activeId === id) loadingEl.classList.remove("is-active");
-      const saved = getScroll(id);
-      if (saved) {
-        const restore = () => {
-          try {
-            const win = iframe.contentWindow, doc = iframe.contentDocument;
-            if (saved.winY > 0) win?.scrollTo(0, saved.winY);
-            if (saved.docTop > 0 && doc?.getElementById("doc-root")) doc.getElementById("doc-root").scrollTop = saved.docTop;
-            if (saved.edTop > 0 && doc?.querySelector(".ed-scroll")) doc.querySelector(".ed-scroll").scrollTop = saved.edTop;
-          } catch {}
-        };
-        restore(); requestAnimationFrame(restore);
-      }
       while (rec.onReady.length) rec.onReady.shift()();
     });
     return rec;

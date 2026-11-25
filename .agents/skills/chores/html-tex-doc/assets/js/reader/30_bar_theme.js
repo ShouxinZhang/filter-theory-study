@@ -13,11 +13,15 @@
   applyTheme(theme);
 
   window.addEventListener("storage", (e) => {
-    if (e.key && e.key !== "reader.theme") return;
-    const v = store.get("reader.theme");
-    theme = THEMES.includes(v) ? v : "auto";
-    applyTheme(theme);
-    if (themeBtn) themeBtn.innerHTML = THEME_LABEL[theme];
+    if (!e.key || e.key === store.key("reader.theme")) {
+      const v = store.get("reader.theme");
+      theme = THEMES.includes(v) ? v : "auto";
+      applyTheme(theme);
+      if (themeBtn) themeBtn.innerHTML = THEME_LABEL[theme];
+    }
+    if (!e.key || e.key === store.key("reader.measure")) {
+      syncMeasureFromStore();
+    }
   });
 
   function setupBar() {
@@ -49,7 +53,7 @@
     wBtn.title = "恢复自适应栏宽（也可拖拽正文两侧边缘调整）";
     wBtn.onclick = resetMeasure;
 
-    for (const b of [tocBtn, themeBtn, wBtn]) b.className = "ui-btn";
-    bar.append(tocBtn, themeBtn, wBtn);
+    for (const b of [wBtn, tocBtn, themeBtn]) b.className = "ui-btn";
+    bar.append(wBtn, tocBtn, themeBtn);
     document.body.appendChild(bar);
   }

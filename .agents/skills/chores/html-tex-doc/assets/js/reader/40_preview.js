@@ -91,7 +91,7 @@
         if (target && getDocPane().contains(target)) {
           e.preventDefault();
           target.scrollIntoView({ behavior: "auto", block: "start" });
-          history.replaceState(null, "", `#${id}`);
+          flashJumpTarget(target);
         }
       }
     });

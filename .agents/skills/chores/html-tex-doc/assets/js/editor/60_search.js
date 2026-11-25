@@ -1,6 +1,8 @@
   /* ---------------- 6. 文件内搜索 & 跨章全局搜索 ---------------- */
-  function openFindBar(runGlobal = false) {
-    if (!isSplit) setSplitMode(true);
+  let findDebounceTimer = null;
+
+  async function openFindBar(runGlobal = false) {
+    if (!isSplit) await setSplitMode(true, { focusEditor: false });
     findBar.classList.add("open");
     const sel = edTa.value.slice(edTa.selectionStart, edTa.selectionEnd).trim();
     if (sel && !sel.includes("\n")) findInput.value = sel;
@@ -11,6 +13,7 @@
   }
 
   function closeFindBar() {
+    clearTimeout(findDebounceTimer);
     findBar.classList.remove("open");
     globalBox.classList.remove("open");
     findState.q = "";
@@ -20,12 +23,18 @@
     edTa?.focus();
   }
 
+  function scheduleFindInput() {
+    clearTimeout(findDebounceTimer);
+    findDebounceTimer = setTimeout(onFindInputChanged, 120);
+  }
+
   function onFindInputChanged() {
+    clearTimeout(findDebounceTimer);
     findState.q = findInput.value;
     findState.idx = 0;
     recomputeSearchHits();
-    renderBackdrop();
     if (findState.hits.length > 0) jumpToHit(0, false);
+    else renderBackdrop();
   }
 
   function jumpToHit(deltaOrIdx, relative = true) {

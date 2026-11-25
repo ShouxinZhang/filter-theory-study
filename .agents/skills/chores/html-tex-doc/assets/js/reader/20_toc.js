@@ -1,13 +1,26 @@
   /* ---------------- 2. 目录单独折叠（文内卡片 + 浮动抽屉） ---------------- */
   let drawer, drawerBody, drawerFilter, tocBtn;
+  let cachedHeads = [], lastActiveId = null, spyRaf = 0;
+  let jumpFlashRaf1 = 0, jumpFlashRaf2 = 0;
+
+  function flashJumpTarget(target) {
+    if (jumpFlashRaf1) cancelAnimationFrame(jumpFlashRaf1);
+    if (jumpFlashRaf2) cancelAnimationFrame(jumpFlashRaf2);
+    target.classList.remove("toc-jumped");
+    jumpFlashRaf1 = requestAnimationFrame(() => {
+      jumpFlashRaf1 = 0;
+      jumpFlashRaf2 = requestAnimationFrame(() => {
+        jumpFlashRaf2 = 0;
+        target.classList.add("toc-jumped");
+      });
+    });
+  }
 
   function jumpToHeading(id, e) {
     const target = document.getElementById(id);
     if (!target) return;
     target.scrollIntoView({ behavior: "auto", block: "start" });
-    target.classList.remove("toc-jumped");
-    void target.offsetWidth;
-    target.classList.add("toc-jumped");
+    flashJumpTarget(target);
     if (e && (e.ctrlKey || e.metaKey || e.altKey)) {
       window.dispatchEvent(new CustomEvent("toc:ctrl-jump", { detail: { target } }));
     }
@@ -97,9 +110,13 @@
     wireTocTree(nav);
   }
 
+  function refreshCachedHeadings() {
+    cachedHeads = Array.from(getDocPane().querySelectorAll("h2[id], h3[id], h4[id]"));
+    return cachedHeads;
+  }
+
   function collectHeadingsTree() {
-    const pane = getDocPane();
-    const heads = Array.from(pane.querySelectorAll("h2[id], h3[id], h4[id]"));
+    const heads = refreshCachedHeadings();
     const roots = [], stack = [];
     for (const h of heads) {
       const lv = h.tagName === "H2" ? 1 : h.tagName === "H3" ? 2 : 3;
@@ -173,23 +190,32 @@
 
     drawerBody.replaceChildren(emit(roots));
     wireTocTree(drawer);
-    updateScrollSpy();
+    lastActiveId = null;
+    if (spyRaf) { cancelAnimationFrame(spyRaf); spyRaf = 0; }
+    runScrollSpy();
   }
 
-  function updateScrollSpy() {
+  function runScrollSpy() {
+    spyRaf = 0;
     if (!drawer || !drawer.classList.contains("open")) return;
-    const pane = getDocPane();
-    const heads = Array.from(pane.querySelectorAll("h2[id], h3[id], h4[id]"));
-    if (!heads.length) return;
-    let activeId = heads[0].id;
+    if (!cachedHeads.length || !cachedHeads[0].isConnected) refreshCachedHeadings();
+    if (!cachedHeads.length) return;
+    let activeId = cachedHeads[0].id;
     const threshold = 110;
-    for (const h of heads) {
+    for (const h of cachedHeads) {
       if (h.getBoundingClientRect().top <= threshold) activeId = h.id;
       else break;
     }
+    if (activeId === lastActiveId) return;
+    lastActiveId = activeId;
     drawer.querySelectorAll(".toc-row.is-current").forEach((r) => r.classList.remove("is-current"));
     const cur = drawer.querySelector(`.toc-row[data-target-id="${CSS.escape(activeId)}"]`);
     if (cur) cur.classList.add("is-current");
+  }
+
+  function updateScrollSpy() {
+    if (!drawer || !drawer.classList.contains("open") || spyRaf) return;
+    spyRaf = requestAnimationFrame(runScrollSpy);
   }
 
   function toggleDrawer(force) {

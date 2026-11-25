@@ -2,8 +2,8 @@
 .measure-handle {
   position: fixed; top: 0; bottom: 0; width: 14px; z-index: var(--z-measure-handle); cursor: col-resize; touch-action: none;
 }
-.measure-handle.left { left: max(0px, calc(50vw - var(--measure) / 2 - 7px)); }
-.measure-handle.right { right: max(0px, calc(50vw - var(--measure) / 2 - 7px)); }
+.measure-handle.left { left: max(0px, calc(50% - var(--measure) / 2 - 7px)); }
+.measure-handle.right { right: max(0px, calc(50% - var(--measure) / 2 - 7px)); }
 .measure-handle::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: 6px; width: 2px;
   background: var(--ui-fg); opacity: 0; transition: opacity .15s;
@@ -18,6 +18,8 @@ body.resizing .measure-badge { opacity: .85; }
 
 /* ---------- 右上角悬浮工具条 ---------- */
 .reader-bar { position: fixed; top: .75rem; right: .9rem; z-index: var(--z-reader-bar); }
+/* 宽度按钮固定在工具条最左侧，双栏隐藏它时不改变右侧 [目录]/[双栏]/[主题] 坐标 */
+.reader-bar button[data-role="measure"] { order: -1; }
 .cc-ico { flex: 0 0 auto; display: block; }
 
 /* ---------- 链接悬停预览卡片（外框是弹层组件，里面是正文，沿用正文字体） ---------- */

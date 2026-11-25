@@ -1,24 +1,60 @@
   /* ---------------- 7. 构建双栏 DOM 与快捷键绑定 ---------------- */
   async function setSplitMode(enable, opts = {}) {
-    window.HTD.skipOffscreen?.();   // 开合双栏会改变正文栏宽：先让屏幕外的块跳过重排
-    const anchor = opts.initial ? loadSavedAnchor() : (captureReadingAnchor() || loadSavedAnchor());
-    anchorLockUntil = Date.now() + 500;
+    const seq = ++splitOpSeq;
+    const anchor = opts.initial ? (location.hash ? null : loadSavedAnchor()) : captureReadingAnchor();
+    if (!opts.initial && anchor) store.set("reader.anchor", JSON.stringify(anchor));
+    window.HTD.skipOffscreen?.();   // 开合双栏会改变正文栏宽：在采集锚点后再跳过屏外重排
+    lockAnchor(500);
     isSplit = enable;
     store.set("editor.splitOpen", enable ? "1" : "0");
     if (enable) {
       root.setAttribute("data-split", "1");
       splitBtn?.classList.add("is-active");
-      if (!filesMeta.length) await refreshFilesList();
-      const canJump = !opts.skipAnchorSync && anchor?.file && filesMeta.some((f) => f.path === anchor.file) && (!isDirty || curFile === anchor.file);
-      if (canJump) await openFile(anchor.file, anchor.line);
-      else if (!curFile && filesMeta[0]) await openFile(filesMeta[0].path);
       if (anchor) restoreReadingAnchor(anchor);
-      setTimeout(() => { syncStageHeight(); if (linkSync) updatePeerIndicator(false); }, 30);
+
+      const focusOpt = { focus: opts.focusEditor !== false };
+      const listP = filesMeta.length
+        ? Promise.resolve(curFile || filesMeta[0]?.path || "")
+        : refreshFilesList({ autoOpen: false });
+      let targetFile = opts.targetFile || "";
+      let targetLine = opts.targetLine ?? null;
+      const probeText = opts.probeText || "";
+      if (!targetFile && !opts.skipAnchorSync && anchor?.file && (!isDirty || curFile === anchor.file)) {
+        targetFile = anchor.file;
+        targetLine = anchor.line ?? null;
+      }
+      if (!targetFile && !curFile) targetFile = store.get("editor.lastFile") || "";
+
+      let opened = Boolean(curFile);
+      if (targetFile) {
+        const [fallbackFile, ok] = await Promise.all([
+          listP,
+          openFile(targetFile, targetLine, probeText, focusOpt),
+        ]);
+        if (seq !== splitOpSeq) return false;
+        opened = Boolean(ok);
+        if (!opened && fallbackFile && fallbackFile !== targetFile) {
+          opened = await openFile(fallbackFile, null, focusOpt);
+          if (seq !== splitOpSeq) return false;
+        }
+      } else {
+        const fallbackFile = await listP;
+        if (seq !== splitOpSeq) return false;
+        if (!curFile && fallbackFile) {
+          opened = await openFile(fallbackFile, null, focusOpt);
+          if (seq !== splitOpSeq) return false;
+        }
+      }
+      if (fileSelect && curFile) fileSelect.value = curFile;
+      syncStageHeight();
+      if (linkSync && !opts.skipAnchorSync) updatePeerIndicator(false);
+      return opened;
     } else {
       root.removeAttribute("data-split");
       splitBtn?.classList.remove("is-active");
-      docRoot?.querySelectorAll(".sync-peer").forEach((e) => e.classList.remove("sync-peer"));
+      clearPeerIndicator();
       if (anchor) restoreReadingAnchor(anchor);
+      return true;
     }
   }
 
@@ -107,8 +143,9 @@
     edStage = edPane.querySelector(".ed-stage");
     edBackdrop = edPane.querySelector(".ed-backdrop");
     edTa = edPane.querySelector(".ed-ta");
+    bindTextareaScrollGuard();
 
-    const syncMenuChecks = () => {
+    syncMenuChecks = () => {
       if (autoSaveChk) autoSaveChk.textContent = autoSave ? "✓" : "";
       if (linkSyncChk) linkSyncChk.textContent = linkSync ? "✓" : "";
     };
@@ -168,6 +205,8 @@
               diskContent = rd.content;
               baseMtime = rd.mtime_ns;
               lastSelfSavedMtime = rd.mtime_ns;
+              lastSelfSavedFile = curFile;
+              lastSelfSaveAt = Date.now();
               edTa.value = rd.content;
               markDirty(false);
               recomputeSearchHits();
@@ -205,7 +244,7 @@
       updatePeerIndicator(linkSync);
     };
 
-    findInput.addEventListener("input", onFindInputChanged);
+    findInput.addEventListener("input", scheduleFindInput);
     findInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -247,8 +286,7 @@
       const prevLine = curLine;
       updateCursorStatus();
       if (curLine !== prevLine) {
-        edBackdrop.querySelector(".ed-line.is-cur")?.classList.remove("is-cur");
-        edBackdrop.querySelector(`.ed-line[data-l="${curLine}"]`)?.classList.add("is-cur");
+        updateCurLineHighlight(curLine);
         if (linkSync) {
           clearTimeout(peerTimer);
           peerTimer = setTimeout(() => updatePeerIndicator(false), 75);
@@ -281,29 +319,53 @@
       }
     });
 
-    // 中缝分割条拖拽
+    // 中缝分割条拖拽（rAF 合帧 + 稳像 + 窄屏宽度钳位 + 彻底解绑监听器）
     resizer.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      resizer.setPointerCapture(e.pointerId);
+      const pid = e.pointerId;
+      resizer.setPointerCapture(pid);
       document.body.classList.add("split-dragging");
-      const move = (ev) => {
-        const px = Math.max(280, Math.min(window.innerWidth - 340, ev.clientX));
-        const pct = `${((px / window.innerWidth) * 100).toFixed(2)}vw`;
-        root.style.setProperty("--split-left", pct);
-        syncStageHeight();
+      const dragAnchor = captureReadingAnchor();
+      lockAnchor(60000);
+      let pendingX = null;
+      let dragRaf = 0;
+      const applyDrag = () => {
+        dragRaf = 0;
+        if (pendingX == null) return;
+        const vw = Math.max(1, window.innerWidth);
+        const minL = Math.min(280, Math.floor(vw * 0.35));
+        const maxL = Math.max(minL, vw - Math.min(340, Math.floor(vw * 0.35)));
+        const px = Math.max(minL, Math.min(maxL, pendingX));
+        pendingX = null;
+        root.style.setProperty("--split-left", `${((px / vw) * 100).toFixed(2)}vw`);
+        if (dragAnchor) syncAnchorOnce(dragAnchor);
       };
-      const up = () => {
+      const move = (ev) => {
+        pendingX = ev.clientX;
+        if (!dragRaf) dragRaf = requestAnimationFrame(applyDrag);
+      };
+      const finish = () => {
+        if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
+        applyDrag();
         document.body.classList.remove("split-dragging");
         resizer.removeEventListener("pointermove", move);
+        resizer.removeEventListener("pointerup", finish);
+        resizer.removeEventListener("pointercancel", finish);
+        try { if (resizer.hasPointerCapture(pid)) resizer.releasePointerCapture(pid); } catch {}
         store.set("editor.splitWidth", root.style.getPropertyValue("--split-left"));
+        syncStageHeight();
+        if (dragAnchor) restoreReadingAnchor(dragAnchor);
+        else anchorLockUntil = 0;
       };
       resizer.addEventListener("pointermove", move);
-      resizer.addEventListener("pointerup", up, { once: true });
-      resizer.addEventListener("pointercancel", up, { once: true });
+      resizer.addEventListener("pointerup", finish);
+      resizer.addEventListener("pointercancel", finish);
     });
     resizer.addEventListener("dblclick", () => {
+      const a = captureReadingAnchor();
       root.style.removeProperty("--split-left");
       store.set("editor.splitWidth", null);
+      if (a) restoreReadingAnchor(a);
       syncStageHeight();
     });
     window.addEventListener("resize", () => { if (isSplit) syncStageHeight(); });

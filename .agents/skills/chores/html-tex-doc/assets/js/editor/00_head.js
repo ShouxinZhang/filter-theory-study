@@ -42,3 +42,8 @@
   let saveQueued = false;
   let peerTimer = null;
   let hlClearTimer = null;
+  let splitOpSeq = 0;
+  let rawInitPromise = null;
+  let lastSelfSavedFile = "";
+  let lastSelfSaveAt = 0;
+  let syncMenuChecks = () => {};

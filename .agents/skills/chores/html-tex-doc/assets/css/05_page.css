@@ -1,12 +1,15 @@
 /* ---------- 页面骨架：滚动条、正文栏、标题、链接 ---------- */
-/* 细暗色自定义滚动条 */
-* { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+/* 细暗色自定义滚动条（收窄到真实滚动容器，避免数万 mjx-* 节点参与通配匹配） */
+html, main.doc-pane, .ed-scroll, .toc-drawer-body, .xref-preview, div.eq, figure.tbl, .sh-tabs,
+.ed-global-results, .ed-history-panel, .live-err {
+  scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent;
+}
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: var(--r-pill); }
 ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
 
-html { background: var(--bg); color: var(--fg); }
+html { background: var(--bg); color: var(--fg); scrollbar-gutter: stable; }
 body {
   margin: 0; padding: 0;
   font: clamp(16px, .85rem + .3vw, 19px)/1.8 var(--font-serif);
@@ -18,19 +21,23 @@ main.doc-pane {
 }
 
 /* 屏幕外的顶层块跳过布局与绘制：开合双栏、改栏宽、切主题这类"全文重排"只算视口附近。
-   这个类由 reader.js 在页面加载完成几秒后才加上，而不是一开始就生效，原因有二：
-   其一，届时每个块都已渲染过一次，auto 记住的是真实高度，滚动条长度不会漂移；
-   其二，浏览器在加载后约 1 秒会整页提取一次内容（Chrome 的 AIPageContentAgent），
-   若此前已跳过屏幕外的块，这次提取要补做全部布局，表现为一次约 230ms 的卡顿。 */
-/* contain-intrinsic-size 从一开始就写上：浏览器只为带这个属性的元素记录"上次渲染的尺寸" */
-main.doc-pane > * { contain-intrinsic-size: auto 9rem; }
-/* 证明块与列表除外：它们子元素的外边距会穿过父块与相邻内容合并，一旦被"包含"就不再合并，
-   版面会多出约 10px 的间距——为保持外观逐像素不变，这几类块不参与跳过。 */
-main.doc-pane.skip-offscreen > :not(.proof, ol, ul) { content-visibility: auto; overflow-clip-margin: 12px; }
+   由 reader.js 在加载完成后延迟开启，或由拖拽/双栏切换提前开启。
+   先清零 proof 与列表首尾子块外边距，确保被 content-visibility 包含后间距无跳变。 */
+main.doc-pane > div.proof { margin-top: 1em; }
+div.proof > :first-child,
+main.doc-pane > ol > :first-child,
+main.doc-pane > ul > :first-child { margin-top: 0; }
+div.proof > :last-child,
+main.doc-pane > ol > :last-child,
+main.doc-pane > ul > :last-child { margin-bottom: 0; }
+main.doc-pane > * { contain-intrinsic-block-size: auto 6rem; }
+main.doc-pane > :is(h2, h3, h4, p.h2) { contain-intrinsic-block-size: auto 3rem; }
+main.doc-pane > :is(figure, div.thm, div.proof, ol, ul) { contain-intrinsic-block-size: auto 16rem; }
+main.doc-pane.skip-offscreen > * { content-visibility: auto; overflow-clip-margin: 12px; }
 
 h1, h2, h3, h4, p.h2 { font-family: var(--font-sans); line-height: 1.35; }
 h1 { font-size: 1.9rem; margin: 0; }
-h2, h3, h4 { scroll-margin-top: 2.4rem; }
+h2, h3, h4, div.eq[id], div.thm[id], figure[id], li[id] { scroll-margin-top: 2.4rem; }
 h2, p.h2 { font-size: 1.4rem; margin: 2.6rem 0 1rem; border-bottom: 1px solid var(--rule); padding-bottom: .3rem; font-weight: 600; }
 h3 { font-size: 1.15rem; margin-top: 1.8rem; }
 h4 { font-size: 1.02rem; margin-top: 1.4rem; }

@@ -6,7 +6,9 @@ window.HTD = window.HTD || (() => {
   const paper = typeof window.__HTD_PAPER__ === "string" ? window.__HTD_PAPER__ : "";
   const api = (path) => base + String(path).replace(/^\/+/, "");
   const GLOBAL_KEYS = new Set(["reader.theme", "reader.measure", "editor.autoSave", "editor.linkSync"]);
-  const keyOf = (k) => (!paper || GLOBAL_KEYS.has(k) || String(k).startsWith("htd:")) ? k : `htd:${paper}:${k}`;
+  const pathNs = typeof location === "object" && location?.pathname ? location.pathname : "/";
+  const ns = paper || `p:${pathNs}`;
+  const keyOf = (k) => (GLOBAL_KEYS.has(k) || String(k).startsWith("htd:")) ? k : `htd:${ns}:${k}`;
   const store = {
     key: keyOf,
     get: (k) => { try { return localStorage.getItem(keyOf(k)); } catch { return null; } },

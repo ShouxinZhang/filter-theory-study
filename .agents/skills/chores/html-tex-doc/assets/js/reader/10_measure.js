@@ -1,10 +1,14 @@
   /* ---------------- 1. 单栏栏宽 ---------------- */
   const MIN_PX = 420;
   const applyMeasure = (px) => {
-    if (px == null) root.style.removeProperty("--measure");
+    if (px == null || !Number.isFinite(px) || px <= 0) root.style.removeProperty("--measure");
     else root.style.setProperty("--measure", `${Math.round(px)}px`);
   };
-  applyMeasure(store.get("reader.measure") && Number(store.get("reader.measure")));
+  const syncMeasureFromStore = () => {
+    const raw = store.get("reader.measure");
+    applyMeasure(raw != null && raw !== "" ? Number(raw) : null);
+  };
+  syncMeasureFromStore();
 
   function setupResize() {
     const badge = document.createElement("div");
@@ -17,6 +21,7 @@
       document.body.appendChild(h);
       h.addEventListener("pointerdown", (e) => {
         e.preventDefault();
+        window.HTD.skipOffscreen?.();
         h.setPointerCapture(e.pointerId);
         const pane = getDocPane();
         const startX = e.clientX, startW = pane.getBoundingClientRect().width;
@@ -41,12 +46,14 @@
           flush();
           document.body.classList.remove("resizing");
           h.removeEventListener("pointermove", move);
+          h.removeEventListener("pointerup", up);
+          h.removeEventListener("pointercancel", up);
           const v = root.style.getPropertyValue("--measure");
           if (v) store.set("reader.measure", parseFloat(v));
         };
         h.addEventListener("pointermove", move);
-        h.addEventListener("pointerup", up, { once: true });
-        h.addEventListener("pointercancel", up, { once: true });
+        h.addEventListener("pointerup", up);
+        h.addEventListener("pointercancel", up);
       });
       h.addEventListener("dblclick", resetMeasure);
     }

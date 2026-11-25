@@ -58,6 +58,40 @@
     else findCountEl.textContent = `${findState.idx + 1} / ${findState.hits.length}`;
   }
 
+  let curLineEl = null;
+  let syncLineEls = [];
+  let stageHeightRaf = 0;
+
+  function getBackdropRow(line1) {
+    if (!edBackdrop || line1 < 1) return null;
+    const row = edBackdrop.children[line1 - 1];
+    return row && row.dataset.l === String(line1)
+      ? row
+      : edBackdrop.querySelector(`.ed-line[data-l="${line1}"]`);
+  }
+
+  function updateCurLineHighlight(line1) {
+    if (curLineEl) curLineEl.classList.remove("is-cur");
+    curLineEl = getBackdropRow(line1);
+    if (curLineEl) curLineEl.classList.add("is-cur");
+  }
+
+  function updateSyncRangeHighlight(range) {
+    for (const el of syncLineEls) el.classList.remove("is-sync");
+    syncLineEls = [];
+    syncRange = range;
+    if (!range || !edBackdrop) return;
+    const l1 = Math.max(1, range.l1);
+    const l2 = Math.max(l1, range.l2 ?? l1);
+    for (let l = l1; l <= l2; l++) {
+      const row = getBackdropRow(l);
+      if (row) {
+        row.classList.add("is-sync");
+        syncLineEls.push(row);
+      }
+    }
+  }
+
   function renderBackdrop() {
     if (!edBackdrop || !edTa) return;
     const lines = edTa.value.split("\n");
@@ -95,19 +129,49 @@
       htmlParts[i] = `<div class="${cls}" data-l="${lnum}">${inner}</div>`;
     }
     edBackdrop.innerHTML = htmlParts.join("");
+    curLineEl = getBackdropRow(curLine);
+    syncLineEls = [];
+    if (syncRange) {
+      for (let l = Math.max(1, syncRange.l1); l <= Math.max(1, syncRange.l2 ?? syncRange.l1); l++) {
+        const row = getBackdropRow(l);
+        if (row) syncLineEls.push(row);
+      }
+    }
     syncStageHeight();
   }
 
-  function syncStageHeight() {
-    if (!edBackdrop || !edTa || !edScroll) return;
-    const h = Math.max(edScroll.clientHeight, edBackdrop.scrollHeight);
+  function applyStageHeight() {
+    stageHeightRaf = 0;
+    if (!edBackdrop || !edTa || !edScroll || !edStage) return;
+    edStage.style.height = "";
+    edTa.style.height = "";
+    const h = Math.max(edScroll.clientHeight, edBackdrop.scrollHeight, edTa.scrollHeight);
     edStage.style.height = `${h}px`;
     edTa.style.height = `${h}px`;
   }
 
+  function syncStageHeight(immediate = false) {
+    if (immediate) {
+      if (stageHeightRaf) { cancelAnimationFrame(stageHeightRaf); stageHeightRaf = 0; }
+      applyStageHeight();
+      return;
+    }
+    if (!stageHeightRaf) stageHeightRaf = requestAnimationFrame(applyStageHeight);
+  }
+
+  function bindTextareaScrollGuard() {
+    if (!edTa || !edScroll) return;
+    edTa.addEventListener("scroll", () => {
+      if (edTa.scrollTop) {
+        edScroll.scrollTop += edTa.scrollTop;
+        edTa.scrollTop = 0;
+      }
+    }, { passive: true });
+  }
+
   function scrollEditorToLine(line1, smooth = false) {
     if (!edBackdrop || !edScroll) return;
-    const row = edBackdrop.querySelector(`.ed-line[data-l="${line1}"]`);
+    const row = getBackdropRow(line1);
     if (!row) return;
     const targetTop = Math.max(0, row.offsetTop - edScroll.clientHeight * 0.36);
     edScroll.scrollTo({ top: targetTop, behavior: smooth ? "smooth" : "auto" });

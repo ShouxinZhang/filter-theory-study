@@ -5,7 +5,7 @@ html[data-split="1"], html[data-split="1"] body {
 }
 html[data-split="1"] body {
   display: grid;
-  grid-template-columns: minmax(280px, var(--split-left)) 6px minmax(320px, 1fr);
+  grid-template-columns: minmax(220px, min(var(--split-left), calc(100vw - 246px))) 6px minmax(240px, 1fr);
   grid-template-rows: 100vh;
 }
 html[data-split="1"] #ed-pane {
@@ -23,7 +23,7 @@ html[data-split="1"] #split-resizer:hover, html[data-split="1"] body.split-dragg
 html[data-split="1"] body.split-dragging { user-select: none; cursor: col-resize; }
 html[data-split="1"] main.doc-pane {
   height: 100vh; max-width: none; width: 100%; margin: 0;
-  overflow-y: auto; overflow-x: auto;
+  overflow-y: auto; overflow-x: auto; scrollbar-gutter: stable;
   padding: 2.8rem clamp(1.2rem, 3.2vw, 3rem) 6rem;
 }
 html[data-split="1"] .measure-handle,
@@ -74,12 +74,12 @@ html[data-in-shell="1"][data-split="1"] .ed-topbar { padding-left: 2.75rem; }
 }
 .ed-stage {
   position: relative; min-height: 100%; box-sizing: border-box;
-  font: 13.5px/1.68 var(--font-code);
+  font-family: var(--font-code); font-size: 13px; line-height: 22px;
   tab-size: 2;
 }
 .ed-backdrop, .ed-ta {
   margin: 0; border: 0; box-sizing: border-box; width: 100%;
-  font: inherit; line-height: inherit; letter-spacing: normal; tab-size: inherit;
+  font: inherit; font-size: 13px; line-height: 22px; letter-spacing: normal; tab-size: inherit;
   white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word;
   padding: .75rem 1rem 3rem 3.8rem;
 }
@@ -87,12 +87,12 @@ html[data-in-shell="1"][data-split="1"] .ed-topbar { padding-left: 2.75rem; }
   pointer-events: none; color: transparent; min-height: 100%;
 }
 .ed-line {
-  position: relative; min-height: 1.68em;
+  position: relative; min-height: 22px;
 }
 .ed-line::before {
   content: attr(data-l);
   position: absolute; left: -3.4rem; width: 2.7rem; text-align: right;
-  color: var(--ui-faint); font-size: .84em; user-select: none; font-variant-numeric: tabular-nums;
+  color: var(--ui-faint); font-size: 11px; line-height: 22px; user-select: none; font-variant-numeric: tabular-nums;
 }
 .ed-line.is-cur { background: var(--ui-hover); }
 .ed-line.is-cur::before { color: var(--ui-fg); font-weight: 700; }
