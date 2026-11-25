@@ -113,7 +113,8 @@ def cap_label(body: str) -> tuple[str, str]:
 def table_html(tab: str) -> str:
     tab = re.sub(r"\\(toprule|bottomrule|hline)(\[[^\]]*\])?", "", tab)
     tab = re.sub(r"\\cmidrule(\([^)]*\))?\{[^}]*\}", "", tab)
-    head, _, rest = re.sub(r"\\midrule(\[[^\]]*\])?", "@@MID@@", tab).partition("@@MID@@")
+    head, _, rest = re.sub(r"\\midrule(\[[^\]]*\])?", "@@MID@@", tab, count=1).partition("@@MID@@")
+    rest = re.sub(r"\\midrule(\[[^\]]*\])?", "", rest)
     if not rest:
         head, rest = "", head
 
