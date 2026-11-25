@@ -1,0 +1,182 @@
+\section{线性时间近似熵正则矩阵缩放投影}\label{sec:approx-proj}
+
+本文最优输运算法的核心在于文献\cite{r11}提出的熵惩罚规划问题：
+\begin{equation}\label{eq:entropic-ot}
+\bm{P}_\eta := \arg\min_{\bm{P} \in \mathcal{U}_{\bm{r},\bm{c}}} \bigl\{\langle \bm{P}, \bm{C} \rangle - \eta^{-1} H(\bm{P})\bigr\}. \tag{2}
+\end{equation}
+通过分析其一阶最优性条件，可以显式刻画式 @eq:entropic-ot 的唯一极小解。
+
+\begin{lemma}[1（文献\cite{r11}） {\#lem:1}]
+对任意代价矩阵 $\bm{C}$ 与目标边缘 $\bm{r}, \bm{c} \in \Delta^{n-1}$，极小化规划式 @eq:entropic-ot 存在唯一极小解 $\bm{P}_\eta \in \mathcal{U}_{\bm{r},\bm{c}}$，且具有形式 $\bm{P}_\eta = \bm{X}\bm{A}\bm{Y}$，其中 $\bm{A} = \exp(-\eta \bm{C})$，$\bm{X}, \bm{Y} \in \mathbb{R}_+^{n \times n}$ 均为对角矩阵。矩阵对 $(\bm{X}, \bm{Y})$ 在相差一个正常数倍的意义下唯一。
+
+\end{lemma}
+
+我们将引理 @lem:1 中的矩阵 $\bm{P}_\eta$ 称为 $\bm{A}$ 在输运多面体 $\mathcal{U}_{\bm{r},\bm{c}}$ 上的熵正则矩阵缩放投影，记作 $\Pi_S(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}})$，其唯一性最早由文献\cite{r37}证明。精确计算 $\Pi_S(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}})$ 在实际中不可行，因此我们转而实现近似版本 $\mathrm{Proj}(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}}, \varepsilon')$，它输出具有对角缩放形式 $\bm{B} = \bm{X}\bm{A}\bm{Y}$ 的矩阵，虽未必严格落入 $\mathcal{U}_{\bm{r},\bm{c}}$，但满足条件 $\|\bm{r}(\bm{B}) - \bm{r}\|_1 + \|\bm{c}(\bm{B}) - \bm{c}\|_1 \le \varepsilon'$。需要强调的是，从统计学视角看这一条件非常自然，因为它要求 $\bm{r}(\bm{B})$ 与 $\bm{c}(\bm{B})$ 在全变差距离下分别逼近目标边缘 $\bm{r}$ 与 $\bm{c}$。
+
+\subsection{经典交替矩阵缩放算法}\label{sec:classical-scaling}
+
+给定正矩阵 $\bm{A}$，文献\cite{r37}提出了一种简单的迭代过程以逼近矩阵缩放投影 $\Pi_S(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}})$，即经典的交替矩阵缩放算法（亦称迭代比例拟合或 RAS 方法）。尽管该算法形式简洁且在实践中表现优异，但对其进行精确的收敛性分析一直颇为困难。正因如此，近期证明 $\Pi_S(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}})$ 可在近线性时间内逼近的工作\cite{r04; @r10}完全绕开了交替矩阵缩放算法\htdfnmark{3}。本文对这一简单实用的交替矩阵缩放算法给出了全新分析，证明它同样可以在近线性时间内逼近 $\Pi_S(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}})$。
+
+经典交替矩阵缩放算法的伪代码列于算法 3。简言之，它是一种交替投影过程，轮流重新归一化矩阵 $\bm{A}$ 的行和与列和，使其依次匹配目标行边缘 $\bm{r}$ 与目标列边缘 $\bm{c}$。每一步中，算法要么将所有第 $i$ 行乘以 $r_i / r_i(\bm{A})$（对所有 $i \in [n]$），要么对所有列执行完全对称的缩放操作（若出现 $0/0$ 则按 $1$ 解释）。当迭代矩阵 $\bm{A}^{(k)}$ 充分接近输运多面体 $\mathcal{U}_{\bm{r},\bm{c}}$ 时算法终止。
+
+\begin{theorem}[3：经典交替矩阵缩放算法 $\mathrm{AltScale}(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}}, \varepsilon')$ {\#alg:alt-scale}]
+初始化 $k \leftarrow 0$，$\bm{A}^{(0)} \leftarrow \bm{A} / \|\bm{A}\|_1$，$\bm{x}^0 \leftarrow \mathbf{0}$，$\bm{y}^0 \leftarrow \mathbf{0}$。
+
+\begin{itemize}
+\item 当 $\mathrm{dist}(\bm{A}^{(k)}, \mathcal{U}_{\bm{r},\bm{c}}) > \varepsilon'$ 时循环执行：
+  - $k \leftarrow k + 1$；
+  - 若 $k$ 为奇数，则令 $x_i \leftarrow \ln \bigl(r_i / r_i(\bm{A}^{(k-1)})\bigr)$（对 $i \in [n]$），更新 $\bm{x}^k \leftarrow \bm{x}^{k-1} + \bm{x}$，$\bm{y}^k \leftarrow \bm{y}^{k-1}$；
+  - 否则（$k$ 为偶数），令 $y_j \leftarrow \ln \bigl(c_j / c_j(\bm{A}^{(k-1)})\bigr)$（对 $j \in [n]$），更新 $\bm{y}^k \leftarrow \bm{y}^{k-1} + \bm{y}$，$\bm{x}^k \leftarrow \bm{x}^{k-1}$；
+  - 更新 $\bm{A}^{(k)} \leftarrow D(\exp(\bm{x}^k)) \bm{A}^{(0)} D(\exp(\bm{y}^k))$。
+\item 输出 $\bm{B} \leftarrow \bm{A}^{(k)}$。
+\end{itemize}
+
+\end{theorem}
+
+\subsection{先前分析}\label{sec:prior-work}
+
+在本文之前，对算法 3 的最佳分析表明仅需 $\widetilde{O}((\varepsilon')^{-2})$ 次迭代即可在 $\ell_2$ 距离下得到接近 $\mathcal{U}_{\bm{r},\bm{c}}$ 的矩阵：
+
+\begin{proposition}[1（文献\cite{r22}） {\#prop:1}]
+设 $\bm{A}$ 为严格正矩阵。取 $\mathrm{dist}(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}}) = \|\bm{r}(\bm{A}) - \bm{r}\|_2 + \|\bm{c}(\bm{A}) - \bm{c}\|_2$，则算法 3 可在 $O\bigl(\rho (\varepsilon')^{-2} \ln(s / \ell)\bigr)$ 次迭代内输出满足 $\|\bm{r}(\bm{B}) - \bm{r}\|_2 + \|\bm{c}(\bm{B}) - \bm{c}\|_2 \le \varepsilon'$ 的矩阵 $\bm{B}$，其中 $s = \sum_{i,j} A_{ij}$，$\ell = \min_{i,j} A_{ij}$，且 $\rho > 0$ 满足对一切 $i \in [n]$ 均有 $r_i, c_i \le \rho$。
+
+\end{proposition}
+
+然而，上述分析不足以导出真正的近线性时间保证。事实上，$\ell_2$ 范数并不适合用来度量概率向量之间的接近程度，因为大字母表上差异极大的两个分布仍可能具有极小的 $\ell_2$ 距离：例如 $\Delta^{2n-1}$ 中的两个分布 $(n^{-1}, \dots, n^{-1}, 0, \dots, 0)$ 与 $(0, \dots, 0, n^{-1}, \dots, n^{-1})$ 支集完全不相交，但其 $\ell_2$ 距离仅为 $\sqrt{2/n}$。如前所述，对于包括最优输运距离计算在内的统计问题，采用 $\ell_1$ 范数度量距离更为自然。由命题 @prop:1 可直接推得如下最优的 $\ell_1$ 保证。
+
+\begin{corollary}[1 {\#cor:1}]
+取 $\mathrm{dist}(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}}) = \|\bm{r}(\bm{A}) - \bm{r}\|_2 + \|\bm{c}(\bm{A}) - \bm{c}\|_2$，则算法 3 可在 $O\bigl(n\rho (\varepsilon')^{-2} \ln(s / \ell)\bigr)$ 次迭代内输出满足 $\|\bm{r}(\bm{B}) - \bm{r}\|_1 + \|\bm{c}(\bm{B}) - \bm{c}\|_1 \le \varepsilon'$ 的矩阵 $\bm{B}$。
+
+\end{corollary}
+
+推论 @cor:1 运行时间中多出的因子 $n$ 正是将 $\ell_2$ 界转换为 $\ell_1$ 界所付出的代价。注意到 $\rho \ge 1/n$，故 $n\rho$ 恒大于等于 $1$。当 $\bm{r} = \bm{c} = \mathbf{1}/n$ 为均匀分布时，$n\rho = 1$，不出现维数依赖；然而在极端情形下，只要 $\bm{r}$ 或 $\bm{c}$ 含有常数大小的单个分量，就有 $n\rho = \Omega(n)$。
+
+\subsection{交替矩阵缩放算法的新分析}\label{sec:new-analysis}
+
+我们的新分析突破了均匀分布的限制，得到了完全不依赖维数 $n$ 的迭代次数上界。
+
+\begin{theorem}[2 {\#thm:2}]
+取 $\mathrm{dist}(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}}) = \|\bm{r}(\bm{A}) - \bm{r}\|_1 + \|\bm{c}(\bm{A}) - \bm{c}\|_1$，则算法 3 可在 $O\bigl((\varepsilon')^{-2} \ln(s / \ell)\bigr)$ 次迭代内输出满足 $\|\bm{r}(\bm{B}) - \bm{r}\|_1 + \|\bm{c}(\bm{B}) - \bm{c}\|_1 \le \varepsilon'$ 的矩阵 $\bm{B}$，其中 $s = \sum_{i,j} A_{ij}$ 且 $\ell = \min_{i,j} A_{ij}$。
+
+\end{theorem}
+
+与推论 @cor:1 相比，定理 @thm:2 的上界总是更强，最多可改进一个维数因子 $n$，而且证明极其简短。这一改进与简化直接源于我们在整个分析中始终围绕相对熵这一经典统计距离展开，并借助相对熵与全变差距离之间的基本不等式（下文引理 @lem:4）直接导出所需的 $\ell_1$ 误差界。类似思想至少可追溯至文献\cite{r16}，该文在检测二分图完美匹配存在性的背景下草拟了双随机目标矩阵下交替缩放迭代的分析。
+
+下面引入势能函数记号。给定归一化核矩阵 $\bm{A}^{(0)}$（简记为 $\bm{A}$，满足 $\|\bm{A}\|_1 = 1$）与目标行和 $\bm{r}$、列和 $\bm{c}$，定义势能（单调下降能量）函数 $f : \mathbb{R}^n \times \mathbb{R}^n \to \mathbb{R}$ 为
+\begin{equation*}
+f(\bm{x}, \bm{y}) = \sum_{i,j} A_{ij} \mathrm{e}^{x_i + y_j} - \langle \bm{r}, \bm{x} \rangle - \langle \bm{c}, \bm{y} \rangle.
+\end{equation*}
+这一辅助函数广泛出现于矩阵缩放投影文献中\cite{r22; @r10; @r21; @r20}。我们称向量 $\bm{x}, \bm{y}$ 为对数缩放向量。容易验证，函数 $f$ 的极小值点 $(\bm{x}^{\text{✫}}, \bm{y}^{\text{✫}})$ 恰好给出 $\bm{A}$ 的熵正则矩阵缩放投影：令 $\bm{X} = D(\exp(\bm{x}^{\text{✫}}))$ 与 $\bm{Y} = D(\exp(\bm{y}^{\text{✫}}))$，一阶最优性条件即表明 $\bm{X}\bm{A}\bm{Y} \in \mathcal{U}_{\bm{r},\bm{c}}$，因而 $\bm{X}\bm{A}\bm{Y} = \Pi_S(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}})$。
+
+以下引理精确刻画了交替矩阵缩放单步迭代带来的势能函数 $f$ 降幅，并将其表示为当前边缘与目标边缘之间的相对熵之和。
+
+\begin{lemma}[2 {\#lem:2}]
+对任意 $k \ge 2$，有
+\begin{equation*}
+f(\bm{x}^{k-1}, \bm{y}^{k-1}) - f(\bm{x}^k, \bm{y}^k) = K\bigl(\bm{r} \| \bm{r}(\bm{A}^{(k-1)})\bigr) + K\bigl(\bm{c} \| \bm{c}(\bm{A}^{(k-1)})\bigr).
+\end{equation*}
+
+\end{lemma}
+
+\textbf{证明} 不失一般性，设 $k$ 为奇数，于是 $\bm{c}(\bm{A}^{(k-1)}) = \bm{c}$ 且 $\bm{r}(\bm{A}^{(k)}) = \bm{r}$（若 $k$ 为偶数，只需互换 $\bm{r}$ 与 $\bm{c}$ 的角色）。由势能函数定义可得
+\begin{equation*}
+\begin{aligned}
+& f(\bm{x}^{k-1}, \bm{y}^{k-1}) - f(\bm{x}^k, \bm{y}^k) \\
+= & \sum_{i,j} \bigl(A_{ij}^{(k-1)} - A_{ij}^{(k)}\bigr) + \langle \bm{r}, \bm{x}^k - \bm{x}^{k-1} \rangle + \langle \bm{c}, \bm{y}^k - \bm{y}^{k-1} \rangle \\
+= & \sum_{i=1}^n r_i (x_i^k - x_i^{k-1}) = K\bigl(\bm{r} \| \bm{r}(\bm{A}^{(k-1)})\bigr) + K\bigl(\bm{c} \| \bm{c}(\bm{A}^{(k-1)})\bigr),
+\end{aligned}
+\end{equation*}
+其中用到了如下事实：$\|\bm{A}^{(k-1)}\|_1 = \|\bm{A}^{(k)}\|_1 = 1$ 且 $\bm{y}^k = \bm{y}^{k-1}$；对一切 $i \in [n]$ 有 $r_i(x_i^k - x_i^{k-1}) = r_i \ln\bigl(r_i / r_i(\bm{A}^{(k-1)})\bigr)$；以及因 $\bm{c} = \bm{c}(\bm{A}^{(k-1)})$ 而有 $K(\bm{c} \| \bm{c}(\bm{A}^{(k-1)})) = 0$。$\blacksquare$
+
+下一引理在既有文献中已有出现，我们将其完整证明置于第 @sec:app-lem3 节。
+
+\begin{lemma}[3 {\#lem:3}]
+若 $\bm{A}$ 为满足 $\|\bm{A}\|_1 \le s$ 且最小元素为 $\ell$ 的正矩阵，则
+\begin{equation*}
+f(\bm{x}^1, \bm{y}^1) - \min_{\bm{x}, \bm{y} \in \mathbb{R}^n} f(\bm{x}, \bm{y}) \le f(\mathbf{0}, \mathbf{0}) - \min_{\bm{x}, \bm{y} \in \mathbb{R}^n} f(\bm{x}, \bm{y}) \le \ln \frac{s}{\ell}.
+\end{equation*}
+
+\end{lemma}
+
+\begin{lemma}[4（相对熵与全变差不等式） {\#lem:4}]
+对任意两个概率测度 $\bm{p}$ 与 $\bm{q}$，均有
+\begin{equation*}
+\|\bm{p} - \bm{q}\|_1 \le \sqrt{2 K(\bm{p} \| \bm{q})}.
+\end{equation*}
+
+\end{lemma}
+
+\textbf{定理 @thm:2 的证明} 记 $k^{\text{✫}}$ 为首次满足 $\|\bm{r}(\bm{A}^{(k^{\text{✫}})}) - \bm{r}\|_1 + \|\bm{c}(\bm{A}^{(k^{\text{✫}})}) - \bm{c}\|_1 \le \varepsilon'$ 的迭代步数。由引理 @lem:4 及均值不等式，对任意 $1 \le k < k^{\text{✫}}$ 有
+\begin{equation*}
+\begin{aligned}
+& (\varepsilon')^2 < \bigl(\|\bm{r}(\bm{A}^{(k)}) - \bm{r}\|_1 + \|\bm{c}(\bm{A}^{(k)}) - \bm{c}\|_1\bigr)^2 \\
+\le & 2\bigl(\|\bm{r}(\bm{A}^{(k)}) - \bm{r}\|_1^2 + \|\bm{c}(\bm{A}^{(k)}) - \bm{c}\|_1^2\bigr) \le 4\Bigl(K\bigl(\bm{r} \| \bm{r}(\bm{A}^{(k)})\bigr) + K\bigl(\bm{c} \| \bm{c}(\bm{A}^{(k)})\bigr)\Bigr).
+\end{aligned}
+\end{equation*}
+结合引理 @lem:2 与引理 @lem:3 即可推得，算法必在 $k^{\text{✫}} \le 4(\varepsilon')^{-2} \ln(s / \ell)$ 步内终止，命题得证。$\blacksquare$
+
+\subsection{贪婪行列缩放算法}\label{sec:greedy-scaling}
+
+除了给出交替矩阵缩放的全新分析外，本文还提出了一种新的贪婪行列缩放算法（算法 4），它享有完全相同的收敛复杂度保证，且在实践中性能显著更优。与交替更新矩阵 $\bm{A}$ 的全部行与全部列不同，贪婪行列缩放算法每步仅更新单行或单列，因此每次迭代只需更新 $O(n)$ 个矩阵元素，而非 $O(n^2)$ 个。
+
+从这一角度看，贪婪行列缩放与文献\cite{r13}针对矩阵缩放投影提出的随机优化算法具有相似性：两者都可自然地解释为在对偶空间中针对行、列边缘违背量执行的坐标下降算法。尽管如此，本文算法与随机方法存在若干关键差异：贪婪行列缩放不是随机选取待更新的行或列，而是贪婪地选取收益最大的单行或单列；此外，由于单坐标极小化存在简洁闭式解，贪婪行列缩放对所选坐标执行精确线搜索，而文献\cite{r13}的方法则沿平均梯度方向更新。实验表明贪婪行列缩放的实际表现显著更优（详见第 @sec:app-sag 节）。
+
+需要强调，贪婪行列缩放是对交替矩阵缩放极为自然的改进，历史上也曾有人提出过针对矩阵缩放问题的贪婪策略，但此前未能给出显式的近线性时间保证\cite{r27}。旧有的交替缩放收敛分析无法修改以导出贪婪算法的任何有意义速率，而第 @sec:new-analysis 节的新分析只需极小改动即可直接应用于贪婪行列缩放。
+
+贪婪行列缩放算法的伪代码列于算法 4。我们取距离度量 $\mathrm{dist}(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}}) = \|\bm{r}(\bm{A}) - \bm{r}\|_1 + \|\bm{c}(\bm{A}) - \bm{c}\|_1$，并定义非负偏差函数 $\rho : \mathbb{R}_+ \times \mathbb{R}_+ \to [0, +\infty]$ 为
+\begin{equation*}
+\rho(a, b) = b - a + a \ln \frac{a}{b}.
+\end{equation*}
+函数 $\rho$ 的选取源于它在下文引理 @lem:5 中的自然出现。虽然 $\rho$ 并非度量，但容易验证 $\rho$ 非负且 $\rho(a, b) = 0$ 当且仅当 $a = b$。
+
+\begin{theorem}[4：贪婪行列缩放算法 $\mathrm{GreedyScale}(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}}, \varepsilon')$ {\#alg:greedy-scale}]
+初始化 $\bm{A}^{(0)} \leftarrow \bm{A} / \|\bm{A}\|_1$，$\bm{x} \leftarrow \mathbf{0}$，$\bm{y} \leftarrow \mathbf{0}$，并令 $\bm{A} \leftarrow \bm{A}^{(0)}$。
+
+\begin{itemize}
+\item 当 $\mathrm{dist}(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}}) > \varepsilon'$ 时循环执行：
+  - 计算 $I \leftarrow \arg\max_i \rho(r_i, r_i(\bm{A}))$ 与 $J \leftarrow \arg\max_j \rho(c_j, c_j(\bm{A}))$；
+  - 若 $\rho(r_I, r_I(\bm{A})) > \rho(c_J, c_J(\bm{A}))$，则更新 $x_I \leftarrow x_I + \ln \bigl(r_I / r_I(\bm{A})\bigr)$；
+  - 否则更新 $y_J \leftarrow y_J + \ln \bigl(c_J / c_J(\bm{A})\bigr)$；
+  - 增量更新矩阵 $\bm{A} \leftarrow D(\exp(\bm{x})) \bm{A}^{(0)} D(\exp(\bm{y}))$ 及其行和与列和。
+\item 输出 $\bm{B} \leftarrow \bm{A}$。
+\end{itemize}
+
+\end{theorem}
+
+注意到只要在算法初始阶段计算一次 $\bm{r}(\bm{A})$ 与 $\bm{c}(\bm{A})$，后续每步仅需修改一行或一列并同步维护另一侧边缘和，因此贪婪行列缩放的每次迭代只需 $O(n)$ 时间。
+
+\begin{theorem}[3 {\#thm:3}]
+贪婪行列缩放算法（算法 4）在 $O\bigl(n (\varepsilon')^{-2} \ln(s / \ell)\bigr)$ 次迭代内输出满足 $\|\bm{r}(\bm{B}) - \bm{r}\|_1 + \|\bm{c}(\bm{B}) - \bm{c}\|_1 \le \varepsilon'$ 的矩阵 $\bm{B}$，其中 $s = \sum_{i,j} A_{ij}$ 且 $\ell = \min_{i,j} A_{ij}$。由于每次迭代仅需 $O(n)$ 时间，该矩阵可在总时间 $O\bigl(n^2 (\varepsilon')^{-2} \ln(s / \ell)\bigr)$ 内求得。
+
+\end{theorem}
+
+该定理的分析需要如下两个引理。其中引理 @lem:5 是引理 @lem:2 的直接改写（证明见第 @sec:app-lem5 节），引理 @lem:6 则是相对熵与全变差不等式向未归一化非负向量的推广（证明见第 @sec:app-lem6 节）。
+
+\begin{lemma}[5 {\#lem:5}]
+设 $\bm{A}'$ 与 $\bm{A}''$ 为贪婪行列缩放算法的相邻两步迭代矩阵，对应对数缩放向量为 $(\bm{x}', \bm{y}')$ 与 $(\bm{x}'', \bm{y}'')$。若 $\bm{A}''$ 由 $\bm{A}'$ 更新第 $I$ 行得到，则
+\begin{equation*}
+f(\bm{x}', \bm{y}') - f(\bm{x}'', \bm{y}'') = \rho\bigl(r_I, r_I(\bm{A}')\bigr);
+\end{equation*}
+若由更新第 $J$ 列得到，则
+\begin{equation*}
+f(\bm{x}', \bm{y}') - f(\bm{x}'', \bm{y}'') = \rho\bigl(c_J, c_J(\bm{A}')\bigr).
+\end{equation*}
+
+\end{lemma}
+
+\begin{lemma}[6 {\#lem:6}]
+对任意 $\bm{\alpha} \in \Delta^{n-1}$ 与 $\bm{\beta} \in \mathbb{R}_+^n$，定义 $\rho(\bm{\alpha}, \bm{\beta}) = \sum_{i=1}^n \rho(\alpha_i, \beta_i)$。若 $\rho(\bm{\alpha}, \bm{\beta}) \le 1$，则
+\begin{equation*}
+\|\bm{\alpha} - \bm{\beta}\|_1 \le \sqrt{7 \rho(\bm{\alpha}, \bm{\beta})}.
+\end{equation*}
+
+\end{lemma}
+
+\textbf{定理 @thm:3 的证明} 沿用定理 @thm:2 的证明框架。由于每步贪婪地选取行或列中 $\rho$ 值最大者进行更新，由引理 @lem:5 可知，每步势能降幅至少为全体 $2n$ 个坐标的平均降幅，即 $\frac{1}{2n}\bigl(\rho(\bm{r}, \bm{r}(\bm{A})) + \rho(\bm{c}, \bm{c}(\bm{A}))\bigr)$。若 $\rho(\bm{r}, \bm{r}(\bm{A}))$ 与 $\rho(\bm{c}, \bm{c}(\bm{A}))$ 均不超过 $1$，则在未终止条件 $\|\bm{r}(\bm{A}) - \bm{r}\|_1 + \|\bm{c}(\bm{A}) - \bm{c}\|_1 > \varepsilon'$ 下，由引理 @lem:6 可得单步势能降幅满足
+\begin{equation*}
+\begin{aligned}
+& \frac{1}{2n}\bigl(\rho(\bm{r}, \bm{r}(\bm{A})) + \rho(\bm{c}, \bm{c}(\bm{A}))\bigr) \\
+\ge & \frac{1}{14n}\bigl(\|\bm{r}(\bm{A}) - \bm{r}\|_1^2 + \|\bm{c}(\bm{A}) - \bm{c}\|_1^2\bigr) \ge \frac{1}{28n}(\varepsilon')^2.
+\end{aligned}
+\end{equation*}
+反之，若 $\rho(\bm{r}, \bm{r}(\bm{A}))$ 或 $\rho(\bm{c}, \bm{c}(\bm{A}))$ 之一大于 $1$，则单步势能降幅至少为 $\frac{1}{2n} \ge \frac{1}{28n}(\varepsilon')^2$（不失一般性设 $\varepsilon' \le 1$）。结合引理 @lem:3 可知，算法至多在 $28n (\varepsilon')^{-2} \ln(s / \ell)$ 步内终止。$\blacksquare$

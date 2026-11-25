@@ -1,0 +1,166 @@
+\section{可逆粒子流粒子滤波理论与可逆性证明}\label{sec:pfpf}
+
+本章阐述本文的核心方法论：将改造后的确定性粒子流作为外层粒子滤波器的提议分布生成器，通过变量代换定理建立基于可逆映射导数矩阵行列式的精确重要性权值更新公式，并分别构建局域线性化与全局共享两类可逆粒子流粒子滤波算法，随后给出离散映射可逆性与行列式正有限性的完整严格证明 \cite{r01}。
+
+\subsection{确定性可逆映射提议密度与精确重要性权值}\label{sec:invertible-proposal}
+
+在粒子流粒子滤波框架下，经伪时间 $\lambda \in [0, 1]$ 迁移所得的终态粒子 $\bm{\eta}_1^{(i)}$ 被视作从某一依赖上一拍状态与当前观测的提议分布 $q(\bm{\eta}_1^{(i)} \mid \bm{x}_{k-1}^{(i)}, \bm{y}_k)$ 中抽取的样本。对于一般粒子流算法，由于正态近似、局部线性化与时间离散截断误差的叠加，提议密度 $q(\bm{\eta}_1^{(i)} \mid \bm{x}_{k-1}^{(i)}, \bm{y}_k)$ 通常缺乏闭式表达式。
+
+然而，若针对第 $i$ 个粒子构造的确定性粒子流过程定义了一个仅依赖于当前观测 $\bm{y}_k$ 与该粒子历史状态 $\bm{x}_{k-1}^{(i)}$（而不依赖其余粒子状态）的严格可逆映射 $\bm{\eta}_1^{(i)} = \mathcal{T}_k(\bm{\eta}_0^{(i)}; \bm{y}_k, \bm{x}_{k-1}^{(i)})$，则由随机向量可逆变换的概率密度变量代换公式，该提议密度可在终态粒子 $\bm{\eta}_1^{(i)}$ 处精确解析求值：
+\begin{equation}\label{eq:proposal-density}
+q(\bm{\eta}_1^{(i)} \mid \bm{x}_{k-1}^{(i)}, \bm{y}_k) = \frac{p(\bm{\eta}_0^{(i)} \mid \bm{x}_{k-1}^{(i)}, \bm{y}_k)}{\bigl|\det \mathrm{D}\mathcal{T}_k(\bm{\eta}_0^{(i)}; \bm{y}_k, \bm{x}_{k-1}^{(i)})\bigr|} = \frac{p(\bm{\eta}_0^{(i)} \mid \bm{x}_{k-1}^{(i)})}{\bigl|\det \mathrm{D}\mathcal{T}_k(\bm{\eta}_0^{(i)}; \bm{y}_k, \bm{x}_{k-1}^{(i)})\bigr|},
+\end{equation}
+其中 $\mathrm{D}\mathcal{T}_k(\bm{\eta}_0^{(i)}; \bm{y}_k, \bm{x}_{k-1}^{(i)}) := \frac{\mathrm{d}\bm{\eta}_1^{(i)}}{\mathrm{d}(\bm{\eta}_0^{(i)})^{\mathrm{T}}} \in \mathbb{R}^{d \times d}$ 为映射 $\mathcal{T}_k$ 在初始粒子 $\bm{\eta}_0^{(i)}$ 处的导数矩阵，$|\det(\cdot)|$ 表示其行列式绝对值。式~\eqref{eq:proposal-density} 的第一个等号源于可逆确定性映射下的测度推前密度变换，第二个等号成立是因为流起点 $\bm{\eta}_0^{(i)} = \bm{g}_k(\bm{x}_{k-1}^{(i)}, \bm{n}_{x,k}^{(i)})$ 仅由动态转移模型独立生成，条件独立于尚未同化的当前观测 $\bm{y}_k$。
+
+令最终状态样本 $\bm{x}_k^{(i)} = \bm{\eta}_1^{(i)}$，将 式~\eqref{eq:proposal-density} 代入标准序贯重要性抽样权值递推关系 $w_k^{(i)} \propto w_{k-1}^{(i)} \frac{p(\bm{y}_k \mid \bm{x}_k^{(i)}) p(\bm{x}_k^{(i)} \mid \bm{x}_{k-1}^{(i)})}{q(\bm{x}_k^{(i)} \mid \bm{x}_{k-1}^{(i)}, \bm{y}_k)}$，即得精确重要性权值更新公式：
+\begin{equation}\label{eq:exact-weight}
+w_k^{(i)} \propto w_{k-1}^{(i)} \frac{p(\bm{y}_k \mid \bm{x}_k^{(i)}) \, p(\bm{x}_k^{(i)} \mid \bm{x}_{k-1}^{(i)}) \, \bigl|\det \mathrm{D}\mathcal{T}_k(\bm{\eta}_0^{(i)}; \bm{y}_k, \bm{x}_{k-1}^{(i)})\bigr|}{p(\bm{\eta}_0^{(i)} \mid \bm{x}_{k-1}^{(i)})}.
+\end{equation}
+
+式~\eqref{eq:exact-weight} 清晰揭示了可逆粒子流的核心几何补偿机制：粒子流在将先验样本 $\bm{\eta}_0^{(i)}$ 推向高似然区域 $\bm{x}_k^{(i)}$ 的同时，会在状态空间中造成局部体积元的压缩或拉伸；只有同步乘以状态转移密度比 $p(\bm{x}_k^{(i)} \mid \bm{x}_{k-1}^{(i)}) / p(\bm{\eta}_0^{(i)} \mid \bm{x}_{k-1}^{(i)})$ 与局部体积缩放因子 $|\det \mathrm{D}\mathcal{T}_k(\bm{\eta}_0^{(i)})|$，才能完全消除粒子流离散截断、正态假设及局部线性化所引入的系统偏差，使外层粒子滤波保持渐近无偏与统计一致性 \cite{r01,r15}。
+
+\subsection{可逆局域线性化精确流粒子滤波}\label{sec:pfpf-lflow}
+
+为使局域线性化精确同伦粒子流在离散实现下构成可逆映射并能高效解析求解行列式，本文提出关键结构解耦策略：对每个粒子 $i$，除演化含过程噪声的真实随机粒子 $\bm{\eta}^{(i)}$ 外，额外维护一条从无噪预测位置 $\bar{\bm{\eta}}_0^{(i)} = \bm{g}_k(\bm{x}_{k-1}^{(i)}, \bm{0})$ 出发的确定性辅助轨迹 $\bar{\bm{\eta}}^{(i)}$。在每个伪时间步 $j = 1, \dots, N_\lambda$，局部观测导数矩阵 $\bm{H}^{(i)}(\lambda_j)$ 以及流参数 $\bm{A}_j^{(i)}(\lambda_j), \bm{b}_j^{(i)}(\lambda_j)$ 一律在辅助轨迹点 $\bar{\bm{\eta}}_{\lambda_{j-1}}^{(i)}$ 处计算，而不再依赖于随机初值 $\bm{\eta}_0^{(i)}$！
+
+由此，在给定 $\bm{x}_{k-1}^{(i)}$ 与 $\bm{y}_k$ 的条件下，流参数序列 $\{\bm{A}_j^{(i)}(\lambda_j), \bm{b}_j^{(i)}(\lambda_j)\}_{j=1}^{N_\lambda}$ 完全独立于随机向量 $\bm{\eta}_0^{(i)}$，单步更新成为关于粒子状态的严格仿射变换：
+\begin{equation}\label{eq:lflow-affine}
+\bm{\eta}_{\lambda_j}^{(i)} = \bigl(\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)\bigr)\bm{\eta}_{\lambda_{j-1}}^{(i)} + \epsilon_j \bm{b}_j^{(i)}(\lambda_j).
+\end{equation}
+
+复合 $N_\lambda$ 步仿射映射后，映射 $\mathcal{T}_k$ 对 $\bm{\eta}_0^{(i)}$ 的导数矩阵恰好为各级仿射线性部分的矩阵连乘，其行列式绝对值退化为极易计算的标量连乘：
+\begin{equation}\label{eq:lflow-det}
+\begin{aligned}
+&\bigl|\det \mathrm{D}\mathcal{T}_k(\bm{\eta}_0^{(i)}; \bm{y}_k, \bm{x}_{k-1}^{(i)})\bigr| = \left|\det\!\left(\frac{\mathrm{d}\bm{\eta}_1^{(i)}}{\mathrm{d}(\bm{\eta}_0^{(i)})^{\mathrm{T}}}\right)\right| \\
+= &\left|\det\!\left(\prod_{j=1}^{N_\lambda}\bigl(\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)\bigr)\right)\right| = \prod_{j=1}^{N_\lambda} \bigl|\det\bigl(\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)\bigr)\bigr|.
+\end{aligned}
+\end{equation}
+
+将其代入 式~\eqref{eq:exact-weight}，即得可逆局域线性化精确流粒子滤波的精确权值更新式：
+\begin{equation}\label{eq:pfpf-lflow-weight}
+w_k^{(i)} \propto w_{k-1}^{(i)} \frac{p(\bm{y}_k \mid \bm{\eta}_1^{(i)}) \, p(\bm{\eta}_1^{(i)} \mid \bm{x}_{k-1}^{(i)}) \prod_{j=1}^{N_\lambda} \bigl|\det\bigl(\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)\bigr)\bigr|}{p(\bm{\eta}_0^{(i)} \mid \bm{x}_{k-1}^{(i)})}.
+\end{equation}
+
+各粒子所需的局域预测协方差矩阵 $\bm{P}^{(i)}$ 通过伴随的一阶线性化或无迹正态协方差预测与更新方程同步递推维护。完整算法流程归纳如下。
+
+\begin{remark}\label{rem:alg-lflow}
+\textbf{算法 1：可逆局域线性化精确流粒子滤波}
+
+\begin{itemize}
+\item \textbf{初始化}：从初始先验 $p_0(\bm{x})$ 独立抽取粒子集 $\{\bm{x}_0^{(i)}\}_{i=1}^{N_p}$，设各粒子初始协方差 $\bm{P}_0^{(i)} = \hat{\bm{P}}_0$，初始等权值 $w_0^{(i)} = 1 / N_p$。
+\item \textbf{状态与协方差预测（第 $k = 1, \dots, K$ 拍）}：对每个粒子 $i = 1, \dots, N_p$，应用一阶线性化或无迹预测步由 $(\bm{x}_{k-1}^{(i)}, \bm{P}_{k-1}^{(i)})$ 计算局部预测均值与预测协方差 $(\bm{m}_{k \mid k-1}^{(i)}, \bm{P}^{(i)})$；置无噪辅助起点 $\bar{\bm{\eta}}_0^{(i)} = \bm{g}_k(\bm{x}_{k-1}^{(i)}, \bm{0})$ 与 $\bar{\bm{\eta}}^{(i)} = \bar{\bm{\eta}}_0^{(i)}$；抽取含噪流起点 $\bm{\eta}_0^{(i)} = \bm{g}_k(\bm{x}_{k-1}^{(i)}, \bm{n}_{x,k}^{(i)})$；初始化迁移状态 $\bm{\eta}_1^{(i)} = \bm{\eta}_0^{(i)}$ 与累积行列式因子 $\theta^{(i)} = 1$。
+\item \textbf{伪时间离散同伦迁移}：置 $\lambda = 0$。对伪时间步 $j = 1, \dots, N_\lambda$：更新 $\lambda \leftarrow \lambda + \epsilon_j$；对每个粒子 $i = 1, \dots, N_p$，取 $\bar{\bm{\eta}}_0 = \bar{\bm{\eta}}_0^{(i)}$ 与 $\bm{P} = \bm{P}^{(i)}$，在辅助点 $\bar{\bm{\eta}}^{(i)}$ 处计算观测导数矩阵并由 式~\eqref{eq:lflow-ab} 求得 $\bm{A}_j^{(i)}(\lambda), \bm{b}_j^{(i)}(\lambda)$；同步推进辅助轨迹 $\bar{\bm{\eta}}^{(i)} \leftarrow \bar{\bm{\eta}}^{(i)} + \epsilon_j(\bm{A}_j^{(i)}(\lambda)\bar{\bm{\eta}}^{(i)} + \bm{b}_j^{(i)}(\lambda))$ 与随机粒子 $\bm{\eta}_1^{(i)} \leftarrow \bm{\eta}_1^{(i)} + \epsilon_j(\bm{A}_j^{(i)}(\lambda)\bm{\eta}_1^{(i)} + \bm{b}_j^{(i)}(\lambda))$；更新行列式累乘因子 $\theta^{(i)} \leftarrow \theta^{(i)} |\det(\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda))|$。
+\item \textbf{精确重要性权值更新与归一化}：对每个粒子 $i = 1, \dots, N_p$，令 $\bm{x}_k^{(i)} = \bm{\eta}_1^{(i)}$，计算未归一化权值 $w_k^{(i)} = w_{k-1}^{(i)} \frac{p(\bm{y}_k \mid \bm{x}_k^{(i)}) p(\bm{x}_k^{(i)} \mid \bm{x}_{k-1}^{(i)}) \theta^{(i)}}{p(\bm{\eta}_0^{(i)} \mid \bm{x}_{k-1}^{(i)})}$，随后全局归一化 $w_k^{(i)} \leftarrow w_k^{(i)} / \sum_{s=1}^{N_p} w_k^{(s)}$，并调用伴随协方差更新步 $(\bm{m}_{k \mid k-1}^{(i)}, \bm{P}^{(i)}) \to (\bm{m}_{k \mid k}^{(i)}, \bm{P}_k^{(i)})$。
+\item \textbf{状态估计与自适应重抽样}：输出后验均值估计 $\hat{\bm{x}}_k = \sum_{i=1}^{N_p} w_k^{(i)} \bm{x}_k^{(i)}$；若有效样本量 $\mathrm{ESS}_k = 1 / \sum_{i=1}^{N_p} (w_k^{(i)})^2$ 低于阈值（通常取 $N_p / 2$），则对 $\{\bm{x}_k^{(i)}, \bm{P}_k^{(i)}, w_k^{(i)}\}_{i=1}^{N_p}$ 执行系统重抽样并重置等权值 $1 / N_p$。
+\end{itemize}
+
+\end{remark}
+
+\subsection{离散粒子流的可逆性与权值有限性证明}\label{sec:proofs}
+
+下文分四步严格证明算法 1 所构造的离散粒子流映射 $\bm{\eta}_1^{(i)} = \mathcal{T}_k(\bm{\eta}_0^{(i)}; \bm{y}_k, \bm{x}_{k-1}^{(i)})$ 在充分小伪时间步长下处处可逆，且其导数矩阵行列式严格处于 $(0, \infty)$ 区间，从而保证重要性权值 式~\eqref{eq:pfpf-lflow-weight} 处处良定义且有限 \cite{r01}。
+
+\begin{lemma}\label{lem:spectral}
+对任意 $\lambda \in [0, 1]$，若确定性观测函数 $\bm{h}(\cdot, \bm{0})$ 为 $C^1$ 类函数且辅助轨迹点 $\bar{\bm{\eta}}_\lambda^{(i)}$ 有界，则由 式~\eqref{eq:lflow-ab} 定义的流系数矩阵 $\bm{A}^{(i)}(\lambda)$ 的谱半径 $\rho(\bm{A}^{(i)}(\lambda))$ 存在有限上界。
+
+\textbf{证明}：记对称正定矩阵 $\bm{P}$ 的最大特征值为 $\bar{p} > 0$，记矩阵 $\bm{M}(\lambda) := \lambda \bm{H}^{(i)}(\lambda)\bm{P}(\bm{H}^{(i)}(\lambda))^{\mathrm{T}} + \bm{R}$ 的最小特征值为 $r(\lambda)$。由于 $\bm{P}$ 与 $\bm{R}$ 均正定，对任意非零向量 $\bm{\mu} \in \mathbb{R}^S$ 有：
+\begin{equation}\label{eq:proof-pd}
+\bm{\mu}^{\mathrm{T}}\bigl(\lambda \bm{H}^{(i)}(\lambda)\bm{P}(\bm{H}^{(i)}(\lambda))^{\mathrm{T}} + \bm{R}\bigr)\bm{\mu} = \lambda \bigl((\bm{H}^{(i)}(\lambda))^{\mathrm{T}}\bm{\mu}\bigr)^{\mathrm{T}}\bm{P}\bigl((\bm{H}^{(i)}(\lambda))^{\mathrm{T}}\bm{\mu}\bigr) + \bm{\mu}^{\mathrm{T}}\bm{R}\bm{\mu} > 0,
+\end{equation}
+故 $\bm{M}(\lambda)$ 严格正定且 $r(\lambda) > 0$。以 $\|\cdot\|$ 记由向量二次范数诱导的矩阵算子范数，因 $\bm{P}$ 与 $\bm{M}(\lambda)^{-1}$ 均对称正定，其算子范数分别等于各自最大特征值：
+\begin{equation}\label{eq:proof-norms}
+\|\bm{P}\| = \bar{p}, \; \bigl\|\bigl(\lambda \bm{H}^{(i)}(\lambda)\bm{P}(\bm{H}^{(i)}(\lambda))^{\mathrm{T}} + \bm{R}\bigr)^{-1}\bigr\| = \frac{1}{r(\lambda)}.
+\end{equation}
+
+对观测导数矩阵 $\bm{H}^{(i)}(\lambda)$，其算子范数受控于矩阵平方和范数 $\|\cdot\|_{\mathrm{F}}$：
+\begin{equation}\label{eq:proof-hnorm}
+\bigl\|\bm{H}^{(i)}(\lambda)\bigr\| = \sqrt{\rho_{\max}\bigl((\bm{H}^{(i)}(\lambda))^{\mathrm{T}}\bm{H}^{(i)}(\lambda)\bigr)} \le \sqrt{\operatorname{tr}\bigl((\bm{H}^{(i)}(\lambda))^{\mathrm{T}}\bm{H}^{(i)}(\lambda)\bigr)} = \bigl\|\bm{H}^{(i)}(\lambda)\bigr\|_{\mathrm{F}},
+\end{equation}
+
+同理 $\bigl\|(\bm{H}^{(i)}(\lambda))^{\mathrm{T}}\bigr\| \le \bigl\|\bm{H}^{(i)}(\lambda)\bigr\|_{\mathrm{F}}$。因为 $\bm{h}(\cdot, \bm{0})$ 为 $C^1$ 类函数，导数矩阵 $\bm{H}^{(i)}(\lambda)$ 关于 $\bar{\bm{\eta}}_\lambda^{(i)} \in \mathbb{R}^d$ 连续；又已知 $\bar{\bm{\eta}}_\lambda^{(i)}$ 在 $\lambda \in [0, 1]$ 上有界，故存在有限常数 $\bar{h} > 0$ 使得 $\bigl\|\bm{H}^{(i)}(\lambda)\bigr\|_{\mathrm{F}} \le \bar{h}$ 恒成立。最后由谱半径不超过算子范数及算子范数的次乘性得：
+\begin{equation}\label{eq:proof-rho}
+\begin{aligned}
+&\rho\bigl(\bm{A}^{(i)}(\lambda)\bigr) \le \bigl\|\bm{A}^{(i)}(\lambda)\bigr\| \\
+= &\frac{1}{2}\bigl\|\bm{P}\bigl(\bm{H}^{(i)}(\lambda)\bigr)^{\mathrm{T}}\bigl(\lambda \bm{H}^{(i)}(\lambda)\bm{P}\bigl(\bm{H}^{(i)}(\lambda)\bigr)^{\mathrm{T}} + \bm{R}\bigr)^{-1}\bm{H}^{(i)}(\lambda)\bigr\| \\
+\le &\frac{1}{2}\|\bm{P}\|\cdot\bigl\|\bigl(\bm{H}^{(i)}(\lambda)\bigr)^{\mathrm{T}}\bigr\|\cdot\bigl\|\bm{M}(\lambda)^{-1}\bigr\|\cdot\bigl\|\bm{H}^{(i)}(\lambda)\bigr\| \le \frac{\bar{p}\bar{h}^2}{2r(\lambda)}.
+\end{aligned}
+\end{equation}
+
+证毕。
+
+\end{lemma}
+
+\begin{lemma}\label{lem:step-inv}
+对任意伪时间节点 $\lambda_j \in [0, 1]$，若 $\bm{h}(\cdot, \bm{0})$ 为 $C^1$ 类函数且 $\bar{\bm{\eta}}_{\lambda_{j-1}}^{(i)}$ 有界，则只要伪时间步长满足充分小条件 $\epsilon_j < \frac{2r(\lambda_j)}{\bar{p}\bar{h}^2}$，由 式~\eqref{eq:lflow-affine} 定义的单步离散映射 $f_{\lambda_j}^{(i)}$ 严格可逆。
+
+\textbf{证明}：固定粒子指标 $i$ 与步长索引 $j$，任取两个不同点 $\bm{\eta} \neq \bm{\eta}' \in \mathbb{R}^d$。因流参数 $\bm{A}_j^{(i)}(\lambda_j)$ 与 $\bm{b}_j^{(i)}(\lambda_j)$ 仅在辅助点 $\bar{\bm{\eta}}_{\lambda_{j-1}}^{(i)}$ 处计算，对 $\bm{\eta}$ 与 $\bm{\eta}'$ 完全相同。若 $f_{\lambda_j}^{(i)}(\bm{\eta}) = f_{\lambda_j}^{(i)}(\bm{\eta}')$，相减即得：
+\begin{equation}\label{eq:proof-inj}
+\bm{\eta} - \bm{\eta}' = -\epsilon_j \bm{A}_j^{(i)}(\lambda_j)(\bm{\eta} - \bm{\eta}').
+\end{equation}
+
+该等式对非零差向量 $\bm{\eta} - \bm{\eta}'$ 成立的必要条件是 $\bm{\eta} - \bm{\eta}'$ 为 $\bm{A}_j^{(i)}(\lambda_j)$ 的特征向量，且其对应特征值 $\psi$ 满足 $\epsilon_j \psi = -1$。由 引理~\ref{lem:spectral} 知所有特征值满足 $|\psi| \le \rho(\bm{A}_j^{(i)}(\lambda_j)) \le \frac{\bar{p}\bar{h}^2}{2r(\lambda_j)}$。因此当 $\epsilon_j < \frac{2r(\lambda_j)}{\bar{p}\bar{h}^2}$ 时，恒有 $\epsilon_j |\psi| < 1$，式~\eqref{eq:proof-inj} 绝无非零解，故 $f_{\lambda_j}^{(i)}$ 为单射。
+
+进一步地，线性方程 $\bigl(\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)\bigr)(\bm{\eta} - \bm{\eta}') = \bm{0}$ 仅有平凡零解，表明零空间 $\operatorname{Null}\bigl(\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)\bigr) = \{\bm{0}\}$。由秩—零度定理得值域维数：
+\begin{equation}\label{eq:proof-surj}
+\dim\Bigl(\operatorname{range}\bigl(\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)\bigr)\Bigr) = d - \dim\Bigl(\operatorname{Null}\bigl(\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)\bigr)\Bigr) = d,
+\end{equation}
+故 $\operatorname{range}\bigl(\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)\bigr) = \mathbb{R}^d$，线性算子满秩，从而仿射映射 $f_{\lambda_j}^{(i)}(\bm{\eta}) = \bigl(\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)\bigr)\bm{\eta} + \epsilon_j \bm{b}_j^{(i)}(\lambda_j)$ 亦为满射。综上，$f_{\lambda_j}^{(i)}$ 兼具单射性与满射性，因而是双射可逆映射。证毕。
+
+\end{lemma}
+
+\begin{theorem}\label{thm:invertible}
+若确定性状态转移 $\bm{g}_k(\cdot, \bm{0})$ 有界、观测函数 $\bm{h}(\cdot, \bm{0})$ 为 $C^1$ 类函数，且伪时间步长满足 $\epsilon_j < \frac{2r(\lambda_j)}{\bar{p}\bar{h}^2}$（$j = 1, \dots, N_\lambda$），则算法 1 构造的整体离散粒子流映射 $\bm{\eta}_1^{(i)} = \mathcal{T}_k(\bm{\eta}_0^{(i)}; \bm{y}_k, \bm{x}_{k-1}^{(i)})$ 严格可逆。
+
+\textbf{证明}：首先用数学归纳法证明辅助轨迹 $\bar{\bm{\eta}}_{\lambda_j}^{(i)}$ 对全部 $j \in \{0, 1, \dots, N_\lambda\}$ 均有界。基步 $j = 0$ 时，$\bar{\bm{\eta}}_0^{(i)} = \bm{g}_k(\bm{x}_{k-1}^{(i)}, \bm{0})$，因 $\bm{g}_k(\cdot, \bm{0})$ 有界故 $\bar{\bm{\eta}}_0^{(i)}$ 有界。归纳假设对某 $j - 1 \in \{0, \dots, N_\lambda - 1\}$ 有 $\bar{\bm{\eta}}_{\lambda_{j-1}}^{(i)}$ 有界，由 引理~\ref{lem:step-inv} 知在所选步长下连续仿射映射 $f_{\lambda_j}^{(i)}$ 可逆且系数有界，故像点 $\bar{\bm{\eta}}_{\lambda_j}^{(i)} = f_{\lambda_j}^{(i)}(\bar{\bm{\eta}}_{\lambda_{j-1}}^{(i)})$ 依然有界。由归纳法，全部辅助轨迹点有界，进而每一步映射 $f_{\lambda_j}^{(i)}$ 均可逆。由于整体粒子流映射为有限个可逆映射的复合：
+\begin{equation}\label{eq:proof-comp}
+\bm{\eta}_1^{(i)} = \mathcal{T}_k(\bm{\eta}_0^{(i)}; \bm{y}_k, \bm{x}_{k-1}^{(i)}) = f_{\lambda_{N_\lambda}}^{(i)}\bigl(\cdots f_{\lambda_1}^{(i)}(\bm{\eta}_0^{(i)})\bigr),
+\end{equation}
+故 $\mathcal{T}_k$ 严格可逆。证毕。
+
+\end{theorem}
+
+\begin{lemma}\label{lem:det-finite}
+在 定理~\ref{thm:invertible} 的步长条件下，可逆粒子流映射的导数矩阵行列式绝对值满足严格双边正有限界 $0 < \bigl|\det \mathrm{D}\mathcal{T}_k(\bm{\eta}_0^{(i)}; \bm{y}_k, \bm{x}_{k-1}^{(i)})\bigr| < \infty$。
+
+\textbf{证明}：由 引理~\ref{lem:step-inv} 知对所有 $j = 1, \dots, N_\lambda$，矩阵 $\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)$ 满秩可逆，故其行列式非零，从而连乘式 式~\eqref{eq:lflow-det} 严格大于零。另一方面，记矩阵 $\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)$ 的第 $m$ 列向量为 $\bm{u}_j^{(m)} \in \mathbb{R}^d$（$m = 1, \dots, d$）。由行列式列范数乘积不等式有 $\bigl|\det\bigl(\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)\bigr)\bigr| \le \prod_{m=1}^d \|\bm{u}_j^{(m)}\|_2$，从而：
+\begin{equation}\label{eq:proof-detbound}
+0 < \bigl|\det \mathrm{D}\mathcal{T}_k(\bm{\eta}_0^{(i)}; \bm{y}_k, \bm{x}_{k-1}^{(i)})\bigr| = \prod_{j=1}^{N_\lambda} \bigl|\det\bigl(\bm{I}_d + \epsilon_j \bm{A}_j^{(i)}(\lambda_j)\bigr)\bigr| \le \prod_{j=1}^{N_\lambda}\prod_{m=1}^d \|\bm{u}_j^{(m)}\|_2 < \infty.
+\end{equation}
+
+因每一步矩阵元素有界且 $N_\lambda, d$ 有限，故行列式上界有限，所有粒子的精确重要性权值均有限良定义。证毕。
+
+\end{lemma}
+
+\subsection{可逆全局精确流粒子滤波与粒子相关性权衡}\label{sec:pfpf-gflow}
+
+在计算资源受限或状态维数极高的场景中，逐粒子求取 $S \times S$ 矩阵逆的局域方案开销较高。为此，可将相同的辅助轨迹解耦思想应用于全局精确同伦粒子流：在时刻 $k$ 仅维护一条由上一拍后验均值估计 $\hat{\bm{x}}_{k-1}$ 经无噪转移 $\bar{\bm{\eta}}_0 = \bm{g}_k(\hat{\bm{x}}_{k-1}, \bm{0})$ 出发的单一全局辅助轨迹 $\bar{\bm{\eta}}$，并用一套共享的一阶线性化或无迹预测协方差 $\bm{P}$ 计算所有粒子共用的流参数 $\bm{A}_j(\lambda_j), \bm{b}_j(\lambda_j)$。
+
+\begin{remark}\label{rem:alg-gflow}
+\textbf{算法 2：可逆全局精确流粒子滤波}
+
+\begin{itemize}
+\item \textbf{初始化}：从 $p_0(\bm{x})$ 抽取粒子 $\{\bm{x}_0^{(i)}\}_{i=1}^{N_p}$，设初始全局均值与协方差 $\hat{\bm{x}}_0, \hat{\bm{P}}_0$ 及等权值 $w_0^{(i)} = 1 / N_p$。
+\item \textbf{全局协方差预测与粒子传播（第 $k = 1, \dots, K$ 拍）}：由 $(\hat{\bm{x}}_{k-1}, \bm{P}_{k-1})$ 计算全局预测均值与协方差 $(\bm{m}_{k \mid k-1}, \bm{P})$；对各粒子独立生成流初值 $\bm{\eta}_0^{(i)} = \bm{g}_k(\bm{x}_{k-1}^{(i)}, \bm{n}_{x,k}^{(i)})$ 并令 $\bm{\eta}_1^{(i)} = \bm{\eta}_0^{(i)}$；设全局辅助轨迹初值 $\bar{\bm{\eta}} = \bar{\bm{\eta}}_0 = \bm{g}_k(\hat{\bm{x}}_{k-1}, \bm{0})$。
+\item \textbf{共享伪时间同伦迁移}：置 $\lambda = 0$。对 $j = 1, \dots, N_\lambda$：更新 $\lambda \leftarrow \lambda + \epsilon_j$，在全局辅助点 $\bar{\bm{\eta}}$ 处按 式~\eqref{eq:gflow-ab-nl} 计算共享参数 $\bm{A}_j(\lambda), \bm{b}_j(\lambda)$；更新全局辅助点 $\bar{\bm{\eta}} \leftarrow \bar{\bm{\eta}} + \epsilon_j(\bm{A}_j(\lambda)\bar{\bm{\eta}} + \bm{b}_j(\lambda))$，并对全部粒子 $i = 1, \dots, N_p$ 施加同一仿射步进 $\bm{\eta}_1^{(i)} \leftarrow \bm{\eta}_1^{(i)} + \epsilon_j(\bm{A}_j(\lambda)\bm{\eta}_1^{(i)} + \bm{b}_j(\lambda))$。
+\item \textbf{免行列式权值更新}：令 $\bm{x}_k^{(i)} = \bm{\eta}_1^{(i)}$，按免行列式公式更新并归一化权值，执行全局协方差更新步 $(\bm{m}_{k \mid k-1}, \bm{P}) \to (\bm{m}_{k \mid k}, \bm{P}_k)$，输出 $\hat{\bm{x}}_k = \sum_{i=1}^{N_p} w_k^{(i)} \bm{x}_k^{(i)}$ 并按需重抽样。
+\end{itemize}
+
+\end{remark}
+
+算法 2 最引人注目的计算优势在于完全免除了行列式求值。事实上，对任意粒子 $i$，其导数矩阵行列式为：
+\begin{equation}\label{eq:gflow-det}
+\bigl|\det \mathrm{D}\mathcal{T}_k(\bm{\eta}_0^{(i)}; \bm{y}_k, \bm{x}_{k-1}^{(i)})\bigr| = \prod_{j=1}^{N_\lambda} \bigl|\det\bigl(\bm{I}_d + \epsilon_j \bm{A}_j(\lambda_j)\bigr)\bigr|,
+\end{equation}
+
+该乘积对所有粒子 $i \neq i'$ 取完全相同的正常数，因而在权值归一化时精确消去，权值更新大幅简化为：
+\begin{equation}\label{eq:pfpf-gflow-weight}
+w_k^{(i)} \propto w_{k-1}^{(i)} \frac{p(\bm{y}_k \mid \bm{\eta}_1^{(i)}) \, p(\bm{\eta}_1^{(i)} \mid \bm{x}_{k-1}^{(i)})}{p(\bm{\eta}_0^{(i)} \mid \bm{x}_{k-1}^{(i)})}.
+\end{equation}
+
+需要辩证看待的是，算法 2 虽然将矩阵求逆代价大幅削减，但全局共享流参数 $\bm{A}_j(\lambda), \bm{b}_j(\lambda)$ 依赖上一拍全体粒子的加权均值 $\hat{\bm{x}}_{k-1}$，从而在粒子之间引入了弱统计相关性，在一定程度上折衷了标准独立提议粒子滤波的经典渐近收敛假设 \cite{r01,r15}。相比之下，算法 1 中每个粒子的映射仅依赖其自身历史状态，严格保持条件独立性。
+
+\subsection{数值实现策略与计算复杂度分析}\label{sec:impl-complexity}
+
+伪时间步长序列的选取直接关系到粒子流数值积分的刚性抑制与可逆性保障。由于在 $\lambda$ 趋近于 $0$ 附近时矩阵 $\lambda \bm{H}\bm{P}\bm{H}^{\mathrm{T}} + \bm{R}$ 特征值最小、流场变化最剧烈（尤其当观测噪声方差 $\bm{R}$ 极小时），原论文采纳文献 \cite{r14} 推荐的 $N_\lambda = 29$ 步指数递增步长序列：令相邻步长保持恒定公比 $q = \epsilon_j / \epsilon_{j-1} = 1.2$（$j = 2, \dots, N_\lambda$），初始步长取 $\epsilon_1 = (1 - q) / (1 - q^{N_\lambda}) \approx 0.001$。在强信息量区间起点布设极密步长既能显著降低显式步进截断误差，又使 $\epsilon_j < 1 / \rho_{\max}(\bm{A}^{(i)}(\lambda_j))$ 在实践中几乎自动满足；若追求绝对理论保障，亦可实时监测矩阵谱半径实施自适应步长缩放。
+
+在计算复杂度层面，算法 1 的主要计算瓶颈在于逐粒子求解 $S \times S$ 矩阵逆，单伪时间步复杂度为 $O(N_p S^3)$；累积计算 $d \times d$ 行列式 $\theta^{(i)}$ 的相对开销远低于矩阵求逆与非线性观测评估，一旦求得 $\theta^{(i)}$，权值更新本身仅需 $O(N_p)$ 操作，远比正态粒子流重要性抽样滤波 \cite{r04} 每步求解矩阵平方根与双侧线性矩阵方程高效。算法 2 则将矩阵求逆集中在单一全局辅助点 $\bar{\bm{\eta}}$ 上，单步求逆复杂度仅为 $O(S^3)$，与粒子数 $N_p$ 无关，且权值更新不依赖 $N_\lambda$。关于使用辅助轨迹 $\bar{\bm{\eta}}^{(i)}$ 替代真实粒子 $\bm{\eta}^{(i)}$ 进行线性化是否会引入显著额外误差的问题，原论文对比实测表明：在全局流中线性化本就发生于粒子云均值处，几乎不引入额外误差；在局域流中，辅助轨迹与真实粒子的滤波精度高度接近，误差微乎其微，同时换来了严格可逆性与极简精确权值更新的巨大收益 \cite{r01}。

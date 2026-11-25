@@ -1,0 +1,35 @@
+\section{结论、局限与参考文献}\label{sec:conclusion}
+
+\subsection{核心研究结论}\label{sec:conc-summary}
+
+受大型通用控制模型跨本体、跨环境泛化成功的启发，原论文提出并验证了面向动力系统状态估计的通用基础滤波框架 \texttt{LLM-Filter} \cite{r01}。通过本文的系统重构、机理剖析与纯标准库确定性数值复现，全篇核心发现可凝练为四点：
+
+\begin{itemize}
+\item \textbf{冻结语言主干赋能跨模态状态估计}：在完全冻结大规模预训练语言模型核心层的条件下，仅凭借保多维通道关联的分段观测嵌入算子 $\mathscr{T}_{\Rightarrow}$ 与轻量级状态投影算子 $\mathscr{T}_{\Leftarrow}$（可训练参数不足骨干总参的 $0.064\%$），即可将预训练语言模型蕴含的序列推理先验有效迁移至连续动力系统状态估计，在低维非线性与 $72$ 维大气混沌系统上全面超越专用学习型滤波与经典在线概率滤波，且维持约 $1\,\mathrm{ms/step}$ 的维度近恒定在线推理延迟。
+\item \textbf{系统即提示（SaP）驱动跨系统零样本泛化}：通过将自然语言任务指令与少量观测—状态示范对编码为上下文引导词元，单一冻结滤波器能够在线推断未知目标系统的动力学特征与传感映射关系，在观测噪声协方差百倍膨胀失配以及跨越完全不同动力系统的零样本迁移中均保持稳健精度，彻底突破了传统神经滤波器“一系统一训练”的范式局限。
+\item \textbf{双重标度律与主干不可替代性}：原论文实证显示滤波精度随语言骨干规模（$124\mathrm{M} \to 13\mathrm{B}$）单调提升且冻结主干显著优于低秩适配与传统小型神经骨干；本文补充理论分解与确定性仿真进一步证实，零样本估计误差同时服从关于上下文窗长 $L_{\mathrm{ctx}}$ 的幂律衰减与关于预训练动力学家族多样性 $M_{\mathrm{fam}}$ 的截断平台下移规律。
+\item \textbf{非平稳工况下的在线上下文自愈潜力}：当测试阶段同时遭遇非平稳观测噪声骤增（$\mathrm{OCER} = 25$）与未知动力学方向反转倍频漂移时，结合正交频谱新息诊断与滑动自监督上下文算子重构，通用上下文滤波机制无需任何测试期梯度更新即可实现快速误差恢复。
+\end{itemize}
+
+\subsection{当前适用边界与未来演进方向}\label{sec:conc-limits}
+
+在肯定其奠基性意义的同时，原论文第 6 节与本文复核亦明确指出了该框架当前面临的关键局限与后续攻关方向 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{跨维度异构系统的统一泛化}：当前 \texttt{LLM-Filter} 的零样本跨系统泛化仍受限于具有相同状态维数 $M$ 与观测维数 $N$ 的动力系统对（受限于固定维度的线性投影与分段嵌入头）。未来亟需结合多源海量物理仿真与实测数据，设计维度无关的通道注意力或变量词元化机制，构建真正支持任意状态与观测维数的通用状态估计基础模型。
+\item \textbf{显存开销与边缘端轻量化部署}：尽管冻结 \texttt{LLaMA-7B} 主干的单步推理耗时仅为约 $1\,\mathrm{ms}$，但其 $27.43\,\mathrm{GiB}$ 的峰值显存占用仍显著高于传统轻量化神经滤波器（不足 $1\,\mathrm{GiB}$）。结合结构化剪枝、低比特量化与面向物理序列的专用紧凑基础骨干，将是迈向车载与机载嵌入式实时滤波的关键路径。
+\item \textbf{从点估计向校准后验不确定度与严格理论界拓展}：当前架构主要输出最小均方误差点估计，尚缺乏与经典递归概率滤波对等的后验协方差或校准置信区间输出；同时，正如原论文附录 C 所坦陈，针对大语言模型跨模态滤波的严格非渐近泛化误差理论界仍有待更深入的数学刻画。
+\end{itemize}
+
+\subsection{参考文献}\label{sec:references}
+
+\bibliography{html/src/refs}
+
+\subsection{脚注}\label{sec:footnotes}
+
+% <!--FOOTNOTES-->
+
+\htdfntext{1}{本文中文校订版严格依据原论文全文重建：Shiqi Liu, Wenhan Cao, Chang Liu, Zeyu He, Tianyi Zhang, Yinuo Wang, and Shengbo Eben Li, \emph{One Filters All: A Generalist Filter for State Estimation}, 39th Conference on Neural Information Processing Systems (NeurIPS 2025) \cite{r01}。原论文脚注公开的匿名代码与数据集仓库地址为 \texttt{https://github.com/Anonymous-User-2367/LLM-Filter}。为遵守本论文库统一中文学术规范，正文中所有数学与物理概念均按其数学结构或物理含义命名，原文英文书目、作者姓名与所属机构仅保留于副标题栏、本出处脚注及参考文献列表。}
+\htdfntext{2}{原论文中 Shiqi Liu 与 Wenhan Cao 为共同第一作者（*），Shengbo Eben Li 为通讯作者（†）。作者完成本工作时分别任职于清华大学车辆与运载学院（School of Vehicle and Mobility, Tsinghua University）、北京大学工学院（College of Engineering, Peking University）及清华大学人工智能学院（College of AI, Tsinghua University）。}
+\htdfntext{3}{为严格遵循本仓库零人名数学与物理术语规范，本文正文与三幅矢量数据图将原论文中的经典对比基线按数学结构译作「线性最小均方误差递推滤波」「一阶局部线性化滤波」「集合近似线性滤波」「平均粒子集合滤波」「软权重集合滤波」「抗异常值截断集合滤波」「序贯重要性采样粒子滤波」与「神经增益滤波」，将七大基准系统按物理机理译作「恒速随机扰动目标跟踪系统」「糖酵解双代谢物振荡系统」「立方阻尼非线性振子」「极限环分岔振荡系统」「双摆混沌系统」「$72$ 维周期环大气环流混沌系统」与「$72$ 维动量—温度耦合大气混沌系统」；完整术语与符号规范详见 第~\ref{sec:audit-symbols}~节。}
+\htdfntext{4}{依据仓库《符号习惯》，本文统一以离散时刻下标 $k$ 替代原论文的 $t$，以预测上标 $-$ 与后验上标 $+$ 分别替代条件预测与滤波后验状态（如 $\hat{\bm{x}}_k^-, \hat{\bm{x}}_k^+, \bm{\Sigma}_k^-, \bm{\Sigma}_k^+$），过程与观测噪声随机变量记作 $\bm{N}_{x,k}, \bm{N}_{y,k}$，压缩编码算子与状态还原投影算子分别记作 $\mathscr{T}_{\Rightarrow}$ 与 $\mathscr{T}_{\Leftarrow}$，矩阵转置记作 $\bm{A}^{\mathrm{T}}$，迹算子记作 $\operatorname{tr}(\cdot)$，最优解上标记作 ${}^{\text{✫}}$，与表示对偶/伴随的实心星号 $\star$ 严格区分。}

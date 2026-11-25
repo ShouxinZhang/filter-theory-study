@@ -1,0 +1,35 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{基于最优输运映射的条件概率推断\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Tarek A. El Moselhy, Youssef M. Marzouk\htdfnmark{2} · Journal of Computational Physics, Vol. 231, No. 23, pp. 7815–7850, 2012}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16,r17,r18,r19,r20}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与基于映射的条件推断动机}
+
+\input{sections/02_最优输运、下三角重排与变分优化表述}
+
+\input{sections/03_正交多项式参数化、数值求解与复合映射架构}
+
+\input{sections/04_原论文实验综述与确定性数值复现基准}
+
+\input{sections/05_结论、展望与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

@@ -1,0 +1,37 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{无迹粒子滤波\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Rudolph van der Merwe, Arnaud Doucet, Nando de Freitas, Eric Wan\htdfnmark{2} · Advances in Neural Information Processing Systems 13 (NeurIPS 2000), pp. 584–590, 2000}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与动态状态空间模型}
+
+\input{sections/02_序贯重要性抽样与粒子滤波}
+
+\input{sections/03_无迹粒子滤波算法与提议分布}
+
+\input{sections/04_理论收敛性与重尾条件}
+
+\input{sections/05_数值仿真与性能评估}
+
+\input{sections/06_结论与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

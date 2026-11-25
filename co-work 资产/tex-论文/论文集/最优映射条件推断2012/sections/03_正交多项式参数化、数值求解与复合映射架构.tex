@@ -1,0 +1,94 @@
+\section{正交多项式参数化、数值求解与复合映射架构}\label{sec:algorithm}
+
+变分问题 式~\eqref{eq:ot-penalized} 与 式~\eqref{eq:triangular-opt} 同时面临三重数值计算挑战：其一，目标函数包含关于参考测度 $\mu$ 的高维数学期望，属于随机优化问题；其二，待求映射 $T$ 位于无穷维函数空间中，必须进行紧凑且高精度的有限维离散；其三，似然函数往往隐式嵌入耗时的大规模物理正向求解器。本节系统阐述原论文第 3 节与附录 C 建立的完整数值算法体系 \cite{r01}。
+
+\subsection{先验期望的样本平均近似与正交求积}\label{sec:alg-saa}
+
+对于一般非线性反问题，对数密度比诊断量 $\mathcal{L}(\bm{Z}; T)$ 的期望与方差无法解析计算。在一般高维情形下，可从易于采样的参考分布 $\mu$ 中独立抽取 $N_s$ 个样本 $\bm{z}^{(1)}, \dots, \bm{z}^{(N_s)} \stackrel{\mathrm{i.i.d.}}{\sim} \mu$，构造样本平均近似（SAA）：
+\begin{equation}\label{eq:saa-expect}
+\mathbb{E}_{\bm{Z}\sim\mu}\bigl[\mathcal{L}(\bm{Z}; T)\bigr] \approx \frac{1}{N_s}\sum_{m=1}^{N_s} \mathcal{L}\bigl(\bm{z}^{(m)}; T\bigr).
+\end{equation}
+
+需要强调的是，抽样仅作用于已知的参考分布 $\mu$，因而无需构建任何转移链，且全部 $N_s$ 个样本上的正向模型求值与伴随梯度求解完全解耦、天然具备极高并行度。随着算法分阶段提高多项式展开阶数，样本批次 $\bm{z}^{(1..N_s)}$ 会在相邻阶段之间刷新重抽，并依据连续两批独立样本下诊断方差的相对波动自动加倍样本量 $N_s$，防止有限样本过拟合 \cite{r01}。在低至中等有效维数情形下，亦可直接采用关于标准正态测度的张量积或稀疏网格正态权正交求积节点替代随机抽样，以极少求积节点同时精确覆盖分布中心与远端尾部，彻底消除随机抽样方差并避免高次多项式尾部外推失稳。
+
+\subsection{多元正交多项式参数化与解析后验矩}\label{sec:alg-poly}
+
+为将无穷维变分问题转化为有限维参数优化，文献 \cite{r01} 采用关于参考测度 $\mu$ 标准正交的多元正交多项式全局基函数展开映射 $T(\bm{z})$（即后验随机变量的正交多项式随机展开 \cite{r15,r16}）：
+\begin{equation}\label{eq:poly-expansion}
+\begin{aligned}
+& T(\bm{z}) = \sum_{\bm{\alpha} \in \mathcal{J}} \bm{g}_{\bm{\alpha}}\,\psi_{\bm{\alpha}}(\bm{z}) = \bm{F}^{\mathrm{T}}\bm{\Psi}(\bm{z}), \\
+& \psi_{\bm{\alpha}}(\bm{z}) := \prod_{j=1}^{d} \phi_{\alpha_j}(z_j),
+\end{aligned}
+\end{equation}
+其中 $\bm{\alpha} = (\alpha_1, \dots, \alpha_d) \in \mathbb{N}^d$ 为多重指标，$\phi_{\alpha_j}(z_j)$ 是关于 $z_j$ 边缘参考测度的 $\alpha_j$ 阶单变量标准正交多项式（当参考测度取标准正态分布 $\mathcal{N}(\bm{0}, \bm{I}_d)$ 时，$\phi_k(z)$ 即为归一化\textbf{正态权正交多项式}，满足 $\mathbb{E}_{Z\sim\mathcal{N}(0,1)}[\phi_i(Z)\phi_j(Z)] = \delta_{ij}$ 且导数递推简洁满足 $\phi_k'(z) = \sqrt{k}\,\phi_{k-1}(z)$），$\bm{g}_{\bm{\alpha}} \in \mathbb{R}^d$ 为待优化系数列向量，按列排布构成矩阵 $\bm{F}^{\mathrm{T}} = [\bm{g}_1, \dots, \bm{g}_K] \in \mathbb{R}^{d \times K}$，$\bm{\Psi}(\bm{z}) \in \mathbb{R}^{K \times 1}$ 为基函数列向量。
+
+若多重指标截断集取总阶数不超过 $p$ 的全阶空间 $\mathcal{J}_p = \{\bm{\alpha} \in \mathbb{N}^d : |\bm{\alpha}|_1 \le p\}$，则单项映射的基函数个数为 $K = \binom{d + p}{p} = \frac{(d + p)!}{d!\,p!}$。在二次代价最优输运表述中，矩阵 $\bm{F}$ 的全部 $d \times K$ 个元素均为优化变量；而在下三角单调重排表述中，第 $k$ 个分量 $T^k$ 仅保留满足 $\alpha_{k+1} = \dots = \alpha_d = 0$ 的项，将其余上三角交叉系数恒置为零，使每维自由度大幅压缩至 $\binom{k + p}{p}$。从几何表达能力来看：恒等映射对应先验等于后验；对角仿射映射实现各分量位置与尺度缩放；一般线性映射引入后验线性相关性；而二次、三次及更高阶多项式项则逐步刻画强弯曲脊线、偏斜、重尾及高阶非正态耦合结构。
+
+正交多项式展开带来两项显著衍生红利：第一，\textbf{后验各阶矩无需抽样即可解析求值}——利用标准正交性 $\mathbb{E}_{\bm{Z}\sim\mu}[\psi_{\bm{\alpha}}(\bm{Z})\psi_{\bm{\gamma}}(\bm{Z})] = \delta_{\bm{\alpha}\bm{\gamma}}$，后验均值直接等于零阶系数 $\mathbb{E}_{\pi}[\bm{X}] = \bm{g}_{\bm{0}}$，后验协方差矩阵直接由非零阶系数的外积和解析给出：
+\begin{equation}\label{eq:analytic-cov}
+\operatorname{Cov}_{\pi}(\bm{X}) = \sum_{\bm{\alpha} \in \mathcal{J} \setminus \{\bm{0}\}} \bm{g}_{\bm{\alpha}}\bm{g}_{\bm{\alpha}}^{\mathrm{T}}.
+\end{equation}
+
+第二，已求得的映射本身即构成后验不确定性的函数化正交展开，可直接作为后续预报模型正交投影或随机配置传播的输入，无缝衔接递推滤波与预测任务。
+
+此外，在强弯曲非正态后验的数值实践中，偶数阶无约束全局多项式在极端远端尾部可能出现导数变号（原论文第 4.2 节与第 4.3 节亦专门检验了远尾极少数样本处导数矩阵行列式变负的比例）\htdfnmark{4}。针对下三角单调重排结构 式~\eqref{eq:triangular-map}，若进一步将对角偏导数经光滑严格正整流算子 $\psi_+(u) := \ln(1 + e^u) > 0$ 积分参数化：
+\begin{equation}\label{eq:monotone-rectified}
+T^k(z_1, \dots, z_k) = c_k(z_1, \dots, z_{k-1}) + \int_0^{z_k} \psi_+\!\bigl(u_k(z_1, \dots, z_{k-1}, t)\bigr)\,\mathrm{d}t,
+\end{equation}
+其中平移项 $c_k$ 与整流前多项式 $u_k$ 均以总阶数受 $p$ 约束的正态权正交多项式展开，则对角偏导 $\partial_{z_k} T^k = \psi_+(u_k) > 0$ 在整个 $\mathbb{R}^d$ 上恒严格为正，从而在保持正交多项式嵌套谱逼近能力的同时，从结构上实现 $100\%$ 全局严格单调性并彻底杜绝远尾爆破。
+
+\subsection{解析梯度、二阶曲率法与非线性最小二乘迭代}\label{sec:alg-opt}
+
+求解基于正交多项式参数化 式~\eqref{eq:poly-expansion} 的优化问题时，可充分利用目标密度的梯度与伴随导数信息。对一般映射 $T(\bm{z}) = \bm{F}^{\mathrm{T}}\bm{\Psi}(\bm{z})$，其导数矩阵满足 $\mathrm{D} T(\bm{z}) = \bm{F}^{\mathrm{T}}\,\mathrm{D}\bm{\Psi}(\bm{z})$（其中 $\mathrm{D}\bm{\Psi}(\bm{z}) := \frac{\mathrm{d}\bm{\Psi}(\bm{z})}{\mathrm{d}\bm{z}^{\mathrm{T}}} \in \mathbb{R}^{K \times d}$）。利用矩阵行列式微分的迹恒等式 $\frac{\partial}{\partial F_{ij}}\ln|\det \mathrm{D} T| = \operatorname{tr}\!\bigl((\mathrm{D} T)^{-1}\bm{E}_{ji}\,\mathrm{D}\bm{\Psi}\bigr)$，可将对数密度比诊断量 $\mathcal{L}(\bm{z}; \bm{F})$ 关于系数矩阵 $\bm{F}$ 的一阶与二阶导数写成显式矩阵形式 \cite{r01}：
+\begin{equation}\label{eq:grad-hess-logdet}
+\begin{aligned}
+& \frac{\partial \mathcal{L}(\bm{z}; \bm{F})}{\partial \bm{F}} = \bm{\Psi}(\bm{z})\!\left(\frac{\mathrm{d}\ln\tilde{\pi}}{\mathrm{d}\bm{x}^{\mathrm{T}}}\bigl(T(\bm{z})\bigr)\right) + \mathrm{D}\bm{\Psi}(\bm{z})\,\bigl(\mathrm{D} T(\bm{z})\bigr)^{-1}, \\
+& \frac{\partial^2 \ln|\det \mathrm{D} T(\bm{z})|}{\partial F_{ij}\,\partial F_{mn}} = -M_{in}\,M_{mj},\; \bm{M} := \mathrm{D}\bm{\Psi}(\bm{z})\,\bigl(\mathrm{D} T(\bm{z})\bigr)^{-1}.
+\end{aligned}
+\end{equation}
+
+特别地，在标准正态先验与加性正态观测噪声设定下（原论文附录 C），若正向模型梯度通过伴随方程计算，则计算 $\mathcal{L}$ 关于全部优化变量的完整梯度仅需 $O(1)$ 次正向模型求解（约合 $2$ 次等效正向求值），与参数空间维数 $d$ 无关。在此基础上，文献 \cite{r01} 给出两类主力数值求解器：
+
+\begin{itemize}
+\item \textbf{二阶曲率法与拟二阶法}：结合式~\eqref{eq:grad-hess-logdet} 直接求解最小化相对熵或带正则罚项的目标函数，配以线搜索保持单调性与目标单调下降；在高维下以拟二阶逆曲率更新避免显式组装三阶正向模型二阶导数张量。
+\item \textbf{非线性最小二乘迭代}：特别契合无罚项的下三角表述 式~\eqref{eq:triangular-opt}。注意到零方差条件 $\operatorname{Var}[\mathcal{L}(\bm{Z}; \bm{F})] = 0$ 在样本平均意义下等价于超定非线性方程组 $\mathcal{L}(\bm{z}^{(i)}; \bm{F}) = \frac{1}{N_s}\sum_{j=1}^{N_s}\mathcal{L}(\bm{z}^{(j)}; \bm{F})$（当自由参数数 $\ell < N_s$ 时），在每次迭代通过求解线性最小二乘系统 $\bm{J}_{\mathrm{res}}\,\Delta\bm{F} = \bm{r}$ 更新系数 $\bm{F}^{(k+1)} = \bm{F}^{(k)} - \Delta\bm{F}$，其中残差向量与残差导数矩阵各行为：
+\end{itemize}
+
+\begin{equation}\label{eq:nls-system}
+\begin{aligned}
+& r_i = \mathcal{L}\bigl(\bm{z}^{(i)}; \bm{F}\bigr) - \frac{1}{N_s}\sum_{j=1}^{N_s}\mathcal{L}\bigl(\bm{z}^{(j)}; \bm{F}\bigr), \\
+& \bigl(\bm{J}_{\mathrm{res}}\bigr)_{i,:} = \frac{\partial \mathcal{L}(\bm{z}^{(i)}; \bm{F})}{\partial \bm{F}} - \frac{1}{N_s}\sum_{j=1}^{N_s}\frac{\partial \mathcal{L}(\bm{z}^{(j)}; \bm{F})}{\partial \bm{F}}.
+\end{aligned}
+\end{equation}
+
+针对弱多峰后验，原论文还建议在目标函数中引入基于上一轮证据估计 $\tilde{\beta}$ 的阻尼项 $\lambda\,\mathbb{E}_{\bm{Z}\sim\mu}[(\mathcal{L}(\bm{Z}) - \ln\tilde{\beta})^2]$，显著提升从恒等初值出发的全局收敛稳健性。
+
+\subsection{逐阶递进优化框架与复合多层映射}\label{sec:alg-composite}
+
+直接从零开始优化高阶多元多项式映射容易陷入局部极值或病态曲率。文献 \cite{r01} 设计了逐阶增次热启动的算法主框架（原论文 Algorithm 1）：
+
+\begin{remark}\label{alg:staged-opt}
+\textbf{逐阶自适应最优映射求解流程}
+
+1. \textbf{初始化}：置初始映射为恒等映射 $T(\bm{z}) = \bm{z}$（或线性化正向模型所得解析仿射映射），初始展开阶数 $p = 1$，设定方差收敛阈值 $\delta > 0$ 与样本一致性容差 $\alpha$（典型值 $5\%$）。
+2. \textbf{样本刷新与自适应扩容}：在每一外层阶段从参考分布 $\mu$ 重新抽取 $N_s$ 个独立样本（或更新正交求积网格）；若当前映射在新样本批上测得的诊断方差与上一阶段终值 $V^{\text{✫}}$ 相对偏差超过 $\alpha$，则将样本量加倍 $N_s \leftarrow 2 N_s$。
+3. \textbf{内层梯度优化}：以低阶最优系数作为热启动初值，同时调整全部阶数不超过 $p$ 的系数求解相对熵或方差极小化问题，直至步长满足收敛容差；记录新方差 $V^{\text{✫}} = \operatorname{Var}_{\bm{Z}\sim\mu}[\mathcal{L}(\bm{Z}; T)]$。
+4. \textbf{终止判定与空间丰富}：若 $V^{\text{✫}} \le \delta$ 则终止输出 $T$；否则提高多项式阶数 $p \leftarrow p + 1$（或按 $p \leftarrow p + 2$ 递增；高维场反问题中仅对主导低频特征模态扩充高阶项），若使用正则化表述则按 $\lambda = 0.1\,V^{\text{✫}} / \mathbb{E}[\|\bm{Z} - T(\bm{Z})\|_2^2]$ 更新罚乘子，返回步骤 2。
+
+\end{remark}
+
+当目标后验与先验形态差异极大、需极高阶单层多项式才能逼近时，多元单项式系数数量随阶数急剧膨胀。为破解此维数与阶数双重困境，原论文第 3.5 节进一步提出\textbf{复合多层映射（composite maps）}构造：引入一列从先验平滑过渡至目标后验的中间后验分布序列 $\{\pi^{(1)}, \pi^{(2)}, \dots, \pi^{(L)} = \pi\}$——典型做法是对观测噪声协方差矩阵施加逐级退火：
+\begin{equation}\label{eq:noise-annealing}
+\bm{\Sigma}_y^{(1)} \succ \bm{\Sigma}_y^{(2)} \succ \cdots \succ \bm{\Sigma}_y^{(L)} = \bm{\Sigma}_y,
+\end{equation}
+并递归构造由 $L$ 个低阶单调映射复合而成的深层变换：
+\begin{equation}\label{eq:composite-map}
+\varphi^{(l)} := T^{(l)} \circ T^{(l-1)} \circ \cdots \circ T^{(1)},\; l = 1, \dots, L.
+\end{equation}
+
+在第 $l$ 阶段优化中，仅把当前层映射 $T^{(l)}$ 的系数 $\bm{F}^{(l)}$ 作为优化变量，而将前 $l - 1$ 层的系数完全固定，求解以原始参考测度 $\mu$ 为锚点的相对熵最小化问题：
+\begin{equation}\label{eq:composite-obj}
+\min_{\bm{F}^{(l)}} D_{\mathrm{rel}}\!\left(\varphi^{(l)}_*\mu \parallel \pi^{(l)}\right).
+\end{equation}
+
+原论文深刻指出，相比于逐级仅匹配相邻中间密度 $D_{\mathrm{rel}}(T^{(l)}_*\pi^{(l-1)} \parallel \pi^{(l)})$ 的朴素串联方案，式~\eqref{eq:composite-obj} 始终保留原始参考测度 $\mu$ 作为拉回基准，具有\textbf{自纠偏与误差不累积}的决定性优势：中间层映射 $T^{(1)}, \dots, T^{(L-1)}$ 只需以较宽松的容差粗略逼近形状过渡，任何中间层残留误差都将在最终层 $T^{(L)}$ 的紧容差优化中得到完全补偿；同时，由 $L$ 个 $r$ 阶低次映射复合出的总变换 $\varphi^{(L)}$ 具备等效于 $r^L$ 阶高次非线性的几何表达能力，而所需自由参数数量远低于同等最高次数的单层全阶展开。

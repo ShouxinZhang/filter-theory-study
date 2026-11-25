@@ -1,0 +1,102 @@
+\section{假设违背的理论解析与多领域验证}\label{sec:theory}
+
+第~\ref{sec:decoupling}~节确立了 \texttt{OLF} 作为非线性滤波公平基线的方法论价值。本节依据原论文第 5 节、附录 A 与附录 B，深入探究更具普遍工程意义的理论问题：\textbf{在何种假设违背机制下，经典样本噪声估计（算法 1）必然偏离均方误差最优？}我们依次呈现径向测速雷达（状态依赖观测算子）、真实场景多目标视频追踪（未知行人动力学）与自动驾驶激光雷达定位（极坐标非独立同分布噪声）三大领域的理论证明与实证结果 \cite{r01}。
+
+\subsection{径向测速雷达追踪与非线性观测误差放大理论}\label{sec:theory-radar}
+
+回溯 第~\ref{sec:decoupling-radar}~节 的径向测速雷达问题，即便将真实机动轨迹逐步简化为理想匀速直线运动（消除动力学失配 $\tilde{\bm{F}} = \bm{F}$）、将水平各向异性飞行方向简化为各向同性均匀分布（匹配初始先验）、甚至人为构造物理上不可能存在的直角坐标独立同分布观测噪声，假设 \ref{assump:lmf} 依然无法恢复——因为观测算子式~\eqref{eq:radar-H} 中的径向投影行 $\bm{H}(\bm{X})$ 仍依赖未知真实位置，必须由估计位置 $\tilde{\bm{X}}$（如带噪观测 $\bm{Z}$）构造近似矩阵 $\tilde{\bm{H}} = \bm{H}(\tilde{\bm{X}})$ \cite{r01}。
+
+\begin{example}\label{ex:toy-radar}
+\textbf{简化径向测速雷达问题} \cite{r01}：考虑状态空间模型式~\eqref{eq:ssm}，采用常速度转移矩阵 $\bm{F} = \tilde{\bm{F}}$（式~\eqref{eq:radar-F}）、径向测速观测矩阵 $\bm{H} = \bm{H}(\bm{X})$（式~\eqref{eq:radar-H}），且真实噪声协方差满足 $\bm{Q} = \bm{0} \in \mathbb{R}^{6\times 6}$ 以及直角坐标对角观测协方差 $\bm{R} = \operatorname{diag}(\sigma_x^2, \sigma_y^2, \sigma_z^2, \sigma_r^2)$（其中 $\sigma_x, \sigma_y, \sigma_z, \sigma_r > 0$）。滤波更新步使用近似观测矩阵 $\tilde{\bm{H}} = \bm{H}(\tilde{\bm{X}})$，并假定位置方向估计误差与目标速度向量 $\bm{u} = (u_x, u_y, u_z)^{\mathrm{T}}$ 相互独立且均满足零均值对称性。
+
+\end{example}
+
+在此理想化玩具模型中，算法 1 依据真实 $\bm{H}(\bm{X})$ 精确估计原始观测噪声协方差 $\bm{R} = \operatorname{Cov}(\bm{Z} - \bm{H}\bm{X})$；但滤波器实际承受的等效观测噪声为 $\tilde{\bm{N}}_z := \bm{Z} - \tilde{\bm{H}}\bm{X}$，其协方差矩阵 $\tilde{\bm{R}} := \operatorname{Cov}(\bm{Z} - \tilde{\bm{H}}\bm{X})$ 与原始 $\bm{R}$ 存在本质偏移：
+
+\begin{proposition}\label{prop:radar-eff}
+\textbf{观测算子近似引起的等效径向测速方差放大} \cite{r01}：在算例 \ref{ex:toy-radar} 的条件下，使用近似观测算子 $\tilde{\bm{H}} = \bm{H}(\tilde{\bm{X}})$ 时的等效观测噪声协方差矩阵满足
+\begin{equation}\label{eq:prop1}
+\tilde{\bm{R}} = \operatorname{Cov}\!\bigl(\bm{Z} - \tilde{\bm{H}}\bm{X}\bigr) = \bm{R} + \begin{pmatrix} \bm{0}_{3\times 3} & \bm{0}_{3\times 1} \\ \bm{0}_{1\times 3} & C \end{pmatrix} = \operatorname{diag}\!\bigl(\sigma_x^2, \sigma_y^2, \sigma_z^2, \sigma_r^2 + C\bigr),
+\end{equation}
+其中附加方差项 $C = \operatorname{Var}\!\bigl(\delta\bm{d}^{\mathrm{T}}\bm{u}\bigr) = \Omega\!\bigl(\mathbb{E}[\|\bm{u}\|_2^2]\bigr) > 0$（$\delta\bm{d} := \tilde{\bm{p}}/\tilde{r} - \bm{p}/r$ 为单位视线向量估计误差），随目标典型速度平方无界增长。
+
+\end{proposition}
+
+\textbf{证明概要（原论文附录 A.1）}：记观测噪声 $\bm{N}_z = (n_x, n_y, n_z, n_r)^{\mathrm{T}}$ 及单位视线误差向量 $\delta\bm{d} = (\delta d_x, \delta d_y, \delta d_z)^{\mathrm{T}}$，则近似观测算子可写作 $\tilde{\bm{H}} = \bm{H} + \begin{pmatrix}\bm{0}_{3\times 3} & \bm{0}_{3\times 3} \\ \bm{0}_{1\times 3} & \delta\bm{d}^{\mathrm{T}}\end{pmatrix}$。将其代入观测方程即得
+\begin{equation}\label{eq:prop1-proof}
+\bm{Z} = \bm{H}\bm{X} + \bm{N}_z = \tilde{\bm{H}}\bm{X} + \begin{pmatrix} n_x \\ n_y \\ n_z \\ n_r - \delta\bm{d}^{\mathrm{T}}\bm{u} \end{pmatrix}.
+\end{equation}
+
+由于 $\delta\bm{d}$ 与 $\bm{N}_z$ 均独立于速度 $\bm{u}$，且由对称性有 $\mathbb{E}[\bm{u}] = \bm{0}$，任意非对角交叉项均满足 $\operatorname{Cov}(\delta d_x u_x, n_x) = \mathbb{E}[\delta d_x n_x]\mathbb{E}[u_x] = 0$，故 $\tilde{\bm{R}}$ 保持对角结构；而第四对角元方差增量为 $C = \operatorname{Var}(\delta\bm{d}^{\mathrm{T}}\bm{u}) = \mathbb{E}[\|\delta\bm{d}\|_2^2]\mathbb{E}[\|\bm{u}\|_2^2]/3 = \Omega(\mathbb{E}[\|\bm{u}\|_2^2]) > 0$（各向同性对称情形下交叉项消去），证毕。$\square$
+
+命题 \ref{prop:radar-eff} 具有极其直观的物理释义：算法 1 仅度量了径向测速通道的固有传感器本底噪声 $\sigma_r^2$，却完全忽略了由视线方向不确定性所引入的坐标投影误差 $C$。更关键的是，常规工程中「对整个矩阵 $\hat{\bm{R}}$ 乘以标量膨胀因子」的启发式策略无法还原仅在第四对角元发生结构性偏移的 $\tilde{\bm{R}}$。在原论文简化雷达实验（位置标准差 $100$、径向速度标准差 $5$）中，无需人工告知任何假设违背，\texttt{OLF} 仅从监督数据中即自动将径向速度方差相对位置方差的比例放大约 $13\times$（考虑 $\bm{Q}=\bm{0}$ 时的全局尺度不变性），并将测试集均方误差由 $151.7$ 骤降至 $84.2$（降幅达 $44\%$）\cite{r01}。
+
+\subsection{真实多目标视频追踪基准（\texttt{MOT20}）}\label{sec:theory-video}
+
+为验证当观测模型完全线性（$\tilde{\bm{H}} = \bm{H}$ 不依赖状态）且数据来自真实世界而非仿真时 \texttt{OLF} 的有效性，原论文第 5.2 节选取密集人群多目标视频追踪标准数据集 \texttt{MOT20} \cite{r17}。状态向量包含二维目标中心坐标、边界框宽高与对应四维速度共 $8$ 维状态，观测向量为当前帧二维位置与边界框尺寸共 $4$ 维线性观测，转移矩阵采用常速度模型 $\tilde{\bm{F}} = \begin{pmatrix}\bm{I}_4 & \bm{I}_4 \\ \bm{0} & \bm{I}_4\end{pmatrix}$，观测矩阵严格线性且已知 $\tilde{\bm{H}} = \bm{H} = (\bm{I}_4\;\bm{0}_{4\times 4})$，任务目标为一步预测下一帧目标位置。
+
+实验以前三段真实监控视频（共 $1117$ 条真实行人轨迹）作为训练集，第四段视频（$1208$ 条轨迹）作为留出测试集。由于真实行人的避障、急停与转向动力学无法由常速度矩阵精确描述，样本噪声估计 \texttt{LMF-Est} 依然陷入次优；而仅调整 $(\hat{\bm{Q}}, \hat{\bm{R}})$ 参数的 \texttt{OLF} 将测试均方误差显著降低了 $18\%$（配对平方误差差值统计检验显著性 $p < 10^{-6}$），证明了 \texttt{OLF} 在真实非合成动态系统中的直接实用价值 \cite{r01}。
+
+\subsection{自动驾驶激光雷达定位与非独立同分布极坐标噪声理论}\label{sec:theory-lidar}
+
+原论文第 5.3 节进一步考察自动驾驶车辆依托已知地标的激光雷达二维定位问题 \cite{r18}。状态为二维位置与速度 $\bm{X}_t \in \mathbb{R}^{4}$，建模转移为常速度矩阵，观测模型同样严格线性（$\tilde{\bm{H}} = \bm{H} = (\bm{I}_2\;\bm{0}_{2\times 2})$），但在极坐标下叠加独立同分布正态测距与测角噪声。经由 $1400$ 条轨迹训练、$600$ 条轨迹测试，\texttt{OLF} 将测试均方误差较 \texttt{LMF-Est} 显著降低 $10\%$（$p < 10^{-6}$）\cite{r01}。
+
+与 第~\ref{sec:theory-radar}~节 不同，该问题的观测算子完全线性，其核心假设违背源于\textbf{极坐标独立同分布噪声经直角坐标变换后丧失独立同分布性}。为从理论上剥离这一单一违背的定量影响，原论文构建如下简化模型：
+
+\begin{example}\label{ex:toy-lidar}
+\textbf{简化激光雷达非独立同分布噪声问题} \cite{r01}：考虑二维静态恒等系统 $\bm{F} = \bm{H} = \bm{I}_2$，各向同性过程噪声协方差 $\bm{Q} = q\bm{I}_2$（$q > 0$），初始状态 $\bm{X}_0$ 服从径向对称分布；观测噪声在极坐标下独立同分布服从 $\mathcal{N}\bigl(\bm{0}, \operatorname{diag}(r_0, 0)\bigr)$（仅存在方差为 $r_0 > 0$ 的纯径向测距噪声）。记状态极角 $\theta_t = \operatorname{atan2}(X_{t,2}, X_{t,1})$，则转换至直角坐标后的时变观测噪声协方差矩阵为
+\begin{equation}\label{eq:lidar-Rtheta}
+\bm{R}(\theta_t) = \begin{pmatrix}
+r_0 \cos^2\theta_t & r_0 \cos\theta_t \sin\theta_t \\
+r_0 \cos\theta_t \sin\theta_t & r_0 \sin^2\theta_t
+\end{pmatrix}.
+\end{equation}
+
+由于相邻时刻极角 $\theta_t$ 高度接近，直角坐标观测噪声序列 $\{\bm{N}_{z,t}\}$ 在时间上存在强统计相关性，违背独立同分布假设。
+
+\end{example}
+
+\begin{proposition}\label{prop:lidar-shrink}
+\textbf{非独立同分布极坐标噪声对最优等效方差的压低效应} \cite{r01}：在算例 \ref{ex:toy-lidar} 中，随训练轨迹数 $N \to \infty$，算法 1 估计的静态样本观测协方差几乎必然收敛至
+\begin{equation}\label{eq:prop2-est}
+\hat{\bm{R}}_{\mathrm{est}, N} \xrightarrow{\text{a.s.}} \hat{\bm{R}}_{\mathrm{est}} = \begin{pmatrix} r_0/2 & 0 \\ 0 & r_0/2 \end{pmatrix}.
+\end{equation}
+
+相反，在给定各向同性先验协方差 $\bm{P}_0 = p\bm{I}_2$（$p > 0$）的正态正则条件下，最小化一步后验状态估计均方误差的最优各向同性观测参数矩阵 $\hat{\bm{R}}^{\text{✫}} = r^{\text{✫}}\bm{I}_2$ 严格满足
+\begin{equation}\label{eq:prop2-opt}
+r^{\text{✫}} = \frac{p r_0}{2p + r_0} < \frac{r_0}{2},\;\bigl(\hat{\bm{R}}_{\mathrm{est}}\bigr)_{ii} - \bigl(\hat{\bm{R}}^{\text{✫}}\bigr)_{ii} = \frac{r_0^2 / 2}{2p + r_0} > 0.
+\end{equation}
+
+\end{proposition}
+
+\textbf{证明概要（原论文附录 A.2）}：因初始分布径向对称且过程噪声各向同性，任意时刻极角 $\theta_t$ 在 $[0, 2\pi)$ 上均匀分布。由大数定律直接积分得 $\mathbb{E}_{\theta}[\cos^2\theta] = \mathbb{E}_{\theta}[\sin^2\theta] = 1/2$ 与 $\mathbb{E}_{\theta}[\cos\theta\sin\theta] = 0$，即得式~\eqref{eq:prop2-est}。另一方面，设当前步静态参数 $\hat{\bm{R}}(r) = r\bm{I}_2$ 给出增益标量 $a(r) := p/(p+r)$ 与点估计 $\hat{\bm{x}}(a) = \bm{x}_0 + a\,\delta\bm{z}$（$\delta\bm{z} := \bm{z} - \bm{x}_0$）；而知晓瞬时真实协方差 $\bm{R}(\theta_t)$ 的精确后验均值为 $\bm{x}_{\mathrm{true}} = \bm{x}_0 + \bm{P}_0(\bm{P}_0 + \bm{R}(\theta_t))^{-1}\delta\bm{z}$。由均方误差的偏差—方差分解，优化目标等价于最小化 $\mathbb{E}[\|\hat{\bm{x}}(a) - \bm{x}_{\mathrm{true}}\|_2^2]$。利用径向对称性 $\mathbb{E}[\delta z_1^2] = \mathbb{E}[\delta z_2^2] = v$ 与 $\mathbb{E}[\delta z_1 \delta z_2] = 0$ 展开并令关于 $a$ 的一阶导数为零：
+\begin{equation}\label{eq:prop2-proof}
+\begin{aligned}
+&\frac{\partial}{\partial a}\mathbb{E}\!\bigl[\|\hat{\bm{x}}(a) - \bm{x}_{\mathrm{true}}\|_2^2\bigr] = 4 v a - 2 v \frac{2p + r_0}{p + r_0} = 0 \\
+\Longrightarrow\; &a^{\text{✫}} = \frac{p + r_0/2}{p + r_0},\;r^{\text{✫}} = \frac{p}{a^{\text{✫}}} - p = \frac{p r_0}{2p + r_0} < \frac{r_0}{2}.
+\end{aligned}
+\end{equation}
+故最优等效观测方差 $r^{\text{✫}}$ 严格小于样本噪声估计极限 $r_0/2$，证毕。$\square$
+
+原论文图 10 的实证参数热图精准印证了命题 \ref{prop:lidar-shrink} 的理论洞见：即便在复杂多段自动驾驶转弯轨迹中，\texttt{OLF} 依然仅靠监督数据自发学会显著调低观测协方差矩阵 $\hat{\bm{R}}$ 的对角与非对角量级，从而取得优于样本估计基线的定位精度 \cite{r01}。
+
+\subsection{扩展基准矩阵、神谕失效、数据退化悖论与对角消融}\label{sec:theory-extended}
+
+原论文附录 B 在径向测速雷达领域进一步构造了涵盖 $5$ 个递进复杂度基准（\texttt{Toy}、\texttt{Close}、\texttt{Const-v}、\texttt{Const-a}、\texttt{Free}，逐级开启各向异性飞行、球坐标噪声、非中心远距散射、变速加速与自由转弯五项假设违背）与 $4$ 类经典滤波基线（直角坐标线性滤波、球坐标线性滤波、直角坐标一阶线性化滤波 \texttt{LNF}、球坐标一阶线性化滤波）的 $20$ 组完整对照实验（每基准 $1500$ 条训练轨迹、$1000$ 条测试轨迹），提炼出四项关键实证规律 \cite{r01}：
+
+\begin{htdtable}{lllllX}
+\toprule
+原论文基准场景 & 经典 \texttt{LMF-Est}（直角坐标） & 对角优化 \texttt{DLF} & 全正定优化 \texttt{OLF} & 球坐标神谕 \texttt{Oracle} & \texttt{OLF} 相对 \texttt{LMF-Est} 降幅 \\
+\midrule
+\texttt{Toy}（仅非线性观测） & $151.7$ & $84.2$ & $84.2$ & — & $-44.5\%$ \\
+\texttt{Close}（各向异性 + 球坐标） & $25.0$ & $24.8$ & $24.8$ & $22.5$（球坐标 \texttt{OLF} 亦达 $22.5$） & $-0.8\%$ \\
+\texttt{Const-v}（远距匀速） & $90.2$ & $90.1$ & $90.0$ & $102.3$ & $-0.2\%$ \\
+\texttt{Const-a}（远距变速） & $107.5$ & $106.1$ & $101.6$ & $118.3$ & $-5.5\%$ \\
+\texttt{Free}（全自由机动） & $125.9$ & $121.1$ & $118.8$ & $139.3$ & $-5.6\%$ \\
+\bottomrule
+\end{htdtable}
+
+1. \textbf{跨 $20$ 组实验的全胜与配置鲁棒性}：在全部 $5 \times 4 = 20$ 组场景—基线组合中，算法 2 端到端优化版本无一例外地击败对应的算法 1 样本噪声估计基线，平均均方误差比值优势达 $20\%$；更重要的是，优化显著缩小了不同滤波配置（是否采用一阶线性化、采用球坐标或直角坐标表示）之间的性能方差，大幅降低了工程选型敏感度。
+2. \textbf{静态神谕噪声基线依然落败}：在 \texttt{Const-v}、\texttt{Const-a} 与 \texttt{Free} 基准中，即便向球坐标线性滤波器注入完美已知真实球坐标噪声协方差的静态神谕知识（表 1 第五列），其测试均方误差（$102.3 / 118.3 / 139.3$）依然远劣于端到端优化的 \texttt{OLF}（$90.0 / 101.6 / 118.8$，球坐标优化版分别为 $89.2 / 100.3 / 117.9$）。这从根本上证实 \texttt{OLF} 的红利并非来自「更准确地估计物理噪声」，而是来自\textbf{直接对准滤波状态估计目标}。
+3. \textbf{小样本优势与样本量退化悖论}：原论文附录 B.2 将训练轨迹规模从 $1500$ 缩减至最低 $20$ 条，发现 \texttt{OLF} 在全部样本规模下持续领先；更具戏剧性的是，在 \texttt{Free} 自由机动基准上，随着训练数据量增加，算法 1 噪声估计基线的测试误差反而呈上升趋势——数据越多越精准地拟合了与均方误差冲突的错误目标。
+4. \textbf{跨场景分布偏移泛化与下三角全正定参数的必要性}：在原论文附录 B.3 的 $5 \times 5$ 跨基准零重训迁移矩阵中，\texttt{OLF} 在绝大多数迁移对上保持正向几何均值优势；而表 1 的对角参数消融（\texttt{DLF} vs \texttt{OLF}）清楚表明：在线性运动基准（\texttt{Toy}、\texttt{Close}、\texttt{Const-v}）上对角参数化与全正定下三角参数化表现相近，但在存在非线性加减速与转弯失配的 \texttt{Const-a}（$106.1 \to 101.6$）与 \texttt{Free}（$121.1 \to 118.8$）基准上，完整对称正定下三角因子参数化带来了明确的精度收益 \cite{r01}。

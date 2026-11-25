@@ -1,0 +1,35 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{追踪移动目标——动态概率模型的重采样—移动随机模拟推断\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Walter R. Gilks, Carlo Berzuini\htdfnmark{2} · Journal of the Royal Statistical Society: Series B, Vol. 63, No. 1, pp. 127–146, 2001}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16,r17,r18}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与动机算例}
+
+\input{sections/02_重采样移动算法与渐近理论}
+
+\input{sections/03_动态空间扩张与序贯方法对比}
+
+\input{sections/04_纯方位追踪与数值仿真验证}
+
+\input{sections/05_讨论与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

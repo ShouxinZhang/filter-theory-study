@@ -1,0 +1,98 @@
+\section{一致性检验、平滑器与模型误差估计}\label{sec:extensions}
+
+依托前文建立的集合空间表述与组合矩阵 $\bm{X}_5$，本节系统呈现原论文附录 A 至附录 G 涵盖的六项关键工程与理论延伸：新息统计一致性检验、低成本平稳集合最优插值、垂向原位剖面保量二次样条插值、高效率序贯集合平滑再分析、空间平滑伪随机场谱合成，以及时间相关模型误差与系统偏差的在线联合估计 \cite{r01}。
+
+\subsection{基于新息序列的误差统计一致性检验}\label{sec:ext-consistency}
+
+检验集合线性滤波所预测的误差统计是否与真实误差统计相符，最直接可靠的诊断途径是对比观测新息的经验方差与滤波器预测的新息方差。将模型预报与观测分别写作真值加误差形式：
+\begin{equation}\label{eq:innov-decomp}
+\bm{x}^- = \bm{x}^{\mathrm{t}} + \bm{e}^-,\; \bm{y} = \bm{H}\bm{x}^{\mathrm{t}} + \bm{N}_y,
+\end{equation}
+则新息向量满足 $\bm{y} - \bm{H}\bm{x}^- = \bm{N}_y - \bm{H}\bm{e}^-$。在预报误差与观测误差统计不相关的条件下，对外积取数学期望得新息协方差恒等式：
+\begin{equation}\label{eq:innov-consistency}
+\mathbb{E}\bigl[(\bm{y} - \bm{H}\bm{x}^-)(\bm{y} - \bm{H}\bm{x}^-)^{\mathrm{T}}\bigr] = \bm{R} + \bm{H}\bm{P}^- \bm{H}^{\mathrm{T}}.
+\end{equation}
+
+在运行期，可沿时间累积计算观测新息的经验方差，减去给定的观测误差方差 $\bm{R}$，并与集合预报样本方差 $\bm{H}\bm{P}_e^- \bm{H}^{\mathrm{T}}$ 进行比对。若经验新息方差显著大于 $\bm{R} + \bm{H}\bm{P}_e^- \bm{H}^{\mathrm{T}}$，则直接暴露了集合欠离散、模型误差强迫不足或潜在滤波发散风险，为在线调节模型误差与膨胀参数提供了坚实判据。
+
+\subsection{平稳集合最优插值}\label{sec:ext-optinterp}
+
+传统最优插值方法往往从长时间气候态模拟中采样历史状态，再拟合各向同性的解析协方差函数。受 第~\ref{sec:practical-x5}~节 集合空间诠释的启发，可直接利用一段长期模式积分采得的平稳集合异常矩阵 $\bm{A}' \in \mathbb{R}^{n \times N}$ 构造\textbf{平稳集合最优插值}方案，仅对单个确定性模型状态 $\bm{x}^- \in \mathbb{R}^n$ 执行如下多变量分析更新：
+\begin{equation}\label{eq:optinterp}
+\bm{x}^+ = \bm{x}^- + \alpha_o \bm{A}' (\bm{A}')^{\mathrm{T}} \bm{H}^{\mathrm{T}} \Bigl(\alpha_o \bm{H}\bm{A}' (\bm{A}')^{\mathrm{T}} \bm{H}^{\mathrm{T}} + \bm{\Upsilon}\bm{\Upsilon}^{\mathrm{T}}\Bigr)^{-1} (\bm{y} - \bm{H}\bm{x}^-),
+\end{equation}
+其中缩放权重 $\alpha_o \in (0, 1]$ 用于将长期气候态集合偏大的方差压缩至与单步短期预报误差相当的量级。在子空间奇异值分解实现中，仅需将式~\eqref{eq:outer-factor} 中的分解矩阵替换为 $\sqrt{\alpha_o}\,\bm{H}\bm{A}' + \bm{\Upsilon}$，并将组合权重缩放 $\alpha_o$ 倍。一旦平稳集合构建完毕，后续预报仅需积分单一模式状态，分析步矩阵乘法开销也由 $O(nN^2)$ 骤降至 $O(nN)$，同时完整保留了各向异性多变量动力学平衡特征；其局限在于解仍属次优，且无法随流场演进实时提供流依赖的误差协方差估计。
+
+\subsection{垂向原位剖面观测的保量二次样条插值}\label{sec:ext-insitu}
+
+在分层海洋数值模式中直接同化温盐原位深度剖面观测时，若简单地用单点插值逼近，极易破坏温盐水团平衡关系。结合 第~\ref{sec:practical-nlobs}~节 的状态增广非线性观测框架，只需构造将模式分层平均值映射至指定观测深度的垂向插值算子，并将各独立原位观测的模型等价量增广入状态集合，即可依托集合交叉协方差在水平与垂向同步实现多变量协调更新。
+
+设第 $i$ 层下界面深度为 $h_i$，层平均模型变量为 $u_i$。原论文指出，垂向二次样条 $f_i(z) = a_i z^2 + b_i z + c_i$ 不应强制穿过各层中点值，而应满足\textbf{层内积分均值严格等于该层模式均值}的物理守恒约束：
+
+\begin{itemize}
+\item \textbf{上表层（第 1 层）}：划分为上半常值混合区 $f_1(z) = c_0$（$z \in [0, \frac{1}{2}h_1)$）与下半二次区 $f_1(z) = a_1 z^2 + b_1 z + c_1$（$z \in [\frac{1}{2}h_1, h_1]$），在 $z = \frac{1}{2}h_1$ 处满足函数值连续 $f_1(\frac{1}{2}h_1) = c_0$ 与导数连续 $\frac{\mathrm{d}f_1}{\mathrm{d}z}(\frac{1}{2}h_1) = 0$，且层平均守恒 $\frac{1}{h_1}\int_0^{h_1} f_1(z)\,\mathrm{d}z = \frac{1}{2}c_0 + \frac{7}{24}a_1 h_1^2 + \frac{3}{8}b_1 h_1 + \frac{1}{2}c_1 = u_1$；
+\item \textbf{内部各层（第 $i$ 层）}：在界面 $h_{i-1}$ 处满足值连续 $f_i(h_{i-1}) = f_{i-1}(h_{i-1})$、一阶导数连续 $f_i'(h_{i-1}) = f_{i-1}'(h_{i-1})$，以及层均积分守恒：
+\end{itemize}
+
+\begin{equation}\label{eq:spline-mean}
+\frac{1}{h_i - h_{i-1}}\int_{h_{i-1}}^{h_i} f_i(z)\,\mathrm{d}z = \frac{a_i}{3}\bigl(h_{i-1}^2 + h_{i-1} h_i + h_i^2\bigr) + \frac{b_i}{2}(h_i + h_{i-1}) + c_i = u_i;
+\end{equation}
+
+\begin{itemize}
+\item \textbf{海底闭合条件}：设最底层 $k$ 底边界处函数值等于底层均值 $f_k(h_k) = u_k$，从而使全部未知样条系数构成唯一可解的闭合线性方程组。
+\end{itemize}
+
+\subsection{基于组合矩阵乘积的序贯集合平滑器}\label{sec:ext-smoother}
+
+序贯集合线性平滑器 \cite{r08} 每当未来时刻 $t > t'$ 获得新观测集合时，利用历史时刻 $t'$ 的状态异常与当前时刻 $t$ 观测预测异常之间的跨时刻样本协方差 $\bm{A}'(t') (\bm{H}\bm{A}'(t))^{\mathrm{T}}$ 回溯更新历史集合：
+\begin{equation}\label{eq:smoother-step}
+\bm{A}^+(t') = \bm{A}(t') + \bm{A}'(t') \bigl(\bm{H}\bm{A}'(t)\bigr)^{\mathrm{T}} \Bigl(\bm{H}\bm{A}'(t) \bigl(\bm{H}\bm{A}'(t)\bigr)^{\mathrm{T}} + \bm{\Upsilon}(t)\bm{\Upsilon}^{\mathrm{T}}(t)\Bigr)^{-1} \bm{D}'(t).
+\end{equation}
+
+对照式~\eqref{eq:ax5} 可立即发现，推动时刻 $t$ 滤波分析的 $N \times N$ 集合组合矩阵 $\bm{X}_5(t)$ 与驱动历史时刻 $t'$ 平滑更新的右乘矩阵\textbf{完全相同}！因此，若某历史时刻 $t'$ 位于观测时刻序列 $t_{i-1} \le t' < t_i \le t_k$ 之间，融合全部后续观测 $(t_i, t_{i+1}, \dots, t_k)$ 所得的全局平滑集合只需将滤波集合按时间顺序右乘各未来时刻缓存的组合矩阵：
+\begin{equation}\label{eq:smoother-prod}
+\bm{A}_{\mathrm{smooth}}^+(t') = \bm{A}_{\mathrm{filt}}^+(t') \prod_{j=i}^{k} \bm{X}_5(t_j).
+\end{equation}
+
+该乘积结构极其高效：只要在滤波运行期间将各观测时刻的小规模 $N \times N$ 矩阵 $\bm{X}_5(t_j)$ 与历史集合归档，即可在事后作为纯矩阵再分析极速生成任意历史时刻的平滑解。每次右乘 $\bm{X}_5(t_j)$ 均单调收缩后验方差并微调均值；当未来观测时间跨度超过系统的时间去相关尺度时，跨时刻相关性衰减至零，乘积自然收敛。
+
+\subsection{空间平滑伪随机场的频谱合成}\label{sec:ext-pseudorandom}
+
+为在 $N_x \times N_y$ 二维离散网格（步长 $\Delta x, \Delta y$）上生成零均值、单位方差且具有指定去相关长度 $r_h$ 的各向同性空间平滑伪随机场 $q(x_n, y_m)$ \cite{r03}，在离散波数空间 $\bm{k} = (\kappa_l, \gamma_p) = \bigl(\frac{2\pi l}{N_x \Delta x}, \frac{2\pi p}{N_y \Delta y}\bigr)$（波数面积元 $\Delta k = \frac{(2\pi)^2}{N_x N_y \Delta x \Delta y}$）设定呈指数谱衰减的随机相位频谱：
+\begin{equation}\label{eq:pseudo-spec}
+\hat{q}(\kappa_l, \gamma_p) = \frac{c}{\sqrt{\Delta k}} \exp\!\left(-\frac{\kappa_l^2 + \gamma_p^2}{\sigma_k^2}\right) \mathrm{e}^{2\pi \mathrm{i} \phi_{l,p}},
+\end{equation}
+其中 $\phi_{l,p} \in [0, 1]$ 为独立均匀随机相位，并施加共轭对称条件 $\hat{q}(\kappa_l, \gamma_p) = \hat{q}^*(\kappa_{-l}, \gamma_{-p})$ 及 $\operatorname{Im}\hat{q}(0, 0) = 0$ 以保证离散频谱逆变换结果严格为实值随机场。在波数空间互不相关假设下，要求场点方差恒为 $1$ 且相距 $r_h$ 两点间空间协方差恰好衰减至 $\mathrm{e}^{-1}$，可联立导出关于谱宽参数 $\sigma_k$ 的标量非线性定参方程与振幅归一化常数 $c$：
+\begin{equation}\label{eq:pseudo-params}
+\mathrm{e}^{-1} = \frac{\sum_{l,p} \exp\!\bigl(-2(\kappa_l^2 + \gamma_p^2)/\sigma_k^2\bigr) \cos(\kappa_l r_h)}{\sum_{l,p} \exp\!\bigl(-2(\kappa_l^2 + \gamma_p^2)/\sigma_k^2\bigr)},\; c^2 = \frac{1}{\Delta k \sum_{l,p} \exp\!\bigl(-2(\kappa_l^2 + \gamma_p^2)/\sigma_k^2\bigr)}.
+\end{equation}
+
+数值求解式~\eqref{eq:pseudo-params} 确定 $(\sigma_k, c)$ 后，在比计算物理域每侧多扩展若干去相关长度的延拓网格上执行二维快速离散频谱逆变换并截取内部物理域，即可高效批量产出无周期边界伪影的平滑伪随机场，再结合式~\eqref{eq:red-noise} 注入时间相关性。
+
+\subsection{时间相关模型误差与系统偏差的联合在线估计}\label{sec:ext-bias}
+
+原论文附录 F 与附录 G 通过含趋势偏差的标量线性随机模型清晰阐明了时间相关模型误差估计与系统偏差参数辨识的内在机理。设增广三维标量系统由红噪声 $q_k$、静态未知偏差参数 $\beta_k$ 与物理状态 $x_k$ 组成：
+\begin{equation}\label{eq:bias-model}
+\begin{pmatrix}
+q_k \\
+\beta_k \\
+x_k
+\end{pmatrix}
+=
+\begin{pmatrix}
+\alpha_{\mathrm{t}} q_{k-1} \\
+\beta_{k-1} \\
+x_{k-1} + (\eta + \beta_k)\Delta t + \sqrt{\Delta t}\,\sigma_q \rho_q q_k
+\end{pmatrix}
++
+\begin{pmatrix}
+\sqrt{1 - \alpha_{\mathrm{t}}^2}\,w_{k-1} \\
+0 \\
+0
+\end{pmatrix},
+\end{equation}
+其中确定性模型错误地包含常值趋势漂移 $\eta = 1.0$，而真实观测由无漂移过程（$\eta = 0.0$）采样产生。原论文以大集合 $N = 1000$、时间步长 $\Delta t = 0.1$ 对比了四组典型试验（试验 A–D），揭示了三项核心规律：
+
+1. \textbf{白噪声与红噪声下的平滑正则性差异（试验 A 与 B）}：在白噪声强迫（$\alpha_{\mathrm{t}} = 0$）下，滤波均值在观测点处跳变而在观测间保持常值，平滑解虽连续但在观测时刻存在一阶时间导数间断（与白噪声变分代表元解一致 \cite{r18}）；引入强时间相关红噪声（$\alpha_{\mathrm{t}} = 0.95$，去相关时长约 $2$ 单位时间）后，分析步同步校正模型噪声 $q_k$ 使滤波轨迹在观测间显现定向修正趋势，平滑解及其时间导数均处处连续光滑，且以平滑估计的初值与模型噪声序列 $\hat{q}_k$ 重新前向积分确定性方程可精确复现平滑轨迹。
+2. \textbf{红噪声对未建模系统偏差的部分补偿（试验 C）}：当关闭偏差参数估计（令 $\beta_0$ 均值与方差均为 $0$）并启用强相关红噪声（$\alpha_{\mathrm{t}} = 0.99$，区间 $[0, 50]$ 共 $25$ 次观测）时，滤波与平滑器会自动将估计的模型误差 $q_k$ 推向约 $-1$ 以部分抵消正向漂移 $\eta = 1.0$；但由于随机强迫在观测间隙必然向零弛豫，红噪声无法彻底消除常值漂移。
+3. \textbf{增广静态偏差参数的收敛辨识（试验 D）}：当为未知偏差 $\beta$ 赋予零均值、方差为 $2.0$ 的先验不确定性后，集合线性滤波与集合平滑器在全部 $25$ 次观测同化完毕后将偏差参数收敛辨识至 $\hat{\beta} = -0.845$，直接校正了 $84.5\%$ 的模型趋势偏差，而残余 $15.5\%$ 则由近零均值微弱负偏的红噪声项协同吸收；由于 $\beta_k$ 本身无动力学演化，平滑器在全时段给出的常数偏差估计严格等于末步滤波值 $\beta_0 \prod_{i=1}^{25} \bm{X}_5(i)$。

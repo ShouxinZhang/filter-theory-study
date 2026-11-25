@@ -5,7 +5,7 @@ import html
 from pathlib import Path
 import re
 from .bib import parse_bib
-from .mdblocks import apply_footnotes, is_pipe_table_start, render_pipe_table
+from .mdblocks import apply_footnotes, is_pipe_table_start, render_list_block, render_pipe_table
 from .mdinline import MarkdownInline
 from .mdsyntax import BOX_OPEN, FENCE_CLOSE, FENCE_OPEN, FOOTNOTE_DEF, HEAD, ITEM, MD_FIG, PIPE_ROW, RAW, _inject_attr
 from .workspace import INCLUDE_RE, parse_frontmatter, resolve_in_src
@@ -154,7 +154,8 @@ class MarkdownCompiler(MarkdownInline):
                     out.append(f"<h{lv + 1}{lab} {loc}>{self.inline(m.group(2))}</h{lv + 1}>")
             elif (m := MD_FIG.match(line)) and not para:
                 out.append(self._md_figure(m, fname, ln))
-            elif not para and (RAW.match(line) or ITEM.match(line)):
+            elif (not para and RAW.match(line)) or ITEM.match(line):
+                flush()
                 if line.lstrip().startswith("<!--") and "-->" not in line:
                     j = i + 1
                     while j < len(lines) and "-->" not in lines[j]:
@@ -181,18 +182,7 @@ class MarkdownCompiler(MarkdownInline):
                         rendered_raw.append(rline)
                     out.append("\n".join(rendered_raw))
                 else:
-                    items: list[list[tuple[int, str]]] = []
-                    for bln, bline in block_pairs:
-                        if ITEM.match(bline):
-                            items.append([(bln, ITEM.sub("", bline, 1))])
-                        else:
-                            items[-1].append((bln, bline.strip()))
-                    tag = "ul" if line.startswith("-") else "ol"
-                    li_html = "".join(
-                        f'<li data-file="{ef}" data-l1="{it[0][0]}" data-l2="{it[-1][0]}">{self._render_item(it, fname)}</li>'
-                        for it in items
-                    )
-                    out.append(f'<{tag} data-file="{ef}" data-l1="{l1}" data-l2="{l2}">{li_html}</{tag}>')
+                    out.append(render_list_block(self, block_pairs, fname))
                 i = j
                 continue
             else:

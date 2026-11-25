@@ -1,0 +1,106 @@
+\section{深度变分状态滤波理论与局部线性转移}\label{sec:method}
+
+\subsection{状态转移过程的可微重参数化}\label{sec:method-reparam}
+
+从非无后效原始观测中无监督辨识潜动力系统的核心症结，在于确保学得的潜空间严格遵守式 式~\eqref{eq:ssm-factorization} 的状态空间假设。若要防止识别网络退化为仅提取单帧静态外观信息的自编码器，就必须打通重构误差沿时间穿越每一步动力学转移的反向传播路径，使状态转移本身成为塑造潜空间流形的主导力量。
+
+实现这一目标的关键一步，是\textbf{禁止识别模型直接抽取潜状态 $\bm{z}_t$}。类比变分自编码器中使随机抽样估计对参数可微的重参数化技巧 \cite{r05,r06}，我们将状态转移构造为关于上一拍状态 $\bm{z}_t$、控制输入 $\bm{u}_t$ 以及随机转移参数 $\bm{\beta}_t$ 的确定性可微函数：
+\begin{equation}\label{eq:det-transition}
+\bm{z}_{t+1} = \bm{f}(\bm{z}_t, \bm{u}_t, \bm{\beta}_t).
+\end{equation}
+
+在给定随机转移参数 $\bm{\beta}_t$ 的条件下，状态转移 式~\eqref{eq:det-transition} 是完全确定性的；而将 $\bm{\beta}_t$ 边缘积分后，整体潜转移 $p(\bm{z}_{t+1} \mid \bm{z}_t, \bm{u}_t) = \int \delta_{\bm{f}(\bm{z}_t, \bm{u}_t, \bm{\beta}_t)}(\bm{z}_{t+1}) \, p(\bm{\beta}_t) \, \mathrm{d}\bm{\beta}_t$ 仍保持完全随机性。这一重参数化带来了三重立竿见影的深刻后果：
+
+\begin{itemize}
+\item \textbf{重构梯度直接穿透动力学转移}：观测 $\bm{x}_t$ 由 $\bm{z}_t$ 解码重构产生的误差梯度，直接沿着链式法则通过导数矩阵 $\frac{\mathrm{d}\bm{z}_{t+1}}{\mathrm{d}\bm{z}_t^{\mathrm{T}}}$ 反向传播至历史状态 $\bm{z}_t$ 与转移函数参数。这与深度直接状态变分滤波 \cite{r09} 形成鲜明对比——后者中转移模型仅出现在相对熵惩罚项中，生成发射模型的重构梯度从未穿过状态转移；
+\item \textbf{识别目标转为随机转移参数}：识别网络不再推断状态 $\bm{z}_t$，而是推断随机转移参数 $\bm{\beta}_t$，由 $\bm{\beta}_t$ 与上一拍状态共同经由 式~\eqref{eq:det-transition} 推进至 $\bm{z}_{t+1}$；
+\item \textbf{借由参数先验杜绝捷径退化}：与线性模型 式~\eqref{eq:lgm} 中的过程噪声类似，$\bm{\beta}_t$ 中包含样本相关的过程噪声修正项 $\bm{w}_t$，这恰恰赋予识别网络以「非线性状态滤波器」的物理含义。理论上，若毫无约束，优化器仍可能学出退化解 $\bm{z}_{t+1} = \bm{w}_t$ 来绕开动力学；但对 $\bm{\beta}_t$ 施加紧致的先验正则化后，忽视状态转移预测能力而过度依赖 $\bm{w}_t$ 会招致巨大的相对熵惩罚，从而在构造层面上彻底瓦解了 评注~\ref{rem:compression-paradox} 中的局部极小陷阱。
+\end{itemize}
+
+为清晰刻画样本相关修正与系统共享动力学之间的角色分工，我们将随机转移参数拆分为 $\bm{\beta}_t = (\bm{w}_t, \bm{v}_t)$ 两部分：
+
+\begin{itemize}
+\item \textbf{样本相关过程噪声 $\bm{w}_t$}：与式 式~\eqref{eq:lgm} 中的过程扰动对应，用于在在线滤波阶段融合最新观测信息对动力学预测执行实时微调校正；
+\item \textbf{全局共享转移参数 $\bm{v}_t$}：与具体观测样本无关的通用动力学参数（对应神经网络权值不确定性建模思想 \cite{r17,r18}），仅在训练期由数据集联合推断其后验分布。
+\end{itemize}
+
+基于上述物理解释，识别模型自然满足如下条件因子分解：
+\begin{equation}\label{eq:rec-factorization}
+q(\bm{\beta}_{1:T} \mid \bm{x}_{1:T}, \bm{u}_{1:T}, \bm{\phi}) = q(\bm{w}_{1:T} \mid \bm{x}_{1:T}, \bm{u}_{1:T}, \bm{\phi}) \, q(\bm{v}_{1:T} \mid \bm{\phi}).
+\end{equation}
+当完成训练的深度变分状态滤波模型用于无观测输入的\textbf{开环生成预测}时，全局转移参数依然可从训练所得后验 $q(\bm{v}_{1:T} \mid \bm{\phi})$ 中抽取（或取其后验均值），而过程噪声 $\bm{w}_{1:T}$ 在缺乏观测修正时直接从先验分布 $p(\bm{w}_{1:T})$ 抽取（确定性滚推时取先验零均值 $\bm{w}_t = \bm{0}$），完全依靠学得的潜动力学流形自主演化。
+
+\subsection{变分证据下界目标函数与逆温退火策略}\label{sec:method-elbo}
+
+将无后效假设 式~\eqref{eq:ssm-factorization} 代入带转移先验的边缘似然 式~\eqref{eq:marginal-beta}，可得
+\begin{equation}\label{eq:joint-beta-z}
+p(\bm{x}_{1:T} \mid \bm{u}_{1:T}, \bm{\theta}) = \iint p(\bm{\beta}_{1:T}) \prod_{t=1}^{T} p(\bm{x}_t \mid \bm{z}_t, \bm{\theta}) \prod_{t=0}^{T-1} p(\bm{z}_{t+1} \mid \bm{z}_t, \bm{u}_t, \bm{\beta}_t) \, \mathrm{d}\bm{\beta}_{1:T} \, \mathrm{d}\bm{z}_{1:T}.
+\end{equation}
+
+由于给定 $\bm{\beta}_t$ 后的转移分布为确定性单点质量测度 $\delta_{\bm{f}(\bm{z}_t, \bm{u}_t, \bm{\beta}_t)}(\bm{z}_{t+1})$，对潜状态序列 $\bm{z}_{1:T}$ 执行解析积分后，式 式~\eqref{eq:joint-beta-z} 剧烈化简为仅关于随机转移参数 $\bm{\beta}_{1:T}$ 的积分：
+\begin{equation}\label{eq:simplified-marginal}
+\begin{aligned}
+p(\bm{x}_{1:T} \mid \bm{u}_{1:T}, \bm{\theta}) = & \, \int p(\bm{\beta}_{1:T}) \left. \prod_{t=1}^{T} p(\bm{x}_t \mid \bm{z}_t, \bm{\theta}) \right|_{\bm{z}_t = \bm{f}(\bm{z}_{t-1}, \bm{u}_{t-1}, \bm{\beta}_{t-1})} \mathrm{d}\bm{\beta}_{1:T} \\
+= & \, \int p(\bm{\beta}_{1:T}) \, p(\bm{x}_{1:T} \mid \bm{z}_{1:T}(\bm{\beta}_{1:T}, \bm{u}_{1:T}), \bm{\theta}) \, \mathrm{d}\bm{\beta}_{1:T}.
+\end{aligned}
+\end{equation}
+
+\begin{proposition}\label{prop:elbo}
+对任意绝对连续于先验 $p(\bm{\beta}_{1:T})$ 的识别分布 $q(\bm{\beta}_{1:T} \mid \bm{x}_{1:T}, \bm{u}_{1:T}, \bm{\phi})$，深度变分状态滤波的对数边缘似然满足如下严格下界：
+\begin{equation}\label{eq:elbo}
+\begin{aligned}
+\ln p(\bm{x}_{1:T} \mid \bm{u}_{1:T}, \bm{\theta}) = & \, \ln \int p(\bm{\beta}_{1:T}) \, p(\bm{x}_{1:T} \mid \bm{z}_{1:T}, \bm{\theta}) \frac{q(\bm{\beta}_{1:T} \mid \bm{x}_{1:T}, \bm{u}_{1:T}, \bm{\phi})}{q(\bm{\beta}_{1:T} \mid \bm{x}_{1:T}, \bm{u}_{1:T}, \bm{\phi})} \, \mathrm{d}\bm{\beta}_{1:T} \\
+\ge & \, \mathbb{E}_{q_{\bm{\phi}}}\bigl[\ln p(\bm{x}_{1:T} \mid \bm{z}_{1:T}, \bm{\theta}) - \ln q(\bm{\beta}_{1:T} \mid \bm{x}_{1:T}, \bm{u}_{1:T}, \bm{\phi}) + \ln p(\bm{\beta}_{1:T})\bigr] \\
+= & \, \mathbb{E}_{q_{\bm{\phi}}}\bigl[\ln p(\bm{x}_{1:T} \mid \bm{z}_{1:T}, \bm{\theta})\bigr] - D_{\mathrm{rel}}\bigl(q(\bm{\beta}_{1:T} \mid \bm{x}_{1:T}, \bm{u}_{1:T}, \bm{\phi}) \,\|\, p(\bm{\beta}_{1:T})\bigr) \\
+=: & \, \mathcal{L}_{\mathrm{ELBO}}(\bm{x}_{1:T}, \bm{\theta}, \bm{\phi} \mid \bm{u}_{1:T}),
+\end{aligned}
+\end{equation}
+其中 $\bm{z}_{1:T}$ 作为 $\bm{\beta}_{1:T}$ 与 $\bm{u}_{1:T}$ 的确定性递推函数代入似然项，从而保证重构期望对 $\bm{\theta}$ 与 $\bm{\phi}$ 的梯度完整流经每一步状态转移。
+
+\end{proposition}
+
+上述不等式直接由对数函数的凹性不等式（凸函数期望不等式）导出；注意尽管为书写简洁省略了依赖记号，发射似然 $p(\bm{x}_{1:T} \mid \bm{z}_{1:T}, \bm{\theta})$ 通过递推关系 式~\eqref{eq:det-transition} 强依赖于全部 $\bm{\beta}_{1:T}$ 与 $\bm{u}_{1:T}$。
+
+在非凸深度状态空间优化实践中，直接最大化式 式~\eqref{eq:elbo} 容易在训练初期陷入局部极小。原论文实证发现，引入逆温退火策略 \cite{r14,r19,r20} 对平滑优化地形与稳定收敛至关重要。具体地，将目标函数改写为带逆温调度因子 $c_i \in (0, 1]$ 的退火变分下界：
+\begin{equation}\label{eq:annealed-elbo}
+\begin{aligned}
+\mathcal{L}_{\mathrm{ELBO}}^{(i)} = & \, \mathbb{E}_{q_{\bm{\phi}}}\bigl[c_i \ln p(\bm{x}_{1:T} \mid \bm{z}_{1:T}, \bm{\theta}) - \ln q(\bm{\beta}_{1:T} \mid \bm{x}_{1:T}, \bm{u}_{1:T}, \bm{\phi}) \\
+& \, + c_i \ln p(\bm{w}_{1:T}) + \ln p(\bm{v}_{1:T})\bigr],
+\end{aligned}
+\end{equation}
+其中逆温系数 $c_i = \min(1, \, c_0 + i / T_A)$（原论文取 $c_0 = 0.01$）随梯度更新步数 $i$ 线性递增，在 $T_A$ 步退火迭代结束后精确恢复为 $c_i = 1$（即标准严格下界 式~\eqref{eq:elbo}）。对于各向同性正态过程噪声先验 $p(w) = \mathcal{N}(\mu_p, \sigma_p^2)$ 与对角正态识别后验 $q(w) = \mathcal{N}(\mu_q, \sigma_q^2)$，式 式~\eqref{eq:annealed-elbo} 中退火相对熵项具有完全解析的闭式表达（见原论文附录 A.1 \cite{r01}）：
+\begin{equation}\label{eq:annealed-rel-closed}
+\begin{aligned}
+& \mathbb{E}_{q_{\bm{\phi}}}\bigl[-\ln q(\bm{w}_{1:T} \mid \bm{x}_{1:T}, \bm{u}_{1:T}, \bm{\phi}) + c_i \ln p(\bm{w}_{1:T})\bigr] \\
+= & \, \sum_{t, d} \left[\frac{1}{2}\ln(2\pi \sigma_{q,td}^2) + \frac{1}{2} - \frac{c_i}{2}\ln(2\pi \sigma_{p,td}^2) - c_i \frac{\sigma_{q,td}^2 + (\mu_{q,td} - \mu_{p,td})^2}{2\sigma_{p,td}^2}\right].
+\end{aligned}
+\end{equation}
+
+同时，全局转移参数的先验分布 $p(\bm{v}_{1:T})$ 可在优化过程中借助经验先验估计自适应更新，在全部实验中均采用各向同性正态先验。训练初期较小的 $c_i$ 抑制了单步像素重构梯度对潜空间的过早锁定，使识别后验保持较高的熵以充分探索平滑的潜动力学流形，随后随 $c_i \uparrow 1$ 逐步收紧拟合精度。
+
+\subsection{局部线性状态转移参数化}\label{sec:method-ll}
+
+式 式~\eqref{eq:det-transition} 构成了面向任意可微转移函数的通用滤波学习框架。受局部线性潜动力学控制思想启发 \cite{r10}，原论文进一步给出了兼具强非线性表达力与清晰系统理论结构的具体实例化方案——\textbf{局部线性深度变分状态滤波}。将确定性转移映射 式~\eqref{eq:det-transition} 具体设定为状态与控制依赖的局部线性形式：
+\begin{equation}\label{eq:ll-transition}
+\bm{z}_{t+1} = \bm{A}_t \bm{z}_t + \bm{B}_t \bm{u}_t + \bm{C}_t \bm{w}_t, \, t = 1, \dots, T,
+\end{equation}
+其中 $\bm{w}_t \sim q(\bm{w}_t \mid \bm{z}_t, \bm{x}_{t+1}, \bm{u}_t, \bm{\phi})$ 为识别网络输出的过程噪声随机样本，而维数匹配的转移矩阵 $\bm{A}_t \in \mathbb{R}^{n_z \times n_z}$、控制矩阵 $\bm{B}_t \in \mathbb{R}^{n_z \times n_u}$ 与过程噪声增益矩阵 $\bm{C}_t \in \mathbb{R}^{n_z \times n_w}$ 均是当前潜状态 $\bm{z}_t$ 与控制输入 $\bm{u}_t$ 的平滑函数。
+
+具体而言，令全局转移参数 $\bm{v}_t$ 包含 $M$ 组数据无关但可学习的全局线性基矩阵三元组：
+\begin{equation}\label{eq:basis-triplets}
+\bm{v}_t = \bigl\{\bigl(\bm{A}^{(m)}, \bm{B}^{(m)}, \bm{C}^{(m)}\bigr) \;\big|\; m = 1, \dots, M\bigr\},
+\end{equation}
+
+每一组 $(\bm{A}^{(m)}, \bm{B}^{(m)}, \bm{C}^{(m)})$ 对应一个全局线性子系统，既可采用点估计学习，也可按权值不确定性方法 \cite{r18} 从后验 $q(\bm{v}_t \mid \bm{\phi})$ 中抽样获取。随后引入以参数 $\bm{\psi}$（作为生成模型参数 $\bm{\theta}$ 的子集）刻画的确定性门控神经网络 $\bm{f}_{\bm{\psi}}$，在每一步计算归属于概率单纯形 $\Delta^{M-1}$ 的归一化混合权重向量 $\bm{\alpha}_t = \bm{f}_{\bm{\psi}}(\bm{z}_t, \bm{u}_t) \in \Delta^{M-1}$，将三组局部动力学矩阵构造为 $M$ 组基矩阵的共享权重凸组合：
+\begin{equation}\label{eq:ll-combination}
+\bm{A}_t = \sum_{m=1}^{M} \alpha_t^{(m)} \bm{A}^{(m)}, \, \bm{B}_t = \sum_{m=1}^{M} \alpha_t^{(m)} \bm{B}^{(m)}, \, \bm{C}_t = \sum_{m=1}^{M} \alpha_t^{(m)} \bm{C}^{(m)}.
+\end{equation}
+
+式 式~\eqref{eq:ll-transition} 与经典线性正态模型 式~\eqref{eq:lgm} 之间存在清晰的一一对应：$\bm{A}_t$ 对应状态转移矩阵 $\bm{F}_t$，$\bm{B}_t$ 对应控制输入矩阵 $\bm{B}_t$，而 $\bm{C}_t \bm{C}_t^{\mathrm{T}}$ 则直接对应有效过程噪声协方差矩阵 $\bm{Q}_t$。
+
+从微分几何与动力系统视角审视，局部线性组合 式~\eqref{eq:ll-combination} 的威力在于：对于诸如非线性单摆这类在三维极坐标与角速度潜空间 $(\sin\phi, \cos\phi, \dot{\phi})$ 中具有状态依赖切向演化的系统，其局部线性化演化矩阵天然随状态位置平滑变化。当基矩阵个数 $M = 1$ 时，模型退化为单一全局线性系统，无法刻画大摆幅非线性回复力矩与状态依赖旋转频率；随着 $M$ 增大，门控权重 $\bm{\alpha}_t$ 自动将非线性潜流形划分为 $M$ 个平滑衔接的局部线性图册。更关键的是，穿过式 式~\eqref{eq:ll-transition} 与 式~\eqref{eq:ll-combination} 的精确状态导数矩阵可解析写出：
+\begin{equation}\label{eq:ll-deriv}
+\frac{\mathrm{d}\bm{z}_{t+1}}{\mathrm{d}\bm{z}_t^{\mathrm{T}}} = \bm{A}_t + \sum_{m=1}^{M} \bigl(\bm{A}^{(m)} \bm{z}_t + \bm{B}^{(m)} \bm{u}_t + \bm{C}^{(m)} \bm{w}_t\bigr) \frac{\mathrm{d}\alpha_t^{(m)}}{\mathrm{d}\bm{z}_t^{\mathrm{T}}}.
+\end{equation}
+
+正是式 式~\eqref{eq:ll-deriv} 所示的非零、良态跨步导数矩阵，使未来多步观测 $\bm{x}_{t+1}, \bm{x}_{t+2}, \dots, \bm{x}_T$ 的重构误差梯度能够沿时间持续回传至 $\bm{z}_t$，迫使识别网络不仅编码当前瞬时观测几何，更主动融合多步观测差分以提取隐藏速度与动量信息。需要强调的是，式 式~\eqref{eq:ll-transition} 只是深度变分状态滤波的一种模块化转移实例化；实际应用中完全可根据物理领域特点替换为任意可微非线性动力学架构。

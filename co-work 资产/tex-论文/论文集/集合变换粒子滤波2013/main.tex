@@ -1,0 +1,34 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{用于条件概率推断的非参数集合变换方法\htdfnmark{1}}
+\newcommand{\htdsubtitle}{S. Reich\htdfnmark{2} · SIAM Journal on Scientific Computing, Vol. 35, No. 4, pp. A2013–A2024, August 2013}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与非参数集合推断问题}
+
+\input{sections/02_最优传输耦合与集合变换粒子滤波}
+
+\input{sections/03_二阶矩修正与高维空间局部化扩展}
+
+\input{sections/04_数值复现实验与多维度性能评估}
+
+\input{sections/05_讨论扩展与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

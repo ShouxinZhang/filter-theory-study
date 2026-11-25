@@ -1,0 +1,53 @@
+\section{审核与校勘附录}\label{sec:audit}
+
+本附录系统汇总本中文校订版在统一符号映射、底本核验与勘误说明、确定性仿真复现参数与核对指标以及零人名术语与双形态构建门禁四个维度的完整核查记录。
+
+\subsection{符号对照表}\label{sec:audit-symbols}
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+本文记号 & 仓库《符号习惯》对应规范 & 原论文记号与数学含义 \\
+\midrule
+$\mathcal{S}_{\bm{\Theta}}, \mathcal{S}_{\bm{\Theta}_t}, \mathcal{S}_X$ & 参数空间与状态空间统一记为 $\mathcal{S}_{(\cdot)}$ & 对应原文固定支撑空间 $\Theta$ 与随时间扩张空间 $\Theta_t$ \\
+$\bm{\Theta}, \bm{\theta}, \bm{\theta}_k^{(j)}$ & 区分参数随机变量 $\bm{\Theta}$ 与取值 $\bm{\theta}$ & 对应原文参数向量 $\theta$ 与第 $k$ 阶段第 $j$ 个粒子 $\theta_k^{(j)}$ \\
+$p_{\bm{Z} \mid \bm{\Theta}}(\bm{z} \mid \bm{\theta}), p_{\bm{\Theta}_t \mid \bm{Z}_{1:t}}(\bm{\theta}_t \mid \bm{z}_{1:t})$ & 含参密度显式采用条件随机变量下标形式 & 对应原文隐去数据条件化的后验与似然密度 $p(\theta_t \mid z_{1:t}), p(z_t \mid \theta_t)$ \\
+$\pi_t \in \mathcal{M}^{1}(\mathcal{S}_{\bm{\Theta}_t})$ & 概率测度空间 $\mathcal{M}^{1}(\cdot)$ 与测度记号 & 对应原文时刻 $t$ 移动目标分布 $\pi_t(\mathrm{d}\theta)$ \\
+$q_k \circ_m \pi_{k+1} = \pi_{k+1}, \pi_k \ltimes f_{k+1}$ & 核复合算子 $\circ_m$ 与半直积测度 $\ltimes$ & 对应原文不变分布转移核积分方程 (5) 与空间增广联合测度 \\
+$N_{\dot{x}, t}, N_{\dot{y}, t}, N_{z, t}, N_{x, t}, N_{y, t}$ & 噪声随机变量统一记号 $N_{(\cdot), t}$ & 对应原文速度加速度正态增量与方位角/状态观测噪声 \\
+$\langle g, \pi_t \rangle_{\mathcal{S}_{\bm{\Theta}}}, \mathbb{E}_{\bm{\Theta} \sim \pi_t}[\cdot], \delta_{\bm{\theta}}$ & 函数—测度配对、显式分布期望与单点质量测度 & 对应原文目标期望 $\mathbb{E}_{\pi_t}[g]$ 及静止核 $\delta_{\theta_k}$ \\
+$\bm{A}^{\mathrm{T}}, \operatorname{tr}(\cdot), \mathbf{1}_t, f_{k+1}^{\text{✫}}$ & 正体转置、迹算子、全一列向量与空心亮星最优解 & 统一全文矩阵运算与局部最优条件后验增广提议记号 \\
+\bottomrule
+\end{htdtable}
+
+\subsection{底本核验与校勘说明}\label{sec:audit-source}
+
+\begin{itemize}
+\item \textbf{书目与全文核验}：本中文校订版严格对照本地归档的原刊 PDF 全文（\emph{Journal of the Royal Statistical Society: Series B (Statistical Methodology)}, Vol. 63, No. 1, pp. 127–146, 2001）\cite{r01} 完成逐节重构。
+\item \textbf{结构忠实度}：全文按原论文自然逻辑组织为五章核心正文与本附录（引言与动机算例、重采样—移动算法与渐近理论、动态空间扩张与序贯方法对比、纯方位追踪与数值仿真验证、讨论与参考文献），完整涵盖原论文式 (1)–(22)、算法流程（算法~\ref{alg:1}）、大样本中心极限定理（定理~\ref{thm:1}）、附录 A 引理 1–9 与定理 2–3 证明骨架、完全混合消除历史方差命题（命题~\ref{prop:1}）以及共同祖先谱系在线方差估计（式 \eqref{eq:17}）。
+\item \textbf{原刊印误校勘（第 5.3 节波动率参数 $\lambda$）}：原论文式 (1)（第 129 页）明确将速度增量方差记为 $\lambda^{-1}$（即 $\lambda$ 为精度参数，且式 (22) 指数项为 $-\frac{1}{2}\lambda \dot{\bm{x}}_{1:t}^{\mathrm{T}} \bm{C} \dot{\bm{x}}_{1:t}$）；但在第 5.3 节（第 138 页）实验参数描述中将真值误印为 $\lambda = 0.000001$。结合原论文图 1 的船只光滑轨迹尺度（$x \in [-0.20, 0.0], y \in [5, 25], T = 150, \dot{y}_1 = -0.06$）量纲核验可知，$10^{-6}$ 实际对应速度增量\textbf{方差} $\lambda^{-1} = 10^{-6}$（加速度标准差 $10^{-3}$，精度 $\lambda = 10^{6}$）。本中文校订版在 第~\ref{sec:motivating}~节 与 第~\ref{sec:ship-model}~节 中统一保持精度 $\lambda$ 与波动方差 $\lambda^{-1}$ 的数学自洽性，特此勘记。
+\item \textbf{零人名术语规范映射}：正文全部章节、图题注、表格、矢量图与本附录均严格遵守零人名数学与物理术语规范，将原文中以学者姓名冠名的概念全部改按数学结构或物理含义规范译写（包括平稳分布采样链、不变分布转移核、接受—拒绝平稳转移核、逐分量满条件抽样核、无后效转移链、隐状态转移模型、后验概率推断、随机模拟、正态分布、凸函数不等式、体积测度、单点质量测度、条件解析边缘化与一阶渐近展开法等）。
+\end{itemize}
+
+\subsection{确定性仿真复现参数与指标核对表}\label{sec:audit-sim}
+
+全部纯 Python 标准库确定性仿真与真 MathJax 矢量出图源码均独立隔离存放于任务工作目录，本论文正式目录严格保持纯文档与成品矢量图，零 \texttt{.py} 文件。三项确定性数值基准的核心配置与实测指标逐项核对如下：
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+基准编号与确定性配置 & 核心复现指标 & 对照基准与验证结论 \\
+\midrule
+基准一（种子 $200101$，$T = 100, N = 200, R = 40$） & 重采样—平稳移动（$K_{\mathrm{move}} = 2$）：末步存活率 $97.43\%$（$194.85/200$），$\mathrm{RMSE}_{100} = 0.0120$ & 方差恢复率 $0.9589$，平均接受率 $57.09\%$；全程平均 $\mathrm{RMSE} = 0.0185$ \\
+基准一：纯重采样对照（$K_{\mathrm{move}} = 0$） & 末步存活率 $0.75\%$（仅余 $1.50$ 点），$55.0\%$ 运行塌缩至单点（均步 $56.6$） & $\mathrm{RMSE}_{100} = 0.1302$（高出 $10.82\times$），方差恢复率跌至 $0.1719$ \\
+基准二（种子 $200102$，$T = 40, N = 500, R = 30$） & 精确解析后验：均值 $2.3903$，方差 $0.09574$，峰高 $1.2893$ & 平稳移动核均值 $2.3946$，方差比 $1.0011\times$，峰高 $1.2890$，总变差 $0.0081$ \\
+基准二：人工加噪抖动与纯重采样对照 & 人工抖动（$c_{\mathrm{jit}} = 0.30$）：方差 $0.35909$（膨胀 $3.7505\times$），峰高 $0.6650$，总变差 $0.3042$ & 纯重采样平均仅余 $9.23/500$ 点（单次 $8$ 原子），方差比缩水至 $0.7875\times$ \\
+基准三（种子 $200103$，$T = 80, N = 200, R = 30$） & 推荐点（$\mathrm{ESS}_{\mathrm{th}} = 0.50 N, K_{\mathrm{move}} = 2$）：$R_{\mathrm{var}} = 0.9601, U_T/N = 99.30\%$ & 均活化 $31.0$ 次，耗时 $47.84\ \mathrm{ms}$，较每步触发（$107.45\ \mathrm{ms}$）省时 $55.5\%$ \\
+基准三：极端对照（$K_{\mathrm{move}} = 0$ 与 $10$） & 每步纯重采样 $K_{\mathrm{move}} = 0$：$R_{\mathrm{var}} = 0.3034, U_T/N = 0.83\%, \mathrm{RMSE} = 0.1601$ & 每步 $K_{\mathrm{move}} = 10$ 耗时飙至 $451.92\ \mathrm{ms}$（自适应 $0.50 N$ 耗时 $180.89\ \mathrm{ms}$，省 $60.0\%$） \\
+\bottomrule
+\end{htdtable}
+
+\subsection{术语合规与构建门禁核查}\label{sec:audit-gates}
+
+\begin{itemize}
+\item \textbf{零人名术语合规核查}：已对本论文全部 Markdown 源文件（排除标题副栏作者姓名、出处脚注与 \texttt{refs.bib} 书目元数据）及 $3$ 张成品矢量 SVG 图执行完整中英文正则扫描，确认违禁人名数学/物理术语命中数为 $0$。
+\item \textbf{双形态构建与视觉门禁核查}：无分页 HTML 站点不含正文内联目录（\texttt{<nav class="toc"} 计数为 $0$），包含显式 \texttt{<p class="h2">摘要</p>}、$18$ 条真实参考文献与 $3$ 条实质性脚注；$3$ 张内联矢量 SVG 图均通过严格数学定界真 MathJax 矢量路径预渲染与 XML 合法性校验，并经无头 Chrome 浅色与深色模式共 $6$ 张实图逐张目视复核确认公式锐利、零重叠零压线零越界；\texttt{import-tex --check} 验证双向往返 $0$ 差异；父级 XeLaTeX 工程 \texttt{build.sh} 编译生成 \texttt{outputs/main.pdf} 零报错、零缺字；正式论文目录内 \texttt{.py} 文件数为 $0$，两级 \texttt{.gitignore} 严格隔离全部构建中间缓存。
+\end{itemize}

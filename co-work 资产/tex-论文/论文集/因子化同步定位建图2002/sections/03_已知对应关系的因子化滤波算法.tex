@@ -1,0 +1,114 @@
+\section{已知对应关系的因子化滤波算法}\label{sec:fastslam-known}
+
+本节首先研究对应关系序列 $n^t = (n_1, \dots, n_t)$ 与已观测路标总数 $K$ 均已知的基础情形，系统推导 FastSLAM 的因子化后验表示，路径粒子滤波更新，二维条件路标递推更新以及重要性权重的闭式解析计算 \cite{r18}。
+
+\subsection{因子化混合后验表示}\label{sec:factored-rep}
+
+根据命题~\ref{prop:ci-factorization}给出的精确分解式 \eqref{eq:fastslam-factor}，SLAM 联合后验可自然拆解为 $K + 1$ 个子估计问题：其一是机器人路径后验 $p(\bm{s}^t \mid \bm{z}^t, \bm{u}^t, n^t)$，其二是 $K$ 个以路径为条件的单路标位置后验 $p(\bm{\theta}_k \mid \bm{s}^t, \bm{z}^t, \bm{u}^t, n^t)$（$k = 1, \dots, K$）。
+
+FastSLAM 对这两类子问题分别选用最契合其几何与概率特性的估计器，构成\textbf{条件解析边缘化粒子滤波}框架 \cite{r05,r13}：
+
+\begin{itemize}
+\item \textbf{机器人路径后验}：采用改进型序贯重要性重采样粒子滤波器 \cite{r04} 以加权样本集逼近。由于基于样本的表示不依赖对运动学方程做全局线性化或单峰正态假设，该路径估计器即使在强非线性转向运动与大初始不确定性下依然保持良好逼近能力。
+\item \textbf{条件路标后验}：由于给定单条路径样本后，每个路标 $\bm{\theta}_k \in \mathbb{R}^2$ 的估计问题均为仅含 $2$ 个自由度的低维静态参数推断，FastSLAM 为每枚粒子独立配置 $K$ 个二维局部一阶线性化正态估计器。
+\end{itemize}
+
+因此，对于包含 $M$ 枚粒子与 $K$ 个路标的系统，时刻 $t$ 的完整联合后验表示由粒子集合 $S_t$ 给出：
+\begin{equation}\label{eq:particle-full}
+S_t = \left\{\bm{s}^{t,(m)},\, \bm{\mu}_{1,t}^{(m)},\, \bm{\Sigma}_{1,t}^{(m)},\, \dots,\, \bm{\mu}_{K,t}^{(m)},\, \bm{\Sigma}_{K,t}^{(m)}\right\}_{m=1}^{M},
+\end{equation}
+其中上标 $(m)$ 标记第 $m$ 枚粒子，$\bm{\mu}_{k,t}^{(m)} \in \mathbb{R}^2$ 与对称正定矩阵 $\bm{\Sigma}_{k,t}^{(m)} \in \mathbb{R}^{2 \times 2}$ 分别代表附着于第 $m$ 枚路径粒子上的第 $k$ 个路标条件正态后验的均值向量与协方差矩阵。整个粒子集合共维护 $MK$ 个二维正态分布，从而将全局地图后验隐式表达为 $M$ 个因子化正态乘积的加权混合分布。
+
+\subsection{路径粒子滤波与无历史存储特性}\label{sec:path-pf}
+
+在路径估计部分，FastSLAM 的粒子滤波流程与移动机器人粒子定位算法 \cite{r01} 结构相近，但以联合路径后验 $p(\bm{s}^t \mid \bm{z}^t, \bm{u}^t, n^t)$ 为目标分布。假设时刻 $t - 1$ 的后验粒子集合 $S_{t-1}$ 渐近服从 $p(\bm{s}^{t-1} \mid \bm{z}^{t-1}, \bm{u}^{t-1}, n^{t-1})$。当新控制量 $\bm{u}_t$ 与新量测 $\bm{z}_t$（对应已知路标 $n_t$）到达时，粒子集合 $S_t$ 按以下两步增量构造：
+
+1. \textbf{运动提议抽样}：对每枚旧粒子 $\bm{s}_{t-1}^{+,(m)} \in S_{t-1}$，直接从概率运动模型 \eqref{eq:motion-model} 独立抽取当前时刻的预测位姿样本：
+
+\begin{equation}\label{eq:motion-sample}
+\bm{s}_t^{-,(m)} \sim p_{\bm{S}_t \mid (\bm{U}_t, \bm{S}_{t-1})}\bigl(\cdot \mid \bm{u}_t,\, \bm{s}_{t-1}^{+,(m)}\bigr), \; m = 1, \dots, M,
+\end{equation}
+
+将其拼接至旧路径得到临时粒子路径 $\bm{s}^{t,-,(m)} = (\bm{s}^{t-1,+,(m)}, \bm{s}_t^{-,(m)})$。由递推假设，该临时样本集所服从的\textbf{提议分布}为
+\begin{equation}\label{eq:proposal-dist}
+q(\bm{s}^t \mid \bm{z}^{t-1}, \bm{u}^t, n^{t-1}) = p(\bm{s}_t \mid \bm{u}_t, \bm{s}_{t-1})\, p(\bm{s}^{t-1} \mid \bm{z}^{t-1}, \bm{u}^{t-1}, n^{t-1}).
+\end{equation}
+
+2. \textbf{重要性赋权与重采样}：对临时集合中的每枚粒子计算目标路径后验与提议分布之比，称为\textbf{重要性权重} \cite{r10}：
+
+\begin{equation}\label{eq:weight-ratio}
+w_t^{(m)} = \frac{\text{目标分布}}{\text{提议分布}} = \frac{p(\bm{s}^{t,-,(m)} \mid \bm{z}^t, \bm{u}^t, n^t)}{p(\bm{s}^{t,-,(m)} \mid \bm{z}^{t-1}, \bm{u}^t, n^{t-1})}.
+\end{equation}
+
+将权重归一化至概率单纯形 $\bar{\bm{w}}_t \in \Delta^{M-1}$（满足 $\bar{w}_t^{(m)} = w_t^{(m)} / \sum_{j=1}^{M} w_t^{(j)}$）后，按概率 $\{\bar{w}_t^{(m)}\}$ 从临时集合中有放回地重采样抽取 $M$ 枚等权新粒子构成后验集合 $S_t$。当粒子数 $M \to \infty$ 时，重采样后的样本经验测度 $\frac{1}{M}\sum_{m=1}^{M} \delta_{\bm{s}^{t,+,(m)}}$ 弱收敛于精确路径后验 $p(\bm{s}^t \mid \bm{z}^t, \bm{u}^t, n^t)$。
+
+值得注意的是，在式 \eqref{eq:motion-sample} 的前向传播以及下文路标更新与权重计算中，\textbf{均仅用到当前时刻位姿 $\bm{s}_t^{-,(m)}$ 与上一时刻位姿 $\bm{s}_{t-1}^{+,(m)}$，而从未显式访问更早的历史位姿 $\bm{s}_1, \dots, \bm{s}_{t-2}$}——全部历史路径对路标估计的统计贡献已被充分统计量 $\{\bm{\mu}_{k,t-1}^{(m)}, \bm{\Sigma}_{k,t-1}^{(m)}\}_{k=1}^{K}$ 完整吸收。因此，算法在实现时可以静默丢弃全部过往位姿记录，每枚粒子仅需存储最新位姿 $\bm{s}_t^{(m)}$ 及其路标参数集，从而使单枚粒子的内存占用与时间步 $t$ 完全无关 \cite{r18}。
+
+\subsection{条件二维路标估计器的局部线性化更新}\label{sec:landmark-update}
+
+给定第 $m$ 枚粒子在时刻 $t$ 的位姿样本 $\bm{s}_t^{-,(m)}$，各路标的条件后验分布 $p(\bm{\theta}_k \mid \bm{s}^{t,(m)}, \bm{z}^t, \bm{u}^t, n^t)$ 按是否被当前观测命中分为两种情形。
+
+对于未被当前观测涉及的其余 $K - 1$ 个路标（$k \neq n_t$），由于新量测 $\bm{z}_t$ 与 $\bm{\theta}_k$ 在给定路径与对应关系下条件独立，其条件正态参数保持严格不变：
+\begin{equation}\label{eq:lm-unchanged}
+p(\bm{\theta}_k \mid \bm{s}^{t,(m)}, \bm{z}^t, \bm{u}^t, n^t) = p(\bm{\theta}_k \mid \bm{s}^{t-1,(m)}, \bm{z}^{t-1}, \bm{u}^{t-1}, n^{t-1}), \; (\bm{\mu}_{k,t}^{(m)}, \bm{\Sigma}_{k,t}^{(m)}) = (\bm{\mu}_{k,t-1}^{(m)}, \bm{\Sigma}_{k,t-1}^{(m)}).
+\end{equation}
+
+对于当前时刻被观测到的目标路标 $k = n_t$，由条件逆概率法则及无后效性质可得递归更新式：
+\begin{equation}\label{eq:lm-post}
+\begin{aligned}
+&p(\bm{\theta}_{n_t} \mid \bm{s}^{t,(m)}, \bm{z}^t, \bm{u}^t, n^t) \\
+\propto &p(\bm{z}_t \mid \bm{\theta}_{n_t}, \bm{s}^{t,(m)}, \bm{z}^{t-1}, \bm{u}^t, n^t)\, p(\bm{\theta}_{n_t} \mid \bm{s}^{t,(m)}, \bm{z}^{t-1}, \bm{u}^t, n^t) \\
+= &p(\bm{z}_t \mid \bm{\theta}_{n_t}, \bm{s}_t^{(m)}, n_t)\, p(\bm{\theta}_{n_t} \mid \bm{s}^{t-1,(m)}, \bm{z}^{t-1}, \bm{u}^{t-1}, n^{t-1}).
+\end{aligned}
+\end{equation}
+当观测模型为线性正态时，即使机器人运动模型高度非线性，条件后验 \eqref{eq:lm-post} 依然严格为精确二维正态分布。对于如式 \eqref{eq:rb-model} 所示的非线性距离—方位角传感模型，FastSLAM 在前拍均值 $\bm{\mu}_{n_t,t-1}^{(m)}$ 处对观测映射 $\bm{h}(\bm{s}_t^{-,(m)}, \bm{\theta})$ 作一阶局部线性展开：
+\begin{equation}\label{eq:meas-linearize}
+\bm{h}(\bm{s}_t^{-,(m)}, \bm{\theta}) \approx \hat{\bm{z}}_t^{(m)} + \bm{G}_{\bm{\theta}}^{(m)}\bigl(\bm{\theta} - \bm{\mu}_{n_t,t-1}^{(m)}\bigr),
+\end{equation}
+其中预测观测 $\hat{\bm{z}}_t^{(m)} := \bm{h}(\bm{s}_t^{-,(m)}, \bm{\mu}_{n_t,t-1}^{(m)})$，一阶偏导数矩阵（局部切线性化导数矩阵）为 $2 \times 2$ 矩阵
+\begin{equation}\label{eq:g-theta}
+\bm{G}_{\bm{\theta}}^{(m)} := \left.\frac{\mathrm{d}\bm{h}(\bm{s}_t^{-,(m)}, \bm{\theta})}{\mathrm{d}\bm{\theta}^{\mathrm{T}}}\right|_{\bm{\theta} = \bm{\mu}_{n_t,t-1}^{(m)}} = \begin{pmatrix} \dfrac{\Delta x}{\hat{r}} & \dfrac{\Delta y}{\hat{r}} \\[6pt] -\dfrac{\Delta y}{\hat{r}^2} & \dfrac{\Delta x}{\hat{r}^2} \end{pmatrix},
+\end{equation}
+这里 $\Delta x := \mu_{n_t,x,t-1}^{(m)} - x_t^{-,(m)}$，$\Delta y := \mu_{n_t,y,t-1}^{(m)} - y_t^{-,(m)}$ 且 $\hat{r} := \sqrt{\Delta x^2 + \Delta y^2}$。由此得到封闭的二维线性最小方差更新方程：
+\begin{equation}\label{eq:lm-lin-update}
+\begin{aligned}
+&\bm{Q}_t^{(m)} = \bm{G}_{\bm{\theta}}^{(m)}\,\bm{\Sigma}_{n_t,t-1}^{(m)}\,(\bm{G}_{\bm{\theta}}^{(m)})^{\mathrm{T}} + \bm{R}_t, \\
+&\bm{K}_t^{(m)} = \bm{\Sigma}_{n_t,t-1}^{(m)}\,(\bm{G}_{\bm{\theta}}^{(m)})^{\mathrm{T}}\,(\bm{Q}_t^{(m)})^{-1}, \\
+&\bm{\mu}_{n_t,t}^{(m)} = \bm{\mu}_{n_t,t-1}^{(m)} + \bm{K}_t^{(m)}\bigl(\bm{z}_t - \hat{\bm{z}}_t^{(m)}\bigr), \\
+&\bm{\Sigma}_{n_t,t}^{(m)} = \bigl(\bm{I}_2 - \bm{K}_t^{(m)}\bm{G}_{\bm{\theta}}^{(m)}\bigr)\bm{\Sigma}_{n_t,t-1}^{(m)}\bigl(\bm{I}_2 - \bm{K}_t^{(m)}\bm{G}_{\bm{\theta}}^{(m)}\bigr)^{\mathrm{T}} + \bm{K}_t^{(m)}\bm{R}_t(\bm{K}_t^{(m)})^{\mathrm{T}}.
+\end{aligned}
+\end{equation}
+
+式 \eqref{eq:lm-lin-update} 末行采用对称正定保形协方差更新形式，在有限浮点精度下可严格保障 $2 \times 2$ 协方差矩阵的对称性与正定性；且当路标 $n_t$ 首次被观测时，只需直接求逆量测映射初始化 $\bm{\mu}_{n_t,t}^{(m)} = \bm{h}^{-1}(\bm{s}_t^{-,(m)}, \bm{z}_t)$ 与 $\bm{\Sigma}_{n_t,t}^{(m)} = (\bm{G}_{\bm{\theta}}^{(m)})^{-1}\bm{R}_t\bigl((\bm{G}_{\bm{\theta}}^{(m)})^{-1}\bigr)^{\mathrm{T}}$。与传统联合一阶线性化滤波必须更新 $(2K + 3) \times (2K + 3)$ 稠密协方差矩阵的 $O(K^2)$ 代价相比，式 \eqref{eq:lm-lin-update} 仅涉及 $2 \times 2$ 矩阵乘法与求逆，对单枚粒子的单次路标更新仅需严格常数时间 $O(1)$。
+
+\subsection{重要性权重的闭式解析边缘化计算}\label{sec:importance-weight}
+
+现在回到路径粒子滤波的关键一步——如何精确高效计算式 \eqref{eq:weight-ratio} 中的重要性权重 $w_t^{(m)}$。在标准定位问题中地图 $\bm{\Theta}$ 已知，权重可直接取为单步量测似然 $p(\bm{z}_t \mid \bm{s}_t^{(m)}, \bm{\Theta})$；而在 SLAM 问题中地图 $\bm{\Theta}$ 未知，必须通过对被观测路标 $\bm{\theta}_{n_t}$ 的条件后验执行解析积分边缘化来获取准确权重 \cite{r18}。
+
+\begin{proposition}\label{prop:weight-closed}
+\textbf{重要性权重的边缘化解析表达式}：在对应关系先验 $p(n_t \mid \bm{z}^{t-1}, \bm{u}^t, n^{t-1})$ 均匀分布的标准 SLAM 假设下，第 $m$ 枚粒子的重要性权重 \eqref{eq:weight-ratio} 满足
+\begin{equation}\label{eq:weight-derivation}
+\begin{aligned}
+&w_t^{(m)} = \frac{p(\bm{s}^{t,-,(m)} \mid \bm{z}^t, \bm{u}^t, n^t)}{p(\bm{s}^{t,-,(m)} \mid \bm{z}^{t-1}, \bm{u}^t, n^{t-1})} \\
+= &\frac{p(\bm{z}_t, n_t \mid \bm{s}^{t,-,(m)}, \bm{z}^{t-1}, \bm{u}^t, n^{t-1})\,p(\bm{s}^{t,-,(m)} \mid \bm{z}^{t-1}, \bm{u}^t, n^{t-1})}{p(\bm{z}_t, n_t \mid \bm{z}^{t-1}, \bm{u}^t, n^{t-1})\,p(\bm{s}^{t,-,(m)} \mid \bm{z}^{t-1}, \bm{u}^t, n^{t-1})} \\
+\propto &p(\bm{z}_t \mid \bm{s}^{t,-,(m)}, \bm{z}^{t-1}, \bm{u}^t, n^t)\,p(n_t \mid \bm{s}^{t,-,(m)}, \bm{z}^{t-1}, \bm{u}^t, n^{t-1}) \\
+\propto &\int_{\mathbb{R}^2} p(\bm{z}_t \mid \bm{\theta}_{n_t}, \bm{s}_t^{-,(m)}, n_t)\, p(\bm{\theta}_{n_t} \mid \bm{s}^{t-1,(m)}, \bm{z}^{t-1}, \bm{u}^{t-1}, n^{t-1})\,\mathrm{d}\bm{\theta}_{n_t}.
+\end{aligned}
+\end{equation}
+
+在一阶局部线性化正态近似 \eqref{eq:meas-linearize} 下，上述二维积分具有完全封闭的解析解，恰等于以预测观测 $\hat{\bm{z}}_t^{(m)}$ 为均值，新息协方差 $\bm{Q}_t^{(m)} = \bm{G}_{\bm{\theta}}^{(m)}\bm{\Sigma}_{n_t,t-1}^{(m)}(\bm{G}_{\bm{\theta}}^{(m)})^{\mathrm{T}} + \bm{R}_t$ 为协方差的二维正态密度求值：
+\begin{equation}\label{eq:weight-closed}
+w_t^{(m)} \propto \frac{1}{2\pi \sqrt{\det(\bm{Q}_t^{(m)})}} \exp\!\left\{-\frac{1}{2}\bigl(\bm{z}_t - \hat{\bm{z}}_t^{(m)}\bigr)^{\mathrm{T}}\,(\bm{Q}_t^{(m)})^{-1}\,\bigl(\bm{z}_t - \hat{\bm{z}}_t^{(m)}\bigr)\right\}.
+\end{equation}
+
+\end{proposition}
+
+式 \eqref{eq:weight-closed} 展示了条件解析边缘化的巨大威力：粒子滤波器无需在 $2K$ 维路标空间中实施任何随机抽样，而是仅在三维位姿空间中抽样并利用式 \eqref{eq:lm-lin-update} 已算得的新息向量 $\bm{\nu}_t^{(m)} := \bm{z}_t - \hat{\bm{z}}_t^{(m)}$ 与新息协方差 $\bm{Q}_t^{(m)}$ 在 $O(1)$ 时间内直接求得解析边缘化权重。当路标 $n_t$ 首次出现（尚未建立先验估计）时，全体粒子被赋予相同的常数初始权重 $p_0$。若需在实验末期评估某一路标 $\bm{\theta}_k$ 的全局边缘位置均值与总残余不确定性，只需对粒子群按全方差法则汇总混合后验：
+\begin{equation}\label{eq:mixture-moments}
+\begin{aligned}
+&\bar{\bm{\mu}}_{k,t} = \sum_{m=1}^{M} \bar{w}_t^{(m)}\,\bm{\mu}_{k,t}^{(m)}, \\
+&\bar{\bm{\Sigma}}_{k,t} = \sum_{m=1}^{M} \bar{w}_t^{(m)}\left[\bm{\Sigma}_{k,t}^{(m)} + \bigl(\bm{\mu}_{k,t}^{(m)} - \bar{\bm{\mu}}_{k,t}\bigr)\bigl(\bm{\mu}_{k,t}^{(m)} - \bar{\bm{\mu}}_{k,t}\bigr)^{\mathrm{T}}\right].
+\end{aligned}
+\end{equation}
+
+式 \eqref{eq:mixture-moments} 的第一项刻画给定路径条件下的传感测量不确定性，第二项刻画跨粒子路径分歧所贡献的地图全局不确定性，二者之和精确对应文献 \cite{r18} 图 5 所绘制的残余不确定性协方差椭圆。

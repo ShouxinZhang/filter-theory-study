@@ -1,0 +1,136 @@
+\section{效率分析，权值退化定理与数值验证}\label{sec:efficiency}
+
+\subsection{有效样本量近似与样本规模选取准则}\label{sec:ess}
+
+由于序贯插补本质上属于重要性抽样，衡量其相对统计效率的自然方式是将其估计方差与理想基准（直接从精确后验缺失分布 $p_{\bm{Z} \mid \bm{Y}}(\bm{z} \mid \bm{y})$ 独立抽样）进行比较 \cite{r01}。设 $h(\bm{\theta})$ 为任意关注的参数泛函，其真实后验均值为 $\mu_h := \mathbb{E}_{\bm{\Theta} \mid \bm{Y}}[h(\bm{\Theta}) \mid \bm{y}]$。由式 \eqref{eq:4} 给出的序贯插补估计量与直接后验抽样估计量分别为
+\begin{equation}\label{eq:21}
+\tilde{\mu}_h = \frac{1}{W} \sum_{j=1}^N w^{(j)}\, \mathbb{E}\bigl[h(\bm{\Theta}) \mid \bm{x}^{*,(j)}\bigr], \;\; \hat{\mu}_h = \frac{1}{N} \sum_{j=1}^N \mathbb{E}\bigl[h(\bm{\Theta}) \mid \bm{x}^{(j)}\bigr]
+\end{equation}
+其中 $\bm{x}^{(j)} = (\bm{y}, \bm{z}^{(j)})$ 对应直接抽样 $\bm{z}^{(j)} \sim p_{\bm{Z} \mid \bm{Y}}(\cdot \mid \bm{y})$。对自归一化比值估计量 $\tilde{\mu}_h$ 施加一阶线性化展开，并仅保留权值 $w^*$ 与条件期望函数的前二阶矩，即可导出与具体测试函数 $h$ 无关的通用相对效率近似公式 \cite{r01}：
+\begin{equation}\label{eq:22}
+\frac{\operatorname{Var}_{p^*}(\tilde{\mu}_h)}{\operatorname{Var}_{p}(\hat{\mu}_h)} \approx 1 + \operatorname{Var}_{p^*}\bigl(w^{*,(j)}\bigr)
+\end{equation}
+由此，本文正式确立了统计滤波与序贯随机抽样领域沿用至今的核心诊断指标——\textbf{有效样本量}（Effective Sample Size，ESS）\cite{r01}：
+\begin{equation}\label{eq:23}
+\mathrm{ESS} := \frac{N}{1 + \operatorname{Var}_{p^*}(w^{*,(j)})} = \frac{N}{1 + \mathrm{cv}^2}
+\end{equation}
+其中由于 $\mathbb{E}_{p^*}[w^{*,(j)}] = 1$ 且 $w^{(j)} \propto w^{*,(j)}$，权值方差 $\operatorname{Var}_{p^*}(w^{*,(j)})$ 恰好等于未归一化权值 $w^{(j)}$ 的变异系数平方 $\mathrm{cv}^2$。在有限样本实际计算中，定义均值为 $1$ 的标准化权值 $w^{\mathrm{st},(j)} := N w^{(j)} / W = N \tilde{w}^{(j)}$，其样本方差 $s^2(w^{\mathrm{st}}) = (N / W)^2 s^2(w)$ 构成 $\mathrm{cv}^2$ 的自然经验估计（采用总体二阶中心矩形式时，$\mathrm{cv}^2 = N\sum_{j=1}^N (\tilde{w}^{(j)})^2 - 1$，等价于 $\mathrm{ESS} = \bigl(\sum_{j=1}^N (\tilde{w}^{(j)})^2\bigr)^{-1}$）。
+
+关于实务中如何选取插补次数 $N$，关键在于使随机抽样近似引入的方差 $\operatorname{Var}_{p^*}(\tilde{\mu}_h)$ 远小于参数自身的后验方差 $\operatorname{Var}(h(\bm{\Theta}) \mid \bm{y})$（例如要求比值小于 $0.05$，理想情况下小于 $0.01$）。利用全方差分解可得 \cite{r01}：
+\begin{equation}\label{eq:24}
+\begin{aligned}
+&\frac{\operatorname{Var}_{p^*}(\tilde{\mu}_h)}{\operatorname{Var}(h(\bm{\Theta}) \mid \bm{y})} = \frac{\operatorname{Var}_{p}(\hat{\mu}_h)}{\operatorname{Var}(h(\bm{\Theta}) \mid \bm{y})} \frac{\operatorname{Var}_{p^*}(\tilde{\mu}_h)}{\operatorname{Var}_{p}(\hat{\mu}_h)} \\
+= &\underbrace{\frac{\operatorname{Var}\bigl(\mathbb{E}[h(\bm{\Theta}) \mid \bm{y}, \bm{Z}] \mid \bm{y}\bigr)}{\mathbb{E}\bigl[\operatorname{Var}(h(\bm{\Theta}) \mid \bm{y}, \bm{Z}) \mid \bm{y}\bigr] + \operatorname{Var}\bigl(\mathbb{E}[h(\bm{\Theta}) \mid \bm{y}, \bm{Z}] \mid \bm{y}\bigr)}}_{\text{缺失信息比例 } \gamma_h \in [0, 1]} \cdot \frac{1}{N}\frac{\operatorname{Var}_{p^*}(\tilde{\mu}_h)}{\operatorname{Var}_{p}(\hat{\mu}_h)} \approx \frac{\gamma_h}{\mathrm{ESS}}
+\end{aligned}
+\end{equation}
+式中第一项即为缺失信息比例 $\gamma_h$ \cite{r07}，它完全由观测数据结构决定且恒满足 $\gamma_h \le 1$；第二项则近似等于 $1 / \mathrm{ESS}$。由此得出极其简洁的工程准绳：无论目标泛函 $h$ 如何选取，只要保证有效样本量满足 $\mathrm{ESS} > 100$，即可确保随机抽样方差不超过真实后验方差的 $1\%$ \cite{r01}。
+
+\subsection{权值鞅结构与无重采样方差递增定理}\label{sec:martingale-thm}
+
+在原论文第 4.2 节的六维多元正态缺失数据研究（$n = 269$ 条观测，包含 $88$ 条完备观测与 $181$ 条按缺失程度递增排列的不完备观测）中，作者发现了两个具有普遍意义的规律 \cite{r01}：其一，当数据排列在前 $40$ 条不完备观测内满足单调嵌套缺失模式时 \cite{r08}，试探分布与真实条件分布严格重合，标准化权值方差恒为零；当早期完备样本数从 $88$ 锐减至 $20$ 再减至 $10$ 时，因早期插补几乎退化为宽平坦先验，标准化权值方差从 $0.12$（$\mathrm{ESS} = 0.83 N$）飙升至 $4.0$（$0.20 N$）乃至 $140$（效率不足 $1\%$）。其二，随着时间步 $k$ 推进，标准化权值的方差呈现出总体上升但局部略带起伏的演化轨迹。这一现象由本文最核心的理论定理严格阐明 \cite{r01}：
+
+\begin{theorem}\label{thm:weight-var}
+\textbf{无重采样序贯重要性权值的鞅性质与方差单调递增定理}　对任意时间步 $k \ge 1$，记截至时刻 $k$ 的截断观测序列与插补序列为 $\bm{y}_k = (y_1, \dots, y_k)$ 与 $\bm{z}_k^* = (z_1^*, \dots, z_k^*)$，并定义第 $k$ 步的精确重要性权值比（省略样本下标 $j$）：
+\begin{equation}\label{eq:25}
+w_k^* := \frac{p_{\bm{Z}_k \mid \bm{Y}_k}(\bm{z}_k^* \mid \bm{y}_k)}{p^*(\bm{z}_k^* \mid \bm{y}_k)}
+\end{equation}
+记自然信息流 $\mathcal{F}_k := \sigma\{z_1^*, \dots, z_k^*, y_1, \dots, y_k\}$。将观测 $\bm{y}$ 与插补 $\bm{z}^*$ 一并视为随机变量时，序列 $\{w_k^*\}_{k \ge 1}$ 关于滤子 $\{\mathcal{F}_k\}_{k \ge 1}$ 构成均值恒为 $1$ 的\textbf{鞅序列}，即满足 $\mathbb{E}[w_{k+1}^* \mid \mathcal{F}_k] = w_k^*$ 与 $\mathbb{E}[w_k^*] = 1$。进而，无重采样序贯重要性权值的无条件方差随时间步 $k$ 单调非减：
+\begin{equation}\label{eq:26}
+\operatorname{Var}(w_k^*) \le \operatorname{Var}(w_{k+1}^*), \;\; \forall k \ge 1
+\end{equation}
+
+\end{theorem}
+
+\textbf{证明}　由定义 \eqref{eq:25} 与式 \eqref{eq:5} 展开相邻时刻之比，直接验证 $w_k^*$ 满足如下精确递推关系 \cite{r01}：
+\begin{equation}\label{eq:27}
+w_{k+1}^* = w_k^*\, \frac{p_{\bm{Z}_k \mid \bm{Y}_{k+1}}(\bm{z}_k^* \mid \bm{y}_k, y_{k+1})}{p_{\bm{Z}_k \mid \bm{Y}_k}(\bm{z}_k^* \mid \bm{y}_k)}
+\end{equation}
+注意到 $z_1^*, \dots, z_k^*$ 仅依据历史观测 $y_1, \dots, y_k$ 经由试探分布序贯生成，因此在给定 $\bm{y}_k$ 的条件下，未来真实观测 $Y_{k+1}$ 与已生成的插补随机变量 $\bm{z}_k^*$ 条件独立，其条件分布为 $p_{Y_{k+1} \mid \bm{Y}_k}(y_{k+1} \mid \bm{y}_k)$。对式 \eqref{eq:27} 关于 $\mathcal{F}_k$ 取条件期望并积分，得
+\begin{equation}\label{eq:28}
+\begin{aligned}
+&\mathbb{E}\bigl[w_{k+1}^* \mid \mathcal{F}_k\bigr] = w_k^* \int \frac{p_{\bm{Z}_k \mid \bm{Y}_{k+1}}(\bm{z}_k^* \mid \bm{y}_k, y_{k+1})}{p_{\bm{Z}_k \mid \bm{Y}_k}(\bm{z}_k^* \mid \bm{y}_k)}\, p_{Y_{k+1} \mid \bm{Y}_k}(y_{k+1} \mid \bm{y}_k)\, \mathrm{d}v(y_{k+1}) \\
+= &w_k^* \int \frac{p_{(\bm{Z}_k, Y_{k+1}) \mid \bm{Y}_k}(\bm{z}_k^*, y_{k+1} \mid \bm{y}_k)}{p_{\bm{Z}_k \mid \bm{Y}_k}(\bm{z}_k^* \mid \bm{y}_k)}\, \mathrm{d}v(y_{k+1}) = w_k^* \int p_{Y_{k+1} \mid (\bm{Z}_k, \bm{Y}_k)}(y_{k+1} \mid \bm{z}_k^*, \bm{y}_k)\, \mathrm{d}v(y_{k+1}) = w_k^*
+\end{aligned}
+\end{equation}
+由此证得 $\{w_k^*\}$ 为关于 $\{\mathcal{F}_k\}$ 的鞅。由全方差分解公式及条件期望的方差收缩性质，立得
+\begin{equation}\label{eq:29}
+\operatorname{Var}(w_k^*) = \operatorname{Var}\bigl(\mathbb{E}[w_{k+1}^* \mid \mathcal{F}_k]\bigr) = \operatorname{Var}(w_{k+1}^*) - \mathbb{E}\bigl[\operatorname{Var}(w_{k+1}^* \mid \mathcal{F}_k)\bigr] \le \operatorname{Var}(w_{k+1}^*)
+\end{equation}
+证明完毕。$\blacksquare$
+
+\begin{remark}\label{rem:cond-var}
+\textbf{无条件严格单调与单次观测序列局部波动的统一解释}　定理 定理~\ref{thm:weight-var} 证明的是对观测 $\bm{y}_k$ 取平均后的无条件方差 $\operatorname{Var}(w_k^*)$ 单调递增。而在给定单条观测序列 $\bm{y}_k$ 时，式 \eqref{eq:23} 实际估计的是条件方差 $\operatorname{Var}(w_k^* \mid \bm{y}_k)$。由条件方差分解及恒等式 $\mathbb{E}[w_k^* \mid \bm{y}_k] = 1$ 可知
+\begin{equation}\label{eq:30}
+\operatorname{Var}(w_k^*) = \mathbb{E}\bigl[\operatorname{Var}(w_k^* \mid \bm{y}_k)\bigr] + \operatorname{Var}\bigl(\mathbb{E}[w_k^* \mid \bm{y}_k]\bigr) = \mathbb{E}\bigl[\operatorname{Var}(w_k^* \mid \bm{y}_k)\bigr]
+\end{equation}
+因此，单条实现轨迹上的样本权值方差 $\mathrm{cv}_k^2(\bm{y}_k)$ 允许在个别观测时刻出现短暂回落，但在跨观测序列的系综平均意义下必严格单调递增，且除非 $p_{\bm{Z}_k \mid \bm{Y}_{k+1}} = p_{\bm{Z}_k \mid \bm{Y}_k}$ 几乎处处成立（如单调嵌套缺失模式），否则长期无重采样必然导向权值退化 \cite{r01}。
+
+\end{remark}
+
+\subsection{确定性纯标准库数值验证实验}\label{sec:experiments}
+
+为对定理 定理~\ref{thm:weight-var}，局部最优条件提议优势及式 \eqref{eq:22}–\eqref{eq:23} 的 $O(N^{-1/2})$ 收敛与退化惩罚律开展可复现的定量检验，我们在不依赖任何第三方数值库的前提下编写了纯 Python 标准库确定性仿真程序，采用如下一维动态线性正态隐状态（序贯缺失潜变量）基准模型：
+\begin{equation}\label{eq:31}
+Z_1 \sim \mathcal{N}(0, \sigma_0^2), \;\; Z_k = \phi Z_{k-1} + N_{z,k}, \;\; Y_k = Z_k + N_{y,k}, \;\; k = 1, \dots, K
+\end{equation}
+其中过程噪声 $N_{z,k} \sim \mathcal{N}(0, \sigma_z^2)$ 与观测噪声 $N_{y,k} \sim \mathcal{N}(0, \sigma_y^2)$ 相互独立。该模型的独特优势在于：一方面，其精确滤波后验均值，后验方差与精确边缘对数似然 $\ln p_{\bm{Y}_{1:K}}(y_{1:K})$ 均可由线性正态递推闭式求得，构成零近似误差的理论真值；另一方面，定义~\ref{def:si} 中的条件似然引导局部最优提议 $p_{Z_k \mid (Z_{k-1}, Y_k)}$ 与一步预测权值 $p_{Y_k \mid Z_{k-1}}$ 同样具备精确闭式表达式：
+\begin{equation}\label{eq:32}
+\begin{aligned}
+&Z_k^* \mid (z_{k-1}^*, y_k) \sim \mathcal{N}\bigl(m_k^{\text{✫}}, v_k^{\text{✫}}\bigr), \;\; v_k^{\text{✫}} = \frac{\sigma_z^2 \sigma_y^2}{\sigma_z^2 + \sigma_y^2}, \;\; m_k^{\text{✫}} = v_k^{\text{✫}}\Bigl(\frac{\phi z_{k-1}^*}{\sigma_z^2} + \frac{y_k}{\sigma_y^2}\Bigr) \\
+&w_k = w_{k-1}\, \mathcal{N}\bigl(y_k;\, \phi z_{k-1}^*,\, \sigma_z^2 + \sigma_y^2\bigr)
+\end{aligned}
+\end{equation}
+下面报告三组递进式基准实验的全部核验结果（正文全部数值均直接取自确定性仿真摘要文件）。
+
+\subsubsection{实验一：无重采样权值方差单调递增与有效样本量衰退}\label{sec:exp1}
+
+设定 $\phi = 0.65, \sigma_z = 0.45, \sigma_y = 0.85, \sigma_0 = 0.85$，演化时长 $K = 30$，每次执行 $N = 1000$ 条无重采样局部最优序贯插补轨线，在 $R = 120$ 条独立生成的数据序列上统计每步变异系数平方 $\mathrm{cv}_k^2$ 与有效样本量占比 $\mathrm{ESS}_k / N$ 的系综均值及 $10\%$ 至 $90\%$ 分位带，并抽取一条代表性单次序列作为对照。
+
+图~\ref{fig:1} 以对称对数纵轴直观呈现了定理 定理~\ref{thm:weight-var} 与注 评注~\ref{rem:cond-var} 的双重预言：
+\begin{itemize}
+\item \textbf{初始零退化与系综严格单调递增}：在 $k = 1$ 处，因条件插补 $z_1^* \sim p_{Z_1 \mid Y_1}$ 精确匹配一步目标分布，全部样本权值恒等于 $p_{Y_1}(y_1)$，故 $\mathrm{cv}_1^2 = 0.00$ 且 $\mathrm{ESS}_1 / N = 100.0\%$。随着观测步数推进，跨 $R = 120$ 条序列的系综均值 $\mathbb{E}[\mathrm{cv}_k^2]$ 在全部 $30$ 个时刻上\textbf{严格单调非减}：第 $8$ 步首次突破临界值 $1.0$（对应有效样本量跌破一半），第 $15$ 步升至 $2.641$（$\mathbb{E}[\mathrm{ESS}_{15}/N] = 35.18\%$），至第 $30$ 步累积至 $9.339$。
+\item \textbf{单次序列局部非单调与凸函数间隙}：与之对照，代表性单次观测序列的 $\mathrm{cv}_k^2(\bm{y}_k)$ 虽紧随上升趋势，但在局部步次存在明显回落波动，完整复现了注 评注~\ref{rem:cond-var} 所揭示的条件方差分解机理。同时，下半轴的系综平均有效样本量占比从 $100.0\%$ 衰减至第 $30$ 步的 $13.40\%$，始终略高于由系综平均方差换算的对称下界 $(1 + \mathbb{E}[\mathrm{cv}_{30}^2])^{-1} = 9.67\%$，精确印证了凸函数 $u \mapsto (1 + u)^{-1}$ 满足的期望不等式 $\mathbb{E}[(1 + \mathrm{cv}_k^2)^{-1}] \ge (1 + \mathbb{E}[\mathrm{cv}_k^2])^{-1}$。
+\end{itemize}
+
+\htdfig{figs/fig1.svg}{fig:1}{无重采样序贯插补在 $K = 30$ 步演化中权值变异系数平方与有效样本量比例的对数对称演化（$N = 1000, R = 120, \phi = 0.65, \sigma_z = 0.45, \sigma_y = 0.85$）：正半轴 $\log_{10}(1 + \mathbb{E}[\mathrm{cv}_k^2])$ 严格单调递增至 $\mathbb{E}[\mathrm{cv}_{30}^2] = 9.34$，验证定理 1；单次实现呈局部条件波动；负半轴 $\log_{10}(\mathbb{E}[\mathrm{ESS}_k / N])$ 镜像衰减至 $13.4\%$。}
+
+\subsubsection{实验二：局部最优条件提议与朴素先验转移提议对比}\label{sec:exp2}
+
+为定量检验序贯插补步骤 a 中“以当前观测 $y_k$ 为条件构造局部最优提议”的决定性作用，设定观测信息量较强的动态线性潜状态模型（$\phi = 0.85, \sigma_z = 0.85, \sigma_y = 0.55, \sigma_0 = 1.0, K = 20, N = 500$），在固定观测序列（精确边缘对数似然 $\ln p_{\bm{Y}_{1:20}}(y_{1:20}) = -28.4612$）上重复 $R = 60$ 次独立仿真，同步对比三种方案：（一）定义~\ref{def:si} 的局部最优条件提议（无重采样）；（二）直接从状态先验转移 $p_{Z_k \mid Z_{k-1}}$ 抽样并以观测似然 $p_{Y_k \mid Z_k}$ 加权的朴素先验提议；（三）局部最优提议配合 第~\ref{sec:weights-resampling}~节 的自适应重采样（当 $\mathrm{ESS}_k / N < 0.50$ 时触发等权重置，全周期平均仅触发 $2.0$ 次）。
+
+\begin{htdtable}{lllllX}
+\toprule
+序贯推断方案（$K = 20, N = 500, R = 60$） & 末步有效样本量 $\mathrm{ESS}_{20}$ & 有效样本占比 $\mathrm{ESS}_{20}/N$ & 末步最大权值 $\max_j \tilde{w}_{20}^{(j)}$ & 边缘对数似然估计方差 $\operatorname{Var}(\ln \hat{p})$ & 末步后验均值均方根误差 $\mathrm{RMSE}(\hat{\mu}_{20})$ \\
+\midrule
+朴素先验转移提议（无重采样） & $1.83$ & $0.37\%$ & $0.746$ & $11.15$ & $0.6472$ \\
+局部最优条件提议（无重采样） & $80.51$ & $16.10\%$ & $0.060$ & $0.0142$ & $0.0500$ \\
+局部最优提议 + 自适应重采样 & $319.75$ & $63.95\%$ & $0.010$ & $0.0066$ & $0.0253$ \\
+\bottomrule
+\end{htdtable}
+
+结合上表与 图~\ref{fig:2} 可见，在观测噪声小于转移噪声（$\sigma_y < \sigma_z$）的强观测信息情形下，朴素先验提议在短短 $4$ 步内便遭遇灾难性权值塌缩，至第 $20$ 步有效样本量仅剩 $1.83 / 500$（占比 $0.37\%$），单个极端粒子独占高达 $74.6\%$ 的归一化权值，边缘对数似然估计方差膨胀至 $11.15$。相比之下，利用当前观测似然引导的局部最优序贯插补即便完全不执行重采样，末步仍保留 $80.51$ 个有效样本（提升 $43.95$ 倍），最大权值被压制在 $0.060$，边缘对数似然方差骤降 $783.2$ 倍至 $0.0142$，后验均值均方根误差缩减 $12.9$ 倍至 $0.0500$。若进一步引入 第~\ref{sec:weights-resampling}~节 的自适应重采样，末步有效样本占比稳健维持在 $63.95\%$，最大权值降至 $0.010$，边缘对数似然方差与状态均方根误差分别继续压缩至 $0.0066$ 与 $0.0253$。
+
+\htdfig{figs/fig2.svg}{fig:2}{动态线性潜状态模型（$K = 20, N = 500, R = 60, \phi = 0.85, \sigma_z = 0.85, \sigma_y = 0.55$）中局部最优条件提议，朴素先验提议与自适应重采样的权值质量演化对比：朴素提议急速塌缩至 $\mathrm{ESS}_{20} = 1.83$ 且单粒子垄断权值 $0.746$（$\operatorname{Var}(\ln\hat{p}) = 11.15$），而局部最优条件提议将 $\mathrm{ESS}_{20}$ 提升 $44$ 倍并将似然估计方差削减 $783$ 倍。}
+
+\subsubsection{实验三：$O(N^{-1/2})$ 收敛标度律与权值退化惩罚系数核验}\label{sec:exp3}
+
+最后，在固定观测轨迹（$K = 8, \phi = 0.80, \sigma_z = 0.70, \sigma_y = 0.70, \sigma_0 = 1.0$）上扫描样本规模 $N \in \{50, 100, 200, 400, 800, 1600, 3200\}$（每规模执行 $R = 120$ 次独立仿真），同步考察后验均值估计误差 $\mathrm{RMSE}(\tilde{\mu}_N)$ 与无偏边缘似然相对误差 $\mathrm{RMSE}(\hat{p}_N / p_{\mathrm{exact}} - 1)$ 随 $N$ 的收敛规律，并与零权值退化的直接后验独立抽样理论基线 $\sigma_{\mathrm{exact}} N^{-1/2}$ 对照，核验结果汇总于下表与 图~\ref{fig:3}。
+
+\begin{htdtable}{lllllllX}
+\toprule
+样本规模 $N$ & 直接后验基线 $\mathrm{RMSE}$ & 局部最优后验均值 $\mathrm{RMSE}$ & 朴素提议后验均值 $\mathrm{RMSE}$ & 局部最优似然相对 $\mathrm{RMSE}$ & 朴素提议似然相对 $\mathrm{RMSE}$ & 局部最优 $\mathrm{cv}^2$ & 朴素提议 $\mathrm{cv}^2$ \\
+\midrule
+$50$ & $0.075266$ & $0.098125$ & $0.254598$ & $0.109328$ & $0.526821$ & $0.5659$ & $11.0996$ \\
+$200$ & $0.037633$ & $0.044855$ & $0.132663$ & $0.058714$ & $0.316595$ & $0.5804$ & $16.3162$ \\
+$800$ & $0.018816$ & $0.024826$ & $0.066883$ & $0.025518$ & $0.139514$ & $0.5800$ & $17.2646$ \\
+$3200$ & $0.009408$ & $0.011457$ & $0.038741$ & $0.012958$ & $0.077068$ & $0.5796$ & $17.6196$ \\
+\bottomrule
+\end{htdtable}
+
+图~\ref{fig:3} 的双对数回归结果在高精度下同时验证了两项核心理论预言：
+\begin{itemize}
+\item \textbf{普适 $O(N^{-1/2})$ 渐近收敛率}：无论局部最优提议还是朴素先验提议，后验均值估计误差的双对数斜率分别为 $-0.522$ 与 $-0.477$，边缘似然相对误差的双对数斜率分别为 $-0.531$ 与 $-0.506$，四条曲线均与理论基准斜率 $-0.500$ 高度平行，证实了序贯插补在大样本下的渐近一致性。
+\item \textbf{权值退化惩罚系数 $\sqrt{1 + \mathrm{cv}^2}$ 的定量吻合}：尽管渐近收敛阶次相同，不同提议在双对数图上存在显著的常数纵向平移——该平移量恰等于式 \eqref{eq:22}–\eqref{eq:23} 预言的权值退化惩罚系数 $\sqrt{1 + \mathrm{cv}^2} = \sqrt{N / \mathrm{ESS}}$。在 $N = 3200$ 处，局部最优条件提议的 $\mathrm{cv}^2 = 0.580$，实测误差放大倍数为 $1.218\times$，与理论预言 $\sqrt{1 + 0.580} = 1.257\times$ 误差仅 $3.1\%$；而朴素先验提议的 $\mathrm{cv}^2 = 17.620$，实测误差放大倍数高达 $4.118\times$，与理论预言 $\sqrt{1 + 17.620} = 4.315\times$ 误差仅 $4.6\%$（意味着要达到同等精度，朴素提议需付出约 $11.4$ 倍于局部最优提议的样本规模开销）。
+\end{itemize}
+
+\htdfig{figs/fig3.svg}{fig:3}{不同样本规模 $N \in [50, 3200]$（$K = 8, R = 120$）下后验均值误差与无偏边缘似然相对误差的双对数收敛标度律：四条曲线斜率均精准落在 $-0.50$ 附近（$-0.48$ 至 $-0.53$），且相对直接后验抽样基线的纵向平移量与理论退化惩罚系数 $\sqrt{1 + \mathrm{cv}^2}$（局部最优实测 $1.22\times$ 对比理论 $1.26\times$，朴素实测 $4.12\times$ 对比理论 $4.32\times$）严密吻合。}

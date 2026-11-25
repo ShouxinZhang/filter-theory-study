@@ -41,6 +41,11 @@
 /* ---------- 不随主题变化的设计变量（字体栈、圆角、层级、固定色）；各分层样式只引用变量 ---------- */
 :root {
   --font-serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif;
+  --font-kai: "STIX Two Text", "STIX Two Math", "Times New Roman", "LXGW WenKai", "FandolKai", "Kaiti SC", "STKaiti", "KaiTi", "AR PL UKai CN", "AR PL KaitiM GB", serif;
+  --font-math-stix: MJXZERO, "STIX Two Text", "STIX Two Math", "TeX Gyre Termes", "Times New Roman", MJXTEX;
+  --font-math-stix-i: MJXZERO, "STIX Two Text", "STIX Two Math", "TeX Gyre Termes", "Times New Roman", MJXTEX-I;
+  --font-math-stix-b: MJXZERO, "STIX Two Text", "STIX Two Math", "TeX Gyre Termes", "Times New Roman", MJXTEX-B;
+  --font-math-stix-bi: MJXZERO, "STIX Two Text", "STIX Two Math", "TeX Gyre Termes", "Times New Roman", MJXTEX-BI;
   --font-sans: "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
   --font-ui: "Noto Sans CJK SC", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;

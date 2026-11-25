@@ -1,0 +1,54 @@
+\section{审核与校勘附录}\label{sec:audit}
+
+本附录系统汇总本中文校订版在统一符号映射、底本核验与零人名术语规范、确定性仿真复现参数与核对指标以及双形态构建与视觉门禁四个维度的完整核查记录。
+
+\subsection{符号对照表}\label{sec:audit-symbols}
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+本文记号 & 仓库《符号习惯》对应规范 & 原论文记号与数学含义 \\
+\midrule
+$\mathcal{S}_X, \mathcal{S}_X^n$ & 状态空间及其 $n$ 重乘积空间统一记为 $\mathcal{S}_X$ & 对应原文单步空间 $E$ 与乘积路径空间 $E_n = E^n$ \\
+$\pi_n \in \mathcal{M}^{1}(\mathcal{S}_X^n), \hat{\pi}_n$ & 概率测度空间 $\mathcal{M}^{1}(\cdot)$ 与经验测度记号 & 对应原文时刻 $n$ 目标分布 $\pi_n$ 与粒子经验测度 \\
+$x_{i:j}, X_{1:n}^{(i)}, \tilde{X}_{n-L+1:n}^{(i)}$ & 列向量堆叠采用冒号下标 $i:j$ & 对应原文路径段 $x_{i:j}$、历史路径与新抽样状态块 \\
+$\bm{W}_n \in \Delta^{N-1}, \delta_{X_{1:n}^{(i)}}$ & 概率单纯形 $\Delta^{N-1}$ 与单点质量测度 $\delta_x$ & 对应原文归一化粒子权重向量与经验点质量测度 \\
+$\lambda_n^{\text{✫}}, q_n^{\text{✫}}, w_n^{\text{✫}}$ & 最优解统一采用空心亮星上标 ${}^{\text{✫}}$ & 对应原文 $\lambda_n^{\mathrm{opt}}, q_n^{\mathrm{opt}}, w_n^{\mathrm{opt}}$（与伴随算子 $\star$ 严格区分） \\
+$p_{X_{1:n} \mid Y_{1:n}}(x_{1:n} \mid y_{1:n}), \pi_{n-1} \ltimes q_n$ & 条件密度显式下标与半直积测度记号 $\ltimes$ & 对应原文后验密度 $p(x_{1:n} \mid y_{1:n})$ 与联合抽样分布 \\
+$N_{x,n}, N_{y,n}, N_{p,n}, N_{v,n}$ & 噪声随机变量统一记为 $N_{(\cdot), n}$ & 对应原文过程噪声 $V_n$ 与观测噪声 $W_n$ \\
+$\bm{A}^{\mathrm{T}}, \operatorname{tr}(\cdot), \mathbb{E}[\cdot], \mathrm{d}v(x)$ & 正体转置、迹算子、黑板体期望与体积测度 $v$ & 统一全文矩阵运算、期望积分与主导测度表达 \\
+$\bm{m}_k^{+}, \bm{P}_k^{+}, \bm{m}_k^{\mathrm{b}}, \bm{P}_k^{\mathrm{b}}$ & 预测/后验上标采用 $-, +$（不放下标） & 对应前向滤波后验均值/协方差与后向条件采样均值/协方差 \\
+\bottomrule
+\end{htdtable}
+
+\subsection{底本核验与校勘说明}\label{sec:audit-source}
+
+\begin{itemize}
+\item \textbf{书目与全文核验}：本中文校订版严格对照本地归档的原刊 PDF 全文（\emph{Journal of Computational and Graphical Statistics}, Vol. 15, No. 3, pp. 693–711, 2006；单行本页码 1–19；DOI: 10.1198/106186006X142744）\cite{r01} 完成逐节重构。
+\item \textbf{结构与理论忠实度}：全文按原论文自然章节结构组织为五章核心正文与本附录，完整涵盖标准序贯重要性抽样重采样框架与固定路径退化局限、扩维空间与人工逆向条件核 $\lambda_n$（注明在一般序贯采样器文献中亦常记为 $L_{n-1}$）构造、算法~\ref{alg:block-sisr}（式 \eqref{eq:block-weight}）、命题~\ref{prop:1} 最优人工逆向核、命题~\ref{prop:2} 最优分块提议、重采样—移动的扩维统一解释与差异剖析、多拷贝扩维权重一致性严格证明、引理~\ref{lem:1} 指数遗忘衰减界、一维线性正态自回归解析衰减式、前向滤波—后向条件采样公式 \eqref{eq:ffbs}–\eqref{eq:ffbs-closed} 以及原刊纯方位追踪与随机波动率表 1–表 2 核心实证结论。
+\item \textbf{原刊印误校勘（命题 1 证明末尾下标）}：原论文第 8 页命题 1 证明末段将条件方差记为 $\mathbb{E}[\operatorname{Var}(w_n(X_{1:n-1}, \tilde{X}_{n-L+1:n}) \mid X_{1:n-L+1}, \tilde{X}_{n-L+1:n})]$，其中保留路径末端下标 $n - L + 1$ 系印误，结合式 (3.7) 全方差分解上下文应为 $X_{1:n-L}$。本中文校订版在 命题~\ref{prop:1} 证明中已校正为一致记号 $X_{1:n-L}$，特此勘记。
+\item \textbf{零人名术语规范映射}：正文全部章节、图题注、表格、矢量图与本附录均严格遵守零人名数学与物理术语规范，将原文中以学者姓名冠名的概念全部改按数学结构或物理含义规范译写（包括序贯随机模拟、平稳分布采样链、接受—拒绝平稳转移核、满条件联合抽样步、无后效转移过程、隐状态转移模型、后验概率推断、正态分布、线性最小均方递归滤波、局部线性化递归滤波、前后向解析线性平滑、二阶对数凹局部正态近似、一阶导数矩阵、体积测度与单点质量测度等）。
+\end{itemize}
+
+\subsection{确定性仿真复现参数与指标核对表}\label{sec:audit-sim}
+
+全部纯 Python 标准库确定性仿真与真 MathJax 矢量出图源码均独立隔离存放于任务工作目录，本论文正式目录严格保持纯文档与成品矢量图，零 \texttt{.py} 文件。三项确定性数值基准的核心配置与实测指标逐项核对如下：
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+基准编号与确定性配置 & 核心复现指标 & 对照基准与验证结论 \\
+\midrule
+基准一（种子 $200601$，$T = 100, N = 180, R = 25$） & 分块 $L = 8$：全局平滑 $\mathrm{RMSE} = 0.0433$，全时段存活率 $100.00\%$，重抽样 $0.00$ 次 & 方差相对误差 $8.43\%$，平均 $\mathrm{ESS}/N = 98.98\%$；$L = 4$：$\mathrm{RMSE} = 0.0609$，均存活 $83.36\%$，重抽样 $0.68$ 次 \\
+基准一：单步与自举对照 & 单步 $L = 1$：全局 $\mathrm{RMSE} = 0.2402$（高出 $5.55\times$），$k = 20$ 存活率 $5.47\%$，重抽样 $20.60$ 次 & 先验自举：$\mathrm{RMSE} = 0.3040$，$k = 20$ 存活率 $2.69\%$，重抽样 $36.60$ 次，方差相对误差 $47.69\%$ \\
+基准二（种子 $200602$，$T = 60, N = 160, R = 25$） & 分块 $L = 8$：稳态 $\mathrm{ESS}/N = 84.82\%$，稳态 $\operatorname{Var}(\log w_k) = 0.0781$，重抽样 $0.40$ 次 & 较 $L = 1$ 权重方差压缩 $61.13\times$、$\mathrm{ESS}/N$ 净增 $+26.46$ 百分点，$k = 10$ 存活率 $91.10\%$ \\
+基准二：$L = 4$ 与 $L = 1$ 对照 & 分块 $L = 4$：稳态 $\mathrm{ESS}/N = 69.44\%$，稳态 $\operatorname{Var}(\log w_k) = 0.1895$（压缩 $25.21\times$），重抽样 $5.88$ 次 & 单步 $L = 1$：稳态 $\mathrm{ESS}/N = 58.36\%$（最低 $49.05\%$），稳态 $\operatorname{Var}(\log w_k) = 4.7754$，重抽样 $21.04$ 次 \\
+基准三（种子 $200603$，$T = 100, N = 180, R = 25$） & 甜点拐点 $L = 6$：$\mathrm{RMSE} = 0.0449$（降幅 $79.3\%$），方差误差 $8.71\%$，耗时 $232.22\ \mathrm{ms}$（$6.47\times$） & 增量对数权重方差在 $L = 6$ 达全局极小 $0.00230$；$L = 4$：$\mathrm{RMSE} = 0.0596$（$4.48\times$），$L = 8$：$\mathrm{RMSE} = 0.0435$（$8.46\times$） \\
+基准三：过长块对照（$L = 12$ vs $L = 1$） & 过长块 $L = 12$：$\mathrm{RMSE} = 0.0433$（较 $L = 6$ 仅多降 $3.5\%$），耗时飙至 $440.08\ \mathrm{ms}$（$12.27\times$） & 非线性近似残差累积使 $L = 12$ 的 $\operatorname{Var}(\log w_k)$ 微抬至 $0.00343$；单步 $L = 1$：$\mathrm{RMSE} = 0.2170$（$35.88\ \mathrm{ms}$） \\
+\bottomrule
+\end{htdtable}
+
+\subsection{术语合规与构建门禁核查}\label{sec:audit-gates}
+
+\begin{itemize}
+\item \textbf{零人名术语合规核查}：已对本论文全部 Markdown 源文件（排除标题副栏作者姓名、出处脚注与 \texttt{refs.bib} 书目元数据）及 $3$ 张成品矢量 SVG 图执行完整中英文正则扫描，确认违禁人名数学/物理术语命中数为 $0$。
+\item \textbf{双形态构建与视觉门禁核查}：无分页 HTML 站点不含正文内联目录（\texttt{<nav class="toc"} 计数为 $0$），包含显式 \texttt{<p class="h2">摘要</p>}、$20$ 条真实参考文献与 $3$ 条实质性脚注；$3$ 张内联矢量 SVG 图均通过严格数学定界真 MathJax 矢量路径预渲染与 XML 合法性校验，并经无头 Chrome 浅色与深色模式共 $6$ 张实图逐张目视复核确认公式锐利、零重叠零压线零越界；\texttt{import-tex --check} 验证双向往返 $0$ 差异；父级 XeLaTeX 工程 \texttt{build.sh} 编译生成 \texttt{outputs/main.pdf} 零报错、零缺字；正式论文目录内 \texttt{.py} 文件数为 $0$，两级 \texttt{.gitignore} 严格隔离全部构建中间缓存。
+\end{itemize}

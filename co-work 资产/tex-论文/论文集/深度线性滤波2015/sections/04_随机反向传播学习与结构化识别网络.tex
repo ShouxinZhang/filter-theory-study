@@ -1,0 +1,135 @@
+\section{随机反向传播学习与结构化识别网络}\label{sec:learning}
+
+本章围绕深度神经状态空间模型式 \eqref{eq:dvssm-gen} 建立完整的摊销变分学习理论与算法体系 \cite{r01}。首先基于无记忆转移结构推导条件对数似然变分证据下界的时间可分解形式与解析对角正态相对熵梯度；继而证明精确后验的条件分解定理，系统对比五类典型识别网络架构并讨论规范化流对变分紧致度与一致性的理论意义；最后给出面向反事实推演的前向采样协议。
+
+\subsection{条件对数似然变分下界与时间分解}\label{sec:elbo-decomp}
+
+我们的学习目标是寻找生成参数 $\bm{\theta} = (\bm{\alpha}, \bm{\beta}, \bm{\kappa}) \in \mathcal{S}_{\bm{\Theta}}$，以最大化给定外生动作序列 $\bm{u}_{1..T-1}$ 时观测序列 $\bm{x}_{1..T}$ 的条件对数似然 $\log p_{\bm{X}_{1..T} \mid (\bm{U}_{1..T-1}, \bm{\Theta})}(\bm{x}_{1..T} \mid \bm{u}_{1..T-1}, \bm{\theta})$。将静态变分原理式 \eqref{eq:static-elbo} 推广至受控时序场景，引入同时条件化于观测序列 $\bm{x}_{1..T}$ 与动作序列 $\bm{u}_{1..T-1}$ 的变分识别分布 $q_{\bm{Z}_{1..T} \mid (\bm{X}_{1..T}, \bm{U}_{1..T-1}, \bm{\Phi})}(\bm{z}_{1..T} \mid \bm{x}_{1..T}, \bm{u}_{1..T-1}, \bm{\phi})$，并赋予其如下序贯条件分解结构（其理论动机见 定理~\ref{thm:post-fact}）：
+\begin{equation}\label{eq:q-factor}
+q_{\bm{Z}_{1..T} \mid (\bm{X}_{1..T}, \bm{U}_{1..T-1}, \bm{\Phi})}(\bm{z}_{1..T} \mid \bm{x}_{1..T}, \bm{u}_{1..T-1}, \bm{\phi}) = q_{\bm{Z}_1 \mid (\bm{X}_{1..T}, \bm{U}_{1..T-1}, \bm{\Phi})}(\bm{z}_1 \mid \bm{x}_{1..T}, \bm{u}_{1..T-1}, \bm{\phi}) \prod_{t=2}^{T} q_{\bm{Z}_t \mid (\bm{Z}_{t-1}, \bm{X}_{t..T}, \bm{U}_{t-1..T-1}, \bm{\Phi})}(\bm{z}_t \mid \bm{z}_{t-1}, \bm{x}_{t..T}, \bm{u}_{t-1..T-1}, \bm{\phi}).
+\end{equation}
+
+在下文推导中，为行文紧凑而不失严格性，在固定 $(\bm{x}_{1..T}, \bm{u}_{1..T-1}, \bm{\theta}, \bm{\phi})$ 上下文下将单步条件密度分别简记为 $q_t(\bm{z}_t \mid \bm{z}_{t-1}) := q_{\bm{Z}_t \mid (\bm{Z}_{t-1}, \bm{X}_{t..T}, \bm{U}_{t-1..T-1}, \bm{\Phi})}(\bm{z}_t \mid \bm{z}_{t-1}, \bm{x}_{t..T}, \bm{u}_{t-1..T-1}, \bm{\phi})$，其边缘密度记为 $q_t(\bm{z}_t)$，生成转移密度记为 $p_t(\bm{z}_t \mid \bm{z}_{t-1}) := p_{\bm{Z}_t \mid (\bm{Z}_{t-1}, \bm{U}_{t-1}, \bm{\Theta})}(\bm{z}_t \mid \bm{z}_{t-1}, \bm{u}_{t-1}, \bm{\theta})$，观测似然记为 $p_t(\bm{x}_t \mid \bm{z}_t) := p_{\bm{X}_t \mid (\bm{Z}_t, \bm{\Theta})}(\bm{x}_t \mid \bm{z}_t, \bm{\theta})$。
+
+利用凸函数期望不等式及观测条件独立性 $\bm{X}_t \perp\!\!\!\perp \bm{X}_{\neg t} \mid \bm{Z}_t$，条件对数似然满足如下变分下界：
+\begin{equation}\label{eq:seq-elbo-raw}
+\begin{aligned}
+&\log p_{\bm{X}_{1..T} \mid (\bm{U}_{1..T-1}, \bm{\Theta})}(\bm{x}_{1..T} \mid \bm{u}_{1..T-1}, \bm{\theta}) \\
+\ge & \int_{\mathcal{S}_{\bm{Z}}^T} q(\bm{z}_{1..T}) \log \frac{p(\bm{z}_{1..T} \mid \bm{u}_{1..T-1}) p(\bm{x}_{1..T} \mid \bm{z}_{1..T})}{q(\bm{z}_{1..T})}\,\mathrm{d}v(\bm{z}_{1..T}) \\
+= & \sum_{t=1}^{T} \mathbb{E}_{\bm{Z}_t \sim q_t}\!\left[\log p_t(\bm{x}_t \mid \bm{Z}_t)\right] - \Drel\!\bigl(q(\cdot) \,\|\, p(\cdot \mid \bm{u}_{1..T-1})\bigr).
+\end{aligned}
+\end{equation}
+
+对于一般非线性转移模型 $(G, S)$，若直接对整条联合路径上的相对熵 $\Drel(q(\bm{z}_{1..T}) \,\|\, p(\bm{z}_{1..T} \mid \bm{u}_{1..T-1}))$ 采用随机抽样估计梯度，梯度方差将随序列长度 $T$ 剧烈膨胀。借助生成先验与识别分布的无记忆转移分解（式 \eqref{eq:joint-factor} 与 \eqref{eq:q-factor}），该高维联合相对熵可严格拆解为逐拍条件相对熵之和：
+\begin{equation}\label{eq:rel-time-decomp}
+\begin{aligned}
+&\Drel\!\bigl(q(\bm{z}_{1..T}) \,\|\, p(\bm{z}_{1..T} \mid \bm{u}_{1..T-1})\bigr) \\
+= & \int_{\mathcal{S}_{\bm{Z}}} \cdots \int_{\mathcal{S}_{\bm{Z}}} q_1(\bm{z}_1)\prod_{t=2}^{T} q_t(\bm{z}_t \mid \bm{z}_{t-1}) \log \frac{q_1(\bm{z}_1)\prod_{t=2}^{T} q_t(\bm{z}_t \mid \bm{z}_{t-1})}{p_1(\bm{z}_1)\prod_{t=2}^{T} p_t(\bm{z}_t \mid \bm{z}_{t-1})}\,\mathrm{d}v(\bm{z}_1)\cdots\mathrm{d}v(\bm{z}_T) \\
+= & \int_{\mathcal{S}_{\bm{Z}}} q_1(\bm{z}_1) \log \frac{q_1(\bm{z}_1)}{p_1(\bm{z}_1)}\,\mathrm{d}v(\bm{z}_1) + \sum_{t=2}^{T} \int_{\mathcal{S}_{\bm{Z}}} \int_{\mathcal{S}_{\bm{Z}}} q_{t-1}(\bm{z}_{t-1}) q_t(\bm{z}_t \mid \bm{z}_{t-1}) \log \frac{q_t(\bm{z}_t \mid \bm{z}_{t-1})}{p_t(\bm{z}_t \mid \bm{z}_{t-1})}\,\mathrm{d}v(\bm{z}_t)\,\mathrm{d}v(\bm{z}_{t-1}) \\
+= & \Drel\!\bigl(q_1 \,\|\, p_1\bigr) + \sum_{t=2}^{T} \mathbb{E}_{\bm{Z}_{t-1} \sim q_{t-1}}\!\left[\Drel\!\bigl(q_t(\cdot \mid \bm{Z}_{t-1}) \,\|\, p_t(\cdot \mid \bm{Z}_{t-1})\bigr)\right],
+\end{aligned}
+\end{equation}
+其中第二步利用了每一求和项仅涉及相邻变量对 $(\bm{z}_{t-1}, \bm{z}_t)$ 因而其余时间步的归一化密度可逐一积去为一的恒等性质（原论文附录 A 式 (6) 将上限误印为 $T - 1$，此处已按完整时间范围 $t = 2, \dots, T$ 校正，详见 第~\ref{sec:audit-source}~节）\cite{r01}。将式 \eqref{eq:rel-time-decomp} 代入式 \eqref{eq:seq-elbo-raw}，即得深度神经状态空间滤波器的核心时间分解变分证据下界：
+\begin{equation}\label{eq:seq-elbo}
+\begin{aligned}
+&\mathcal{L}(\bm{x}_{1..T}, \bm{u}_{1..T-1}; \bm{\theta}, \bm{\phi}) \\
+= & \sum_{t=1}^{T} \mathbb{E}_{\bm{Z}_t \sim q_t}\!\left[\log p_t(\bm{x}_t \mid \bm{Z}_t)\right] - \Drel\!\bigl(q_1 \,\|\, p_1\bigr) - \sum_{t=2}^{T} \mathbb{E}_{\bm{Z}_{t-1} \sim q_{t-1}}\!\left[\Drel\!\bigl(q_t(\cdot \mid \bm{Z}_{t-1}) \,\|\, p_t(\cdot \mid \bm{Z}_{t-1})\bigr)\right].
+\end{aligned}
+\end{equation}
+
+在训练早期，由于非线性转移网络 $G(\cdot; \bm{\alpha})$ 与发射网络 $F(\cdot; \bm{\kappa})$ 处于随机初始化状态，若从第 $1$ 轮起即施加全权重相对熵惩罚，识别分布 $q_t$ 往往会被过早拉向尚未成形的先验分布而诱发后验塌缩或陷入次优局部极值。工程实践中常引入随训练轮次 $e$ 单调递增的相对熵退火系数 $\beta_e \in (0, 1]$，在预热阶段最大化退火目标 $\sum_t \mathbb{E}[\log p_t(\bm{x}_t \mid \bm{Z}_t)] - \beta_e \Drel(q \,\|\, p)$，并于预热结束后恢复 $\beta_e = 1$ 以确保严格优化真实变分证据下界式 \eqref{eq:seq-elbo}。
+
+\subsection{解析正态相对熵梯度与端到端学习算法}\label{sec:analytic-rel}
+
+由于单步识别分布 $q_t(\cdot \mid \bm{z}_{t-1}) = \mathcal{N}(\bm{\mu}_{q,t}, \bm{\Sigma}_{q,t})$ 与单步转移先验 $p_t(\cdot \mid \bm{z}_{t-1}) = \mathcal{N}(\bm{\mu}_{p,t}, \bm{\Sigma}_{p,t})$ 均为 $d_z$ 维正态分布，式 \eqref{eq:seq-elbo} 中每一时间步的内层条件相对熵均可完全解析计算，避免对相对熵本身进行高方差采样：
+\begin{equation}\label{eq:normal-rel}
+\Drel\!\bigl(\mathcal{N}(\bm{\mu}_{q,t}, \bm{\Sigma}_{q,t}) \,\|\, \mathcal{N}(\bm{\mu}_{p,t}, \bm{\Sigma}_{p,t})\bigr) = \frac{1}{2}\!\left[\log\frac{\det(\bm{\Sigma}_{p,t})}{\det(\bm{\Sigma}_{q,t})} - d_z + \operatorname{tr}\!\bigl(\bm{\Sigma}_{p,t}^{-1}\bm{\Sigma}_{q,t}\bigr) + (\bm{\mu}_{p,t} - \bm{\mu}_{q,t})^{\mathrm{T}}\bm{\Sigma}_{p,t}^{-1}(\bm{\mu}_{p,t} - \bm{\mu}_{q,t})\right].
+\end{equation}
+
+具体至原论文附录 B 所考察的尺度化对角协方差设定（$\bm{\mu}_{p,1} = \bm{0}, \bm{\Sigma}_{p,1} = \bm{I}_{d_z}$，且对 $t \ge 2$ 取 $\bm{\mu}_{p,t} = G(\bm{z}_{t-1}, \bm{u}_{t-1}; \bm{\alpha}) =: \bm{g}_{t-1}$ 与 $\bm{\Sigma}_{p,t} = \Delta \operatorname{diag}(\tilde{\bm{\sigma}})$，其中 $\Delta > 0$ 为标量尺度因子，$\tilde{\bm{\sigma}} \in \mathbb{R}_{+}^{d_z}$ 为正方差向量），将式 \eqref{eq:normal-rel} 逐拍展开并合并，可严格化简得（已修正原论文附录 B 式 (16)–(17) 中的三处印刷笔误，详见 第~\ref{sec:audit-source}~节）：
+\begin{equation}\label{eq:closed-rel-total}
+\begin{aligned}
+&\Drel\!\bigl(q(\bm{z}_{1..T}) \,\|\, p(\bm{z}_{1..T} \mid \bm{u}_{1..T-1})\bigr) \\
+= & \frac{1}{2}\!\left[-T d_z + (T - 1)\bigl(d_z \log \Delta + \log\det(\operatorname{diag}(\tilde{\bm{\sigma}}))\bigr) - \sum_{t=1}^{T} \log\det(\bm{\Sigma}_{q,t}) + \operatorname{tr}(\bm{\Sigma}_{q,1}) + \|\bm{\mu}_{q,1}\|_2^2\right] \\
+& + \frac{1}{2\Delta} \sum_{t=2}^{T} \left[\operatorname{tr}\!\bigl(\operatorname{diag}(\tilde{\bm{\sigma}})^{-1}\bm{\Sigma}_{q,t}\bigr) + \mathbb{E}_{\bm{Z}_{t-1} \sim q_{t-1}}\!\Bigl[(\bm{g}_{t-1} - \bm{\mu}_{q,t})^{\mathrm{T}}\operatorname{diag}(\tilde{\bm{\sigma}})^{-1}(\bm{g}_{t-1} - \bm{\mu}_{q,t})\Bigr]\right].
+\end{aligned}
+\end{equation}
+
+式 \eqref{eq:seq-elbo} 与式 \eqref{eq:closed-rel-total} 关于生成参数 $\bm{\theta}$ 与识别参数 $\bm{\phi}$ 处处可微：针对 $\bm{\theta}$ 可直接沿计算图执行标准反向传播，针对出现在外层期望 $\mathbb{E}_{\bm{Z}_t \sim q_t}[\cdot]$ 与 $\mathbb{E}_{\bm{Z}_{t-1} \sim q_{t-1}}[\cdot]$ 中的 $\bm{\phi}$ 则利用重参数化式 \eqref{eq:reparam} 执行随机反向传播。完整的四阶段小批量学习流程归纳于 算法~\ref{alg:dvssm} \cite{r01}。
+
+\begin{remark}\label{alg:dvssm}
+\textbf{算法 1（深度神经状态空间变分滤波器的随机反向传播学习）}
+
+\begin{itemize}
+\item \textbf{输入}：观测与外生控制动作序列训练集 $\{(\bm{x}_{1..T}^{(n)}, \bm{u}_{1..T-1}^{(n)})\}_{n=1}^{N}$，初始生成参数 $\bm{\theta} = (\bm{\alpha}, \bm{\beta}, \bm{\kappa})$ 与识别参数 $\bm{\phi}$，相对熵退火计划 $\{\beta_e\}$，自适应一阶矩随机梯度优化器超参数 \cite{r16}。
+\item \textbf{小批量采样与正则化}：每轮自训练集随机抽取小批量样本序列 $(\bm{x}_{1..T}, \bm{u}_{1..T-1})$，并对识别网络输入施加随机失活（比例 $0.1$）与动作微幅均匀扰动以抑制过拟合 \cite{r18}。
+\item \textbf{步骤一（变分推断）}：由识别网络前向计算各步均值 $\bm{\mu}_{q,t}$ 与对角对数方差 $\log \operatorname{diag}(\bm{\Sigma}_{q,t})$，经重参数化式 \eqref{eq:reparam} 采样潜轨迹 $\hat{\bm{z}}_{1..T} \sim q_{\bm{Z}_{1..T} \mid (\bm{X}_{1..T}, \bm{U}_{1..T-1}, \bm{\Phi})}(\cdot \mid \bm{x}_{1..T}, \bm{u}_{1..T-1}, \bm{\phi})$。
+\item \textbf{步骤二（生成重建与解析相对熵评估）}：由发射网络 $F(\hat{\bm{z}}_t; \bm{\kappa})$ 计算各步重建对数似然 $\log p_t(\bm{x}_t \mid \hat{\bm{z}}_t)$，并由转移网络 $G(\hat{\bm{z}}_{t-1}, \bm{u}_{t-1}; \bm{\alpha}), S(\hat{\bm{z}}_{t-1}, \bm{u}_{t-1}; \bm{\beta})$ 按式 \eqref{eq:normal-rel} 计算各步解析正态相对熵。
+\item \textbf{步骤三（路径梯度估计）}：对式 \eqref{eq:seq-elbo} 执行反向传播与随机反向传播，求得小批量平均梯度 $\nabla_{\bm{\theta}} \mathcal{L}$ 与 $\nabla_{\bm{\phi}} \mathcal{L}$。
+\item \textbf{步骤四（参数更新与终止）}：采用自适应一阶矩随机梯度上升更新规则同步更新 $(\bm{\theta}, \bm{\phi})$ \cite{r16}，重复迭代直至验证集变分下界收敛。
+\end{itemize}
+
+\end{remark}
+
+模型训练完成后，为在留出测试集上获得比单样本变分下界更紧致的边缘对数似然无偏一致估计，原论文附录 A 采用基于识别分布的重要性加权随机抽样估计量 \cite{r01,r03,r04}：独立抽取 $S$ 条潜状态轨迹 $\bm{z}_{1..T}^{(s)} \sim q_{\bm{Z}_{1..T} \mid (\bm{X}_{1..T}, \bm{U}_{1..T-1}, \bm{\Phi})}(\cdot \mid \bm{x}_{1..T}, \bm{u}_{1..T-1}, \bm{\phi})$，利用数值稳定的对数和指数技巧计算：
+\begin{equation}\label{eq:iwae-ll}
+\log \hat{p}_{\bm{X}_{1..T} \mid (\bm{U}_{1..T-1}, \bm{\Theta})}(\bm{x}_{1..T} \mid \bm{u}_{1..T-1}, \bm{\theta}) = \log\!\left(\frac{1}{S}\sum_{s=1}^{S} \exp\!\left[\log \frac{p(\bm{x}_{1..T} \mid \bm{z}_{1..T}^{(s)}, \bm{\theta})\, p(\bm{z}_{1..T}^{(s)} \mid \bm{u}_{1..T-1}, \bm{\theta})}{q(\bm{z}_{1..T}^{(s)} \mid \bm{x}_{1..T}, \bm{u}_{1..T-1}, \bm{\phi})}\right]\right).
+\end{equation}
+
+\subsection{最优变分识别模型选择与后验分解定理}\label{sec:recog-models}
+
+在时序状态空间模型中，如何设计摊销识别网络 $q_{\bm{Z}_{1..T} \mid (\bm{X}_{1..T}, \bm{U}_{1..T-1}, \bm{\Phi})}$ 以在表达能力与推断复杂度之间取得最优平衡，是决定学习成败的核心问题。原论文第 5.2 节系统考察了复杂度递增的四类神经网络识别架构（均基于多层感知机或双层长短期记忆循环网络实现 \cite{r17}）：
+
+\begin{itemize}
+\item \textbf{平均场独立识别网络（\texttt{q-INDEP}）}：$q(\bm{z}_t \mid \bm{x}_t, \bm{u}_t, \bm{\phi})$ 由多层感知机参数化，仅依赖当前单拍观测与动作，彻底忽略跨时间步上下文信息；
+\item \textbf{局部邻域窗识别网络（\texttt{q-LR}）}：$q(\bm{z}_t \mid \bm{x}_{t-1..t+1}, \bm{u}_{t-1..t+1}, \bm{\phi})$ 由多层感知机参数化，聚合前，中，后三拍局部时间窗特征，但不具备跨长程时间步的记忆载体；
+\item \textbf{前向因果循环过滤网络（\texttt{q-RNN}）}：$q(\bm{z}_t \mid \bm{x}_{1..t}, \bm{u}_{1..t}, \bm{\phi})$ 由单向前向循环神经网络参数化，递推汇总历史观测与动作前缀，对应因果在线滤波分布；
+\item \textbf{双向循环平滑网络（\texttt{q-BRNN}）}：$q(\bm{z}_t \mid \bm{x}_{1..T}, \bm{u}_{1..T-1}, \bm{\phi})$ 由双向循环神经网络参数化，同步汇总过去与未来全部观测信息，以神经网络形式类比经典前后向平滑算法。
+\end{itemize}
+
+进一步地，原论文提出了一个深刻的结构性问题：生成图模型自身的无记忆转移条件独立性，能否直接指导我们设计更精炼且忠实于真实后验结构的识别网络？如下核心定理给出了肯定回答 \cite{r01}。
+
+\begin{theorem}\label{thm:post-fact}
+\textbf{深度神经状态空间模型的精确后验条件分解定理（原论文定理 5.1）}
+
+对于式 \eqref{eq:dvssm-gen} 所定义的深度神经状态空间有向图模型，给定全部观测序列 $\bm{x}_{1..T}$ 与控制动作序列 $\bm{u}_{1..T-1}$ 时，潜状态轨迹的真实联合后验密度精确分解为如下一阶条件乘积：
+\begin{equation}\label{eq:true-post-fact}
+\begin{aligned}
+&p_{\bm{Z}_{1..T} \mid (\bm{X}_{1..T}, \bm{U}_{1..T-1}, \bm{\Theta})}(\bm{z}_{1..T} \mid \bm{x}_{1..T}, \bm{u}_{1..T-1}, \bm{\theta}) \\
+= & p_{\bm{Z}_1 \mid (\bm{X}_{1..T}, \bm{U}_{1..T-1}, \bm{\Theta})}(\bm{z}_1 \mid \bm{x}_{1..T}, \bm{u}_{1..T-1}, \bm{\theta}) \prod_{t=2}^{T} p_{\bm{Z}_t \mid (\bm{Z}_{t-1}, \bm{X}_{t..T}, \bm{U}_{t-1..T-1}, \bm{\Theta})}(\bm{z}_t \mid \bm{z}_{t-1}, \bm{x}_{t..T}, \bm{u}_{t-1..T-1}, \bm{\theta}).
+\end{aligned}
+\end{equation}
+
+\end{theorem}
+
+\begin{proof}
+由概率链式法则，任意联合后验密度恒可写作：
+\begin{equation*}
+p(\bm{z}_{1..T} \mid \bm{x}_{1..T}, \bm{u}_{1..T-1}, \bm{\theta}) = p(\bm{z}_1 \mid \bm{x}_{1..T}, \bm{u}_{1..T-1}, \bm{\theta}) \prod_{t=2}^{T} p(\bm{z}_t \mid \bm{z}_{1..t-1}, \bm{x}_{1..T}, \bm{u}_{1..T-1}, \bm{\theta}).
+\end{equation*}
+
+依据式 \eqref{eq:joint-factor} 所刻画的有向无环图结构，潜节点 $\bm{Z}_{t-1}$ 构成过去子图 $\{\bm{Z}_{1..t-2}, \bm{X}_{1..t-1}, \bm{U}_{1..t-2}\}$ 与当前及未来节点 $\bm{Z}_t$ 之间的完整有向分离集，故同时满足以下三条条件独立性：
+\begin{equation}\label{eq:d-sep}
+\begin{aligned}
+&\bm{Z}_t \perp\!\!\!\perp \bm{Z}_{1..t-2} \mid (\bm{Z}_{t-1}, \bm{X}_{t..T}, \bm{U}_{t-1..T-1}), \\
+&\bm{Z}_t \perp\!\!\!\perp \bm{X}_{1..t-1} \mid (\bm{Z}_{t-1}, \bm{X}_{t..T}, \bm{U}_{t-1..T-1}), \\
+&\bm{Z}_t \perp\!\!\!\perp \bm{U}_{1..t-2} \mid (\bm{Z}_{t-1}, \bm{X}_{t..T}, \bm{U}_{t-1..T-1}).
+\end{aligned}
+\end{equation}
+
+将式 \eqref{eq:d-sep} 逐项代入链式法则的每个条件因子，即消去对 $\bm{z}_{1..t-2}, \bm{x}_{1..t-1}, \bm{u}_{1..t-2}$ 的冗余依赖，立得式 \eqref{eq:true-post-fact}。
+
+\end{proof}
+
+定理~\ref{thm:post-fact} 具有两方面关键意义：其一，它阐明任何优秀的变分识别分布无需对全部历史观测重复建模，而直接证明了式 \eqref{eq:q-factor} 所采用的一阶结构化分解的理论完备性；其二，它直接启发出\textbf{结构化后向平滑识别网络（\texttt{q-STRUCT}）}——无需同时维护前向与后向两条循环网络去压缩整条序列，只需运行单条后向循环网络 $\bm{h}_t^{\leftarrow} = \mathrm{RNN}^{\leftarrow}(\bm{x}_t, \bm{u}_t, \bm{h}_{t+1}^{\leftarrow})$ 汇总未来信息 $(\bm{x}_{t..T}, \bm{u}_{t..T-1})$，再经由非线性组合器将前拍潜状态 $\bm{z}_{t-1}$，控制输入 $\bm{u}_{t-1}$ 与后向隐状态 $\bm{h}_t^{\leftarrow}$ 融合以输出 $q_t(\bm{z}_t \mid \bm{z}_{t-1}, \bm{h}_t^{\leftarrow}, \bm{u}_{t-1})$，由 $\bm{z}_{t-1}$ 充当历史序列 $(\bm{x}_{1..t-1}, \bm{u}_{1..t-2})$ 的充分统计摘要 \cite{r01}。
+
+在理论紧致性方面，变分证据下界式 \eqref{eq:seq-elbo} 取等号（从而使优化目标严格等价于极大似然估计）当且仅当最优变分分布 $q^{\text{✫}}$ 满足 $\Drel(q^{\text{✫}} \,\|\, p_{\bm{Z}_{1..T} \mid (\bm{X}_{1..T}, \bm{U}_{1..T-1}, \bm{\Theta})}) = 0$。受限于参数化对角正态识别族，通常难以与高度非正态的真实后验完全重合；然而，正如原论文第 5.2 节指出的，结合规范化流（normalizing flows）的密度逼近普适性理论 \cite{r05,r20}，可通过一系列可逆光滑变换将基础正态识别分布推前至任意逼近真实后验，进而在渐近意义下将极大似然估计的一致性继承至深度神经状态空间模型。
+
+\subsection{反事实序贯推断协议}\label{sec:cf-protocol}
+
+在通过 算法~\ref{alg:dvssm} 学得生成参数 $\bm{\theta}^{\text{✫}}$ 与识别参数 $\bm{\phi}^{\text{✫}}$ 后，即可针对未见个体执行结构因果反事实推断 \cite{r01,r06}。考察需评估时刻 $t_0$ 及其后外部干预措施效应的场景，标准推演包含两步：
+
+\begin{itemize}
+\item \textbf{前缀后验状态推断}：将个体截至干预起始时刻 $t_0$ 的实际观测与既往动作前缀 $\{\bm{x}_{1..t_0}, \bm{u}_{1..t_0-1}\}$ 输入已学习的识别网络，抽取初始反事实起点潜状态样本 $\bm{z}_{t_0}^{(m)} \sim q_{\bm{Z}_{t_0} \mid (\bm{X}_{1..t_0}, \bm{U}_{1..t_0-1}, \bm{\Phi})}(\cdot \mid \bm{x}_{1..t_0}, \bm{u}_{1..t_0-1}, \bm{\phi}^{\text{✫}})$（$m = 1, \dots, M$）；
+\item \textbf{多分支反事实前向采样}：固定同一组潜状态起点 $\{\bm{z}_{t_0}^{(m)}\}$，分别施加事实动作序列 $\doop(\bm{U}_{t_0..T-1} = \bm{u}_{t_0..T-1})$ 与反事实对照动作序列 $\doop(\bm{U}_{t_0..T-1} = \tilde{\bm{u}}_{t_0..T-1})$，完全依托生成转移核式 \eqref{eq:dvssm-gen} 逐拍前向递推采样 $\bm{z}_{t}^{(m)} \sim \mathcal{N}(G(\bm{z}_{t-1}^{(m)}, \tilde{\bm{u}}_{t-1}; \bm{\alpha}^{\text{✫}}), S(\bm{z}_{t-1}^{(m)}, \tilde{\bm{u}}_{t-1}; \bm{\beta}^{\text{✫}}))$ 并经发射网络 $F(\bm{z}_t^{(m)}; \bm{\kappa}^{\text{✫}})$ 映射至观测结局空间，进而通过样本均值差定量估计多步反事实干预效应 $\widehat{\Delta \bm{z}}_h = \frac{1}{M}\sum_{m=1}^{M}[\bm{z}_{t_0+h}^{(m)}(\tilde{\bm{u}}) - \bm{z}_{t_0+h}^{(m)}(\bm{u})]$。
+\end{itemize}

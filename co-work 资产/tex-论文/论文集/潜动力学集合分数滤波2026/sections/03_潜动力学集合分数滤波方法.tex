@@ -1,0 +1,87 @@
+\section{潜动力学集合分数滤波方法}\label{sec:methodology}
+
+为同时消除原空间集合分数滤波在极端稀疏观测下的梯度消失困境以及潜空间集合分数滤波在在线阶段反复执行全空间数值求解的昂贵开销，本文构建了潜动力学集合分数滤波器（LD-EnSF）\cite{r01}。整个框架分为离线学习与在线同化两大阶段：离线第一阶段训练改进的潜动力学网络以习得平滑紧致的低维潜流形演化与任意空间点重构算子；离线第二阶段训练历史感知长短期记忆观测编码器，将含噪或稀疏的历史观测序列直接对齐至增广潜状态与系统参数空间；在线部署阶段则完全在低维增广潜空间内循环执行潜动力学预测与集合分数滤波更新，仅在需要输出物理场可视化或终端评估时调用重构网络。
+
+\subsection{改进潜动力学网络架构与两阶段训练}\label{sec:ldnet}
+
+潜动力学网络（LDNet）\cite{r05} 无需独立的静态状态编码器，而是由动力学子网络 $\mathcal{F}(\cdot, \cdot; \bm{\theta}_1)$ 与连续空间还原（重构）子网络 $\mathscr{T}_{\Leftarrow}(\cdot, \cdot; \bm{\theta}_2)$ 联合构成。其中，动力学网络以低维潜状态 $\bm{s}_{k-1} \in \mathcal{S}_{\bm{S}} = \mathbb{R}^{d_s}$（$d_s \ll d_x$）及系统参数 $\bm{u}_k \in \mathcal{S}_{\bm{U}} = \mathbb{R}^{d_u}$ 为输入，输出潜状态的时间变化率，并采用一步显式一阶时间离散格式向前推进 \cite{r01}：
+\begin{equation}\label{eq:ldnet-dyn}
+\begin{aligned}
+&\dot{\bm{s}}_{k-1} = \mathcal{F}(\bm{s}_{k-1}, \bm{u}_k; \bm{\theta}_1), \\
+&\bm{s}_k = \bm{s}_{k-1} + \Delta t\, \dot{\bm{s}}_{k-1},
+\end{aligned}
+\end{equation}
+其中 $k = 0, 1, 2, \dots$，$\Delta t$ 为归一化时间步长超参数。还原算子 $\mathscr{T}_{\Leftarrow}$ 接收潜状态 $\bm{s}_k$ 与空间域 $\Omega$ 中的任意查询坐标 $\bm{\xi} \in \Omega$，输出该时空位置处的近似全物理状态：
+\begin{equation}\label{eq:ldnet-rec}
+\tilde{\bm{x}}(t_k, \bm{\xi}) = \mathscr{T}_{\Leftarrow}(\bm{s}_k, \bm{\xi}; \bm{\theta}_2).
+\end{equation}
+
+针对高维复杂非线性时空同化中变动初值条件与高频多尺度空间结构的挑战，本文对原始潜动力学网络引入三项关键改进 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{初值前移初始化机制（$\bm{s}_{-1} = \bm{0}$）}：原始潜动力学网络固定初始化 $\bm{s}_0 = \bm{0}$，导致 $k = 0$ 时刻的重构场恒与初始参数无关，无法表征诸如海啸初始震源位置变化等随轨迹改变的初始条件。本文改为设定 $\bm{s}_{-1} = \bm{0}$，使初始潜状态 $\bm{s}_0 = \Delta t\, \mathcal{F}(\bm{0}, \bm{u}_0; \bm{\theta}_1)$ 直接由参数或初始条件 $\bm{u}_0$ 驱动生成，从而以统一结构兼容任意变动初值。
+\item \textbf{两阶段训练与重构网络精调策略}：第一阶段最小化 $N_{\mathrm{tr}}$ 条训练轨迹上 $M$ 个空间查询点与 $n$ 个时间步的全局均方重构误差，联合优化参数 $(\bm{\theta}_1, \bm{\theta}_2)$：
+\end{itemize}
+
+\begin{equation}\label{eq:ldnet-loss}
+\mathcal{L}(\bm{\theta}_1, \bm{\theta}_2) = \frac{1}{N_{\mathrm{tr}} M n} \sum_{j=1}^{N_{\mathrm{tr}}} \sum_{k=1}^{n} \sum_{\bm{\xi}} \bigl\|\tilde{\bm{x}}^{(j)}(t_k, \bm{\xi}) - \bm{x}^{(j)}(t_k, \bm{\xi})\bigr\|_2^2.
+\end{equation}
+
+第二阶段冻结已学得的动力学网络参数 $\bm{\theta}_1$ 与对应平滑潜轨迹，以更小学习率（原论文采用 $10^{-4}$ 精调 $1000$ 轮）单独精调重构网络参数 $\bm{\theta}_2$，在不破坏潜动力学光滑性的前提下显著压低全空间还原误差。
+\begin{itemize}
+\item \textbf{深度残差重构网络与周期谐波频域特征编码}：为克服普通多层感知机在表达高频涡旋与急变波前时的频谱偏置，本文采用深度残差连接结构 \cite{r16} 构建还原算子，并对空间坐标 $\bm{\xi} \in \mathbb{R}^{d_\xi}$ 施加可训练频率矩阵 $\bm{B} \in \mathbb{R}^{m \times d_\xi}$ 的周期谐波频域特征编码 \cite{r15}：
+\end{itemize}
+
+\begin{equation}\label{eq:harmonic-enc}
+\bm{\xi} \mapsto \bigl[\cos(\bm{B}\bm{\xi})^{\mathrm{T}},\, \sin(\bm{B}\bm{\xi})^{\mathrm{T}}\bigr]^{\mathrm{T}}.
+\end{equation}
+
+实验消融证实，可训练频率矩阵 $\bm{B}$ 既能避免手工调谐随机采样分布的繁琐，又与深度残差连接形成协同增益，大幅提升高维湍流与大气环流高频细节的重构保真度 \cite{r01}。
+
+\subsection{历史感知稀疏观测编码器}\label{sec:obs-encoder}
+
+在潜动力学网络离线训练收敛后，为使在线稀疏观测能够直接驱动潜空间同化，本文引入独立的长短期记忆循环神经网络 \cite{r07} 作为历史感知稀疏观测压缩（编码）算子 $\mathscr{T}_{\Rightarrow}(\cdot; \bm{\theta}_3) : \mathbb{R}^{d_y \times k} \to \mathbb{R}^{d_s + d_u}$。不同于传统潜空间变分编码器仅利用当前单拍规则网格观测 $\bm{y}_k$，该编码器以截至当前时刻的历史观测序列 $\bm{y}_{1..k}$ 为输入，同步输出估计潜状态 $\hat{\bm{s}}_k \in \mathcal{S}_{\bm{S}}$ 与估计系统参数 $\hat{\bm{u}}_k \in \mathcal{S}_{\bm{U}}$ \cite{r01}：
+\begin{equation}\label{eq:lstm-encoder}
+(\hat{\bm{s}}_k, \hat{\bm{u}}_k) = \mathscr{T}_{\Rightarrow}(\bm{y}_{1..k}; \bm{\theta}_3).
+\end{equation}
+
+从动力系统几何视角看，该循环编码器实质上从高度稀疏的时序局部观测中学习了一种非线性时间延迟嵌入 \cite{r19}，能够利用跨时间步的动力学关联弥补单拍空间采样密度的严重不足；同时，由于其输入接口仅接收固定顺序的传感器读数向量而不依赖二维规则卷积网格，天然支持任意不规则或随机分布的空间测点。
+
+观测编码器在无噪训练轨迹数据上通过最小化与已训潜动力学网络潜状态及真实参数的联合均方对齐损失进行训练：
+\begin{equation}\label{eq:lstm-loss}
+\mathcal{L}(\bm{\theta}_3) = \frac{1}{N_{\mathrm{tr}} n} \sum_{j=1}^{N_{\mathrm{tr}}} \sum_{k=1}^{n} \Bigl(\bigl\|\hat{\bm{s}}_k^{(j)} - \bm{s}_k^{(j)}\bigr\|_2^2 + \bigl\|\hat{\bm{u}}_k^{(j)} - \bm{u}_k^{(j)}\bigr\|_2^2\Bigr),
+\end{equation}
+其中 $\bm{s}_k^{(j)}$ 由冻结的潜动力学网络前向生成。在训练前对潜状态与参数统一执行标准化或区间归一化后，两项误差处于同一量级而无需复杂人工加权。原论文消融实验进一步验证，将潜动力学网络与观测编码器分两阶段顺序训练，相比端到端联合训练具有更低的代理误差与同化误差，避免了多目标损失权衡失稳 \cite{r01}。
+
+\subsection{增广潜空间中的集合分数滤波在线部署}\label{sec:ld-ensf-online}
+
+完成离线训练后，将潜状态与未知物理参数拼接为增广潜状态向量 $\bm{\kappa}_k = (\bm{s}_k^{\mathrm{T}}, \bm{u}_k^{\mathrm{T}})^{\mathrm{T}} \in \mathcal{S}_{\bm{K}} = \mathbb{R}^{d_s + d_u}$，并将历史感知观测编码器在时刻 $k$ 输出的编码对记为潜观测向量 $\bm{\phi}_k = (\hat{\bm{s}}_k^{\mathrm{T}}, \hat{\bm{u}}_k^{\mathrm{T}})^{\mathrm{T}} = \mathscr{T}_{\Rightarrow}(\bm{y}_{1..k}; \bm{\theta}_3)$。由此，高维稀疏非线性观测方程在增广潜空间中被重塑为恒等观测模型 \cite{r01}：
+\begin{equation}\label{eq:latent-obs-model}
+\bm{\phi}_k = \mathcal{H}_{\mathrm{lat}}(\bm{\kappa}_k) + \hat{\bm{n}}_{y,k} = \bm{\kappa}_k + \hat{\bm{n}}_{y,k},
+\end{equation}
+其中潜观测等效噪声 $\hat{\bm{n}}_{y,k}$ 的标准差通过在验证集上对比含噪观测编码输出与冻结潜动力学参考潜状态之差离线标定。
+
+\begin{proposition}\label{prop:latent-full-grad}
+\textbf{增广潜空间中的全局非零似然梯度与状态—参数协同更新}：在潜观测模型 \eqref{eq:latent-obs-model} 下，假设潜等效噪声服从各向同性正态近似 $\hat{\bm{N}}_{y,k} \sim \mathcal{N}(\bm{0}, \hat{\sigma}_k^2 \bm{I}_{d_s + d_u})$，则增广潜空间内的似然对数分数具有闭合线性解析形式：
+\begin{equation}\label{eq:latent-lik-score}
+\nabla_{\bm{\kappa}} \ln p(\bm{\phi}_k \mid \bm{\kappa}_{k,\tau}) = \frac{\bm{\phi}_k - \bm{\kappa}_{k,\tau}}{\hat{\sigma}_k^2}.
+\end{equation}
+
+与原空间式 \eqref{eq:vanishing-grad} 中大量未观测分量梯度恒零的退化情形截然相反，式 \eqref{eq:latent-lik-score} 对增广潜状态 $\bm{\kappa}_k$ 的全部 $d_s + d_u$ 个分量均提供稠密，尺度均衡且非零的似然引导梯度，从而在同一次逆向随机微分方程采样中同时修正潜状态 $\bm{s}_k$ 与未知物理参数 $\bm{u}_k$。
+
+\end{proposition}
+
+相应地，增广潜空间内的两步递归条件滤波表述为：
+\begin{equation}\label{eq:latent-filter}
+\begin{aligned}
+&p(\bm{\kappa}_k \mid \bm{\phi}_{1..k-1}) = \int_{\mathcal{S}_{\bm{K}}} p(\bm{\kappa}_k \mid \bm{\kappa}_{k-1})\, p(\bm{\kappa}_{k-1} \mid \bm{\phi}_{1..k-1})\, \mathrm{d}v(\bm{\kappa}_{k-1}), \\
+&p(\bm{\kappa}_k \mid \bm{\phi}_{1..k}) \propto p(\bm{\phi}_k \mid \bm{\kappa}_k)\, p(\bm{\kappa}_k \mid \bm{\phi}_{1..k-1}).
+\end{aligned}
+\end{equation}
+
+单步在线同化流程归纳如下（对应原论文算法 1）：
+
+1. \textbf{潜动力学集合预测}：输入上一拍后验增广潜集合 $\{\bm{\kappa}_{k-1}^{+,(j)}\}_{j=1}^N$，对参数分量按经验后验微扰采样 $\bm{u}_k^{-,(j)}$，并按潜动力学网络式 \eqref{eq:ldnet-dyn} 向前推进潜状态，获得先验潜集合 $\{\bm{\kappa}_k^{-,(j)}\}_{j=1}^N \sim p(\bm{\kappa}_k \mid \bm{\phi}_{1..k-1})$。
+2. \textbf{历史稀疏观测潜编码}：将截至当前时刻的稀疏含噪观测序列 $\bm{y}_{1..k}$ 输入长短期记忆编码器，计算当前增广潜观测 $\bm{\phi}_k = \mathscr{T}_{\Rightarrow}(\bm{y}_{1..k}; \bm{\theta}_3)$。
+3. \textbf{逆向扩散集合分数更新}：从标准正态分布 $\mathcal{N}(\bm{0}, \bm{I}_{d_s + d_u})$ 抽取 $N$ 个初始扩散样本 $\{\bm{\kappa}_{k,1}^{(j)}\}_{j=1}^N$，以先验混合分数式 \eqref{eq:prior-score} 与阻尼潜似然分数 $h(\tau)\nabla_{\bm{\kappa}}\ln p(\bm{\phi}_k \mid \bm{\kappa}_{k,\tau})$（$h(\tau) = 1 - \tau$）组合驱动低维逆向随机微分方程 \eqref{eq:reverse-sde}，自 $\tau = 1$ 积分至 $\tau = 0$，得到后验潜集合 $\{\bm{\kappa}_k^{+,(j)}\}_{j=1}^N$。
+4. \textbf{按需全空间连续重构}：在线循环期间无需还原全空间状态；仅当需要查询任意目标时刻 $t$ 与任意空间位置 $\bm{\xi} \in \Omega$ 的物理场或其集合不确定性区间时，调用还原算子 $\tilde{\bm{x}}^{(j)}(t, \bm{\xi}) = \mathscr{T}_{\Leftarrow}(\bm{s}^{(j)}(t), \bm{\xi}; \bm{\theta}_2)$。得益于潜轨迹的时间光滑性，在离散同化时刻之间对潜状态进行简单插值即可高精度还原任意连续时刻的完整物理场 \cite{r01}。

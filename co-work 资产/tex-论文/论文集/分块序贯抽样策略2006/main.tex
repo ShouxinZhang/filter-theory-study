@@ -1,0 +1,35 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{序贯随机模拟方法的高效分块抽样策略\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Arnaud Doucet, Mark Briers, Stéphane Sénécal\htdfnmark{2} · Journal of Computational and Graphical Statistics, Vol. 15, No. 3, pp. 693–711, 2006}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16,r17,r18,r19,r20}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与标准序贯方法回顾}
+
+\input{sections/02_扩维分块序贯抽样与最优理论}
+
+\input{sections/03_最优滤波应用与局部线性化分块近似}
+
+\input{sections/04_确定性数值仿真与性能权衡验证}
+
+\input{sections/05_讨论与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

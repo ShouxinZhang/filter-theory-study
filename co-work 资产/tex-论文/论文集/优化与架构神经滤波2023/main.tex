@@ -1,0 +1,39 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{优化还是架构：经典线性最小均方滤波的端到端参数优化重构\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Ido Greenberg, Netanel Yannay, Shie Mannor\htdfnmark{2} · Advances in Neural Information Processing Systems (NeurIPS), Vol. 36, 2023 (arXiv:2310.00675v1)}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16,r17,r18,r19,r20,r21,r22}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与方法论反思}
+
+\input{sections/02_线性滤波预备知识与噪声估计基准}
+
+\input{sections/03_端到端参数优化线性滤波}
+
+\input{sections/04_优化与架构解耦对照分析}
+
+\input{sections/05_假设违背的理论解析与多领域验证}
+
+\input{sections/06_确定性数值复现基准与深度剖析}
+
+\input{sections/07_相关工作、总结与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

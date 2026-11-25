@@ -1,0 +1,81 @@
+\section{摊销最优传输滤波器架构与理论直觉}\label{sec:method}
+
+为高效求解问题 \eqref{eq:12}，摊销最优传输滤波器（A-OTF）提出将未知条件映射 $T_k^{\text{✫}}$ 表达为精选预训练映射子集的相似性加权线性组合 \cite{r1}。该方法在离线阶段对预训练映射点云执行聚类浓缩以消除冗余，在在线阶段依据经验先验间的分布度量瞬时计算混合权重，并可在必要时结合少步热启动微调进一步压低逼近残差。
+
+\subsection{离线阶段：距离矩阵构造与 $K$-中心点聚类}\label{sec:offline}
+
+离线预训练库 $\mathcal{D}_{\mathrm{off}} = \{\tilde{\mathcal{S}}_m\}_{m=1}^M$ 往往来自长时程或多条随机仿真轨迹，样本规模 $M$ 可达数百乃至数千，其中大量时刻的预测先验分布高度相似。若在在线阶段直接遍历全部 $M$ 个映射计算分布距离与前向组合，不仅带来冗余开销，而且易受离群预训练噪声干扰。为此，离线阶段在分布与映射的乘积空间中引入距离函数 $d(\cdot, \cdot)$，构建对称成对距离矩阵 $\bm{D} \in \mathbb{R}^{M \times M}$：
+\begin{equation}\label{eq:13}
+D_{u, v} := d(\tilde{\mathcal{S}}_u, \tilde{\mathcal{S}}_v), \, u, v \in \{1, \dots, M\}.
+\end{equation}
+
+原文系统考察了三类互补的度量选择（见下表）\cite{r1}：其一为仅依赖先验状态样本经验分布的二次最优输运距离 $d_{W_2}$；其二为基于再生核完备内积空间均值嵌入的最大均值差异 $d_{\mathrm{MMD}}$（实现中选用径向基核函数）；其三为直接衡量两个条件映射函数输出差异的输运粒子平均距离 $d_T$。
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+距离记号 & 数学定义与计算方式 & 依赖要素与几何含义 \\
+\midrule
+$d_{W_2}$ & 经验先验状态样本 $\{\tilde{\bm{x}}_u^{(i)}\}_{i=1}^N$ 与 $\{\tilde{\bm{x}}_v^{(i)}\}_{i=1}^N$ 之间的二次最优输运距离 $W_2$ & 仅依赖状态先验，精确捕捉分布平移、缩放与多峰支撑差异 \\
+$d_{\mathrm{MMD}}$ & 基于径向基核函数的两组状态样本最大均值差异（核均值嵌入范数差） & 仅依赖状态先验，避免求解二次输运线性规划，高维计算轻量 \\
+$d_T$ & $\frac{1}{2N}\sum_{i=1}^N \bigl(\|\tilde{T}_u(\tilde{\bm{x}}_u^{(i)}, \tilde{\bm{y}}_u^{(\sigma_i)}) - \tilde{T}_v(\tilde{\bm{x}}_u^{(i)}, \tilde{\bm{y}}_u^{(\sigma_i)})\|_2 + \|\tilde{T}_u(\tilde{\bm{x}}_v^{(i)}, \tilde{\bm{y}}_v^{(\sigma_i)}) - \tilde{T}_v(\tilde{\bm{x}}_v^{(i)}, \tilde{\bm{y}}_v^{(\sigma_i)})\|_2\bigr)$ & 联合利用先验、随机置换观测 $\{\sigma_i\}$ 与映射输出，直接刻画映射函数间距 \\
+\bottomrule
+\end{htdtable}
+
+在距离矩阵 $\bm{D}$ 上，算法采用围绕中心点划分（PAM，即 $K$-中心点）聚类算法 \cite{r7}，将 $M$ 条记录划分为 $K$ 个簇并选出 $K$ 个真实中心点 $\bigl\{\mathcal{S}_r^{\text{✫}}\bigr\}_{r=1}^K \subseteq \mathcal{D}_{\mathrm{off}}$，使其最小化全体离线样本到各自最近中心点的距离总和：
+\begin{equation}\label{eq:14}
+\min_{\mathcal{I} \subset \{1, \dots, M\},\, |\mathcal{I}| = K} \sum_{m=1}^{M} \min_{r \in \mathcal{I}} D_{m, r}.
+\end{equation}
+
+相较于传统 $K$-均值质心聚类，选用 $K$-中心点具有不可替代的几何优势：由于条件最优传输映射属于非线性函数流形（甚至由深度神经网络权重参数化），对参数直接求算术平均所得的虚拟质心未必对应有效的单调凸势梯度映射；而中心点强制从真实离线点云中选取，既保证了每个代表映射 $T_r^{\text{✫}}$ 均为严格合法的预训练条件最优传输映射，又使距离计算完全无需在映射空间中构造线性均值。
+
+\subsection{在线阶段：核加权摊销组合与热启动微调}\label{sec:online}
+
+在线滤波进入第 $k$ 步后，给定当前预测先验样本与模拟观测记作 $\mathcal{S}_k := \bigl(\{(\bm{x}_k^{-,(i)}, \tilde{\bm{y}}_k^{(i)})\}_{i=1}^N, T_k^{\text{✫}}\bigr)$（其中 $T_k^{\text{✫}}$ 为未知待求映射）。摊销最优传输滤波器以 $K$ 个离线代表映射的凸组合近似 $T_k^{\text{✫}}$：
+\begin{equation}\label{eq:15}
+\begin{aligned}
+& \hat{T}_k^{(0)}(\bm{x}, \bm{y}) := \sum_{r=1}^{K} w_{k, r} T_r^{\text{✫}}(\bm{x}, \bm{y}), \\
+& w_{k, r} := \frac{\exp\bigl(-\lambda \rho(\mathcal{S}_r^{\text{✫}}, \mathcal{S}_k)\bigr)}{\sum_{r'=1}^{K} \exp\bigl(-\lambda \rho(\mathcal{S}_{r'}^{\text{✫}}, \mathcal{S}_k)\bigr)}, \, r = 1, \dots, K.
+\end{aligned}
+\end{equation}
+其中 $\lambda \ge 0$ 为控制局部化程度的反温度超参数，$\rho(\cdot, \cdot)$ 为在线分布相似性度量（如 $\rho_{W_2}$ 或 $\rho_{\mathrm{MMD}}$）。由于在线时刻真实映射 $T_k^{\text{✫}}$ 未知，$\rho(\mathcal{S}_r^{\text{✫}}, \mathcal{S}_k)$ 仅基于先验状态样本 $\{\bm{x}_k^{-,(i)}\}_{i=1}^N$ 与代表先验样本 $\{\bm{x}_r^{\text{✫},(i)}\}_{i=1}^N$ 进行计算。
+
+\begin{proposition}\label{prop:convex-preservation}
+设每个离线代表映射 $T_r^{\text{✫}}(\cdot, \bm{y}) = \nabla_{\bm{x}} \phi_r^{\text{✫}}(\cdot, \bm{y})$ 均为某凸势函数 $\phi_r^{\text{✫}}(\cdot, \bm{y})$ 的梯度映射，且在线权重满足 $\bm{w}_k = (w_{k,1}, \dots, w_{k,K})^{\mathrm{T}} \in \Delta^{K-1}$。则零步摊销组合映射 $\hat{T}_k^{(0)}(\cdot, \bm{y}) = \sum_{r=1}^K w_{k, r} T_r^{\text{✫}}(\cdot, \bm{y})$ 自动为凸势函数 $\hat{\phi}_k^{(0)}(\cdot, \bm{y}) := \sum_{r=1}^K w_{k, r} \phi_r^{\text{✫}}(\cdot, \bm{y})$ 的梯度映射，因而在任意观测 $\bm{y}$ 下严格保持单调性与最优传输映射的几何合法性。
+
+\end{proposition}
+
+关于算法实现中的核心超参数与工程扩展，有以下三点关键认识：
+
+\begin{itemize}
+\item 代表数 $K$ 的精度与延迟权衡（对应原文注 1）：增大 $K$ 会增加在线阶段计算当前先验与各中心点距离 $\rho(\mathcal{S}_r^{\text{✫}}, \mathcal{S}_k)$ 及聚合前向映射的开销，但在非平稳先验流形上能够提供更精细的局部覆盖，从而降低摊销逼近误差；
+\item 仅基于先验状态嵌入的充分性（对应原文注 2）：尽管原则上可将状态与模拟观测拼接为 $(\bm{x}^{(i)}, \tilde{\bm{y}}^{(i)})$ 后计算联合分布距离，但因为观测似然核 $h_k(\cdot \mid \bm{x})$ 固定时，联合分布 $\mathbb{P}_{(\bm{X}, \bm{Y})}$ 完全由先验分布 $\mathbb{P}_{\bm{X}}$ 唯一决定，数值实验亦证实拼接观测并不会带来显著增益，仅用先验样本计算 $\rho_{W_2}$ 或 $\rho_{\mathrm{MMD}}$ 既充分又省时；
+\item 摊销热启动与少步在线微调扩展（A-OTF+FT）：当在线预测先验落于离线代表点的稀疏间隙、零步摊销 $\hat{T}_k^{(0)}$ 尚留有少量逼近残差时，可将 $\hat{T}_k^{(0)}$ 直接作为高质量热启动初值，仅针对当前已实现观测 $\bm{y}_k$ 邻域执行极少步数（例如 $L \in \{2, 6, 15\}$ 步）的保单调投影梯度微调。由于起步位置已紧邻最优解，该混合策略仅增加数毫秒开销即可进一步消除摊销残差，在效率与精度权衡前沿上构成极具吸引力的实用工作点。
+\end{itemize}
+
+将离线聚类与在线递推整合，即得完整的摊销最优传输滤波流程（对应原文算法 1）：
+
+\begin{remark}\label{rem:aotf}
+算法 1（摊销最优传输滤波器，A-OTF）：
+
+离线阶段：输入预训练数据集 $\mathcal{D}_{\mathrm{off}} = \{\tilde{\mathcal{S}}_m\}_{m=1}^M$、聚类数 $K$ 与离线距离度量 $d$。按式 \eqref{eq:13} 计算 $M \times M$ 距离矩阵 $\bm{D}$，运行 $K$-中心点（PAM）算法求解式 \eqref{eq:14}，输出 $K$ 个代表中心点与预训练映射 $\bigl\{\mathcal{S}_r^{\text{✫}}, T_r^{\text{✫}}\bigr\}_{r=1}^K$。
+
+在线阶段：输入代表集合 $\bigl\{\mathcal{S}_r^{\text{✫}}, T_r^{\text{✫}}\bigr\}_{r=1}^K$、初始粒子 $\{\bm{x}_0^{+,(i)}\}_{i=1}^N \sim \pi_0^+$、在线距离 $\rho$、反温度 $\lambda$ 与可选微调步数 $L \ge 0$。对时间步 $k = 1, \dots, T$ 依次执行：
+
+\begin{itemize}
+\item 状态传播：按动力学核生成预测粒子 $\bm{x}_k^{-,(i)} \sim a_k(\cdot \mid \bm{x}_{k-1}^{+,(i)})$（$i = 1, \dots, N$）；
+\item 摊销组合：基于预测粒子经验分布与各中心点先验的距离 $\rho(\mathcal{S}_r^{\text{✫}}, \mathcal{S}_k)$，由式 \eqref{eq:15} 计算核权重 $\{w_{k,r}\}_{r=1}^K$ 并构造零步摊销映射 $\hat{T}_k^{(0)}$（若 $L > 0$，则以 $\hat{T}_k^{(0)}$ 为初值在 $\bm{y}_k$ 附近执行 $L$ 步保单调微调得 $\hat{T}_k^{(L)}$）；
+\item 条件输运：对全部粒子执行确定性推前 $\bm{x}_k^{+,(i)} = \hat{T}_k(\bm{x}_k^{-,(i)}, \bm{y}_k)$（$i = 1, \dots, N$），输出等权后验粒子集 $\{\bm{x}_k^{+,(i)}\}_{i=1}^N$。
+\end{itemize}
+
+\end{remark}
+
+\subsection{理论直觉与稳定性依据}\label{sec:theory}
+
+摊销插值公式 \eqref{eq:15} 的合理性根植于非参数函数估计理论与条件概率反问题的稳定性分析 \cite{r1}。在非参数回归视角下，当反温度参数取极限 $\lambda \to \infty$ 时，式 \eqref{eq:15} 的软最大权重退化为指示函数，对应在代表库中选取距离最近单个映射的最近邻估计（Nearest）；而有限的 $\lambda > 0$ 则对应局部指数核平滑回归估计（Weighted），通过对邻近多个代表映射取凸平均有效抑制单个预训练映射的有限样本方差。
+
+非参数估计的一致性要求被逼近的算子关于输入度量 $\rho$ 具备连续正则性。近年来条件概率推断的扰动分析表明，当以最优输运类度量刻画先验分布扰动时，条件后验分布关于先验测度具有局部连续稳定性 \cite{r14}；进一步的函数空间条件最优传输理论亦证明，刻画条件更新的最优传输映射 $T^{\text{✫}}(\cdot, \bm{y})$ 关于先验分布与观测值均连续依赖 \cite{r15}。综合上述两方面结论可知，在适当正则条件下，从经验先验分布到条件最优传输映射的算子映射
+\begin{equation}\label{eq:16}
+\hat{\pi}_k^- \longmapsto T_k^{\text{✫}}
+\end{equation}
+
+在测度空间与映射空间之间是连续算子，因而适合通过散乱数据插值与局部核回归进行高精度数值逼近。据此可以预期：当离线预训练点云在系统可达的先验分布流形上充分“空间填充”且聚类代表覆盖足够致密时，摊销最优传输映射 $\hat{T}_k^{(0)}$ 将随代表覆盖半径趋零而收敛至变分问题 \eqref{eq:5} 的精确条件最优传输解。对这一收敛速率与维数依赖性的严格定量误差界证明，亦是该方向后续理论研究的核心课题 \cite{r1}。

@@ -1,0 +1,102 @@
+\section{滤波问题、递推算子与稳定性}\label{sec:formulation}
+
+\subsection{离散时间非线性滤波问题}\label{sec:problem-setup}
+
+考虑状态空间 $\mathcal{S}_X = \mathbb{R}^n$ 与观测空间 $\mathcal{S}_Y = \mathbb{R}^m$ 上的离散时间无后效随机动态系统，其状态转移与观测生成由如下条件分布方程刻画：
+\begin{equation}\label{eq:2}
+\begin{aligned}
+&\bm{X}_t \sim p_{\bm{X}_t \mid \bm{X}_{t-1}}(\cdot \mid \bm{X}_{t-1}),\; \bm{X}_0 \sim \pi_0^+, \\
+&\bm{Y}_t \sim p_{\bm{Y}_t \mid \bm{X}_t}(\cdot \mid \bm{X}_t),\; t = 1, 2, \dots
+\end{aligned}
+\end{equation}
+
+为贴合免似然仿真驱动的算法设定，记状态转移核函数为 $a(\bm{x}' \mid \bm{x}) := p_{\bm{X}_t \mid \bm{X}_{t-1}}(\bm{x}' \mid \bm{x})$，观测条件似然为 $h(\bm{y} \mid \bm{x}) := p_{\bm{Y}_t \mid \bm{X}_t}(\bm{y} \mid \bm{x})$，其中初始后验测度 $\pi_0^+ \in \mathcal{M}^1(\mathcal{S}_X)$。进一步假设状态演化由显式随机转移映射实现：
+\begin{equation}\label{eq:3}
+\begin{aligned}
+&\bm{X}_t = \bar{\bm{a}}(\bm{X}_{t-1}, \bm{N}_{x,t}),
+\end{aligned}
+\end{equation}
+其中 $\{\bm{N}_{x,t}\}_{t=1}^{\infty}$ 为独立同分布的过程噪声随机向量序列，且对任意固定噪声实现 $\bm{n}_x$，映射 $\bm{x} \mapsto \bar{\bm{a}}(\bm{x}, \bm{n}_x)$ 关于状态 $\bm{x}$ 满足斜率有界一致连续性。全文假设所涉及的连续概率测度均关于 $\mathbb{R}^n$ 上的体积测度 $v$ 绝对连续并存在概率密度函数，在不引起歧义时沿用同一记号指代概率测度及其密度。
+
+非线性滤波的目标是在任意时刻 $t = 1, 2, \dots$，给定截至当前时刻的历史观测列栈 $\bm{Y}_{1:t} := (\bm{Y}_1^{\mathrm{T}}, \dots, \bm{Y}_t^{\mathrm{T}})^{\mathrm{T}}$，递推推断隐状态 $\bm{X}_t$ 的条件后验概率测度：
+\begin{equation}\label{eq:4}
+\begin{aligned}
+&\pi_t^+ := \mathbb{P}_{\bm{X}_t \mid \bm{Y}_{1:t}}(\cdot \mid \bm{Y}_{1:t}) \in \mathcal{M}^1(\mathcal{S}_X).
+\end{aligned}
+\end{equation}
+
+相应地，记仅利用截至时刻 $t-1$ 的观测信息所得的一步预测（先验）测度为 $\pi_t^- := \mathbb{P}_{\bm{X}_t \mid \bm{Y}_{1:t-1}}(\cdot \mid \bm{Y}_{1:t-1})$。
+
+\subsection{滤波测度的递推算子分解}\label{sec:recursive-ops}
+
+为紧凑表达滤波后验的递推演化规律，在概率测度空间 $\mathcal{M}^1(\mathcal{S}_X)$ 上定义两类基本测度算子——状态传播算子 $\mathcal{A}$ 与观测条件化算子 $\mathcal{B}_{\bm{y}}$：
+\begin{equation}\label{eq:5}
+\begin{aligned}
+&\pi \mapsto (\mathcal{A}\pi)(\bm{x}') := \int_{\mathcal{S}_X} a(\bm{x}' \mid \bm{x})\,\mathrm{d}\pi(\bm{x}), \\
+&\pi \mapsto (\mathcal{B}_{\bm{y}}\pi)(\bm{x}) := \frac{h(\bm{y} \mid \bm{x})\,\pi(\bm{x})}{\int_{\mathcal{S}_X} h(\bm{y} \mid \bm{u})\,\mathrm{d}\pi(\bm{u})}.
+\end{aligned}
+\end{equation}
+其中传播算子 $\mathcal{A}$ 对应系统动力学方程 \eqref{eq:3} 诱导的前向预测步骤（即 $\pi_t^- = \mathcal{A}\pi_{t-1}^+$），而条件化算子 $\mathcal{B}_{\bm{y}}$ 对应给定观测实现 $\bm{y}$ 时的条件概率更新法则。借助这两个算子，精确滤波后验序列满足单步递推关系：
+\begin{equation}\label{eq:6}
+\begin{aligned}
+&\pi_t^+ = \mathcal{T}_t \pi_{t-1}^+ = \mathcal{B}_{\bm{Y}_t} \mathcal{A} \pi_{t-1}^+,\; \mathcal{T}_t := \mathcal{B}_{\bm{Y}_t} \circ \mathcal{A}.
+\end{aligned}
+\end{equation}
+
+进一步地，对任意整数时刻 $t > s \ge 0$，定义多步复合滤波转移算子为 $\mathcal{T}_{t,s} := \mathcal{T}_t \circ \mathcal{T}_{t-1} \circ \cdots \circ \mathcal{T}_{s+1}$（约定 $\mathcal{T}_{t,t} = \mathrm{id}$），从而 $\pi_t^+ = \mathcal{T}_{t,s}\pi_s^+$。应当指出，转移算子 $\mathcal{T}_{t,s}$ 本质上是依赖观测路径 $\{\bm{Y}_{s+1}, \dots, \bm{Y}_t\}$ 的随机算子；为记号清晰，下文在无歧义处省略观测实现下标。
+
+\subsection{测度度量与一致几何稳定性}\label{sec:filter-stability}
+
+为定量刻画随机粒子近似测度与精确滤波后验之间的偏差，我们在（可能为随机的）概率测度对 $\mu, \nu \in \mathcal{M}^1(\mathcal{S}_X)$ 上引入如下均方对偶有界斜率距离：
+\begin{equation}\label{eq:7}
+\begin{aligned}
+&d(\mu, \nu) := \sup_{g \in \mathcal{G}} \left(\mathbb{E}\!\left[\left|\langle g, \mu\rangle_{\mathcal{S}_X} - \langle g, \nu\rangle_{\mathcal{S}_X}\right|^2\right]\right)^{1/2},
+\end{aligned}
+\end{equation}
+其中对偶配对 $\langle g, \mu\rangle_{\mathcal{S}_X} := \int_{\mathcal{S}_X} g(\bm{x})\,\mathrm{d}\mu(\bm{x})$，期望关于测度 $\mu, \nu$ 及观测序列中可能包含的全部随机性取均值，而检验函数类定义为
+\begin{equation}\label{eq:8}
+\begin{aligned}
+&\mathcal{G} := \bigl\{g : \mathcal{S}_X \to \mathbb{R} \;\big|\; |g(\bm{x})| \le 1,\; |g(\bm{x}) - g(\bm{x}')| \le \|\bm{x} - \bm{x}'\|_2,\; \forall\,\bm{x}, \bm{x}' \in \mathcal{S}_X\bigr\}.
+\end{aligned}
+\end{equation}
+
+该检验函数族由一致绝对值不超过 $1$ 且全局斜率上界不超过 $1$ 的实值函数构成。基于距离 $d(\cdot, \cdot)$，我们引入滤波误差长期一致有界性所依赖的核心稳定性定义。
+
+\begin{definition}\label{def:stability}
+\textbf{一致几何稳定滤波器}：称滤波递推算子 \eqref{eq:6} 是一致几何稳定的，若存在与时间无关的衰减率 $\lambda \in (0, 1)$ 与正常数 $C > 0$，使得对任意初始概率测度 $\mu, \nu \in \mathcal{M}^1(\mathcal{S}_X)$ 及任意整数时刻 $t > s \ge 0$，均满足
+\begin{equation}\label{eq:9}
+\begin{aligned}
+&d(\mathcal{T}_{t,s}\mu, \mathcal{T}_{t,s}\nu) \le C(1 - \lambda)^{t-s} d(\mu, \nu).
+\end{aligned}
+\end{equation}
+
+\end{definition}
+
+\begin{remark}\label{rem:stability}
+一致几何稳定性 \eqref{eq:9} 是粒子滤波长期一致收敛分析中的经典充分条件 \cite{r08,r09}。当状态转移核满足下界混合条件（即存在参考概率测度 $\rho$ 与常数 $\epsilon > 0$ 使 $a(\bm{x}' \mid \bm{x}) \ge \epsilon \rho(\bm{x}')$ 对全体状态一致成立）时，状态过程具备几何遍历性，进而可导出式 \eqref{eq:9}。尽管该条件较为严苛（通常要求状态支集紧致或噪声尾部足够厚重），但对于更弱的渐近稳定性 $\lim_{t \to \infty} d(\mathcal{T}_{t,s}\mu, \mathcal{T}_{t,s}\nu) = 0$，非线性随机动态系统只需具备广义可检测性即可保证，这与经典线性最小均方滤波器在系统可检测时的渐近稳定结论完全一致。
+
+\end{remark}
+
+下述引理将推前测度之间的对偶有界斜率距离直接控制为输运映射在源测度下的均方 $L^2$ 偏差，是连接滤波稳定性与变分优化误差分析的桥梁。
+
+\begin{lemma}\label{lem:pushforward}
+设 $\pi$ 为（可能随机的）概率测度，$T, S : \mathcal{S}_X \to \mathcal{S}_X$ 为两个（可能随机的）可测映射，则
+\begin{equation}\label{eq:10}
+\begin{aligned}
+&d(T_* \pi, S_* \pi) \le \left(\mathbb{E}\!\left[\|T - S\|_{L^2(\pi)}^2\right]\right)^{1/2},
+\end{aligned}
+\end{equation}
+其中 $\|T - S\|_{L^2(\pi)}^2 := \int_{\mathcal{S}_X} \|T(\bm{x}) - S(\bm{x})\|_2^2\,\mathrm{d}\pi(\bm{x})$，外层期望关于 $\pi, T, S$ 的联合随机性取均值。
+
+\end{lemma}
+
+\emph{证明}：对任意检验函数 $g \in \mathcal{G}$，由推前测度的变量替换关系 $\langle g, T_*\pi\rangle_{\mathcal{S}_X} = \langle T^* g, \pi\rangle_{\mathcal{S}_X} = \int_{\mathcal{S}_X} g(T(\bm{x}))\,\mathrm{d}\pi(\bm{x})$，结合 $g$ 的单位斜率有界性与平方函数的凸不等式，可得
+\begin{equation*}
+\begin{aligned}
+&\left|\langle g, T_*\pi\rangle_{\mathcal{S}_X} - \langle g, S_*\pi\rangle_{\mathcal{S}_X}\right|^2 \\
+= &\left|\int_{\mathcal{S}_X} \bigl(g(T(\bm{x})) - g(S(\bm{x}))\bigr)\,\mathrm{d}\pi(\bm{x})\right|^2 \\
+\le &\int_{\mathcal{S}_X} \|T(\bm{x}) - S(\bm{x})\|_2^2\,\mathrm{d}\pi(\bm{x}) = \|T - S\|_{L^2(\pi)}^2.
+\end{aligned}
+\end{equation*}
+
+对两侧取期望、开平方并对 $g \in \mathcal{G}$ 取上确界，即得不等式 \eqref{eq:10}。$\blacksquare$

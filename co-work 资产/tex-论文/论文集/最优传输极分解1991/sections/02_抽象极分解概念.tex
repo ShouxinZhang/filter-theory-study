@@ -1,0 +1,297 @@
+\section{抽象极分解概念}\label{sec:abstract}
+
+\subsection{定义与实例}\label{sec:abstract-def}
+
+本节在如下一般框架中定义“极分解”概念，该框架包含：
+\begin{itemize}
+\item (a) 一个实完备内积空间 $H$，配备内积 $((\cdot,\cdot))$ 与范数 $\|\cdot\|$；
+\item (b) $H$ 中的闭有界子集 $S$；
+\item (c) 复合运算 $* : S \times H \to H$，使得 $(S,*)$ 构成含单位元 $e$ 的半群，即对任意 $s_1, s_2 \in S$ 有 $s_1 * s_2 \in S$，且对所有 $s \in S$ 有 $s * e = e * s = s$。
+\end{itemize}
+
+并假设复合运算满足如下线性与保距条件：
+\begin{equation}\label{eq:e18}
+\begin{aligned}
+&s * (\alpha u + \beta v) = \alpha\, s * u + \beta\, s * v,\;\forall s \in S,\;\forall u, v \in H,\;\forall \alpha, \beta \in \mathbb{R},\\
+&\forall u \in H,\;s \in S \mapsto s * u\text{ 连续且 }\|s * u\| = \|u\|.
+\end{aligned}
+\end{equation}
+由此引入“极锥”
+\begin{equation}\label{eq:e19}
+K = \{u \in H;\; ((u, e - s)) \ge 0,\;\forall s \in S\},
+\end{equation}
+并给出如下定义。
+
+\textbf{抽象极分解。} 称完备内积空间 $H$ 具有由半群 $S$ 与极锥 $K$ 给出的极分解，若存在 $H$ 中的一个拓扑第一纲集意义下的可忽略子集 $N$（即 $H \setminus N$ 包含一列稠密开集的可数交），使得：
+\begin{itemize}
+\item (i) 对每个 $u \in H \setminus N$，存在唯一的分解 $u = s * k$，其中 $(s, k) \in S \times K$；
+\item (ii) 映射 $u \mapsto (s, k)$ 在 $H \setminus N$ 上连续。
+\end{itemize}
+
+下面回顾引言中已经考察过的若干极分解实例。
+
+\textbf{例 1（复数的极分解）。} 取 $H = \mathbb{C} = \mathbb{R}^2$（将 $\mathbb{C}$ 视为实完备内积空间），$\|z\| = |z|$，$S = \{e^{\mathrm{i}\theta};\; \theta \in \mathbb{R}/2\pi\mathbb{Z}\}$，复合运算为通常的复数乘法。此时 $K = \mathbb{R}_+$，$N = \{0\}$。
+
+\textbf{例 2（实 $d \times d$ 矩阵的极分解）。} 取
+\begin{equation*}
+\begin{aligned}
+&H = \{A = (a_{ij})_{i,j=1,\dots,d}\} = \mathbb{R}^{d\times d},\\
+&\|A\|^2 = \sum_{i,j=1}^d a_{ij}^2,\\
+&S = \{U \in H;\; U^{\mathrm{T}} U = U U^{\mathrm{T}} = I\},
+\end{aligned}
+\end{equation*}
+复合运算为通常的实矩阵乘法。此时“例外集” $N$ 为全体奇异矩阵之集合，而 $K$ 为全体对称半正定矩阵构成的凸锥。
+
+\textbf{例 3（向量值函数的极分解）。} 将引言中陈述的极分解定理与上述抽象定义加以对照。为简明起见，假设 $(X,\mu) = (\bar{\Omega},\beta) = (\bar{\Omega},|\cdot|)$ 且 $p = 2$。此时完备内积空间为 $H = L^2(\Omega;\mathbb{R}^d)$，$\|\cdot\|$ 为 $L^2$ 范数；$S$ 为从 $(\bar{\Omega},|\cdot|)$ 映入自身的全体保测映射构成之集合，即满足
+\begin{equation}\label{eq:e20}
+\forall f \in L^1(\Omega),\; f \circ s \in L^1(\Omega)\text{ 且 }\int_{\Omega} f \circ s = \int_{\Omega} f.
+\end{equation}
+复合运算 $*$ 为通常的映射复合 $* = \circ$，且在 $S \times H$ 上良定：因为每个 $s \in S$ 保持零体积测度集不变，而每个 $u \in H$ 在相差一个零体积测度集的意义下为可测映射，故 $u \circ s$ 是良定的可测映射。容易验证，由 @eq:e20 可推出条件 @eq:e18 成立，$(S,\circ)$ 构成半群，且 $S$ 是 $H$ 中的闭有界子集。因此，只要能证明以下两条，定理 @thm:1.2 便完全契合上述抽象极分解框架：
+\begin{itemize}
+\item (a) 使非退化条件 @eq:e9 失效的全体 $u \in L^2(\Omega;\mathbb{R}^d)$ 构成之集合 $N$ 在拓扑第一纲集意义下可忽略（即包含于可数个无内点闭集之并）；
+\item (b) 集合 $\{\nabla\psi;\; \psi \in W^{1,2}(\Omega),\; \psi\text{ 为凸函数}\}$ 恰好是 @eq:e19 所定义的极锥，即
+\begin{equation}\label{eq:e21}
+K = \left\{u \in L^2(\Omega;\mathbb{R}^d);\; \int_{\Omega} u(x)\cdot(x - s(x))\,\mathrm{d}x \ge 0,\;\forall s \in S\right\}.
+\end{equation}
+\end{itemize}
+
+我们未能证明第一条断言（尽管容易验证 $H \setminus N$ 在 $H$ 中稠密）；但我们能够证明第二条断言：
+
+\begin{proposition}[2.1（极锥 $K$ 的刻画） {\#prop:2.1}]
+由 @eq:e21 定义的极锥 $K$ 恰好等于 $\{\nabla\psi;\; \psi \in W^{1,2}(\Omega),\; \psi\text{ 为凸函数}\}$。
+
+\end{proposition}
+
+该命题的证明将在第 @sec:proof-prop21 节给出。下面回到抽象极分解框架。
+
+\subsection{抽象极分解定理}\label{sec:abstract-thm}
+
+我们尚不完全清楚 $H$、$S$ 与 $*$ 需要满足哪些充要条件才能保证 $H$ 具有由 $S$ 与 $K$ 给出的极分解，但可以证明如下充分定理。
+
+\begin{theorem}[2.1（抽象极分解） {\#thm:2.1}]
+若 $(S,*)$ 是一个群，则 $H$ 具有由 $S$ 与 $K$ 给出的极分解。进一步地，对每个 $u \in H \setminus N$：
+\begin{itemize}
+\item (a) $u$ 在 $S$ 上存在唯一的最近邻投影 $\pi(u)$；
+\item (b) 极分解 $u = s * k$（$(s,k) \in S \times K$）中的因子 $s \in S$ 恰好就是 $\pi(u)$；
+\item (c) $\{\pi(u)\} = \partial J(u)$，其中 $J$ 为斜率有界连续的凸函数 $J(u) = \sup_{s\in S}((u,s))$。
+\end{itemize}
+
+\end{theorem}
+
+注意到 $J$ 正是 $S$ 的示性函数 $I_S$（当 $u \in S$ 时 $I_S(u)=0$，否则 $I_S(u)=+\infty$）的凸共轭变换。
+
+证明实质性地依赖于群性质（仅具半群性质是不够的）以及如下关于闭有界集最近邻投影唯一性的经典定理（参见 \cite{r4}）。
+
+\begin{theorem}[2.2（闭有界集最近邻投影唯一性定理） {\#thm:2.2}]
+设 $S$ 为实完备内积空间 $H$ 中的闭有界子集。则使 $u$ 在 $S$ 上存在唯一最近邻投影 $\pi(u)$ 的全体 $u \in H$ 之集合包含一列稠密开集的可数交 $H \setminus N$，定义为
+\begin{equation}\label{eq:e22}
+\begin{aligned}
+H \setminus N = \{u \in H;\; &\forall \epsilon > 0,\;\exists \delta > 0,\;\text{使得只要 }\|s_i - u\| \le \operatorname{dist}(u,S) + \delta\;(i=1,2),\\
+&\text{就有 }\|s_1 - s_2\| \le \epsilon,\;\forall s_1, s_2 \in S\}.
+\end{aligned}
+\end{equation}
+进一步地，$\pi$ 从 $H \setminus N$ 到 $H$ 连续。
+
+\end{theorem}
+
+文献 \cite{r4} 中的证明由局部近似可微性定理导出；下面给出一个更为直接的证明概要。
+
+\begin{proof}[定理 2.2的证明]
+只需证明对每个固定的 $\epsilon > 0$，集合
+\begin{equation}\label{eq:e23}
+\begin{aligned}
+T_{\epsilon} = \{u \in H;\; &\exists \delta > 0,\;\text{使得只要 }\|s_i - u\| \le \operatorname{dist}(u,S) + \delta\;(i=1,2),\\
+&\text{就有 }\|s_1 - s_2\| \le \epsilon,\;\forall s_1, s_2 \in S\}
+\end{aligned}
+\end{equation}
+是完备内积空间 $H$ 中的稠密开子集，其余结论随之易得。
+
+首先验证 $T_{\epsilon}$ 为开集。设 $u \in T_{\epsilon}$，任取 $v \in H$ 满足 $\|u - v\| \le \delta/3$。考察集合 $A = \{s \in S;\; \|s - v\| \le \operatorname{dist}(v,S) + \delta/3\}$。若 $s_i \in A$（$i=1,2$），则
+\begin{equation*}
+\|s_i - u\| \le \|s_i - v\| + \|v - u\| \le \operatorname{dist}(v,S) + \frac{\delta}{3} + \|v - u\| \le \operatorname{dist}(u,S) + \delta,
+\end{equation*}
+从而由 $u \in T_{\epsilon}$ 得 $\|s_1 - s_2\| \le \epsilon$。故 $v \in T_{\epsilon}$，这证明了 $T_{\epsilon}$ 为开集。
+
+再证 $T_{\epsilon}$ 在 $H$ 中稠密。任取 $u \in H$，记 $d = \operatorname{dist}(u,S)$。若 $d = 0$（即 $u \in S$），则 $u$ 显然属于 $T_{\epsilon}$，因为集合 $\{s \in S;\; \|s - u\| \le \operatorname{dist}(u,S) + \epsilon/2\}$ 的直径小于 $\epsilon$。若 $d > 0$，不妨设 $u = 0$ 且 $d = 1$。此时存在 $s_0 \in S$，满足 $\|s_0\| = R$，其中 $R \ge 1$ 可任意接近于 $1$。引入 $u_r = r s_0 / R$（其中 $r \in (0,1)$ 可任意小），下面证明只要适当选取 $R$，便有 $u_r \in T_{\epsilon}$。考虑集合 $A = \{s \in S;\; \|s - u_r\| \le \operatorname{dist}(u_r,S) + \delta\}$，并寻找 $\delta > 0$ 使 $A$ 的直径小于 $\epsilon$。因为 $\operatorname{dist}(u_r,S) \le \|u_r - s_0\| = \|r s_0 / R - s_0\| = R - r$，所以 $A$ 包含于球 $B(u_r, R - r + \delta)$ 中；又因 $d = \operatorname{dist}(0,S) = 1$，$S$ 包含于 $\{v \in H;\; \|v\| \ge 1\}$，故 $A$ 亦包含于 $\{v \in H;\; \|v\| \ge 1\}$。对任意 $v \in A$，估计 $\|v - s_0\|^2 = \|v\|^2 - 2((v,s_0)) + R^2$。由 $\|v - u_r\| \le R - r + \delta$ 及 $u_r = r s_0 / R$ 得 $\|v\|^2 - (2r/R)((v,s_0)) + r^2 \le (R - r + \delta)^2$，从而
+\begin{equation*}
+\|v - s_0\|^2 \le \|v\|^2\left(1 - \frac{R}{r}\right) + R^2 + \frac{R}{r}\bigl[(R - r + \delta)^2 - r^2\bigr].
+\end{equation*}
+由于 $R > r$ 且 $\|v\| \ge 1$，由此推出
+\begin{equation*}
+\|v - s_0\|^2 \le 1 - \frac{R}{r} + R^2 + \frac{R}{r}\bigl[(R - r + \delta)^2 - r^2\bigr] = \left(\frac{R}{r} - 1\right)(1 - R^2 + 2\delta R) + \frac{\delta^2 R}{r}.
+\end{equation*}
+先取 $R$ 充分接近 $1$，再取 $\delta > 0$ 充分小，即可使右端严格小于 $\epsilon^2/4$，这说明 $A$ 的直径小于 $\epsilon$，从而 $u_r \in T_{\epsilon}$。因 $\|u - u_r\| = r$ 可任意小，故 $T_{\epsilon}$ 在 $H$ 中稠密，定理主干证毕。
+
+\end{proof}
+
+现在回到极分解框架。在定理 @thm:2.1 的情形下，$S$ 是 $H$ 中的有界闭子集，故可应用定理 @thm:2.2。进一步地，$S$ 包含于以原点为中心的球面上：由 @eq:e18 立即得到
+\begin{equation*}
+\|s\| = \|e * s\| = \|e\| = \mathrm{cst},\;\forall s \in S.
+\end{equation*}
+这就允许使用如下关于投影算子 $\pi$ 的刻画。
+
+\begin{proposition}[2.2（投影算子 $\pi$ 的刻画） {\#prop:2.2}]
+设 $S$ 为实完备内积空间 $H$ 中某个以原点为中心的球面的闭子集。则投影算子 $\pi : H \to S$ 可刻画为斜率有界连续凸函数
+\begin{equation}\label{eq:e24}
+J(u) = \sup_{s \in S}((u, s))
+\end{equation}
+的梯度。更精确地，对 @eq:e22 所定义的 $H \setminus N$ 中的所有 $u$，均有 $\partial J(u) = \{\pi(u)\}$。
+
+\end{proposition}
+
+在证明命题 @prop:2.2 之前，先由此推出定理 @thm:2.1。
+
+\begin{proof}[定理 2.1的证明]
+\textbf{第一步（极分解的存在性）。} 由定理 @thm:2.2 与命题 @prop:2.2，对 @eq:e22 所定义的 $H \setminus N$ 中的每个 $u$，存在唯一投影 $s = \pi(u) \in S$。因 $S$ 为群，$k = s^{-1} * u$ 在 $H$ 中良定且满足 $u = s * k$。故只需验证 $k \in K$。对任意 $\sigma \in S$，依次利用性质 @eq:e18、$k$ 的定义、$S$ 位于原点球面以及 $s = \pi(u)$，有
+\begin{equation*}
+\begin{aligned}
+((k, e - \sigma)) &= ((s * k, s - s * \sigma))\\
+&= ((u, s - s * \sigma))\\
+&= \frac{1}{2}\bigl(\|u - s * \sigma\|^2 - \|u - s\|^2\bigr) \ge 0.
+\end{aligned}
+\end{equation*}
+故 $k \in K$。
+
+\textbf{第二步（极分解的唯一性）。} 设 $u \in H \setminus N$，并假设存在 $s \in S$ 与 $k \in K$ 使 $u = s * k$。由于群性质给出 $k = s^{-1} * u$，只需证明 $s$ 唯一，更精确地证明 $s$ 是 $u$ 在 $S$ 上的唯一投影 $\pi(u)$，即对所有 $\sigma \in S$ 有 $((u, s)) \ge ((u, \sigma))$，等价地 $((s * k, s)) \ge ((s * k, \sigma))$。由性质 @eq:e18，这恰等价于 $((k, e)) \ge ((k, s^{-1} * \sigma))$，而这由 $k \in K$ 恒成立。
+
+\textbf{第三步（极分解的连续性）。} 设序列 $u_n = s_n * k_n \in H \setminus N$ 收敛于 $u = s * k \in H \setminus N$。由定理 @thm:2.2 知 $s_n = \pi(u_n)$ 收敛于 $s = \pi(u)$。下面证明 $k_n \to k$。由 @eq:e18 得
+\begin{equation*}
+\|k_n - k\| = \|s_n^{-1} * u_n - s^{-1} * u\| = \|u_n - s_n * s^{-1} * u\|.
+\end{equation*}
+由于 $s$ 与 $u$ 固定，由 @eq:e18 的连续性知 $s_n * s^{-1} * u \to s * s^{-1} * u = u$；又由假设 $u_n \to u$，故 $k_n \to k$。只要证得命题 @prop:2.2，定理 @thm:2.1 即告完成。
+
+\end{proof}
+
+下面证明命题 @prop:2.2。因 $S$ 包含于以原点为中心的球面，对每个 $u \in H$，$s \in S$ 为 $u$ 在 $S$ 上的最近邻投影当且仅当 $s$ 最大化 $((u, s))$（因为 $\|u - s\|^2 = \|u\|^2 + \mathrm{cst} - 2((u, s))$）。由 $J$ 的定义 @eq:e24 得
+\begin{equation}\label{eq:e25}
+J(u) = ((u, \pi(u))),\;\forall u \in H \setminus N.
+\end{equation}
+为证明 $\pi$ 是 $J$ 的梯度，需要两条初等凸分析引理。
+
+\begin{lemma}[2.1 {\#lem:2.1}]
+对任意 $u \in H$，$\partial J(u)$ 包含于 $S$ 在 $H$ 中的闭凸包内。
+
+\end{lemma}
+
+\begin{lemma}[2.2 {\#lem:2.2}]
+对任意 $u \in H$ 以及任意 $p \in \partial J(u)$，均有 $((p, u)) = J(u)$。
+
+\end{lemma}
+
+先由引理 @lem:2.1 与引理 @lem:2.2 推出命题 @prop:2.2（即对每个 $u \in H \setminus N$ 证明 $\partial J(u) = \{\pi(u)\}$），再补证这两条引理。
+
+\begin{proof}[命题 2.2的证明]
+\textbf{第一步。} 易于验证 $\pi(u) \in \partial J(u)$，即对所有 $v \in H$ 有 $J(v) \ge J(u) + ((\pi(u), v - u))$。由 @eq:e25，该不等式等价于 $J(v) \ge ((\pi(u), v))$，而这直接由 $J$ 的定义 @eq:e24 给出。
+
+\textbf{第二步。} 任取 $p \in \partial J(u)$，证明 $p = \pi(u)$。由引理 @lem:2.1 与引理 @lem:2.2 知 $((p, u)) = J(u)$，且 $p$ 属于 $S$ 的闭凸包。因 $u \in H \setminus N$，由定理 @thm:2.2 中 $H \setminus N$ 的定义 @eq:e22 可知：对每个固定的 $\epsilon > 0$，存在 $\delta > 0$，使得对任意 $s \in S$，
+\begin{equation}\label{eq:e26}
+\|s - u\|^2 \le \|\pi(u) - u\|^2 + \delta \implies \|\pi(u) - s\| \le \frac{\epsilon}{2}.
+\end{equation}
+选取 $\gamma > 0$ 满足 $\gamma \|u\| \le \frac{1}{2}\delta^2$。因为 $p$ 属于 $S$ 的闭凸包，存在凸组合
+\begin{equation*}
+\sum_{i \in I} \theta_i s_i,\;\theta_i \ge 0,\;\sum_{i \in I} \theta_i = 1,\;s_i \in S
+\end{equation*}
+使得 $\|p - \sum_{i \in I} \theta_i s_i\| \le \gamma$，由此推出
+\begin{equation*}
+\sum_{i \in I} \theta_i ((s_i, u)) \ge ((p, u)) - \gamma \|u\| \ge J(u) - \frac{1}{2}\delta^2.
+\end{equation*}
+引入非负量
+\begin{equation*}
+a_i = 2 J(u) - 2((s_i, u)) = 2((\pi(u), u)) - 2((s_i, u)) = \|u - s_i\|^2 - \|u - \pi(u)\|^2.
+\end{equation*}
+则 $a_i \ge 0$ 且 $\sum_{i \in I} \theta_i a_i \le \delta^2$。由一阶矩尾部不等式，存在子集 $I' \subset I$，使得对每个 $i \in I'$ 有 $a_i \le \delta$，且 $\sum_{i \in I'} \theta_i \ge 1 - \delta$。再由 @eq:e26 推出对每个 $i \in I'$ 均有 $\|\pi(u) - s_i\| \le \epsilon/2$。于是（利用 $\sum_{i \in I \setminus I'} \theta_i \le \delta$ 与 $\|s_i\| = \|e\|$）
+\begin{equation*}
+\|\pi(u) - p\| \le \left\|\pi(u) - \sum_{i \in I'} \theta_i s_i\right\| + \left\|\sum_{i \in I \setminus I'} \theta_i s_i\right\| + \left\|p - \sum_{i \in I} \theta_i s_i\right\| \le \frac{\epsilon}{2} + \delta\|e\| + \gamma.
+\end{equation*}
+由于 $\gamma$ 与 $\delta$ 可取至满足 $\gamma + \delta\|e\| \le \epsilon/2$（其中 $\epsilon$ 任意小），故 $p = \pi(u)$，命题 @prop:2.2 证毕。
+
+\end{proof}
+
+下面证明引理 @lem:2.1 与引理 @lem:2.2。引理 @lem:2.1 是 $J$ 的定义 @eq:e24 的直接推论（例如利用凸集超平面分离定理即得）。
+
+\begin{proof}[引理 2.2的证明]
+若 $p \in \partial J(u)$，则对所有 $v \in H$ 有 $J(v) \ge J(u) + ((p, v - u))$；特别地取 $v = 0$ 得 $0 = J(0) \ge J(u) - ((p, u))$，即 $J(u) \le ((p, u))$。另一方面，由引理 @lem:2.1 知 $p$ 属于 $S$ 的闭凸包，故 $((p, u)) \le \sup\{((s, u));\; s \in S\} = J(u)$。综上即得 $((p, u)) = J(u)$，引理证毕。
+
+\end{proof}
+
+至此，定理 @thm:2.1 的证明全部完成。
+
+\subsection{命题 2.1 的证明}\label{sec:proof-prop21}
+
+将命题 @prop:2.1 的证明分为三步。
+
+\textbf{第一步（每个 $u \in K$ 均为 $W^{1,2}(\Omega)$ 中某函数的梯度）。} 构造从 $\bar{\Omega}$ 映入自身的保体积测度映射族的一种简便方法，是对 $\Omega$ 中紧支集光滑无散向量场 $w$ 进行积分（参见 \cite{r1}）。相应的流映射 $t \in \mathbb{R} \mapsto g(t) = \exp(tw)$ 对每个固定 $t$ 给出光滑保体积测度映射 $g(t) \in S$（事实上 $g(t)$ 是 $\bar{\Omega}$ 到自身的微分同胚，且其微分行列式 $\det(D_x g(t,x)) \equiv 1$）。进一步有 $g(t) = e + t w + O(t^2)$（$t \to 0$），其中 $e$ 为恒等映射。由 $K$ 的定义 @eq:e21，对每个 $u \in K$ 与 $s \in S$ 有 $\int_{\Omega} u(x)\cdot(x - s(x))\,\mathrm{d}x \ge 0$。取 $s = g(t)$ 即得
+\begin{equation*}
+\int_{\Omega} u(x)\cdot\bigl(-t w(x) + O(t^2)\bigr)\,\mathrm{d}x \ge 0,
+\end{equation*}
+因此对 $\Omega$ 上任意光滑紧支集无散向量场 $w$ 必有 $\int_{\Omega} u(x)\cdot w(x)\,\mathrm{d}x = 0$。由此可知（参见 \cite{r12} 第 9A 章），存在广义函数 $\psi$ 使得在广义函数意义下 $u = \nabla\psi$；又因 $u \in L^2(\Omega;\mathbb{R}^d)$，故 $\psi$ 属于弱导数可积函数空间 $W^{1,2}(\Omega)$。
+
+\textbf{第二步（$u$ 单调且 $\psi$ 为凸函数）。} 为证明势函数 $\psi$ 是凸函数，只需证明
+\begin{equation}\label{eq:e27}
+(u(x_1) - u(x_2))\cdot(x_1 - x_2) \ge 0,\;\text{对几乎处处 }x_1, x_2 \in \Omega.
+\end{equation}
+因 $u$ 体积可积，几乎每个点 $x \in \Omega$ 均为平均收敛点，即
+\begin{equation}\label{eq:e28}
+u(x) = \lim_{\epsilon \to 0} |B|^{-1} \int_B u(x + \epsilon y)\,\mathrm{d}y,
+\end{equation}
+其中 $B$ 表示 $\mathbb{R}^d$ 中的单位球。任取一对这样的点 $(x_1, x_2)$。当 $\epsilon$ 足够小时，如下映射 $s_{\epsilon}$ 是从 $\Omega$ 映入自身的保体积测度映射：
+\begin{equation}\label{eq:e29}
+s_{\epsilon}(x) = \begin{cases}
+x - x_1 + x_2, & x \in B(x_1, \epsilon),\\
+x - x_2 + x_1, & x \in B(x_2, \epsilon),\\
+x, & \text{其他}.
+\end{cases}
+\end{equation}
+因为 $u \in K$，我们有 $\int_{\Omega} u(x)\cdot(x - s_{\epsilon}(x))\,\mathrm{d}x \ge 0$，即
+\begin{equation*}
+(x_1 - x_2)\cdot\left[\int_B u(x_1 + \epsilon y)\,\mathrm{d}y - \int_B u(x_2 + \epsilon y)\,\mathrm{d}y\right] \ge 0,
+\end{equation*}
+令 $\epsilon \to 0$ 并利用 @eq:e28 立即导出 @eq:e27，从而 $u = \nabla\psi$ 单调，故 $\psi$ 为凸函数。
+
+需要指出，上述结果其实可以通过单步论证直接获得，只需利用文献 \cite{r8} 中关于凸函数 $\psi$ 次微分的循环单调性刻画：对 $\Omega$ 中（几乎）所有有限点列 $x_1, \dots, x_n = x_0$，
+\begin{equation*}
+\sum_{i=1}^n u(x_i)\cdot(x_i - x_{i-1}) \ge 0.
+\end{equation*}
+该不等式可直接对任意平均收敛点列 $x_1, \dots, x_n = x_0$ 与足够小的 $\epsilon$ 构造如下保体积映射得到：
+\begin{equation}\label{eq:e30}
+s_{\epsilon}(x) = \begin{cases}
+x - x_{i+1} + x_i, & x \in B(x_i, \epsilon),\\
+x, & \text{其他}.
+\end{cases}
+\end{equation}
+
+\textbf{第三步。} 为完成证明，只需说明对每个凸函数 $\psi \in W^{1,2}(\Omega)$ 均有 $\nabla\psi \in K$。这直接由凸性得出：对每个保体积测度映射 $s$，在 $\Omega$ 上几乎处处有
+\begin{equation*}
+\psi(s(x)) \ge \psi(x) + \nabla\psi(x)\cdot(s(x) - x),
+\end{equation*}
+在 $\Omega$ 上积分即得
+\begin{equation*}
+\int_{\Omega} \nabla\psi(x)\cdot(x - s(x))\,\mathrm{d}x \ge \int_{\Omega} \bigl[\psi(x) - \psi(s(x))\bigr]\,\mathrm{d}x = 0,
+\end{equation*}
+这正是 $\nabla\psi \in K$ 的定义。命题 @prop:2.1 证毕。
+
+\subsection{重排定理评注的证明}\label{sec:comment-proof}
+
+引言中曾经断言：当维数 $d > 1$ 时，不等式
+\begin{equation}\label{eq:e31}
+\int_{\Omega} u_1^{\#}(x)\cdot u_2^{\#}(x)\,\mathrm{d}x \ge \int_{\Omega} u_1(x)\cdot u_2(x)\,\mathrm{d}x
+\end{equation}
+并非对所有 $u_1, u_2 \in L^2(\Omega;\mathbb{R}^d)$ 都成立，其中 $u_i^{\#} = \nabla\psi_i$（$i=1,2$）为 $u_1, u_2$ 的重排（而在 $d=1$ 且 $\Omega=(0,1)$ 时，该性质恒成立）。下面证明这一断言。
+
+若性质 @eq:e31 成立，则对 $W^{1,2}(\Omega)$ 中任意一对凸函数 $(\psi_1, \psi_2)$ 及任意保测映射 $s$，必有
+\begin{equation}\label{eq:e32}
+\int_{\Omega} \nabla\psi_1(x)\cdot\nabla\psi_2(x)\,\mathrm{d}x \ge \int_{\Omega} \nabla\psi_1(x)\cdot\nabla\psi_2(s(x))\,\mathrm{d}x.
+\end{equation}
+采用与第 @sec:proof-prop21 节完全相同的局部交换构造（在那里我们证明了每个 $u \in K$ 均单调），即可推出
+\begin{equation}\label{eq:e33}
+\bigl[\nabla\psi_1(x_1) - \nabla\psi_1(x_2)\bigr]\cdot\bigl[\nabla\psi_2(x_1) - \nabla\psi_2(x_2)\bigr] \ge 0,\;\text{对几乎处处 }x_1, x_2 \in \Omega.
+\end{equation}
+不难构造反例。例如取二次凸函数
+\begin{equation*}
+\psi_1(x) = \frac{1}{2} x^{\mathrm{T}} A_1 x,\;\psi_2(x) = \frac{1}{2} x^{\mathrm{T}} A_2 x,
+\end{equation*}
+其中 $A_1, A_2$ 为两个对称半正定实 $d \times d$ 矩阵。此时性质 @eq:e33 恰好等价于对称矩阵 $A_1 A_2 + A_2 A_1$ 半正定，但这在一般情形下并不成立。事实上，取
+\begin{equation*}
+A_1 = \begin{pmatrix} 1 & 0 \\ 0 & \delta \end{pmatrix},\; A_2 = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix},
+\end{equation*}
+则当 $\delta > 0$ 充分小时，$A_1 A_2 + A_2 A_1$ 不再半正定（其行列式为 $8\delta - (1+\delta)^2 < 0$）。由此证毕。

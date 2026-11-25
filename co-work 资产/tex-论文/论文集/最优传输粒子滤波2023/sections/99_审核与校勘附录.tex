@@ -1,0 +1,53 @@
+\section{审核与校勘附录}\label{sec:audit}
+
+本附录汇总本中文校订版在统一符号映射、底本核验边界、确定性数值复现参数与指标、以及零人名术语和双形态构建门禁四个维度的完整核查记录。
+
+\subsection{符号对照表}\label{sec:audit-symbols}
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+本文记号 & 仓库《符号习惯》对应规范 & 原论文记号与数学含义 \\
+\midrule
+$\mathcal{S}_X = \mathbb{R}^n, \mathcal{S}_Y = \mathbb{R}^m$ & 状态空间与观测空间 $\mathcal{S}_X, \mathcal{S}_Y$ & 对应原文 $\mathbb{R}^n, \mathbb{R}^m$ 连续状态与观测取值空间 \\
+$\bm{X}_t, \bm{Y}_t, \bm{Y}_{1:t}$ & 向量粗斜体记号与列栈下标 $1:t$ & 对应原文隐状态 $X_t$、单步观测 $Y_t$ 及历史观测序列 $\{Y_1, \dots, Y_t\}$ \\
+$\bm{N}_{x,t}, \bm{N}_{y,t}$ & 噪声随机变量记号 $N_{x,k}, N_{y,k}$ & 对应原文过程噪声 $V_t$ 与观测噪声 $W_t$ \\
+$\pi_t^-, \pi_t^+, \bm{X}_t^{-,(i)}, \bm{X}_t^{+,(i)}$ & 先验/后验统一置于上标 $-, +$ & 对应原文预测分布 $A\pi_{t-1}$、后验分布 $\pi_t$ 及更新前后粒子位置 \\
+$\bm{X}_{t; 1..N}^+, \delta_{\bm{x}}, \mathcal{M}^1(\mathcal{S}_X)$ & 样本列向量行排列、单点质量测度与概率测度空间 & 对应原文粒子集合 $\{X_t^1, \dots, X_t^N\}$ 与经验测度 $\frac{1}{N}\sum_{i=1}^N \delta_{X_t^i}$ \\
+$T_* \mu, \langle g, \mu \rangle_{\mathcal{S}_X}$ & 测度推前 $T_* \mu$ 与带空间下标的对偶配对 & 对应原文推前记号 $T\#\mu$ 与积分 $\int g\,\mathrm{d}\mu$ \\
+$f^{\star}, f^{\text{✫}}, T^{\text{✫}}$ & 实心星号 ${}^{\star}$ 表对偶/凸共轭，空心亮星 ${}^{\text{✫}}$ 表最优解 & 对应原文凸共轭 $f^*$ 与最优凸势 $\bar{f}$、最优传输映射 $T^*$ \\
+$\bm{A}^{\mathrm{T}}, \operatorname{tr}(\cdot), \mathbb{E}_{\bm{X} \sim \pi}[\cdot]$ & 正体转置、迹算子与显式分布下标期望 & 统一取代非标准转置符号及无下标期望记号 \\
+\bottomrule
+\end{htdtable}
+
+\subsection{底本核验与内容边界}\label{sec:audit-source}
+
+\begin{itemize}
+\item 书目与全文核验：本中文校订版严格对照本地归档的原文全文 PDF（公开预印本 arXiv:2304.00392v1，正式收录于 62nd IEEE CDC, pp. 6798–6805, 2023）\cite{r01} 完成逐节重构。
+\item 结构忠实度：正文严格按照原论文六个自然章节顺序组织（引言、滤波问题与稳定性、最优传输粒子滤波构造、误差分析、极小极大数值实验、讨论与参考文献），完整保留定义~\ref{def:stability}（一致几何稳定滤波器）、引理~\ref{lem:pushforward}（推前测度 $L^2$ 界）、命题~\ref{prop:1}（条件更新变分凸势表征）、命题~\ref{prop:mf}（平均场一致误差界）、引理~\ref{lem:stability-map}（优化间隙二次稳定性下界）、命题~\ref{prop:particle}（带重采样有限粒子一致误差界）及评注~\ref{rem:stability}–评注~\ref{rem:role-swap}。
+\item 实验复现边界说明：原论文第 V 节基于深度学习框架在二维系统上考察线性、二次与三次观测轨迹对比；本中文校订版为保障零外部依赖、完全确定性可复现，使用纯 Python 标准库独立编写仿真脚本，忠实复现免似然极小极大对偶优化收敛（第~\ref{sec:exp1}~节）、二次观测对称双峰条件推送（第~\ref{sec:exp2}~节）以及四维多步二次观测规模标度（第~\ref{sec:exp3}~节）三项核心数值基准，正文及表格全部数值均直接取自仿真汇总输出文件。
+\end{itemize}
+
+\subsection{确定性仿真复现参数与指标核对表}\label{sec:audit-sim}
+
+全部纯 Python 确定性仿真与真 MathJax 矢量出图脚本均隔离存放于任务产出目录，论文正式目录严格保持纯文档与成品矢量图，零 \texttt{.py} 文件。核心参数与复现指标逐项核对如下：
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+实验编号与配置参数 & 核心复现指标 & 对照基准与核验结论 \\
+\midrule
+实验一（种子 $202301$，$\sigma_x = 1.0, \sigma_y = 0.6, N = 1600$） & 理论 $k^{\text{✫}} = 0.735294, s^{\text{✫}} = 0.514496, J^{\text{✫}} = 0.514496$ & 有限样本精确最优点 $J_N^{\text{✫}} = 0.505419$ \\
+实验一：线性集合热启动（$\eta_f = 0.025, \eta_T = 0.04$） & $20$ 步达 $e_T < 0.05$，末段 $e_T = 0.005848, r_{\mathrm{marg}} = 0.007200$ & 对偶间隙 $\Delta J = 5.0 \times 10^{-6}$；较标准冷启动（$114$ 步达标，末段 $0.025536$）提速 $5.7\times$ \\
+实验一：保守步长冷启动（$\eta_f = 0.008, \eta_T = 0.012$） & 第 $160$ 步末段映射误差 $e_T = 0.238570$ & 验证步长过小导致外层凸势更新严重滞后 \\
+实验二（种子 $202302$，$\sigma_y = 0.35, y^{\star} = 1.44, N = 1200$） & 最优传输推送 $d_2 = 0.166510$，正半轴期望 $0.558937$（误差 $0.011448$） & 精确正半轴期望 $0.570384$；原点谷底 $0.042385$，正半轴占比 $50.67\%$ \\
+实验二：线性集合滤波对照 & 样本增益 $\hat{K} = -0.017148$，$d_2 = 0.571498$，正半轴误差 $0.151625$ & 原点密度 $0.405680$，彻底塌缩回先验单峰（先验基准 $d_2 = 0.573240$） \\
+实验三（种子 $202303$，$d = 4, \alpha = 0.1, \sigma_x = 0.65, \sigma_y = 0.25, T = 10, M = 8$） & 最优传输 $\mathrm{RMSE}(\varphi): 0.29754 \to 0.16397$（$N = 40 \to 640$） & 唯一粒子占比恒为 $100.0\%$，双峰平衡度 $0.7608 \to 0.8677$ \\
+实验三：自举滤波与线性集合对照（$N = 640$） & 自举 $\mathrm{RMSE}(\varphi) = 0.57646$（$D_N = 2.83\%$）；线性集合 $0.38741$ & 最优传输在 $N = 640$ 时误差较自举滤波低 $3.52\times$、较线性集合低 $2.36\times$ \\
+\bottomrule
+\end{htdtable}
+
+\subsection{术语合规与构建门禁核查}\label{sec:audit-gates}
+
+\begin{itemize}
+\item 零人名术语合规核查：已对正文全部 Markdown 源文件（含本附录）及 $3$ 张成品矢量 SVG 图执行完整中英文正则扫描，确认正文、标题、定理块、图题注、坐标轴与图例中零违禁人名数学/物理术语（作者姓名仅出现于标题副栏、出处脚注与 \texttt{refs.bib} 文献元数据）。
+\item 双形态构建与视觉门禁核查：无分页 HTML 站点不含正文行内目录（\texttt{<nav class="toc"} 计数为 $0$），包含显式 \texttt{<p class="h2">摘要</p>}、$16$ 条真实参考文献与 $3$ 条实质性脚注；$3$ 张内联矢量 SVG 图均通过严格数学定界真 MathJax 矢量路径预渲染，并经无头 Chrome 浅色与深色模式逐张目视复核确认字形锐利、零重叠零压盖；\texttt{import-tex --check} 验证双向往返 $0$ 差异；父级 XeLaTeX 工程 \texttt{build.sh} 编译输出 \texttt{outputs/main.pdf} 零报错、零缺字；论文目录内 \texttt{.py} 文件数为 $0$。
+\end{itemize}

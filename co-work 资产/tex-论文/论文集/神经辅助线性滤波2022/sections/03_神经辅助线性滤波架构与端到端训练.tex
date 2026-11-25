@@ -1,0 +1,111 @@
+\section{神经辅助线性滤波架构与端到端训练}\label{sec:arch}
+
+基于 评注~\ref{rem:bottleneck} 对模型驱动递归滤波数据流的解剖，本节系统阐述神经辅助线性滤波的完整设计：首先给出保留名义预测与新息更新的混合高层架构，其次推导刻画未知噪声与估计不确定性的四类二阶差分输入特征，继而对比单循环隐式追踪与三循环级联显式解耦两类内部门控循环网络结构，最后给出端到端均方误差目标下的增益梯度定理、三类时间反向传播训练机制及方法论特性剖析 \cite{r01}。
+
+\subsection{高层混合滤波架构}\label{sec:high-level-arch}
+
+在部分已知动力学假设下，名义状态转移函数 $\bm{f}(\cdot)$ 与名义观测映射 $\bm{h}(\cdot)$ 可直接获取，而噪声协方差矩阵 $\bm{Q}, \bm{R}$ 完全未知。神经辅助线性滤波的设计准则是：\textbf{完整保留经典递归滤波的一阶矩预测—新息更新闭环流程，彻底剔除显式协方差矩阵传播与求逆支路，改由一个参数化紧凑循环神经网络模块 $\mathcal{K}_k(\bm{\Theta})$ 在线实时输出当前时刻的滤波增益矩阵} \cite{r01}。
+
+具体而言，在每个离散时刻 $k \in \{1, \dots, T\}$，神经辅助线性滤波执行如下两步在线递推：
+
+\textbf{第一步（一阶矩名义预测步）}：仅利用已知（或近似）动力学映射由上一拍后验估计 $\hat{\bm{x}}_{k-1}^+$ 前向计算当前先验状态预测与先验观测预测，不维护显式二阶误差协方差矩阵：
+\begin{equation}\label{eq:kn-predict}
+\begin{aligned}
+&\hat{\bm{x}}_k^- = \bm{f}(\hat{\bm{x}}_{k-1}^+), \\
+&\hat{\bm{y}}_k^- = \bm{h}(\hat{\bm{x}}_k^-).
+\end{aligned}
+\end{equation}
+
+\textbf{第二步（神经增益新息更新步）}：收到新观测 $\bm{y}_k$ 后计算观测新息 $\Delta\bm{y}_k = \bm{y}_k - \hat{\bm{y}}_k^-$，同时将当前与上一拍的局部差分特征输入参数为 $\bm{\Theta} \in \mathcal{S}_{\bm{\Theta}}$ 的内部循环神经网络，生成时变增益矩阵 $\mathcal{K}_k(\bm{\Theta}) \in \mathbb{R}^{m \times n}$，并通过与经典线性滤波完全同构的新息校正方程给出当前后验状态估计：
+\begin{equation}\label{eq:kn-update}
+\hat{\bm{x}}_k^+ = \hat{\bm{x}}_k^- + \mathcal{K}_k(\bm{\Theta})\,\Delta\bm{y}_k.
+\end{equation}
+
+与传统一阶线性化滤波相比，该混合架构形成双层递归结构：\textbf{外层递归}沿名义状态方程 $\bm{f}(\cdot)$ 与新息反馈闭环演化状态一阶矩 $\hat{\bm{x}}_k^+$，\textbf{内层递归}借助循环神经网络隐状态 $\bm{h}_k$ 隐式追踪未知二阶统计量随时间演化的动态记忆。将这一高层思想落地为稳定可训练的实时滤波器，需依次回答三个关键问题：网络应接收哪些输入特征、内部循环网络如何组织参数结构，以及如何在无真实增益标签的前提下实施端到端有监督训练。
+
+\subsection{四类二阶差分输入特征}\label{sec:input-features}
+
+最优滤波增益矩阵 $\bm{K}_k$ 的本质是由过程噪声协方差 $\bm{Q}$、观测噪声协方差 $\bm{R}$ 以及当前状态估计不确定度共同决定的自适应权重。若直接将原始状态估计 $\hat{\bm{x}}_{k-1}^+$ 或原始观测 $\bm{y}_k$ 喂入循环网络，信号中占主导地位的确定性轨迹幅值会掩盖微弱的噪声统计特征，并破坏滤波器对初始条件平移与长序列外推的泛化能力。
+
+为此，原论文（2022）\cite{r01} 设计了四类旨在剥离可预测确定性成分、专门提取噪声统计与估计不确定性信息的\textbf{局部差分输入特征}：
+\begin{equation}\label{eq:four-features}
+\begin{aligned}
+&\mathbf{F}_1 \text{（观测差分）:} && \Delta\tilde{\bm{y}}_k = \bm{y}_k - \bm{y}_{k-1} \in \mathbb{R}^n, \\
+&\mathbf{F}_2 \text{（观测新息）:} && \Delta\bm{y}_k = \bm{y}_k - \hat{\bm{y}}_k^- \in \mathbb{R}^n, \\
+&\mathbf{F}_3 \text{（前向演化差分）:} && \Delta\tilde{\bm{x}}_{k-1} = \hat{\bm{x}}_{k-1}^+ - \hat{\bm{x}}_{k-2}^+ \in \mathbb{R}^m, \\
+&\mathbf{F}_4 \text{（前向更新差分）:} && \Delta\hat{\bm{x}}_{k-1} = \hat{\bm{x}}_{k-1}^+ - \hat{\bm{x}}_{k-1}^- \in \mathbb{R}^m.
+\end{aligned}
+\end{equation}
+
+上述四类特征在统计信息上形成精密互补：
+
+\begin{itemize}
+\item \textbf{动力学演化刻画（$\mathbf{F}_1$ 与 $\mathbf{F}_3$）}：相邻观测差分 $\Delta\tilde{\bm{y}}_k$ 与相邻后验状态差分 $\Delta\tilde{\bm{x}}_{k-1}$ 捕获系统在相邻采样间隔内的瞬时动态变化与过程噪声驱动强度，其中由于时刻 $k$ 尚未得出 $\hat{\bm{x}}_k^+$，故采用因果可得的延迟一拍量 $\Delta\tilde{\bm{x}}_{k-1}$。
+\item \textbf{估计不确定度刻画（$\mathbf{F}_2$ 与 $\mathbf{F}_4$）}：观测新息 $\Delta\bm{y}_k$ 综合反映当前预测观测误差与传感器测量噪声的瞬时耦合，前向更新差分 $\Delta\hat{\bm{x}}_{k-1} = \mathcal{K}_{k-1}(\bm{\Theta})\Delta\bm{y}_{k-1}$ 则直接度量上一拍新息校正对后验状态的修正幅度，封装了状态估计不确定性的演化轨迹。
+\end{itemize}
+
+差分运算滤除了状态轨迹的直流偏置与大尺度确定性漂移，使输入时间序列主要受控于待隐式辨识的噪声统计特性与局部模型残差。原论文实证表明 \cite{r01}，根据具体动力学特征灵活选用 $\{\mathbf{F}_2, \mathbf{F}_4\}$、$\{\mathbf{F}_1, \mathbf{F}_2, \mathbf{F}_4\}$、$\{\mathbf{F}_1, \mathbf{F}_3, \mathbf{F}_4\}$ 或全部四类特征 $\{\mathbf{F}_1, \mathbf{F}_2, \mathbf{F}_3, \mathbf{F}_4\}$，均能显著加速收敛并赋予网络跨轨迹长度的迁移不变性。
+
+\subsection{内部门控循环网络结构设计}\label{sec:rnn-arch}
+
+由于滤波增益矩阵的更新具有本质上的时间递归性（依赖历史误差协方差的累积演化），内部增益映射模块采用门控循环单元（GRU）\cite{r13} 维持动态记忆。对任意输入向量 $\bm{u}_k$ 与上一拍隐状态 $\bm{h}_{k-1}$，单个门控循环单元通过更新门 $\bm{z}_k$ 与重置门 $\bm{r}_k$ 执行如下状态递推：
+\begin{equation}\label{eq:gru-cell}
+\begin{aligned}
+&\bm{z}_k = \sigma(\bm{W}_z \bm{u}_k + \bm{U}_z \bm{h}_{k-1} + \bm{b}_z), \\
+&\bm{r}_k = \sigma(\bm{W}_r \bm{u}_k + \bm{U}_r \bm{h}_{k-1} + \bm{b}_r), \\
+&\tilde{\bm{h}}_k = \tanh\bigl(\bm{W}_h \bm{u}_k + \bm{U}_h (\bm{r}_k \odot \bm{h}_{k-1}) + \bm{b}_h\bigr), \\
+&\bm{h}_k = (\mathbf{1} - \bm{z}_k) \odot \bm{h}_{k-1} + \bm{z}_k \odot \tilde{\bm{h}}_k,
+\end{aligned}
+\end{equation}
+其中 $\sigma(\cdot)$ 表示逐分量逻辑压缩函数，$\odot$ 表示逐分量乘积。原论文针对增益计算的抽象层级与参数紧凑度权衡，提出了两类典型网络架构 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{架构一（单循环隐式联合追踪）}：由全连接输入层、单层（或多层）门控循环单元与全连接输出层依次串接而成。输入层将选定的差分特征拼接映射为循环单元输入 $\bm{u}_k$；门控循环单元隐状态 $\bm{h}_k$ 的维度设定为待追踪总二阶矩维度 $m^2 + n^2$（对应先验状态协方差 $\bm{\Sigma}_k^- \in \mathbb{R}^{m \times m}$ 与新息协方差 $\bm{S}_k^- \in \mathbb{R}^{n \times n}$）的整数倍，原论文实验中常取 $10(m^2 + n^2)$；输出全连接层包含 $m \cdot n$ 个输出神经元，经矩阵重塑直接给出 $\mathcal{K}_k(\bm{\Theta}) \in \mathbb{R}^{m \times n}$。架构一不对隐状态内部结构施加刚性分解约束，映射自由度更高，但随着状态维数 $m, n$ 增大，其参数量按隐状态维度的平方增长，易产生一定程度的参数冗余。
+\item \textbf{架构二（三循环级联显式解耦）}：直接仿照经典滤波中式 式~\eqref{eq:rf-predict} 与式 式~\eqref{eq:rf-update} 的二阶矩计算拓扑，将内部网络拆分为三个各司其职的紧凑门控循环子单元与专用全连接互连层。第一循环单元追踪未知过程噪声统计量 $\hat{\bm{Q}}_k$（隐维度 $m^2$），接收前向演化差分 $\mathbf{F}_3$；第二循环单元结合 $\hat{\bm{Q}}_k$ 与前向更新差分 $\mathbf{F}_4$ 追踪状态误差协方差 $\hat{\bm{\Sigma}}_k^-$（隐维度 $m^2$）；第三循环单元结合 $\hat{\bm{\Sigma}}_k^-$、观测差分 $\mathbf{F}_1$ 与新息 $\mathbf{F}_2$ 追踪新息协方差 $\hat{\bm{S}}_k^-$（隐维度 $n^2$）；最终由 $\hat{\bm{\Sigma}}_k^-$ 与 $\hat{\bm{S}}_k^-$ 的特征表示联合经输出层映射生成 $\mathcal{K}_k(\bm{\Theta})$，同时将 $\hat{\bm{\Sigma}}_k^+$ 反馈回第二循环单元。架构二深度嵌入了二阶矩递推结构，在三维混沌基准实验中仅需约 $2.5 \times 10^4$ 个参数，较架构一的 $5 \times 10^5$ 级参数量压缩整整二十倍 \cite{r01}。
+\end{itemize}
+
+\subsection{端到端有监督损失与时间反向传播算法}\label{sec:training}
+
+在训练阶段，设计者仅持有状态真值轨迹而并无“真实滤波增益矩阵”标签。神经辅助线性滤波的关键优势在于能够直接基于最终状态后验估计 $\hat{\bm{x}}_k^+(\bm{\Theta})$ 构造端到端均方误差损失，并将误差梯度精确反传至增益输出层与内部循环参数。
+
+\begin{proposition}\label{prop:kg-grad}
+记单拍状态平方误差损失为 $\mathcal{L}_k = \|\bm{x}_k - \hat{\bm{x}}_k^+\|_2^2$，并定义先验状态预测误差为 $\Delta\bm{x}_k := \bm{x}_k - \hat{\bm{x}}_k^-$。由新息更新方程 式~\eqref{eq:kn-update}，损失函数对当前滤波增益矩阵 $\mathcal{K}_k$ 的瞬时梯度具有解析闭式表达：
+\begin{equation}\label{eq:kg-grad}
+\frac{\partial \mathcal{L}_k}{\partial \mathcal{K}_k} = \frac{\partial \|\mathcal{K}_k \Delta\bm{y}_k - \Delta\bm{x}_k\|_2^2}{\partial \mathcal{K}_k} = 2\bigl(\mathcal{K}_k \Delta\bm{y}_k - \Delta\bm{x}_k\bigr)\Delta\bm{y}_k^{\mathrm{T}}.
+\end{equation}
+
+据此，无需外部提供真实增益矩阵监督信号，端到端最小化状态均方误差即可在梯度意义下驱动 $\mathcal{K}_k(\bm{\Theta})\Delta\bm{y}_k$ 沿最小二乘正交投影方向逼近最优状态校正量 $\Delta\bm{x}_k$。
+
+\end{proposition}
+
+面向由 $N$ 条长度可变的标注轨迹构成的数据集 $\mathcal{D} = \{(\bm{Y}_i, \bm{X}_i)\}_{i=1}^{N}$，引入正则化系数 $\gamma > 0$，第 $i$ 条轨迹上的 $\ell_2$ 正则化均方误差经验损失定义为：
+\begin{equation}\label{eq:traj-loss}
+\ell_i(\bm{\Theta}) = \frac{1}{T_i}\sum_{k=1}^{T_i} \bigl\|\hat{\bm{x}}_k^+(\bm{Y}_i; \bm{\Theta}) - \bm{x}_k^{(i)}\bigr\|_2^2 + \gamma \|\bm{\Theta}\|_2^2.
+\end{equation}
+
+在第 $b$ 次小批量随机梯度更新中，随机抽取 $M < N$ 条轨迹构成小批量经验目标 $\mathcal{L}_b(\bm{\Theta}) = \frac{1}{M}\sum_{j=1}^{M} \ell_{i_{b,j}}(\bm{\Theta})$，并结合自适应一阶与二阶矩随机梯度优化器更新全部可训练参数 $\bm{\Theta}$。由于神经辅助线性滤波同时存在外层状态递推闭环与内层门控循环单元递推，梯度计算需沿时间轴展开网络并执行\textbf{时间反向传播（BPTT）} \cite{r22}。记外层状态总梯度为 $\bm{g}_{x,k}^+ := \frac{\partial \mathcal{L}}{\partial \hat{\bm{x}}_k^+}$，按链式法则反传穿过式 式~\eqref{eq:kn-update} 与式 式~\eqref{eq:kn-predict} 可得相邻时刻的精确状态梯度递推：
+\begin{equation}\label{eq:bptt-recursion}
+\begin{aligned}
+&\frac{\partial \mathcal{L}}{\partial \hat{\bm{x}}_k^-} = \bm{g}_{x,k}^+ - \biggl(\frac{\mathrm{d}\bm{h}}{\mathrm{d}\bm{x}^{\mathrm{T}}}(\hat{\bm{x}}_k^-)\biggr)^{\mathrm{T}} \mathcal{K}_k^{\mathrm{T}} \bm{g}_{x,k}^+, \\
+&\bm{g}_{x,k-1}^+ = \frac{2}{T}\bigl(\hat{\bm{x}}_{k-1}^+ - \bm{x}_{k-1}\bigr) + \biggl(\frac{\mathrm{d}\bm{f}}{\mathrm{d}\bm{x}^{\mathrm{T}}}(\hat{\bm{x}}_{k-1}^+)\biggr)^{\mathrm{T}} \frac{\partial \mathcal{L}}{\partial \hat{\bm{x}}_k^-}.
+\end{aligned}
+\end{equation}
+
+针对不同长度与稳定性的动力系统，原论文提出三类时间反向传播训练策略 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{策略 $\mathrm{V}_1$（全轨迹直接时间反向传播）}：在每次迭代中沿整条训练轨迹完整展开并计算梯度，梯度无截断偏置，但面对超长强非线性混沌轨迹时计算开销大且易受梯度爆炸干扰。
+\item \textbf{策略 $\mathrm{V}_2$（分段滑动截断时间反向传播）}：将长轨迹（如 $T = 3000$）切分为多段短子轨迹（如长度 $100$）并随机打乱后执行截断反传，常作为长序列或混沌系统训练的稳定预热阶段，随后可视需要切换至 $\mathrm{V}_1$ 精调。
+\item \textbf{策略 $\mathrm{V}_3$（固定短视界截断训练）}：直接将每条训练轨迹截断为固定较短视界（如 $T = 20$）完成全程训练，最适用于迅速收敛至稳态增益的线性或弱非线性系统，并可凭借差分特征的尺度与长度不变性直接泛化至十倍以上测试长序列。
+\end{itemize}
+
+\subsection{方法论特性与结构优势剖析}\label{sec:arch-discussion}
+
+相较于经典模型驱动滤波与纯数据驱动循环网络，神经辅助线性滤波在理论机制与工程部署层面呈现出四项鲜明特性 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{非线性、非受限增益补偿机制}：经典一阶线性化滤波强制依据瞬时局部切线导数与对称正定协方差公式构造增益矩阵；相反，神经辅助线性滤波不施加噪声分布先验，也不受对称正定代数形式束缚，其增益矩阵 $\mathcal{K}_k(\bm{\Theta})$ 通过内部循环隐状态隐式依赖于实时观测序列 $\bm{y}_{1:k}$，因而构成一种真正的\textbf{非线性递归滤波器}。当存在观测旋转偏斜或转移方程截断误差时，网络能够自动学习非对称或带逆旋转补偿结构的替代增益矩阵，将结构性失配直接吸收于更新步之中。
+\item \textbf{无在线矩阵求逆与低推断时延}：经典模型驱动滤波每拍均需执行复杂度达 $\mathcal{O}(n^3)$ 的新息协方差矩阵求逆与非线性偏导数矩阵求值，在高维或病态条件下既耗时又易发散；神经辅助线性滤波在线推断阶段仅执行一次名义映射求值与若干低维密集矩阵—向量乘法，时间复杂度与网络隐层维度呈线性关系，完全无须矩阵求逆，特别契合高维系统与算力受限边缘控制单元。
+\item \textbf{高数据效率与中间信号可解释性}：由于名义预测步已经硬编码了系统物理动力学骨架，循环神经网络无需浪费海量参数与样本去重新拟合已知的运动规律，仅需专注学习低维的二阶统计增益映射；同时，网络外部流通的先验状态 $\hat{\bm{x}}_k^-$、观测新息 $\Delta\bm{y}_k$ 与输出增益 $\mathcal{K}_k$ 均具备明确物理语义，且在已知或可估计观测映射时，学习所得增益矩阵还可进一步用于反推后验估计置信度与不确定度度量。
+\item \textbf{向自监督在线适应与平滑任务的自然延展}：一方面，名义预测步天然生成的先验观测预测 $\hat{\bm{y}}_k^-$ 与实际观测 $\bm{y}_k$ 之差构成无需真值状态标签的观测新息，为离线有监督预训练结合在线自监督自适应微调奠定了结构接口；另一方面，沿袭经典前向滤波加后向递推平滑的两阶段范式，可将同一神经增益替换原则直接推广至固定区间神经辅助平滑器 \cite{r24}。
+\end{itemize}

@@ -1,0 +1,64 @@
+\section{状态空间模型与滤波问题预备知识}\label{sec:prelim}
+
+本节严格遵循仓库统一符号体系\htdfnmark{4}，规范化表述离散时间动力系统的状态空间建模、在线递归概率滤波方程以及离线数据驱动滤波的监督优化形式，并从条件概率建模视角剖析语言模型下一词元预测与状态估计的内在结构同构性。
+
+\subsection{隐状态空间模型表述}\label{sec:prelim-ssm}
+
+考虑离散时刻 $k \in \{1, 2, \dots\}$ 上演化的一阶无记忆状态空间模型 \cite{r01,r04}：
+\begin{equation}\label{eq:ssm}
+\begin{aligned}
+&\bm{X}_{k+1} = \bm{f}(\bm{X}_k) + \bm{N}_{x,k}, \\
+&\bm{Y}_k = \bm{h}(\bm{X}_k) + \bm{N}_{y,k},
+\end{aligned}
+\end{equation}
+其中 $\bm{X}_k \in \mathcal{S}_{\bm{X}} \subseteq \mathbb{R}^{M}$ 为 $M$ 维隐含状态随机向量（取值记作 $\bm{x}_k$），$\bm{Y}_k \in \mathcal{S}_{\bm{Y}} \subseteq \mathbb{R}^{N}$ 为 $N$ 维可观测输出随机向量（取值记作 $\bm{y}_k$），$\bm{f}: \mathbb{R}^M \to \mathbb{R}^M$ 与 $\bm{h}: \mathbb{R}^M \to \mathbb{R}^N$ 分别刻画系统的状态转移映射与观测映射，$\bm{N}_{x,k} \in \mathbb{R}^M$ 与 $\bm{N}_{y,k} \in \mathbb{R}^N$ 分别为过程噪声与观测噪声随机向量。
+
+在概率图模型视角下，式 式~\eqref{eq:ssm} 等价于由初始密度与条件转移核共同定义的隐状态概率演化过程：
+\begin{equation}\label{eq:latent-prob}
+\begin{aligned}
+&\bm{X}_0 \sim p_{\bm{X}_0}(\bm{x}_0), \\
+&\bm{X}_k \mid (\bm{X}_{k-1} = \bm{x}_{k-1}) \sim p_{\bm{X}_k \mid \bm{X}_{k-1}}(\bm{x}_k \mid \bm{x}_{k-1}), \\
+&\bm{Y}_k \mid (\bm{X}_k = \bm{x}_k) \sim p_{\bm{Y}_k \mid \bm{X}_k}(\bm{y}_k \mid \bm{x}_k).
+\end{aligned}
+\end{equation}
+记截至当前时刻 $k$ 收集到的全部观测列堆叠序列为 $\bm{y}_{1:k} := (\bm{y}_1^{\mathrm{T}}, \dots, \bm{y}_k^{\mathrm{T}})^{\mathrm{T}}$。在线状态估计（滤波）的核心目标，即是在已知历史观测 $\bm{y}_{1:k}$ 的条件下，推断当前隐状态 $\bm{X}_k$ 的后验条件分布 $p_{\bm{X}_k \mid \bm{Y}_{1:k}}(\bm{x}_k \mid \bm{y}_{1:k})$ 或其最小均方误差点估计 $\hat{\bm{x}}_k^+ = \mathbb{E}_{\bm{X}_k \mid \bm{Y}_{1:k}=\bm{y}_{1:k}}[\bm{X}_k]$。
+
+\subsection{在线递归概率滤波及其经典近似}\label{sec:prelim-prob}
+
+依据全概率法则与条件密度归一化公式，后验滤波密度 $p_{\bm{X}_k \mid \bm{Y}_{1:k}}(\bm{x}_k \mid \bm{y}_{1:k})$ 原则上可通过预测步与更新步两阶段严格递推求得 \cite{r04}：
+\begin{equation}\label{eq:prob-filter}
+\begin{aligned}
+&p_{\bm{X}_k \mid \bm{Y}_{1:k-1}}(\bm{x}_k \mid \bm{y}_{1:k-1}) = \int_{\mathcal{S}_{\bm{X}}} p_{\bm{X}_k \mid \bm{X}_{k-1}}(\bm{x}_k \mid \bm{x}_{k-1})\, p_{\bm{X}_{k-1} \mid \bm{Y}_{1:k-1}}(\bm{x}_{k-1} \mid \bm{y}_{1:k-1})\,\mathrm{d}v(\bm{x}_{k-1}), \\
+&p_{\bm{X}_k \mid \bm{Y}_{1:k}}(\bm{x}_k \mid \bm{y}_{1:k}) = \frac{p_{\bm{Y}_k \mid \bm{X}_k}(\bm{y}_k \mid \bm{x}_k)\, p_{\bm{X}_k \mid \bm{Y}_{1:k-1}}(\bm{x}_k \mid \bm{y}_{1:k-1})}{\int_{\mathcal{S}_{\bm{X}}} p_{\bm{Y}_k \mid \bm{X}_k}(\bm{y}_k \mid \bm{x}_k')\, p_{\bm{X}_k \mid \bm{Y}_{1:k-1}}(\bm{x}_k' \mid \bm{y}_{1:k-1})\,\mathrm{d}v(\bm{x}_k')},
+\end{aligned}
+\end{equation}
+其中 $v$ 表示状态空间 $\mathcal{S}_{\bm{X}}$ 上的标准体积测度。在原论文附录 A 总结的四类经典在线概率滤波实现中：
+
+\begin{itemize}
+\item \textbf{线性正态解析滤波}：当 $\bm{f}(\bm{x}) = \bm{F}_k \bm{x}$、$\bm{h}(\bm{x}) = \bm{H}_k \bm{x}$ 且过程噪声 $\bm{N}_{x,k} \sim \mathcal{N}(\bm{0}, \bm{Q}_k)$、观测噪声 $\bm{N}_{y,k} \sim \mathcal{N}(\bm{0}, \bm{R}_k)$ 时，式 式~\eqref{eq:prob-filter} 的积分具有闭式解析解，后验密度严格保持正态分布 $\mathcal{N}(\hat{\bm{x}}_k^+, \bm{\Sigma}_k^+)$ \cite{r05}，按先验预测 $\hat{\bm{x}}_k^- = \bm{F}_k \hat{\bm{x}}_{k-1}^+$、$\bm{\Sigma}_k^- = \bm{F}_k \bm{\Sigma}_{k-1}^+ \bm{F}_k^{\mathrm{T}} + \bm{Q}_k$ 与线性增益更新 $\bm{K}_k = \bm{\Sigma}_k^- \bm{H}_k^{\mathrm{T}}(\bm{H}_k \bm{\Sigma}_k^- \bm{H}_k^{\mathrm{T}} + \bm{R}_k)^{-1}$、$\hat{\bm{x}}_k^+ = \hat{\bm{x}}_k^- + \bm{K}_k(\bm{y}_k - \bm{H}_k \hat{\bm{x}}_k^-)$ 递推演化。
+\item \textbf{局部一阶线性化滤波}：对非线性映射在当前状态估计处取一阶偏导矩阵 $\frac{\mathrm{d}\bm{f}}{\mathrm{d}\bm{x}^{\mathrm{T}}}(\hat{\bm{x}}_{k-1}^+)$ 与 $\frac{\mathrm{d}\bm{h}}{\mathrm{d}\bm{x}^{\mathrm{T}}}(\hat{\bm{x}}_k^-)$ 近似传播协方差，但在强非线性区域或高维系统下易因截断误差而发散 \cite{r06}。
+\item \textbf{集合近似线性滤波}：面向大气动力学等高维混沌系统，以 $N_e$ 个集合成员 $\{\bm{x}_k^{-,(i)}\}_{i=1}^{N_e}$ 隐式表征先验分布，通过样本交叉协方差与扰动预测观测计算经验增益矩阵 $\bm{K}_k = \widehat{\operatorname{Cov}}(\bm{x}_k^{-,(i)}, \hat{\bm{y}}_k^{-,(i)})\widehat{\operatorname{Var}}(\hat{\bm{y}}_k^{-,(i)})^{-1}$ 完成成员更新，避免显式维护 $M \times M$ 协方差矩阵 \cite{r08}。
+\item \textbf{序贯重要性采样粒子滤波}：通过从转移核抽样 $N_p$ 个加权粒子、按观测似然 $w_k^{(i)} \propto p_{\bm{Y}_k \mid \bm{X}_k}(\bm{y}_k \mid \bm{x}_k^{-,(i)})$ 归一化权重并执行重采样逼近任意非正态后验 \cite{r07}，但在高维空间下存在严重的粒子退化与计算复杂度壁垒 \cite{r09}。
+\end{itemize}
+
+上述经典方法共同的根源制约在于：均须事先精确获知各目标系统独有的动力学映射 $\bm{f}, \bm{h}$ 与噪声分布参数 $\bm{Q}_k, \bm{R}_k$。当真实环境存在噪声协方差膨胀失配或方程未知时，性能迅速衰退。
+
+\subsection{传统学习型滤波的专用性瓶颈}\label{sec:prelim-learn}
+
+不同于显式在线积分式 式~\eqref{eq:prob-filter}，传统基于学习的滤波器利用目标系统离线采集的标注观测—状态轨迹数据集，直接参数化从历史观测到当前状态的估计器 $\hat{\bm{x}}_k^+(\bm{y}_{1:k}, \bm{\theta})$（模型参数视为随机变量 $\bm{\Theta} \in \mathcal{S}_{\bm{\Theta}}$，其取值记作 $\bm{\theta}$），并最小化均方误差监督损失：
+\begin{equation}\label{eq:learn-loss}
+\mathcal{L}(\bm{\theta}) = \|\bm{x}_k - \hat{\bm{x}}_k^+(\bm{y}_{1:k}, \bm{\theta})\|_2^2.
+\end{equation}
+
+尽管此类神经滤波器避免了手工建模并具备极高的前向推理速度 \cite{r10,r11,r12,r13}，但其映射参数 $\bm{\theta}$ 完全内化于单一训练系统的静态统计分布之中，输入侧仅接受裸观测序列 $\bm{y}_{1:k}$ 而缺乏任何关于“当前运行于何种动力系统”的显式上下文条件信息。因此，当系统动力学或观测特性发生变化时，专用网络无法在不重新收集数据与重新训练的情况下完成适应。
+
+\subsection{语言模型自回归推断与状态滤波的机理同构性}\label{sec:prelim-align}
+
+原论文附录 C 指出，预训练大语言模型与状态滤波器在信息处理结构上存在深刻的序列条件推断同构性 \cite{r01}。具体而言：
+
+\begin{itemize}
+\item \textbf{大语言模型的条件序列推断}：给定离散历史词元序列 $w_{1:t-1}$，预训练语言模型通过多层因果自注意力机制计算下一词元的条件概率分布 $p_{W_t \mid W_{1:t-1}}(w_t \mid w_{1:t-1})$，其核心能力是在长程历史上下文中抽取潜藏的规则、语法约束与演进趋势；
+\item \textbf{状态滤波的条件序列推断}：给定连续历史含噪观测序列 $\bm{y}_{1:k}$，最优滤波器推断当前隐状态的条件分布 $p_{\bm{X}_k \mid \bm{Y}_{1:k}}(\bm{x}_k \mid \bm{y}_{1:k})$，其本质同样是从带扰动的历史观测流中聚合信息、抑制瞬时噪声并推断潜在系统演化状态。
+\end{itemize}
+
+两者共享“基于历史上下文序列执行条件后验推断”的统一范式。然而，语言模型操作于离散词表嵌入空间，而物理滤波操作于连续多维实数数值流形。如何在不破坏语言模型预训练骨干权重的前提下，打通连续观测流与离散语言推理空间之间的模态鸿沟，并借助上下文提示向冻结主干注入不同动力系统的识别线索，正是下一节方法论的核心设计所在。

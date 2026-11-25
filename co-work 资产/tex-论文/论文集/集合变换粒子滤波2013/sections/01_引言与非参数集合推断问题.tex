@@ -1,0 +1,46 @@
+\section{引言与非参数集合推断问题}\label{sec:intro}
+
+\subsection{序贯条件概率递推的基本设定}\label{sec:problem-setup}
+
+考虑状态空间 $\mathcal{S}_X = \mathbb{R}^{N_x}$ 上的离散时间非线性随机动力系统与观测过程。在离散同化时刻 $k \in \mathbb{N}$，隐藏状态随机向量 $X_k \in \mathbb{R}^{N_x}$ 与观测随机向量 $Y_k \in \mathbb{R}^{N_y}$ 由状态转移核与条件观测似然共同刻画：
+\begin{equation}\label{eq:1}
+X_k = \Psi\bigl(X_{k-1}, N_{x,k}\bigr), \qquad Y_k = \bm{h}(X_k) + N_{y,k}
+\end{equation}
+其中 $\Psi$ 为非线性前向动力学算子，$N_{x,k}$ 与 $N_{y,k}$ 分别表示独立的过程噪声与观测噪声随机向量，$\bm{h}: \mathbb{R}^{N_x} \to \mathbb{R}^{N_y}$ 为观测算子。给定截至时刻 $k-1$ 的观测历史 $y_{1:k-1}$，经由前向动力学推进得到的预测（先验）分布记为 $\mathbb{P}_{X_k^-}$，其相对体积测度 $v$ 的概率密度为 $p_{X_k^-}(x)$。当新观测 $Y_k = y_k$ 到达时，条件概率更新律给出精确后验概率密度：
+\begin{equation}\label{eq:2}
+p_{X_k^+}(x) = p_{X_k \mid Y_{1:k}}(x \mid y_{1:k}) = \frac{p_{Y_k \mid X_k}(y_k \mid x)\, p_{X_k^-}(x)}{\int_{\mathbb{R}^{N_x}} p_{Y_k \mid X_k}(y_k \mid x')\, p_{X_k^-}(x')\,\mathrm{d}v(x')}
+\end{equation}
+为行文简明，在讨论单步同化更新时省去时间下标 $k$，将先验与后验状态随机向量统一记为 $X^-$ 与 $X^+$，并记未归一化似然函数为 $g(x) := p_{Y \mid X}(y \mid x)$。
+
+在实际大规模地球物理、流体力学与非线性目标跟踪问题中，解析求解式 \eqref{eq:2} 几乎不可能，因而通常采用由 $M$ 个状态样本列向量构成的有限集合来近似先验与后验分布。依照仓库统一记号，将 $M$ 个先验集合成员按列排成矩阵：
+\begin{equation}\label{eq:3}
+\bm{X}^- := x^{-,(1..M)} = \bigl(x^{-,(1)}, \dots, x^{-,(M)}\bigr) \in \mathbb{R}^{N_x \times M}
+\end{equation}
+该先验集合对应等权经验概率测度 $\mu^- := \frac{1}{M}\sum_{i=1}^M \delta_{x^{-,(i)}} \in \mathcal{M}^1(\mathbb{R}^{N_x})$。观测 $y$ 到达后，通过逐粒子评估条件似然即可获得归一化重要权重向量 $\bm{w} = (w_1, \dots, w_M)^{\mathrm{T}} \in \Delta^{M-1}$：
+\begin{equation}\label{eq:4}
+w_i := \frac{p_{Y \mid X}\bigl(y \mid x^{-,(i)}\bigr)}{\sum_{m=1}^M p_{Y \mid X}\bigl(y \mid x^{-,(m)}\bigr)}, \qquad i = 1, \dots, M
+\end{equation}
+从而得到加权后验经验概率测度：
+\begin{equation}\label{eq:5}
+\mu_w^+ := \sum_{i=1}^M w_i \,\delta_{x^{-,(i)}} \in \mathcal{M}^1(\mathbb{R}^{N_x})
+\end{equation}
+对任意有界可测测试函数 $\varphi: \mathbb{R}^{N_x} \to \mathbb{R}$，加权后验期望 $\langle \varphi, \mu_w^+ \rangle_{\mathcal{S}_X} = \sum_{i=1}^M w_i \varphi(x^{-,(i)})$ 随着 $M \to \infty$ 几乎必然收敛至精确条件期望 $\mathbb{E}_{X^+ \sim \mathbb{P}_{X^+}}[\varphi(X^+)]$。
+
+\subsection{两类主流集合同化方法的结构性对立}\label{sec:dichotomy}
+
+为了使更新后的粒子集合能够在下一同化周期继续高效推进，必须将加权经验测度 $\mu_w^+$ 转化为\textbf{等权}后验集合 $\bm{X}^+ = (x^{+,(1)}, \dots, x^{+,(M)}) \in \mathbb{R}^{N_x \times M}$，对应经验测度 $\mu^+ = \frac{1}{M}\sum_{j=1}^M \delta_{x^{+,(j)}}$。在本文提出之前，数据同化与统计滤波领域主要分化为两条截然不同的技术路线：
+
+\begin{itemize}
+\item \textbf{线性最小均方集合滤波路线}：以随机扰动观测集合滤波 \cite{r02} 与确定性集合变换平方根滤波 \cite{r03} 为代表。该类方法不依赖似然权重，而是假定状态与观测的联合分布近似正态，直接构造确定性矩阵 $\bm{D}_{\mathrm{lin}} \in \mathbb{R}^{M \times M}$ 对先验集合实施线性更新 $\bm{X}^+ = \bm{X}^- \bm{D}_{\mathrm{lin}}$。由于仅需估计一阶与二阶样本矩，配合协方差空间局部化后即可在百万维气象海洋模型中稳定运行；然而其本质受限于线性仿射假设，面对二次观测、多模态后验或强偏态分布时，更新后的集合会系统性塌缩至错误的单峰近似，无法保证 $M \to \infty$ 时的渐近一致性。
+\item \textbf{序贯重要重采样（自举粒子滤波）路线}：以自举重采样粒子滤波 \cite{r01} 为代表。该类方法依据权重向量 $\bm{w}$ 执行随机多项式或系统分层重采样，按概率 $w_i$ 复制高权粒子并淘汰低权粒子。尽管在理论上严格保持非参数渐近一致性，但在有限集合规模下面临三重固有瓶颈：其一，随机抽样过程在已有先验抽样误差之外叠加了额外的条件重采样方差；其二，重采样仅复制既有粒子而不产生新位置，在过程噪声微弱或为零的系统中迅速诱发\textbf{样本贫化}（独立粒子数塌缩至寥寥数个）；其三，在高维状态空间中，全局重要权重的有效样本量 $N_{\mathrm{eff}} := (\sum_{i=1}^M w_i^2)^{-1}$ 随有效观测维度呈指数级退化至 $1$ \cite{r05,r06}，导致滤波器彻底发散。
+\end{itemize}
+
+\subsection{核心思想：用最优传输桥接集合变换与粒子滤波}\label{sec:core-idea}
+
+本文的关键洞察在于打破上述二元对立 \cite{r08,r09}：同样采取线性集合变换矩阵形式
+\begin{equation}\label{eq:6}
+\bm{X}^+ = \bm{X}^- \bm{D}
+\end{equation}
+能否不再借助正态线性近似，而是直接从非参数重要权重 $\bm{w}$ 出发，以\textbf{完全确定性}的方式构造一个非负列随机变换矩阵 $\bm{D} \in \mathbb{R}_+^{M \times M}$，使得等权经验测度 $\mu^+ = \frac{1}{M}\sum_{j=1}^M \delta_{x^{+,(j)}}$ 在大样本极限下精确收敛至真实条件后验分布 $\mathbb{P}_{X^+}$？
+
+答案蕴含于最优传输理论之中 \cite{r04,r07}。通过将先验等权经验测度 $\mu^-$ 与加权后验经验测度 $\mu_w^+$ 之间的离散耦合表述为平方代价下的线性规划最优传输问题，所求得的最优联合概率矩阵 $\bm{\Pi}^{\text{✫}}$ 经尺度放大 $M$ 倍即构成确定性集合变换矩阵 $\bm{D} = M\bm{\Pi}^{\text{✫}}$ \cite{r09}。这一构造一举实现了四重统一：它完全摒弃了随机重采样噪声（精确保持加权后验均值）；通过粒子间的确定性凸组合显著延缓样本贫化；在 $M \to \infty$ 时弱收敛于连续最优传输的凸势梯度映射，严格忠实于多峰非正态后验几何；并且因其矩阵形式与集合平方根变换高度同构，可直接引入逐格点空间局部化机制以突破高维权重塌缩障碍 \cite{r09,r10}。

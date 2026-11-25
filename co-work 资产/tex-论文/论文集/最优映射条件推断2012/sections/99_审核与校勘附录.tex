@@ -1,0 +1,54 @@
+\section{审核与校勘附录}\label{sec:audit}
+
+本附录系统汇总本中文校订版在统一符号映射、底本全文核验边界、纯标准库确定性数值复现参数与指标，以及零人名术语合规与双形态构建门禁四个维度的完整核查记录。
+
+\subsection{符号对照表}\label{sec:audit-symbols}
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+本文记号 & 仓库《符号习惯》对应规范 & 原论文记号与数学含义 \\
+\midrule
+$\mathcal{S}_Z, \mathcal{S}_X, \mathcal{S}_Y$ & 参考空间、参数（状态）空间与观测空间 & 对应原文 $\mathbb{R}^n, \mathbb{R}^n, \mathbb{R}^m$ \\
+$\mu, \mu_0, \pi \in \mathcal{M}^1(\mathcal{S})$ & 概率测度空间中的参考测度、先验测度与目标后验测度 & 对应原文先验测度 $\mu_0$ 与后验测度 $\mu$ \\
+$p_{\mu}, p_0, p_{\pi}, \tilde{\pi}, p_{T^{\#}\pi}$ & 关于体积测度 $v$ 的密度函数、未归一化后验与拉回密度 & 对应原文 $p, q, L \cdot p$ 与 $\tilde{p}$ \\
+$T, T^{\text{✫}}, T_*\mu, T^{\#}\pi$ & 输运映射、最优映射（亮星上标 ${}^{\text{✫}}$）、测度推前与拉回 & 对应原文 $f, f^*, f_\sharp \mu_0$ \\
+$\mathrm{D} T(\bm{z}) := \frac{\mathrm{d} T(\bm{z})}{\mathrm{d}\bm{z}^{\mathrm{T}}}$ & 向量微积分导数矩阵分式记号 & 对应原文导数矩阵 $D_x f = \partial f / \partial x$ \\
+$\mathcal{L}(\bm{z}; T), \beta, \hat{\beta}$ & 对数密度比诊断量、精确边缘似然证据与映射证据估计 & 对应原文 $T(x; f)$ 与 $\beta$（避免与映射 $T$ 符号冲突） \\
+$D_{\mathrm{rel}}(T_*\mu \parallel \pi)$ & 推前测度与目标后验之间的相对熵 & 对应原文相对熵散度泛函 \\
+$\bm{A}^{\mathrm{T}}, \operatorname{tr}(\cdot), \det(\cdot)$ & 正体矩阵转置、迹算子与行列式算子 & 统一全文矩阵运算与行列式微分表达规范 \\
+$\mathbb{E}_{\bm{Z}\sim\mu}[\cdot], \mathbb{P}(\cdot), \operatorname{Var}_{\bm{Z}\sim\mu}[\cdot]$ & 显式标注参考分布下标的数学期望、概率与方差算子 & 统一概率期望积分测度规范 \\
+$\phi_k(z), \psi_{\bm{\alpha}}(\bm{z}), \bm{F}^{\mathrm{T}}\bm{\Psi}(\bm{z})$ & 单变量与多元标准正交多项式基及映射系数矩阵 & 对应原文正态权正交多项式展开 $F^{\mathrm{T}}\Psi(x)$ \\
+$\varphi^{(l)} = T^{(l)} \circ \cdots \circ T^{(1)}$ & 噪声协方差退火驱动的 $L$ 层复合映射 & 对应原文复合映射 $\varphi^i = f^i \circ \cdots \circ f^1$ \\
+\bottomrule
+\end{htdtable}
+
+\subsection{底本核验与内容边界}\label{sec:audit-source}
+
+\begin{itemize}
+\item \textbf{书目与全文核验}：本中文校订版严格对照本地归档的原刊全文 PDF（\emph{Journal of Computational Physics}, Vol. 231, No. 23, pp. 7815–7850, 2012，arXiv:1109.1516v3）\cite{r01} 完成逐节重构与校勘，逐一核对第 1 节引言、第 2.1–2.4 节测度推前与两类唯一性变分表述、第 3.1–3.5 节正交多项式参数化与复合多层映射、第 4.1–4.4 节四类反问题数值实验、第 5 节结论展望以及附录 A（近收敛区半方差与相对熵渐近关系）、附录 B（线性正态闭式解）与附录 C（正态先验加性正态噪声导数公式）的全部核心数学关系与实验结论。
+\item \textbf{结构忠实度}：正文按原论文自然章节脉络组织为五个编号章（引言与基于映射的条件推断动机、最优输运与下三角重排变分表述、正交多项式参数化与复合映射架构、原论文实验综述与确定性数值复现基准、结论展望与参考文献），末编号章按统一版式配置 \texttt{<!--REFS-->} 与 \texttt{<!--FOOTNOTES-->}，文末单列固定审核与校勘附录。
+\item \textbf{零人名术语规范映射}：正文全部 Markdown 与三张成品矢量 SVG 严格遵守零人名数学与物理术语红线（学者姓名与原刊英文书目仅限副标题栏、标题出处脚注与 \texttt{refs.bib}）：将原论文中以学者姓名冠名的概念统一按数学结构或物理含义译写为条件概率推断、相对熵、下三角单调重排、二次代价凸势梯度最优输运、导数矩阵、正态权正交多项式、平稳转移链抽样、延迟拒绝自适应转移链、平方根密度距离、凹函数期望不等式、测度密度导数、体积测度、二阶曲率迭代法、下三角平方根因子、矩阵平方和范数、正交投影、协方差特征模态展开、多孔介质渗流方程以及第一类/第二类边界条件。
+\item \textbf{确定性仿真复现边界说明}：除完整综述原论文四类算例（线性正态、化学反应动力学、六维基因拨动开关与 $66 / 39 / 139$ 维椭圆偏微分方程反问题）外，第~\ref{sec:results}~节 使用纯 Python 标准库与固定随机种子独立实现了强弯曲非对称香蕉形非正态后验上的三项可完全审计复现的数值基准，正文、表格与三张矢量图全部定量指标均直接取自确定性仿真汇总输出文件，零手填估计。
+\end{itemize}
+
+\subsection{确定性仿真复现参数与指标核对表}\label{sec:audit-sim}
+
+全部纯标准库确定性仿真源码与真 MathJax 矢量出图脚本均严格隔离存放于任务产出目录，正式论文目录仅保留纯文档与成品矢量图，零 \texttt{.py} 文件。核心复现指标逐项核对如下：
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+基准实验与确定性配置 & 核心复现指标 & 基准对照与核验结论 \\
+\midrule
+基准一：强弯曲非对称香蕉后验（$a = 0.70, s_0 = 0.40, c = 0.06, \sigma_1 = 0.25, y_1 = -0.90, \sigma_2 = 1.80, y_2 = -0.15$） & 精确证据 $\beta = 0.059137$（$\ln\beta = -2.827901$）；$p = 5$ 推前 $D_{\mathrm{rel}} = 0.006191$，$\mathrm{ESS}/N = 98.89\%$ & $p = 1$ 仿射失配（$D_{\mathrm{rel}} = 0.482596$，$\mathrm{ESS}/N = 8.20\%$）；$p = 5$ 误差骤降 $77.9\times$，证据相对误差仅 $0.617\%$，$100\%$ 严格单调 \\
+基准二：阶数 $p \in \{1, 2, 3, 4, 5\}$ 指数收敛（$24 \times 3$ 正态权求积训练，种子 $201202$ 留出 $N = 20000$ 验证） & $D_{\mathrm{rel}}$：$0.4826 \to 0.0635 \to 0.0274 \to 0.0152 \to 0.00619$；$\frac{1}{2}\operatorname{Var}[\mathcal{L}]$：$0.2603 \to 0.1758 \to 0.0961 \to 0.0453 \to 0.0103$ & 有效样本比由 $8.20\%$ 攀升至 $90.16\% \to 95.29\% \to 97.40\% \to 98.89\%$；近收敛区半方差精确逼近相对熵，验证附录 A 渐近关系 \\
+基准三：独立推前采样 vs 随机游走转移链（$R = 30$ 重复，种子 $201204$，$N_{\mathrm{eval}} \in [200, 50000]$） & 紧凑优化消耗 $N_{\mathrm{opt}} = 4416$（$D_{\mathrm{rel}} = 0.006180$）；直接推前 $20000$ 独立点 $\tau_{\mathrm{int}} = 1.043$，$\mathrm{RMSE} = 0.019371$ & 调优转移链（$\sigma_{\mathrm{prop}} = 0.65, \tau_{\mathrm{int}} = 38.62$）在 $50000$ 步 $\mathrm{RMSE} = 0.020703$；小步长链（$\sigma_{\mathrm{prop}} = 0.20, \tau_{\mathrm{int}} = 167.24$）为 $0.034724$ \\
+基准三：映射引导独立重要性重加权校正 & $N_{\mathrm{eval}} = 50000$ 处 $\mathrm{RMSE} = 0.003171$（理想独立下界 $0.003100$，仅差 $2.3\%$） & 较调优转移链误差降低 $6.53\times$（等效加速 $42.6\times$），较小步长转移链误差降低 $10.95\times$（等效加速 $119.9\times$） \\
+\bottomrule
+\end{htdtable}
+
+\subsection{术语合规与构建门禁核查}\label{sec:audit-gates}
+
+\begin{itemize}
+\item \textbf{零人名术语合规核查}：已对正文全部 Markdown 源文件（排除副标题栏作者姓名、标题出处脚注与 \texttt{refs.bib} 文献元数据）及 $3$ 张成品矢量 SVG 图执行完整中英文违禁人名数学/物理术语正则扫描，命中计数均为 $0$。
+\item \textbf{双形态构建与视觉门禁核查}：无分页 HTML 站点不含正文行内目录（\texttt{<nav class="toc"} 计数为 $0$），具备显式 \texttt{<p class="h2">摘要</p>}、$20$ 条真实参考文献与 $4$ 条实质性脚注；$3$ 张内联矢量 SVG 图均经严格数学定界真 MathJax 矢量路径预渲染与 XML 合法性校验，并经无头 Chrome 浅色与深色模式共 $6$ 张实图逐张目视复核确认字形锐利、零重叠零压盖；\texttt{import-tex --check} 验证双向往返 $0$ 差异；父级 XeLaTeX 工程 \texttt{build.sh} 编译输出 \texttt{outputs/main.pdf} 零报错、零缺字；论文目录内 \texttt{.py} 文件数为 $0$，双级 \texttt{.gitignore} 完整屏蔽构建缓存与输出目录。
+\end{itemize}

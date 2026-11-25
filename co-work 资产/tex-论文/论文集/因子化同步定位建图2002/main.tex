@@ -1,0 +1,39 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{FastSLAM：同步定位与建图问题的因子化求解方法\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Michael Montemerlo, Sebastian Thrun, Daphne Koller, Ben Wegbreit\htdfnmark{2} · Proceedings of the 18th National Conference on Artificial Intelligence (AAAI-02), pp. 593–598, July 2002}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16,r17,r18}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与概率图条件独立结构}
+
+\input{sections/02_同步定位与建图问题的概率定义}
+
+\input{sections/03_已知对应关系的因子化滤波算法}
+
+\input{sections/04_平衡二叉树拷贝共享与对数复杂度实现}
+
+\input{sections/05_未知数据关联与多假设鲁棒性}
+
+\input{sections/06_实验结果与确定性数值基准}
+
+\input{sections/07_结论与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

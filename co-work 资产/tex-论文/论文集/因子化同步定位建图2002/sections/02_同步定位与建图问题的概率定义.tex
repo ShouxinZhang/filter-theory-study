@@ -1,0 +1,68 @@
+\section{同步定位与建图问题的概率定义}\label{sec:problem}
+
+\subsection{运动模型与静态路标环境}\label{sec:motion-and-map}
+
+按照 SLAM 文献的通用表述，移动机器人在静态环境中的探索过程可形式化为一条离散时间\textbf{一阶无后效概率状态转移链} \cite{r02,r18}。记时刻 $t \in \{1, 2, \dots\}$ 的机器人位姿随机变量为 $\bm{S}_t$，其取值 $\bm{s}_t \in \mathcal{S}_{\bm{S}}$ 在平面导航场景中由二维平面坐标与航向角三元组构成：
+\begin{equation}\label{eq:pose-def}
+\bm{s}_t = (x_t, y_t, \psi_t)^{\mathrm{T}} \in \mathbb{R}^2 \times (-\pi, \pi].
+\end{equation}
+
+在时刻 $t$，机器人执行控制输入 $\bm{u}_t \in \mathcal{S}_{\bm{U}}$（例如线速度与角速度指令 $(v_t, \omega_t)^{\mathrm{T}}$ 或里程计增量）。位姿依时不变的随机运动学规律演化，称为\textbf{概率运动模型}：
+\begin{equation}\label{eq:motion-model}
+p_{\bm{S}_t \mid (\bm{U}_t, \bm{S}_{t-1})}(\bm{s}_t \mid \bm{u}_t, \bm{s}_{t-1}).
+\end{equation}
+
+式 \eqref{eq:motion-model} 表明，当前位姿 $\bm{s}_t$ 仅作为当前控制量 $\bm{u}_t$ 与前一时刻位姿 $\bm{s}_{t-1}$ 的随机函数而生成。在移动机器人学中，该转移密度通常是对确定性刚体运动学方程叠加执行与打滑噪声后的概率推广 \cite{r01}。
+
+机器人的工作环境中分布着 $K$ 个静止不动的点状路标。依照本仓库符号规范，我们将未知路标地图整体视为随机参数向量族 $\bm{\Theta} := (\bm{\theta}_1, \dots, \bm{\theta}_K)$，其取值空间为 $\mathcal{S}_{\bm{\Theta}} = (\mathbb{R}^2)^K$，其中第 $k$ 个路标（$k = 1, \dots, K$）的位置向量记为 $\bm{\theta}_k = (\theta_{k,x}, \theta_{k,y})^{\mathrm{T}} \in \mathbb{R}^2$。不失一般性，本文以平面二维点路标展开推导，但其因子化理论可直接推广至三维空间特征或带外观属性的高维路标。
+
+\subsection{传感器量测模型与对应关系变量}\label{sec:measurement-model}
+
+为构建环境地图，机器人搭载距离—方位角传感器（如激光测距仪或声呐阵列），在自身局部坐标系下感知视场内的邻近路标。记时刻 $t$ 采集的观测向量为 $\bm{z}_t \in \mathcal{S}_{\bm{Z}}$（在典型二维极坐标传感模型下为距离与相对方位角 $\bm{z}_t = (r_t, \phi_t)^{\mathrm{T}}$）。尽管物理传感器在单拍扫描中常可同时探测到多个路标，本文遵循 SLAM 文献的通行约定 \cite{r02}，假设每条量测记录 $\bm{z}_t$ 仅对应单一目标路标。这一约定仅为数学书写简洁之便，并不构成实质限制：当同一采样时刻获得多条路标量测时，只需在同一时间索引下按序贯方式依次执行单路标更新即可。
+
+引入离散\textbf{对应关系变量}（亦称数据关联指标）$n_t \in \{1, \dots, K\}$，表示时刻 $t$ 的传感器观测 $\bm{z}_t$ 实际源自地图中的第 $n_t$ 个路标 $\bm{\theta}_{n_t}$。传感器观测过程由\textbf{概率量测模型}刻画：
+\begin{equation}\label{eq:meas-model}
+p_{\bm{Z}_t \mid (\bm{S}_t, \bm{\Theta}, N_t)}(\bm{z}_t \mid \bm{s}_t, \bm{\Theta}, n_t) = p_{\bm{Z}_t \mid (\bm{S}_t, \bm{\Theta}_{n_t}, N_t)}(\bm{z}_t \mid \bm{s}_t, \bm{\theta}_{n_t}, n_t).
+\end{equation}
+
+在典型的二维非线性距离—方位角加性正态噪声模型下，量测方程可显式写为
+\begin{equation}\label{eq:rb-model}
+\bm{z}_t = \bm{h}(\bm{s}_t, \bm{\theta}_{n_t}) + \bm{N}_{z,t}, \; \bm{h}(\bm{s}_t, \bm{\theta}_k) = \begin{pmatrix} \sqrt{(\theta_{k,x} - x_t)^2 + (\theta_{k,y} - y_t)^2} \\ \operatorname{atan2}(\theta_{k,y} - y_t,\, \theta_{k,x} - x_t) - \psi_t \end{pmatrix},
+\end{equation}
+其中量测噪声 $\bm{N}_{z,t} \sim \mathcal{N}(\bm{0}, \bm{R}_t)$ 且与运动过程噪声 $\bm{N}_{s,t}$ 相互独立，协方差矩阵通常取对角正定阵 $\bm{R}_t = \operatorname{diag}(\sigma_r^2, \sigma_\phi^2)$。
+
+\subsection{完整 SLAM 后验与精确条件独立分解}\label{sec:slam-posterior}
+
+为紧凑记述历史序列，本文统一用上标 $t$ 表示自时刻 $1$ 至时刻 $t$ 的全体变量集合：$\bm{s}^t := (\bm{s}_1, \dots, \bm{s}_t)$，$\bm{u}^t := (\bm{u}_1, \dots, \bm{u}_t)$，$\bm{z}^t := (\bm{z}_1, \dots, \bm{z}_t)$ 与 $n^t := (n_1, \dots, n_t)$。在最一般的情形下（未知数据关联），完整 SLAM 问题旨在依据截至时刻 $t$ 的全部量测历史 $\bm{z}^t$ 与控制历史 $\bm{u}^t$，递归求取机器人完整路径与全体路标位置的联合后验密度
+\begin{equation}\label{eq:full-slam-unknown}
+p(\bm{s}^t, \bm{\Theta} \mid \bm{z}^t, \bm{u}^t).
+\end{equation}
+当各路标具备唯一可辨识标签，即对应关系序列 $n^t$ 已知时，SLAM 问题简化为估计已知对应条件下的完整路径与地图联合后验分布：
+\begin{equation}\label{eq:full-slam-known}
+p(\bm{s}^t, \bm{\Theta} \mid \bm{z}^t, \bm{u}^t, n^t).
+\end{equation}
+
+需要强调的是，传统联合一阶线性化滤波只显式维护当前时刻单点位姿 $\bm{s}_t$ 与路标集 $\bm{\Theta}$ 的联合边缘后验 $p(\bm{s}_t, \bm{\Theta} \mid \bm{z}^t, \bm{u}^t, n^t)$，而通过对历史位姿 $\bm{s}^{t-1}$ 实施积分边缘化，反而人为制造出了所有路标之间的稠密互协方差耦合。相反，若保留完整路径 $\bm{s}^t$ 作为条件变量，SLAM 生成式动态有向概率网络所蕴含的精确条件独立性便得以完整保留：
+
+\begin{proposition}\label{prop:ci-factorization}
+\textbf{路径给定下的路标条件独立精确分解}：在运动模型 \eqref{eq:motion-model}，单路标量测模型 \eqref{eq:meas-model} 以及各路标先验彼此独立 $p(\bm{\Theta}) = \prod_{k=1}^{K} p(\bm{\theta}_k)$ 的标准 SLAM 生成假设下，对任意时刻 $t \ge 1$ 与已知对应序列 $n^t$，完整 SLAM 联合后验 \eqref{eq:full-slam-known} 严格满足如下精确因子化恒等式：
+\begin{equation}\label{eq:fastslam-factor}
+\begin{aligned}
+&p(\bm{s}^t, \bm{\Theta} \mid \bm{z}^t, \bm{u}^t, n^t) \\
+= &p(\bm{s}^t \mid \bm{z}^t, \bm{u}^t, n^t) \prod_{k=1}^{K} p(\bm{\theta}_k \mid \bm{s}^t, \bm{z}^t, \bm{u}^t, n^t).
+\end{aligned}
+\end{equation}
+
+\textbf{证明要点}：利用概率链式法则，首先将联合后验拆分为路径后验与条件地图后验之积 $p(\bm{s}^t \mid \bm{z}^t, \bm{u}^t, n^t)\, p(\bm{\Theta} \mid \bm{s}^t, \bm{z}^t, \bm{u}^t, n^t)$。对于第二因子，由条件逆概率公式与量测模型 \eqref{eq:meas-model}，按对应指标 $n_\tau = k$ 将全部量测时刻集合 $\{1, \dots, t\}$ 划分为互不相交的索引子集 $\mathcal{I}_k(t) := \{\tau \in \{1, \dots, t\} : n_\tau = k\}$，于是
+\begin{equation}\label{eq:ci-proof}
+\begin{aligned}
+&p(\bm{\Theta} \mid \bm{s}^t, \bm{z}^t, \bm{u}^t, n^t) \propto p(\bm{\Theta})\,\prod_{\tau=1}^{t} p(\bm{z}_\tau \mid \bm{s}_\tau, \bm{\theta}_{n_\tau}, n_\tau) \\
+= &\prod_{k=1}^{K} \left[p(\bm{\theta}_k) \prod_{\tau \in \mathcal{I}_k(t)} p(\bm{z}_\tau \mid \bm{s}_\tau, \bm{\theta}_k, n_\tau = k)\right] = \prod_{k=1}^{K} p(\bm{\theta}_k \mid \bm{s}^t, \bm{z}^t, \bm{u}^t, n^t).
+\end{aligned}
+\end{equation}
+
+由于每个因子仅依赖各自对应的单一静态路标 $\bm{\theta}_k$ 及其专属观测子集 $\mathcal{I}_k(t)$，归一化常数亦可独立分解，证毕 \cite{r12,r18}。
+
+\end{proposition}
+
+命题~\ref{prop:ci-factorization}揭示了一条颠覆传统认知的结构事实：在未知路标地图的推断中，保留完整路径 $\bm{s}^t$ 看似提高了路径变量的维数，实则彻底斩断了 $K$ 个路标之间的全部直接统计关联，将原本复杂度随 $K$ 平方激增的耦合问题精确转化为 $1$ 个路径估计问题与 $K$ 个完全解耦的低维条件路标估计问题。第第~\ref{sec:fastslam-known}~节节将基于式 \eqref{eq:fastslam-factor} 构造完整的递归因子化滤波算法。

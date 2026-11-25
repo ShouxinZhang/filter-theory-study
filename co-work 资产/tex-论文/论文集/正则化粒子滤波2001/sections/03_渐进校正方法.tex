@@ -1,0 +1,161 @@
+\section{渐进校正方法}\label{sec:pc}
+
+前节指出，当观测噪声方差极小或观测值落入先验分布的极端尾部时，无论是基于离散加权的 post-RPF 还是基于全局拒绝的 pre-RPF 都会遭遇严重瓶颈。本节首先借助全变差范数下的算子稳定性不等式定量刻画预测步骤与校正步骤的本质不对称性，随后建立\textbf{渐进校正（PC）}理论框架及自适应似然退火分解算法 \cite{r01}。
+
+\subsection{预测算子与校正算子的稳定性边界}\label{sec:tv-bound}
+
+记测度空间上的全变差范数为 $\|\mu - \nu\|_{\mathrm{TV}}$。以下引理揭示了非线性滤波中误差放大的真正根源：
+
+\begin{lemma}\label{lem:1}
+\textbf{引理 1（预测收缩与校正放大界）}：设 $\pi, \pi' \in \mathcal{M}^1(\mathbb{R}^{n_x})$ 为两个概率分布，$Q$ 为任意转移概率核，$\Psi$ 为 $\mathbb{R}^{n_x}$ 上的正有界可测似然函数，则恒有
+\begin{equation}\label{eq:20}
+\begin{aligned}
+&\|Q \circ_m \pi - Q \circ_m \pi'\|_{\mathrm{TV}} \le \|\pi - \pi'\|_{\mathrm{TV}}, \\
+&\|\Psi \cdot \pi - \Psi \cdot \pi'\|_{\mathrm{TV}} \le \delta\,\|\pi - \pi'\|_{\mathrm{TV}},
+\end{aligned}
+\end{equation}
+其中校正代价系数定义为
+\begin{equation}\label{eq:21}
+\begin{aligned}
+&\delta := \frac{\sup_{\bm{x} \in \mathbb{R}^{n_x}} \Psi(\bm{x})}{\langle \Psi, \pi \rangle_{\mathcal{S}_X}} \ge 1.
+\end{aligned}
+\end{equation}
+
+\end{lemma}
+
+式 \eqref{eq:20} 中的第二条不等式是紧致的 \cite{r12}。它清晰表明：\textbf{预测步骤永远是非扩张的收缩算子，绝不放大既有逼近误差；滤波中的核心病态困难全部集中于校正步骤}。当观测精度极高（似然峰极窄）或状态发生罕见跳变时，似然期望 $\langle \Psi, \pi \rangle_{\mathcal{S}_X}$ 变得极小，致使校正代价系数 $\delta \gg 1$。下文中我们将聚焦于从先验预测分布 $\pi$ 计算后验分布 $\Psi \cdot \pi$ 的单步校正问题，剖析两类校正手段在高 $\delta$ 下的失效机制：
+
+\begin{itemize}
+\item \textbf{加权校正（post-RPF）}：路径为 $\pi \to \Psi \cdot S^N(\pi) \to K_h * (\Psi \cdot S^N(\pi))$。该方法仅在离散样本点上查询似然值，忽略状态空间其余一切位置的信息。当 $\delta$ 极大时，高似然区域小到难以落入任何先验粒子，权重塌缩至单个或零星粒子，如式 \eqref{eq:20} 所预示的那样直接诱发滤波器发散；但其单步计算耗时固定，与 $\delta$ 无关。
+\item \textbf{拒绝校正（pre-RPF）}：路径为 $\pi \to K_h * S^N(\pi) \to \Psi \cdot (K_h * S^N(\pi))$。此处似然直接更新连续正则化密度支集上的每一点，彻底消除了离散加权漏检，即使在极高 $\delta$ 下仿真中也极少观察到发散。然而，为生成 $N$ 个被接受的样本，拒绝循环所需抽取的候选粒子总数服从参数为 $(N, 1/\delta)$ 的负二项分布（即 $N$ 个独立参数为 $1/\delta$ 的几何随机变量之和），其数学期望高达 $N\delta$。当 $\delta$ 很大时，计算时间呈现不可接受的剧烈膨胀。
+\end{itemize}
+
+由此可见，在高代价系数 $\delta$ 情形下，单步直接校正面临“要么误差发散（加权校正），要么算力爆炸（拒绝校正）”的两难困境。渐进校正的目的正是从算子分解层面同时打破这一双重瓶颈。
+
+\subsection{渐进校正原理与局域 $L^1$ 误差界}\label{sec:pc-principle}
+
+渐进校正立足于一条简洁而深刻的测度射影乘积结合律：若 $\pi$ 为 $\mathbb{R}^{n_x}$ 上的概率分布，且非负有界函数 $\Psi, \Psi_1, \Psi_2$ 满足乘积分解 $\Psi = \Psi_1 \Psi_2$，则直接用 $\Psi$ 校正 $\pi$ 与先用 $\Psi_1$ 校正 $\pi$、再用 $\Psi_2$ 校正所得中间分布完全等价，即
+\begin{equation}\label{eq:22}
+\begin{aligned}
+&\Psi \cdot \pi = \Psi_2 \cdot (\Psi_1 \cdot \pi).
+\end{aligned}
+\end{equation}
+
+推而广之，渐进校正将困难的单步大代价校正分解为 $n$ 个代价系数受控的子校正步骤：选取一组虚拟子似然分解 $(\Psi_1, \dots, \Psi_n)$ 使满足 $\Psi(\bm{x}) = \prod_{k=1}^{n} \Psi_k(\bm{x})$，并递推定义精确中间过渡分布 $\nu_k = \Psi_k \cdot \nu_{k-1}$（$1 \le k \le n$，初值 $\nu_0 = \pi$，终值 $\nu_n = \Psi \cdot \pi$）。记第 $k$ 个子校正步骤的代价系数为
+\begin{equation}\label{eq:23}
+\begin{aligned}
+&\delta_k := \frac{\sup_{\bm{x} \in \mathbb{R}^{n_x}} \Psi_k(\bm{x})}{\langle \Psi_k, \nu_{k-1} \rangle_{\mathcal{S}_X}}.
+\end{aligned}
+\end{equation}
+
+只要各虚拟子似然 $\Psi_k$ 在状态空间的同一位置（例如观测残差为零的流形）达到上确界，极易验证总代价系数恰好等于各子代价系数之积：
+\begin{equation}\label{eq:24}
+\begin{aligned}
+&\delta = \delta_1 \delta_2 \cdots \delta_n.
+\end{aligned}
+\end{equation}
+
+依据每个子步骤采用加权正则化还是拒绝正则化，渐进校正派生出渐进加权校正与渐进拒绝校正两种实现。
+
+\subsubsection{渐进加权校正}\label{sec:pc-weight}
+
+令 $\tilde{\nu}_k$ 表示经 $k$ 次连续加权正则化子步得到的近似分布：
+\begin{equation}\label{eq:25}
+\begin{aligned}
+&\tilde{\nu}_k = K_h * \bigl(\Psi_k \cdot S^N(\tilde{\nu}_{k-1})\bigr),\; 1 \le k \le n,\; \tilde{\nu}_0 = \pi,
+\end{aligned}
+\end{equation}
+并记经验子代价系数 $\tilde{\delta}_k := \sup_{\bm{x}} \Psi_k(\bm{x}) / \langle \Psi_k, \tilde{\nu}_{k-1} \rangle_{\mathcal{S}_X}$，以及从 $\tilde{\nu}_0$ 到 $\tilde{\nu}_{k-1}$ 抽样过程生成的事件域 $\mathcal{S}_{k-1}$。结合 引理~\ref{lem:1} 与非参数核密度估计误差界可得：
+
+\begin{proposition}\label{prop:1}
+\textbf{命题 1（渐进加权校正的局部 $L^1$ 均值误差界）}：若 $\nu_{k-1}$ 关于体积测度绝对连续且其密度属于二阶弱可微可积函数空间 $W^{2,1}(\mathbb{R}^{n_x})$，则第 $k$ 个子校正步引入的局部条件均值误差满足
+\begin{equation}\label{eq:26}
+\begin{aligned}
+&\mathbb{E}\bigl[\|\tilde{\nu}_k - \nu_k\|_{L^1} \mid \mathcal{S}_{k-1}\bigr] \le \tilde{\alpha}\,h^2 + \tilde{\delta}_k \left(\frac{\tilde{\beta}}{\sqrt{N h^{n_x}}} + \|\tilde{\nu}_{k-1} - \nu_{k-1}\|_{L^1}\right),
+\end{aligned}
+\end{equation}
+其中常数 $\tilde{\alpha} = \alpha(K, \Psi_k \cdot \nu_{k-1})$，$\tilde{\beta} = \beta(K, \tilde{\nu}_{k-1})$ 仅依赖于正则化核与目标密度的光滑性。
+
+\end{proposition}
+
+式 \eqref{eq:26} 直接揭示了渐进加权校正的误差控制机制：只要每一步精心选取子似然 $\Psi_k$ 使经验子代价系数 $\tilde{\delta}_k$ 严格受限于温和上界，局部随机抽样方差放大项就会被大幅压制，避免粒子云在中间步骤出现权重塌缩。
+
+\subsubsection{渐进拒绝校正}\label{sec:pc-reject}
+
+对应地，令 $\bar{\nu}_k$ 表示经 $k$ 次连续拒绝正则化子步得到的近似分布：
+\begin{equation}\label{eq:27}
+\begin{aligned}
+&\bar{\nu}_k = \Psi_k \cdot \bigl(K_h * S^N(\bar{\nu}_{k-1})\bigr),\; 1 \le k \le n,\; \bar{\nu}_0 = \pi,
+\end{aligned}
+\end{equation}
+并记经验子代价系数 $\bar{\delta}_k := \sup_{\bm{x}} \Psi_k(\bm{x}) / \langle \Psi_k, \bar{\nu}_{k-1} \rangle_{\mathcal{S}_X}$。同理可得：
+
+\begin{proposition}\label{prop:2}
+\textbf{命题 2（渐进拒绝校正的局部 $L^1$ 均值误差界）}：在 命题~\ref{prop:1} 相同的光滑性假定下，渐进拒绝校正第 $k$ 个子步的局部条件均值误差满足
+\begin{equation}\label{eq:28}
+\begin{aligned}
+&\mathbb{E}\bigl[\|\bar{\nu}_k - \nu_k\|_{L^1} \mid \mathcal{S}_{k-1}\bigr] \le \bar{\delta}_k \left(\bar{\alpha}\,h^2 + \frac{\bar{\beta}}{\sqrt{N h^{n_x}}} + \|\bar{\nu}_{k-1} - \nu_{k-1}\|_{L^1}\right),
+\end{aligned}
+\end{equation}
+其中 $\bar{\alpha} = \alpha(K, \nu_{k-1})$，$\bar{\beta} = \beta(K, \bar{\nu}_{k-1})$。
+
+\end{proposition}
+
+更为惊人的是渐进拒绝校正在计算复杂度上的指数级收益：实施分解 $(\Psi_1, \dots, \Psi_n)$ 后，完成全部 $n$ 个子校正步骤所需的期望随机抽样总数从直接拒绝校正的\textbf{乘积形式} $N\delta = N(\delta_1 \delta_2 \cdots \delta_n)$ 锐减为\textbf{求和形式} $N(\bar{\delta}_1 + \bar{\delta}_2 + \cdots + \bar{\delta}_n)$。当 $\delta$ 高达数千甚至数百万量级时，将连乘转化为连加带来了数量级乃至指数级的计算加速。
+
+\subsection{似然分解的自适应在线选取}\label{sec:pc-adaptive}
+
+在实际在线滤波中，总代价系数 $\delta$ 事先未知且随时间动态剧烈变化（例如初始收敛阶段很大，稳态跟踪阶段接近 $1$）。因此需要一种在线自适应策略，在执行过程中动态确定子校正步数 $n$ 与各子似然 $\Psi_k$。
+
+首先考虑具有正定协方差矩阵 $\bm{R}_t$ 的加性零均值正态观测噪声情形。设前 $k-1$ 个子校正已完成，当前拥有来自中间近似分布 $\bar{\nu}_{k-1}$（或 $\tilde{\nu}_{k-1}$）的粒子样本 $(\bar{\bm{x}}_{k-1}^{(1)}, \dots, \bar{\bm{x}}_{k-1}^{(N)})$。给定用户预设的单子步最大允许代价系数 $\delta_{\max} > 1$ 与最大子步数 $n_{\max}$，在如下带虚方差膨胀因子（或逆退火温度）$\lambda_k > 0$ 的子似然族中选取 $\Psi_k$：
+\begin{equation}\label{eq:29}
+\begin{aligned}
+&\Psi_k(\bm{x}) = \exp\!\left\{-\frac{1}{2\lambda_k}\bigl(\bm{y}_t - H_t(\bm{x})\bigr)^{\mathrm{T}} \bm{R}_t^{-1} \bigl(\bm{y}_t - H_t(\bm{x})\bigr)\right\}.
+\end{aligned}
+\end{equation}
+
+由于 $\sup_{\bm{x}} \Psi_k(\bm{x}) = 1$，其子代价系数可由当前粒子样本作经验近似：
+\begin{equation}\label{eq:30}
+\begin{aligned}
+&\bar{\delta}_k = \frac{1}{\langle \Psi_k, \bar{\nu}_{k-1} \rangle_{\mathcal{S}_X}} \approx \frac{1}{\frac{1}{N} \sum_{i=1}^{N} \Psi_k(\bar{\bm{x}}_{k-1}^{(i)})}.
+\end{aligned}
+\end{equation}
+
+为确保 $\bar{\delta}_k \le \delta_{\max}$ 自动成立，施加如下充分条件控制最差粒子的子似然下界：
+\begin{equation}\label{eq:31}
+\begin{aligned}
+&\min_{1 \le i \le N} \Psi_k(\bar{\bm{x}}_{k-1}^{(i)}) = \frac{1}{\delta_{\max}}.
+\end{aligned}
+\end{equation}
+
+将式 \eqref{eq:29} 代入式 \eqref{eq:31} 并取对数，即可闭式解出当前子步的虚拟方差膨胀系数 $\lambda_k$：
+\begin{equation}\label{eq:32}
+\begin{aligned}
+&\lambda_k = \frac{\max_{1 \le i \le N} \bigl(\bm{y}_t - H_t(\bar{\bm{x}}_{k-1}^{(i)})\bigr)^{\mathrm{T}} \bm{R}_t^{-1} \bigl(\bm{y}_t - H_t(\bar{\bm{x}}_{k-1}^{(i)})\bigr)}{2\log(\delta_{\max})}.
+\end{aligned}
+\end{equation}
+
+随着子校正步 $k$ 递增，粒子云逐步向真实高似然流形收缩聚集，粒子最大加权残差平方和单调减小，从而膨胀系数序列 $(\lambda_1, \lambda_2, \dots)$ 自然递减（对应虚拟观测协方差 $\lambda_k \bm{R}_t$ 逐步收紧至真实协方差 $\bm{R}_t$）。记累计已完成退火指数为 $\beta_{k-1} = \sum_{j=1}^{k-1} \lambda_j^{-1}$，当剩余指数满足 $\lambda_k^{-1} \ge 1 - \beta_{k-1}$（在未计残余或单步尺度下对应原论文终止判据 $\lambda_k < 1$）或达到子步上限 $k = n_{\max}$ 时，令 $n = k$ 并取末步剩余子似然 $\Psi_n = \Psi / (\Psi_1 \cdots \Psi_{n-1})$，确保乘积严格还原完整观测似然 $\prod_{k=1}^{n} \Psi_k = \Psi$。
+
+\begin{remark}\label{alg:pc}
+\textbf{算法 3（自适应渐进校正子似然分解）}：给定 $\delta_{\max} > 1$ 与上限 $n_{\max}$，初始化 $k = 1$ 与累计退火指数 $\beta_0 = 0$，循环执行：
+
+\begin{itemize}
+\item 依据当前粒子集按式 \eqref{eq:32} 计算虚拟方差膨胀系数 $\lambda_k$；
+\item 若 $\lambda_k > (1 - \beta_{k-1})^{-1}$ 且 $k < n_{\max}$，则令本步增量指数 $\Delta\beta_k = \lambda_k^{-1}$ 并按式 \eqref{eq:29} 构造子似然 $\Psi_k$ 执行一次正则化子校正，更新 $\beta_k = \beta_{k-1} + \Delta\beta_k$ 与 $k \leftarrow k + 1$；
+\item 否则令总子步数 $n = k$，取剩余子似然 $\Psi_n = \Psi / (\Psi_1 \cdots \Psi_{n-1})$（增量指数 $\Delta\beta_n = 1 - \beta_{n-1}$）完成末步校正并终止。
+\end{itemize}
+
+\end{remark}
+
+\begin{remark}\label{rem:3}
+\textbf{注 3（向一般非正态观测噪声的推广）}：渐进校正的退火分解完全不局限于正态观测模型 \cite{r01}。对于任意具有密度 $g_t$ 的非正态观测噪声（且设 $\sup g_t$ 有限或已归一化），只需将子似然定义为幂次退火形式 $\Psi_k(\bm{x}) = [\Psi(\bm{x})]^{1/\lambda_k} = \bigl[g_t(\bm{y}_t - H_t(\bm{x}))\bigr]^{1/\lambda_k}$。同样施加条件 \eqref{eq:31} 即得一般化膨胀系数公式：
+\begin{equation}\label{eq:33}
+\begin{aligned}
+&\lambda_k = \frac{\max_{1 \le i \le N} \bigl[-\log \Psi(\bar{\bm{x}}_{k-1}^{(i)}) + \log \sup_{\bm{x}} \Psi(\bm{x})\bigr]}{\log(\delta_{\max})},
+\end{aligned}
+\end{equation}
+
+其余自适应终止与子校正流程与正态情形完全一致。
+
+\end{remark}

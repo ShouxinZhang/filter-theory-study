@@ -1,0 +1,56 @@
+\section{温度退火缩放与自适应稀疏核截断}\label{sec:annealing-sparse}
+
+\subsection{几何温度退火缩放（$\varepsilon$-缩放）加速}\label{sec:eps-scaling}
+
+由第 第~\ref{sec:breakdown}~节 节可知，对数域势函数吸收虽彻底消除了小 $\varepsilon$ 下的数值溢出与下溢崩溃，却并未改变固定小正则化参数下矩阵缩放算子本身的渐近收缩率。为攻克慢收敛瓶颈，文献 \cite{r01,r05} 引入了借鉴统计物理模拟退火与连续同伦思想的\textbf{温度退火缩放}（$\varepsilon$-scaling）策略。
+
+具体而言，不直接从零初值在目标小参数 $\varepsilon_{\mathrm{final}}$ 上冷启动迭代，而是构造一条由大到小几何衰减的正则化温度序列：
+\begin{equation}\label{eq:22}
+\varepsilon_0 > \varepsilon_1 > \cdots > \varepsilon_L = \varepsilon_{\mathrm{final}}, \qquad \varepsilon_s = \max\bigl(\varepsilon_{\mathrm{final}},\; \varepsilon_0\, q^s\bigr), \quad q \in (0, 1)
+\end{equation}
+其中初始温度 $\varepsilon_0$ 选取为与代价矩阵特征尺度相当的量级（例如 $\varepsilon_0 \sim 10^{-1}$），此时核矩阵高度平滑、收缩因子极小，仅需数步即可捕获全局质量搬运的宏观趋势。在退火阶段 $s$，算法以上一阶段收敛（或近似收敛）的对偶势函数 $(\bm{\alpha}^{(s-1)}, \bm{\beta}^{(s-1)})$ 作为热启动初值，在温度 $\varepsilon_s$ 下执行少量吸收稳定化迭代，随后逐步降温直至 $\varepsilon_L = \varepsilon_{\mathrm{final}}$。
+
+这一热启动机制得以大幅提速的根本数学原因在于对偶势函数族的正则性：
+
+\begin{proposition}\label{prop:potential-continuity}
+\textbf{对偶势函数随正则化参数的连续演化性}　在零和归一化约束（如 $\langle \bm{\alpha}_\varepsilon^{\text{✫}}, \mathbf{1}_m \rangle = 0$）下，熵正则化最优传输的对偶最优势函数 $(\bm{\alpha}_\varepsilon^{\text{✫}}, \bm{\beta}_\varepsilon^{\text{✫}})$ 关于 $\varepsilon \in (0, +\infty)$ 连续可微，且当 $\varepsilon \to 0^+$ 时一致收敛于无正则化对偶问题的一个最优势函数对 $(\bm{\alpha}_0^{\text{✫}}, \bm{\beta}_0^{\text{✫}})$。更一般地，对于相邻退火层 $\varepsilon_s = q\,\varepsilon_{s-1}$，两层最优势函数的偏差满足 $\|\bm{\alpha}_{\varepsilon_s}^{\text{✫}} - \bm{\alpha}_{\varepsilon_{s-1}}^{\text{✫}}\|_\infty = O(\varepsilon_{s-1} \ln(1/q))$ \cite{r01}。
+
+\end{proposition}
+
+上述性质意味着：
+1. 在大 $\varepsilon$ 阶段，缩放算子具备强全局混合能力，只需极少迭代即可将初始宏观势函数误差（对应长程跨峰质量调配的低频特征模态）快速衰减；
+2. 随 $\varepsilon_s$ 几何递减，热启动提供的势函数已精准落入下一层的局部吸引域内，进入最终目标层 $\varepsilon_{\mathrm{final}}$ 时，边际误差往往已被预先压低数个数量级，从而避开了冷启动在极小 $\varepsilon$ 下极其缓慢的全局扩散期 \cite{r01}。
+
+\subsection{自适应稀疏核截断与全局对偶最优性核验}\label{sec:sparse-truncation}
+
+与温度退火相辅相成，吸收稳定化核矩阵 $\tilde{K}_{ij}(\bm{\alpha}, \bm{\beta}) = \exp((\alpha_i + \beta_j - C_{ij})/\varepsilon)$ 天然揭示了小 $\varepsilon$ 下最优耦合的高度稀疏性。记当前对偶势函数对应的约化代价为：
+\begin{equation}\label{eq:23}
+\tilde{C}_{ij}(\bm{\alpha}, \bm{\beta}) := C_{ij} - \alpha_i - \beta_j
+\end{equation}
+在最优解附近，$\tilde{C}_{ij} \ge 0$ 且仅在最优传输映射的狭窄邻域内接近于 $0$；对于远离传输图的点对，$\tilde{C}_{ij} > 0$ 为 $O(1)$ 常数，故 $\tilde{K}_{ij} = \exp(-\tilde{C}_{ij}/\varepsilon)$ 随 $\varepsilon \to 0$ 呈指数级衰减至机器精度以下。
+
+给定无量纲截断阈值 $\theta \in (0, 1)$（典型取值为 $\theta \in [10^{-15}, 10^{-9}]$），定义\textbf{活跃稀疏核支持集} $\mathcal{S} \subseteq \{1, \dots, m\} \times \{1, \dots, n\}$ 及其截断稀疏核矩阵 $\tilde{\bm{K}}_{\mathcal{S}}$：
+\begin{equation}\label{eq:24}
+\mathcal{S}(\bm{\alpha}, \bm{\beta}; \varepsilon, \theta) := \Bigl\{(i, j) : \tilde{K}_{ij}(\bm{\alpha}, \bm{\beta}) \ge \theta\Bigr\} = \Bigl\{(i, j) : \tilde{C}_{ij}(\bm{\alpha}, \bm{\beta}) \le \varepsilon \ln\frac{1}{\theta}\Bigr\}
+\end{equation}
+\begin{equation}\label{eq:25}
+(\tilde{K}_{\mathcal{S}})_{ij} := \begin{cases} \tilde{K}_{ij}(\bm{\alpha}, \bm{\beta}), & (i, j) \in \mathcal{S} \\ 0, & (i, j) \notin \mathcal{S} \end{cases}
+\end{equation}
+在 $d$ 维几何空间中的平方距离代价下，最优传输映射通常集中于维数为 $d$ 的图流形上，横向扩散宽度为 $O\bigl(\sqrt{\varepsilon \ln(1/\theta)}\bigr)$。因此，每行平均活跃非零元个数从稠密规模 $O(n)$ 急剧缩减为 $O\bigl(n\,(\varepsilon \ln(1/\theta))^{d/2}\bigr)$，活跃矩阵占比 $|\mathcal{S}|/(mn)$ 随 $\varepsilon$ 减小呈幂律骤降，存储与单步稀疏矩阵向量乘法复杂度同步降至 $O(|\mathcal{S}|)$ \cite{r01}。
+
+然而，若仅在静态截断支持集 $\mathcal{S}$ 上迭代，可能会遗漏在势函数演化后新变为活跃的条目，导致收敛至局部截断问题的次优解。为此，文献 \cite{r01} 设计了带有\textbf{后验全局对偶检验与支持集动态增补}的闭环稀疏求解框架：
+
+1. \textbf{稀疏内层稳定迭代}：在当前支持集 $\mathcal{S}$ 上执行带势函数吸收的稀疏矩阵缩放迭代，直至截断子问题的边际误差低于收敛容差，并将最终残差 $(\tilde{\bm{u}}, \tilde{\bm{v}})$ 吸收回 $(\bm{\alpha}, \bm{\beta})$。
+2. \textbf{全局违反项扫描与支持集增补}：针对全问题的全部条目检查约化代价条件；若存在任何未包含在 $\mathcal{S}$ 中的点对 $(i, j) \notin \mathcal{S}$ 满足 $\tilde{K}_{ij}(\bm{\alpha}, \bm{\beta}) \ge \theta$，则将其并入 $\mathcal{S}$ 并返回第 1 步重算。
+3. \textbf{精确原对偶最优间隙认证}：当不再出现违反项时，计算全问题精确对偶目标 $\mathcal{D}_\varepsilon(\bm{\alpha}, \bm{\beta})$ 与将近似耦合舍入至精确可行多面体 $U(\bm{a}, \bm{b})$ 后的原目标 $P_\varepsilon(\hat{\bm{\Pi}})$ \cite{r07}，核验式 \eqref{eq:8} 定义的精确对偶最优间隙 $\operatorname{Gap}_\varepsilon(\hat{\bm{\Pi}}; \bm{\alpha}, \bm{\beta}) < \delta_{\mathrm{gap}}$。
+
+\begin{theorem}\label{thm:truncation-bound}
+\textbf{稀疏核截断的扰动上界与全局精度保证}　设 $(\bm{\alpha}, \bm{\beta})$ 为稀疏截断子问题在支持集 $\mathcal{S}$ 上满足全局无违反条件（即 $\forall (i,j) \notin \mathcal{S},\; \tilde{K}_{ij}(\bm{\alpha}, \bm{\beta}) < \theta$）且子问题边际残差为零的收敛对偶势函数。则全问题未截断核矩阵与截断核矩阵诱导的边际偏差严格受控于：
+\begin{equation}\label{eq:26}
+\bigl\|\tilde{\bm{K}}(\bm{\alpha}, \bm{\beta})\mathbf{1}_n - \bm{a}\bigr\|_1 = \sum_{(i,j)\notin\mathcal{S}} \tilde{K}_{ij}(\bm{\alpha}, \bm{\beta}) \le \bigl(mn - |\mathcal{S}|\bigr)\theta
+\end{equation}
+且相应的全问题对偶泛函损失不超过 $\varepsilon\,(mn - |\mathcal{S}|)\theta$。特别地，选取 $\theta \le 10^{-12}$ 时，即使对数万维离散问题，截断引起的对偶最优间隙扰动亦严格处于 $10^{-10}$ 以下，远低于典型精度门限 $10^{-6}$ \cite{r01}。
+
+\end{theorem}
+
+将温度退火与自适应稀疏截断联用时，可在大 $\varepsilon$ 阶段使用稠密或较宽支持集迅速定型全局势函数，随后随着 $\varepsilon_s$ 逐级下降同步收紧支持集 $\mathcal{S}_s$，不仅使小 $\varepsilon$ 阶段的单步计算量大幅缩减，也避免了过早截断导致支撑图不连通的风险。

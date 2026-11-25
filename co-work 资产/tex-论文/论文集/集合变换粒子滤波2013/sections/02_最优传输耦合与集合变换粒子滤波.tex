@@ -1,0 +1,86 @@
+\section{最优传输耦合与集合变换粒子滤波}\label{sec:etpf}
+
+\subsection{从随机重采样到离散最优传输耦合}\label{sec:ot-coupling}
+
+回顾经典随机重采样过程：从离散权重分布 $\bm{w} \in \Delta^{M-1}$ 中独立抽取 $M$ 个父代索引 $I_1, \dots, I_M$ 并令 $x^{+,(j)} = x^{-,(I_j)}$，本质上等价于在整数指标集合 $\{1, \dots, M\}^2$ 上构造一个随机的零—一选择矩阵，其每一列恰有一个元素为 $1$，且各行之和的期望等于 $M w_i$。若改从概率耦合的视角审视这一转换，其目标实际上是在加权后验分布 $\bm{w}$ 与等权目标分布 $\frac{1}{M}\mathbf{1}_M$ 之间寻找一个联合概率分布 $\bm{\Pi} = (\Pi_{ij}) \in \mathbb{R}_+^{M \times M}$，使其落入离散\textbf{输运多面体}之中：
+\begin{equation}\label{eq:7}
+U\Bigl(\bm{w}, \frac{1}{M}\mathbf{1}_M\Bigr) := \Bigl\{\bm{\Pi} \in \mathbb{R}_+^{M \times M} : \bm{\Pi}\mathbf{1}_M = \bm{w},\; \bm{\Pi}^{\mathrm{T}}\mathbf{1}_M = \frac{1}{M}\mathbf{1}_M\Bigr\}
+\end{equation}
+其中 $\mathbf{1}_M := (1, \dots, 1)^{\mathrm{T}} \in \mathbb{R}^M$ 为全 $1$ 列向量。对任意可行联合概率矩阵 $\bm{\Pi} \in U(\bm{w}, \frac{1}{M}\mathbf{1}_M)$，其第 $(i, j)$ 个分量 $\Pi_{ij}$ 可解释为将先验粒子 $x^{-,(i)}$ 处携带的后验概率质量转移至第 $j$ 个后验粒子槽位的输运份额。
+
+显然，输运多面体 $U(\bm{w}, \frac{1}{M}\mathbf{1}_M)$ 内存在无穷多个可行耦合（例如平凡独立乘积耦合 $\bm{\Pi}_{\mathrm{ind}} = \frac{1}{M}\bm{w}\mathbf{1}_M^{\mathrm{T}}$，它将全部后验粒子均坍缩至同一点 $\bar{x}_w$，显然完全丧失后验分布方差）。为了在保持各粒子局部几何邻近性的前提下完成质量重分配，引入粒子间平方距离构成的最优输运代价矩阵 $\bm{C} = (C_{ij}) \in \mathbb{R}_+^{M \times M}$：
+\begin{equation}\label{eq:8}
+C_{ij} := \bigl\|x^{-,(i)} - x^{-,(j)}\bigr\|_2^2, \qquad i, j = 1, \dots, M
+\end{equation}
+并在输运多面体上求解如下离散\textbf{最优传输线性规划问题} \cite{r04,r07,r09}：
+\begin{equation}\label{eq:9}
+\bm{\Pi}^{\text{✫}} \in \arg\min_{\bm{\Pi} \in U(\bm{w}, \frac{1}{M}\mathbf{1}_M)} \langle \bm{\Pi}, \bm{C} \rangle := \arg\min_{\bm{\Pi} \in U(\bm{w}, \frac{1}{M}\mathbf{1}_M)} \operatorname{tr}\bigl(\bm{\Pi}^{\mathrm{T}}\bm{C}\bigr) = \arg\min_{\bm{\Pi} \in U(\bm{w}, \frac{1}{M}\mathbf{1}_M)} \sum_{i=1}^M \sum_{j=1}^M \Pi_{ij}\,\bigl\|x^{-,(i)} - x^{-,(j)}\bigr\|_2^2
+\end{equation}
+式 \eqref{eq:9} 具有鲜明的物理与几何直观：它要求在满足先验等权约束与后验似然权重约束的同时，将粒子位置搬运的总均方位移压缩至极小值。当 $\bm{w} = \frac{1}{M}\mathbf{1}_M$（即观测未提供新信息）时，由于 $C_{ii} = 0$ 而 $C_{ij} > 0$（对互异粒子 $i \neq j$），唯一最优耦合矩阵恰为对角阵 $\bm{\Pi}^{\text{✫}} = \frac{1}{M}\bm{I}_M$，对应恒等变换。
+
+\subsection{确定性集合变换与有限样本代数性质}\label{sec:algebraic-props}
+
+由最优联合概率矩阵 $\bm{\Pi}^{\text{✫}}$ 出发，定义\textbf{确定性集合变换矩阵}：
+\begin{equation}\label{eq:10}
+\bm{D} := M\,\bm{\Pi}^{\text{✫}} \in \mathbb{R}_+^{M \times M}
+\end{equation}
+并将后验等权粒子集合 $\bm{X}^+ = (x^{+,(1)}, \dots, x^{+,(M)}) \in \mathbb{R}^{N_x \times M}$ 定义为先验粒子集合的右乘线性变换 \cite{r09}：
+\begin{equation}\label{eq:11}
+\bm{X}^+ := \bm{X}^- \bm{D} = M\,\bm{X}^- \bm{\Pi}^{\text{✫}}, \qquad x^{+,(j)} = \sum_{i=1}^M D_{ij}\, x^{-,(i)} = M \sum_{i=1}^M \Pi_{ij}^{\text{✫}}\, x^{-,(i)}
+\end{equation}
+这一更新法则即为\textbf{集合变换粒子滤波}（Ensemble Transform Particle Filter，ETPF）的核心方程。与随机重采样中每个后验粒子仅取自单一随机父代不同，式 \eqref{eq:11} 将第 $j$ 个后验粒子构造为关于条件概率矩阵 $P_{I \mid J; j, i} = D_{ij} = \Pi_{ij}^{\text{✫}} / (1/M)$ 的条件数学期望——即按最优传输耦合条件分布加权得到的质心（亦称重心投影）。在有限样本规模 $M$ 下，该变换严格满足如下代数与统计性质 \cite{r09,r10}：
+
+\begin{proposition}\label{prop:mean-cov}
+\textbf{集合变换粒子滤波的有限样本守恒与凸包性质}　设 $\bm{\Pi}^{\text{✫}} \in U(\bm{w}, \frac{1}{M}\mathbf{1}_M)$ 为式 \eqref{eq:9} 的任意最优耦合矩阵，$\bm{D} = M\bm{\Pi}^{\text{✫}}$，$\bm{X}^+ = \bm{X}^- \bm{D}$。记加权后验均值与协方差矩阵分别为
+\begin{equation}\label{eq:12}
+\bar{x}_w := \sum_{i=1}^M w_i\, x^{-,(i)} = \bm{X}^- \bm{w}, \qquad \bm{P}_w^+ := \sum_{i=1}^M w_i \bigl(x^{-,(i)} - \bar{x}_w\bigr)\bigl(x^{-,(i)} - \bar{x}_w\bigr)^{\mathrm{T}}
+\end{equation}
+并记等权后验集合的均值与经验协方差矩阵为 $\bar{x}^+ := \frac{1}{M}\bm{X}^+\mathbf{1}_M$ 与 $\bm{P}^+ := \frac{1}{M}\sum_{j=1}^M (x^{+,(j)} - \bar{x}^+)(x^{+,(j)} - \bar{x}^+)^{\mathrm{T}}$。则恒成立以下三条性质：
+1. \textbf{列随机性与凸包封闭性}：对每个 $j \in \{1, \dots, M\}$，有 $D_{ij} \ge 0$ 且 $\sum_{i=1}^M D_{ij} = 1$（即 $\bm{D}^{\mathrm{T}}\mathbf{1}_M = \mathbf{1}_M$），故每个后验粒子 $x^{+,(j)}$ 均严格位于先验粒子凸包 $\operatorname{conv}\{x^{-,(1)}, \dots, x^{-,(M)}\}$ 之内，天然保持正定性、单调性及物理边界约束。
+2. \textbf{一阶矩精确守恒（零条件重采样方差）}：后验集合均值与重要加权后验均值恒等：
+\begin{equation}\label{eq:13}
+\bar{x}^+ = \frac{1}{M}\bm{X}^+ \mathbf{1}_M = \bm{X}^- \bm{\Pi}^{\text{✫}} \mathbf{1}_M = \bm{X}^- \bm{w} = \bar{x}_w
+\end{equation}
+特别地，在给定先验集合 $\bm{X}^-$ 的条件下，后验均值估计的条件重采样方差严格为零：$\operatorname{Var}(\bar{x}^+ \mid \bm{X}^-) = \bm{0}$。
+3. \textbf{二阶矩精确分解与收缩不等式}：加权后验协方差与变换后验协方差之差恒为半正定矩阵，且恰等于最优传输耦合内的条件方差平均：
+\begin{equation}\label{eq:14}
+\bm{P}_w^+ - \bm{P}^+ = \frac{1}{M}\sum_{j=1}^M \sum_{i=1}^M D_{ij} \bigl(x^{-,(i)} - x^{+,(j)}\bigr)\bigl(x^{-,(i)} - x^{+,(j)}\bigr)^{\mathrm{T}} \succeq \bm{0}
+\end{equation}
+对上式取迹立得总方差收缩量的显式表达：$\operatorname{tr}(\bm{P}_w^+) - \operatorname{tr}(\bm{P}^+) = \frac{1}{M}\sum_{j=1}^M \sum_{i=1}^M D_{ij}\|x^{-,(i)} - x^{+,(j)}\|_2^2 \le \langle \bm{\Pi}^{\text{✫}}, \bm{C}\rangle$。
+
+\end{proposition}
+
+\textbf{证明}　第一条由 $\bm{\Pi}^{\text{✫}} \in U(\bm{w}, \frac{1}{M}\mathbf{1}_M)$ 直接推出：$\bm{D}^{\mathrm{T}}\mathbf{1}_M = M(\bm{\Pi}^{\text{✫}})^{\mathrm{T}}\mathbf{1}_M = M \cdot \frac{1}{M}\mathbf{1}_M = \mathbf{1}_M$。第二条由行边缘约束 $\bm{\Pi}^{\text{✫}}\mathbf{1}_M = \bm{w}$ 直接得到式 \eqref{eq:13}。对于第三条，利用恒等式 $\sum_{j=1}^M \frac{1}{M} D_{ij} = \sum_{j=1}^M \Pi_{ij}^{\text{✫}} = w_i$ 以及 $x^{+,(j)} = \sum_{i=1}^M D_{ij} x^{-,(i)}$，展开二次型得：
+\begin{equation}\label{eq:15}
+\begin{aligned}
+&\frac{1}{M}\sum_{j=1}^M \sum_{i=1}^M D_{ij} \bigl(x^{-,(i)} - x^{+,(j)}\bigr)\bigl(x^{-,(i)} - x^{+,(j)}\bigr)^{\mathrm{T}} \\
+= &\sum_{i=1}^M w_i\, x^{-,(i)}(x^{-,(i)})^{\mathrm{T}} - \frac{1}{M}\sum_{j=1}^M x^{+,(j)}(x^{+,(j)})^{\mathrm{T}} \\
+= &\Bigl(\sum_{i=1}^M w_i\, x^{-,(i)}(x^{-,(i)})^{\mathrm{T}} - \bar{x}_w\bar{x}_w^{\mathrm{T}}\Bigr) - \Bigl(\frac{1}{M}\sum_{j=1}^M x^{+,(j)}(x^{+,(j)})^{\mathrm{T}} - \bar{x}^+(\bar{x}^+)^{\mathrm{T}}\Bigr) = \bm{P}_w^+ - \bm{P}^+
+\end{aligned}
+\end{equation}
+其中倒数第二步用到了 $\bar{x}^+ = \bar{x}_w$。因每一项 $D_{ij} \ge 0$，左端为半正定矩阵之非负线性组合，故 $\bm{P}_w^+ - \bm{P}^+ \succeq \bm{0}$；而根据最小均方质心最优性，对每个 $j$ 均有 $\sum_{i=1}^M D_{ij}\|x^{-,(i)} - x^{+,(j)}\|_2^2 \le \sum_{i=1}^M D_{ij}\|x^{-,(i)} - x^{-,(j)}\|_2^2$，乘以 $\frac{1}{M}$ 并对 $j$ 求和即得迹上界 $\langle \bm{\Pi}^{\text{✫}}, \bm{C}\rangle$。$\blacksquare$
+
+式 \eqref{eq:13} 直接解释了为何集合变换粒子滤波在估计后验均值时系统性优于随机多项式重采样：对任意固定先验集合 $\bm{X}^-$，多项式重采样产生的后验均值 $\bar{x}_{\mathrm{mult}}^+$ 满足全方差分解
+\begin{equation}\label{eq:16}
+\operatorname{Var}\bigl(\bar{x}_{\mathrm{mult}}^+\bigr) = \operatorname{Var}(\bar{x}_w) + \mathbb{E}\Bigl[\frac{1}{M}\bm{P}_w^+\Bigr] = \operatorname{Var}\bigl(\bar{x}_{\mathrm{ETPF}}^+\bigr) + \mathbb{E}\Bigl[\frac{1}{M}\bm{P}_w^+\Bigr]
+\end{equation}
+可见多项式重采样在每个样本规模 $M$ 下都会平白叠加 $\frac{1}{M}\mathbb{E}[\bm{P}_w^+]$ 的条件重采样方差，而集合变换粒子滤波将其彻底清零 \cite{r09}。
+
+\subsection{大样本渐近一致性与凸势梯度推前映射}\label{sec:consistency}
+
+命题 命题~\ref{prop:mean-cov} 揭示了有限样本下变换矩阵 $\bm{D}$ 会带来一定的方差收缩 $\bm{P}_w^+ - \bm{P}^+ \succeq \bm{0}$；那么当集合规模 $M \to \infty$ 时，这一收缩偏差是否会消失，等权经验测度 $\mu^+ = \frac{1}{M}\sum_{j=1}^M \delta_{x^{+,(j)}}$ 是否弱收敛于真实后验概率测度 $\mathbb{P}_{X^+}$？这正是本文的核心理论定理 \cite{r09,r10}：
+
+\begin{theorem}\label{thm:consistency}
+\textbf{集合变换粒子滤波的渐近一致性}　设先验分布 $\mathbb{P}_{X^-} \in \mathcal{M}^1(\mathbb{R}^{N_x})$ 相对体积测度 $v$ 绝对连续（$\mathbb{P}_{X^-} \ll v$）且具有有限二阶矩，似然函数 $g(x) = p_{Y \mid X}(y \mid x)$ 连续有界且满足 $\int_{\mathbb{R}^{N_x}} g(x)\,\mathrm{d}\mathbb{P}_{X^-}(x) > 0$。则：
+1. 存在唯一的连续凸函数 $\Phi: \mathbb{R}^{N_x} \to \mathbb{R}$，使得其梯度映射 $\mathscr{T}^{\text{✫}} := \nabla \Phi$ 将先验测度 $\mathbb{P}_{X^-}$ 推前至精确后验测度 $\mathbb{P}_{X^+}$，即 $\mathscr{T}^{\text{✫}}_* \mathbb{P}_{X^-} = \mathbb{P}_{X^+}$，且该映射在所有保测推前映射中唯一极小化二次输运代价 $\mathbb{E}_{X^- \sim \mathbb{P}_{X^-}}[\|\mathscr{T}(X^-) - X^-\|_2^2]$。
+2. 当先验粒子 $x^{-,(1)}, \dots, x^{-,(M)}$ 独立同分布抽取自 $\mathbb{P}_{X^-}$ 时，随着 $M \to \infty$，最优离散耦合 $\bm{\Pi}^{\text{✫}}$ 所诱导的联合经验测度弱收敛于集中在该映射图像上的唯一最优连续耦合 $(\mathrm{id}, \mathscr{T}^{\text{✫}})_* \mathbb{P}_{X^-}$；相应地，式 \eqref{eq:14} 中的条件方差收缩项 $\operatorname{tr}(\bm{P}_w^+ - \bm{P}^+) \to 0$，且等权后验经验测度 $\mu^+ = \frac{1}{M}\sum_{j=1}^M \delta_{x^{+,(j)}}$ 弱收敛于精确条件后验分布 $\mathbb{P}_{X^+}$。
+
+\end{theorem}
+
+\textbf{证明思路}　第一条直接来自二次代价连续最优传输的极分解与凸势梯度存在唯一性定理 \cite{r04,r07}：只要源测度 $\mathbb{P}_{X^-}$ 不赋予任何局部低维光滑流形正测度（$\mathbb{P}_{X^-} \ll v$ 已充分保证），连续最优耦合必由凸函数梯度 $\mathscr{T}^{\text{✫}} = \nabla \Phi$ 的单值图像支撑。对于第二条，随着 $M \to \infty$，边缘经验测度 $\mu^- \rightharpoonup \mathbb{P}_{X^-}$ 且加权经验测度 $\mu_w^+ \rightharpoonup \mathbb{P}_{X^+}$。由最优传输耦合在弱拓扑下的稳定性定理 \cite{r07}，离散最优耦合 $\bm{\Pi}^{\text{✫}}$（可视为定义于 $\mathbb{R}^{N_x} \times \mathbb{R}^{N_x}$ 上、支撑在粒子对 $(x^{-,(i)}, x^{-,(j)})$ 上的联合经验测度）弱收敛于唯一的连续最优耦合 $\gamma^{\text{✫}} = (\mathscr{T}^{\text{✫}}, \mathrm{id})_* \mathbb{P}_{X^-}$（注意此处行列顺序对应式 \eqref{eq:7} 中行边缘为后验 $\bm{w}$、列边缘为先验 $\frac{1}{M}\mathbf{1}_M$）。这意味着给定先验粒子 $x^{-,(j)}$ 时，耦合的条件分布 $\sum_{i=1}^M D_{ij} \delta_{x^{-,(i)}}$ 逐渐坍缩为单点质量测度 $\delta_{\mathscr{T}^{\text{✫}}(x^{-,(j)})}$：因此条件重心 $x^{+,(j)} = \sum_{i=1}^M D_{ij} x^{-,(i)}$ 逼近精确推前位置 $\mathscr{T}^{\text{✫}}(x^{-,(j)})$，且条件内方差 $\operatorname{tr}(\bm{P}_w^+ - \bm{P}^+)$ 趋于零。由推前测度的连续映射性质，立得 $\mu^+ \rightharpoonup \mathscr{T}^{\text{✫}}_* \mathbb{P}_{X^-} = \mathbb{P}_{X^+}$。$\blacksquare$
+
+\subsection{一维精确单调分位求解与多维线性规划}\label{sec:1d-exact}
+
+集合变换粒子滤波的数值求解复杂度取决于状态空间维数 $N_x$。在一般多维空间（$N_x \ge 2$）中，式 \eqref{eq:9} 是一个含 $M^2$ 个非负变量与 $2M - 1$ 个独立线性等式约束的标准离散输运线性规划问题，可采用网络单纯形法或原对偶输运单纯形法在 $O(M^3 \ln M)$ 复杂度内求得精确极点解（对典型集合规模 $M \le 100$，单步计算耗时在毫秒量级）\cite{r09}。
+
+而在一维情形（$N_x = 1$）下，由于平方代价 $C_{ij} = (x^{-,(i)} - x^{-,(j)})^2$ 严格满足次模（交叉差非正）条件，最优耦合矩阵具有完全解析的\textbf{单调分位结构} \cite{r04,r09}：只需先将粒子按升序排列 $x^{-,(\pi(1))} \le \dots \le x^{-,(\pi(M))}$（耗时 $O(M \log M)$），随后沿排序序列执行单趟 $O(M)$ 双指针西北角质量扫描，依次将源权重 $w_{\pi(r)}$ 匹配至目标等权份额 $\frac{1}{M}$，即可在机器精度下求得唯一精确最优耦合 $\bm{\Pi}^{\text{✫}}$ 与后验粒子 $\bm{X}^+ = M\bm{X}^-\bm{\Pi}^{\text{✫}}$。值得一提的是，如后文 第~\ref{sec:localization}~节 所示，将一维单调分位求解与空间局部化权重相结合，即可在不求解高维线性规划的前提下将集合变换粒子滤波高效扩展至数十甚至上千维非线性动力系统。

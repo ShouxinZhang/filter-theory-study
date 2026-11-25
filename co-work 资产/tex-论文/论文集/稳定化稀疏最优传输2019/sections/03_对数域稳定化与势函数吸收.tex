@@ -1,0 +1,59 @@
+\section{对数域稳定化与势函数吸收算法}\label{sec:stabilization}
+
+\subsection{纯对数域稳定迭代与计算开销分析}\label{sec:log-domain}
+
+消除式 \eqref{eq:10} 数值溢出与下溢的最直接途径是在对数域中直接更新对偶势函数 $(\bm{\alpha}, \bm{\beta})$。对一阶最优性条件 \eqref{eq:9} 两端取对数，可写出精确的对数域交替更新公式：
+\begin{equation}\label{eq:14}
+\alpha_i^{(\ell+1)} = \varepsilon \ln a_i - \varepsilon \operatorname{LSE}_{j=1}^n\!\left(\frac{\beta_j^{(\ell)} - C_{ij}}{\varepsilon}\right), \qquad
+\beta_j^{(\ell+1)} = \varepsilon \ln b_j - \varepsilon \operatorname{LSE}_{i=1}^m\!\left(\frac{\alpha_i^{(\ell+1)} - C_{ij}}{\varepsilon}\right)
+\end{equation}
+其中稳定化对数指数和算子 $\operatorname{LSE}$ 通过抽取最大值平移项来彻底避免指数溢出与全行下溢：
+\begin{equation}\label{eq:15}
+\operatorname{LSE}_{k=1}^N(z_k) := z_{\max} + \ln\!\left(\sum_{k=1}^N \exp(z_k - z_{\max})\right), \qquad z_{\max} := \max_{1 \le k \le N} z_k
+\end{equation}
+由于至少存在一个索引满足 $z_k - z_{\max} = 0$，求和项 $\sum_k \exp(z_k - z_{\max}) \in [1, N]$ 严格有界，因而式 \eqref{eq:14} 在任意小的正参数 $\varepsilon$ 下均绝对数值稳定。
+
+但纯对数域迭代存在显著的工程效率瓶颈：每一轮迭代均须对全部 $m \times n$ 个条目重新计算昂贵的超越函数 $\exp(\cdot)$（且无法复用静态核矩阵执行高速线性代数矩阵向量乘法），同时每次 $\operatorname{LSE}$ 规约还需两遍内存扫描（先求行/列最大值，再求指数和），在实际计算中往往比线性域矩阵乘法慢一个数量级以上 \cite{r01}。
+
+\subsection{势函数吸收稳定化重构}\label{sec:absorption}
+
+为兼顾对数域的绝对数值稳定性与线性域矩阵乘法的高吞吐优势，文献 \cite{r01} 提出了\textbf{势函数吸收稳定化缩放}（log-domain stabilized scaling with absorption）。其核心思想是将线性域缩放向量 $(\bm{u}, \bm{v})$ 动态分解为\textbf{残差缩放因子} $(\tilde{\bm{u}}, \tilde{\bm{v}})$ 与\textbf{已吸收对偶势函数} $(\bm{\alpha}, \bm{\beta})$ 的乘积：
+\begin{equation}\label{eq:16}
+u_i = \tilde{u}_i \exp\!\left(\frac{\alpha_i}{\varepsilon}\right), \qquad v_j = \tilde{v}_j \exp\!\left(\frac{\beta_j}{\varepsilon}\right)
+\end{equation}
+相应地，定义经对偶势函数平移稳定化后的修正核矩阵 $\tilde{\bm{K}}(\bm{\alpha}, \bm{\beta}) \in \mathbb{R}_+^{m \times n}$：
+\begin{equation}\label{eq:17}
+\tilde{K}_{ij}(\bm{\alpha}, \bm{\beta}) := \exp\!\left(\frac{\alpha_i + \beta_j - C_{ij}}{\varepsilon}\right)
+\end{equation}
+在此分解下，当前迭代对应的传输耦合矩阵可等价写作 $\Pi_{ij} = \tilde{u}_i \tilde{K}_{ij}(\bm{\alpha}, \bm{\beta}) \tilde{v}_j$。于是标准线性域矩阵缩放迭代直接在稳定化核矩阵 $\tilde{\bm{K}}$ 上高速运行：
+\begin{equation}\label{eq:18}
+\tilde{\bm{u}}^{(\ell+1)} = \bm{a} \oslash \bigl(\tilde{\bm{K}}(\bm{\alpha}, \bm{\beta})\,\tilde{\bm{v}}^{(\ell)}\bigr), \qquad
+\tilde{\bm{v}}^{(\ell+1)} = \bm{b} \oslash \bigl(\tilde{\bm{K}}(\bm{\alpha}, \bm{\beta})^{\mathrm{T}}\,\tilde{\bm{u}}^{(\ell+1)}\bigr)
+\end{equation}
+每当监测到残差缩放因子的无穷范数（或其倒数）越过预设吸收阈值 $\tau_{\mathrm{abs}} > 1$（例如 $\tau_{\mathrm{abs}} = 10^3$ 或 $10^{10}$），即满足
+\begin{equation}\label{eq:19}
+\max\Bigl\{\|\tilde{\bm{u}}\|_\infty,\; \|\tilde{\bm{v}}\|_\infty,\; \|\tilde{\bm{u}}^{-1}\|_\infty,\; \|\tilde{\bm{v}}^{-1}\|_\infty\Bigr\} > \tau_{\mathrm{abs}}
+\end{equation}
+算法即刻触发一次\textbf{势函数吸收操作}：将残差缩放因子的对数吸收回 $(\bm{\alpha}, \bm{\beta})$，将残差因子重置为全 $1$ 向量，并基于新势函数刷新稳定化核矩阵：
+\begin{equation}\label{eq:20}
+\bm{\alpha} \leftarrow \bm{\alpha} + \varepsilon \ln \tilde{\bm{u}}, \qquad \bm{\beta} \leftarrow \bm{\beta} + \varepsilon \ln \tilde{\bm{v}}, \qquad \tilde{\bm{u}} \leftarrow \mathbf{1}_m, \qquad \tilde{\bm{v}} \leftarrow \mathbf{1}_n
+\end{equation}
+
+\begin{proposition}\label{prop:absorption-invariance}
+\textbf{吸收操作的精确代数不变性与数值有界性}　在精确算术下，由式 \eqref{eq:20} 定义的势函数吸收操作保持当前联合矩阵 $\bm{\Pi} = \operatorname{diag}(\tilde{\bm{u}})\tilde{\bm{K}}(\bm{\alpha}, \bm{\beta})\operatorname{diag}(\tilde{\bm{v}})$ 严格不变，且吸收后的迭代序列 \eqref{eq:18} 与纯对数域更新 \eqref{eq:14} 诱导完全一致的对偶势函数轨迹：
+\begin{equation}\label{eq:21}
+\bm{\alpha}_{\mathrm{eff}}^{(\ell)} := \bm{\alpha} + \varepsilon \ln \tilde{\bm{u}}^{(\ell)}, \qquad \bm{\beta}_{\mathrm{eff}}^{(\ell)} := \bm{\beta} + \varepsilon \ln \tilde{\bm{v}}^{(\ell)}
+\end{equation}
+进一步地，只要初始势函数经单步对数域更新 \eqref{eq:14} 校准且吸收阈值满足 $\tau_{\mathrm{abs}} \ll 10^{150}$，则在整个迭代过程中残差因子始终满足 $\tilde{u}_i, \tilde{v}_j \in [\tau_{\mathrm{abs}}^{-1}, \tau_{\mathrm{abs}}]$，彻底消除双精度算术中的上溢风险；而在活跃传输对上 $\alpha_i + \beta_j - C_{ij} = O(\varepsilon)$ 保证了每行每列至少存在 $O(1)$ 量级的正核条目，从而根除分母下溢归零崩溃 \cite{r01}。
+
+\end{proposition}
+
+\subsection{混合策略的计算优势与稀疏化接口}\label{sec:absorption-interface}
+
+从计算视角来看，纯对数域更新 \eqref{eq:14} 实为阈值 $\tau_{\mathrm{abs}} = 1$（每步均执行吸收）的极端特例，而朴素缩放 \eqref{eq:10} 对应 $\tau_{\mathrm{abs}} = +\infty$（永不吸收）。取适中阈值 $\tau_{\mathrm{abs}} \in [10^3, 10^{10}]$ 构成的吸收稳定化策略在精度与效率间实现了最优平衡：
+
+\begin{itemize}
+\item \textbf{摊销超越函数开销}：随着迭代接近收敛，$\tilde{\bm{u}}, \tilde{\bm{v}} \to \mathbf{1}$，吸收频率急剧下降乃至为零。绝大多数迭代仅执行纯粹的线性域矩阵向量乘法，大幅降低 $\exp/\ln$ 调用次数。
+\item \textbf{支持冷启动安全回退}：若在极端冷启动的初始几步内，因初始势函数偏离较远而偶发某行和 $(\tilde{\bm{K}}\tilde{\bm{v}})_i$ 低于安全下界（如 $10^{-300}$），算法自动执行单步精确对数域回退 \eqref{eq:14} 并重建 $\tilde{\bm{K}}$，从而无条件保障任意初值下的全局收敛性。
+\item \textbf{为稀疏核截断奠定直接基础}：正因为稳定化核条目 $\tilde{K}_{ij}(\bm{\alpha}, \bm{\beta}) = \exp((\alpha_i + \beta_j - C_{ij})/\varepsilon)$ 已按当前最优势函数完成局部归一化，其数值大小直接忠实反映对应位置 $(i,j)$ 在最优传输耦合中的质量贡献，从而使第 第~\ref{sec:annealing-sparse}~节 节基于单一无量纲阈值 $\theta$ 的稀疏剪枝成为可能 \cite{r01}。
+\end{itemize}

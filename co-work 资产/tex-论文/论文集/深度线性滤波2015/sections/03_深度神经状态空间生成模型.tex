@@ -1,0 +1,47 @@
+\section{深度神经状态空间生成模型}\label{sec:model}
+
+面向电子健康记录等高维含噪纵向观测与干预序列，本文构造一类以深度神经网络参数化全部转移与发射算子的连续状态空间生成模型 \cite{r01}。我们在生成机理上作出三项基本假设：其一，观测数据由随时间连续演化的未观测潜状态 $\bm{Z}_t \in \mathcal{S}_{\bm{Z}} = \mathbb{R}^{d_z}$ 所驱动；其二，各时刻观测 $\bm{X}_t \in \mathcal{S}_{\bm{X}} = \mathbb{R}^{d_x}$ 为当前潜状态经由含噪非线性发射分布所生成；其三，外部观测到的控制动作 $\bm{u}_t \in \mathcal{S}_{\bm{U}} = \mathbb{R}^{d_u}$ 以一般非线性方式作用于潜状态的单步转移演化。
+
+\subsection{深度神经参数化状态转移与观测发射}\label{sec:gen-spec}
+
+记观测序列数组为 $\bm{x}_{1..T} = (\bm{x}_1, \dots, \bm{x}_T)$，外生动作序列数组为 $\bm{u}_{1..T-1} = (\bm{u}_1, \dots, \bm{u}_{T-1})$，对应的潜状态序列数组为 $\bm{z}_{1..T} = (\bm{z}_1, \dots, \bm{z}_T)$，相邻时刻 $t - 1$ 与 $t$ 之间的时间间隔记为 $\Delta_t > 0$。深度神经状态空间滤波器的完整生成模型由初始先验，非线性受控转移核与非线性观测发射分布共同刻画：
+\begin{equation}\label{eq:dvssm-gen}
+\begin{aligned}
+&\bm{Z}_1 \sim \mathcal{N}(\bm{\mu}_0, \bm{\Sigma}_0), \\
+&\bm{Z}_t \mid (\bm{Z}_{t-1} = \bm{z}_{t-1}, \bm{U}_{t-1} = \bm{u}_{t-1}, \bm{\Theta} = \bm{\theta}) \sim \mathcal{N}\!\bigl(G(\bm{z}_{t-1}, \bm{u}_{t-1}, \Delta_t; \bm{\alpha}),\, S(\bm{z}_{t-1}, \bm{u}_{t-1}, \Delta_t; \bm{\beta})\bigr), \\
+&\bm{X}_t \mid (\bm{Z}_t = \bm{z}_t, \bm{\Theta} = \bm{\theta}) \sim \Pi\!\bigl(F(\bm{z}_t; \bm{\kappa})\bigr),
+\end{aligned}
+\end{equation}
+其中 $t = 2, \dots, T$（观测发射涵盖 $t = 1, \dots, T$），$\bm{\theta} = (\bm{\alpha}, \bm{\beta}, \bm{\kappa}) \in \mathcal{S}_{\bm{\Theta}}$ 汇总生成模型的全部可学习参数：
+
+\begin{itemize}
+\item \textbf{初始先验分布}：在不失一般性的前提下固定标准初始先验 $\bm{\mu}_0 = \bm{0}$ 与 $\bm{\Sigma}_0 = \bm{I}_{d_z}$，使状态坐标系的尺度与中心在生成端保持良定；
+\item \textbf{非线性受控转移均值与协方差}：映射 $G(\cdot; \bm{\alpha}): \mathcal{S}_{\bm{Z}} \times \mathcal{S}_{\bm{U}} \times \mathbb{R}_{+} \to \mathcal{S}_{\bm{Z}}$ 与 $S(\cdot; \bm{\beta}): \mathcal{S}_{\bm{Z}} \times \mathcal{S}_{\bm{U}} \times \mathbb{R}_{+} \to \mathbb{S}_{++}^{d_z}$ 均由深度神经网络参数化。在数值实现中，为确保转移协方差矩阵严格正定且计算随状态维数线性扩展，取 $S(\cdot; \bm{\beta})$ 为对角协方差矩阵并采用对数方差参数化 $\log \operatorname{diag}(S(\cdot; \bm{\beta}))$；当模型进一步显式依赖时间步长 $\Delta_t$ 时，生成过程在严格意义上构成广义时变间隔无记忆转移模型（在均匀采样实验设定下 $\Delta_t$ 为常数，可简记为 $G(\bm{z}_{t-1}, \bm{u}_{t-1}; \bm{\alpha})$ 与 $S(\bm{z}_{t-1}, \bm{u}_{t-1}; \bm{\beta})$）\cite{r01}；
+\item \textbf{灵活的观测发射分布族 $\Pi$}：观测发射映射 $F(\cdot; \bm{\kappa}): \mathcal{S}_{\bm{Z}} \to \mathcal{S}_{\Pi}$ 由深度神经网络参数化，用以输出任意适合数据形态的分布族 $\Pi$ 之自然参数——对于二值图像像素或临床二元诊断指示，取独立两点分布族（$\Pi$ 输出各维激活概率）；对于连续物理传感或化验读数，取对角正态分布族。
+\end{itemize}
+
+由式 \eqref{eq:dvssm-gen} 所定义的联合条件密度满足标准状态空间图模型的无记忆转移分解与观测条件独立分解：
+\begin{equation}\label{eq:joint-factor}
+\begin{aligned}
+&p_{(\bm{X}_{1..T}, \bm{Z}_{1..T}) \mid (\bm{U}_{1..T-1}, \bm{\Theta})}(\bm{x}_{1..T}, \bm{z}_{1..T} \mid \bm{u}_{1..T-1}, \bm{\theta}) \\
+= & p_{\bm{Z}_1}(\bm{z}_1) \left[\prod_{t=2}^{T} p_{\bm{Z}_t \mid (\bm{Z}_{t-1}, \bm{U}_{t-1}, \bm{\Theta})}(\bm{z}_t \mid \bm{z}_{t-1}, \bm{u}_{t-1}, \bm{\theta})\right] \prod_{t=1}^{T} p_{\bm{X}_t \mid (\bm{Z}_t, \bm{\Theta})}(\bm{x}_t \mid \bm{z}_t, \bm{\theta}).
+\end{aligned}
+\end{equation}
+
+在测度论记号下，潜状态先验路径分布亦可精确写作初始测度与转移核的逐次半直积复合：
+\begin{equation}\label{eq:measure-semidirect}
+\mathbb{P}_{\bm{Z}_{1..T} \mid (\bm{U}_{1..T-1}, \bm{\Theta} = \bm{\theta})} = \mathbb{P}_{\bm{Z}_1} \ltimes \mathbb{P}_{\bm{Z}_2 \mid (\bm{Z}_1, \bm{U}_1, \bm{\Theta} = \bm{\theta})} \ltimes \cdots \ltimes \mathbb{P}_{\bm{Z}_T \mid (\bm{Z}_{T-1}, \bm{U}_{T-1}, \bm{\Theta} = \bm{\theta})},
+\end{equation}
+且给定潜轨迹 $\bm{Z}_{1..T} = \bm{z}_{1..T}$ 后，各时刻观测满足严格条件独立性 $\bm{X}_t \perp\!\!\!\perp \bm{X}_{\neg t} \mid \bm{Z}_t$。
+
+\subsection{对经典线性与广义非线性滤波谱系的统一涵盖}\label{sec:unification}
+
+式 \eqref{eq:dvssm-gen} 的一项深远理论价值在于其构成了线性与非线性连续状态空间模型的统一元框架 \cite{r01}。只需对可微函数族 $(G, S, F)$ 的具体形式施加结构化约束，即可在完全相同的变分推断与反向传播框架下恢复或派生出广泛谱系的状态空间滤波器：
+
+\begin{itemize}
+\item \textbf{经典线性最小均方状态空间滤波器}：令 $G(\bm{z}_{t-1}, \bm{u}_{t-1}; \bm{\alpha}) = \bm{G}_t \bm{z}_{t-1} + \bm{B}_t \bm{u}_{t-1}$，$S(\cdot; \bm{\beta}) = \bm{\Sigma}_t$，且 $\Pi(F(\bm{z}_t; \bm{\kappa})) = \mathcal{N}(\bm{F}_t \bm{z}_t, \bm{\Gamma}_t)$，式 \eqref{eq:dvssm-gen} 即精确退化为式 \eqref{eq:linear-ssm} 的经典线性模型 \cite{r02}；
+\item \textbf{半线性混合变体}：保留线性转移 $G$ 而赋予非线性发射网络 $F$（适用于物理演化近似线性但传感成像高度非线性的场景），或保留线性发射 $F$ 而赋予深度非线性转移网络 $G$（适用于直接读取线性物理量但动力学存在强状态—动作耦合的场景）；
+\item \textbf{全深度非线性受控滤波器}：同时以多层非线性神经网络参数化状态转移 $G(\bm{z}_{t-1}, \bm{u}_{t-1}; \bm{\alpha})$，状态依赖转移协方差 $S(\bm{z}_{t-1}, \bm{u}_{t-1}; \bm{\beta})$ 与高维观测发射 $F(\bm{z}_t; \bm{\kappa})$。
+\end{itemize}
+
+在经典滤波文献中，每当研究者修改状态转移或观测似然的函数形式，往往必须重新设计专属的期望最大化推导，局部线性化或启发式后验近似算法 \cite{r07,r08,r10}。相比之下，在本文的深度变分框架下，只要 $(G, S, F)$ 对各自参数 $(\bm{\alpha}, \bm{\beta}, \bm{\kappa})$ 与潜变量 $\bm{z}_t$ 几乎处处可微，即可毫无改动地直接套用 第~\ref{sec:learning}~节 所推导的统一随机反向传播算法完成联合参数估计与后验推断 \cite{r01}。

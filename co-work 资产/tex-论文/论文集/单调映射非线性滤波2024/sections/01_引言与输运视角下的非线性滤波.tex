@@ -1,0 +1,49 @@
+\section{引言与输运视角下的非线性滤波}\label{sec:intro}
+
+\subsection{离散时间非线性滤波问题}\label{sec:filtering-problem}
+
+离散时间非线性滤波研究的核心任务，是在给定含噪部分观测历史记录的条件下，实时递推计算随机动力系统隐状态的后验条件概率分布，尤其针对后验分布呈现强非正态、偏态乃至多峰结构的复杂场景 \cite{r01}。设状态空间为 $\mathcal{S}_X = \mathbb{R}^n$、观测空间为 $\mathcal{S}_Y = \mathbb{R}^m$，考虑两个耦合随机过程：其一为表征动力系统隐状态的离散无后效随机过程 $\{\bm{X}_t\}_{t=0}^{\infty}$；其二为表征传感量测数据的观测随机过程 $\{\bm{Y}_t\}_{t=1}^{\infty}$。二者遵循如下概率转移与观测模型：
+\begin{equation}\label{eq:1}
+\begin{aligned}
+&\bm{X}_t \sim a(\cdot \mid \bm{X}_{t-1}), \;\; \bm{X}_0 \sim \pi_0, \\
+&\bm{Y}_t \sim h(\cdot \mid \bm{X}_t), \;\; t = 1, 2, \dots,
+\end{aligned}
+\end{equation}
+其中 $a(\cdot \mid \bm{x})$ 表示给定上一时刻状态 $\bm{X}_{t-1} = \bm{x}$ 时下一时刻状态 $\bm{X}_t$ 的条件转移概率核，$h(\cdot \mid \bm{x})$ 表示给定当前状态 $\bm{X}_t = \bm{x}$ 时观测向量 $\bm{Y}_t$ 的条件观测概率核（及其相对体积测度 $v$ 的似然密度），$\pi_0 \in \mathcal{M}^1(\mathbb{R}^n)$ 为初始状态分布。记截至第 $t$ 步的观测历史为 $\bm{Y}_{1:t} = (\bm{Y}_1, \dots, \bm{Y}_t)^{\mathrm{T}}$，非线性滤波问题的目标即在于计算隐状态 $\bm{X}_t$ 的条件概率分布（又称后验分布或信念分布）：
+\begin{equation}\label{eq:2}
+\pi_t^+(\cdot) := \mathbb{P}_{\bm{X}_t \mid \bm{Y}_{1:t}}(\cdot \mid \bm{Y}_{1:t}), \;\; t = 1, 2, \dots
+\end{equation}
+
+在一般非线性与非正态设定下，后验分布 \eqref{eq:2} 不存在有限维闭式解析解，因此必须借助粒子近似等数值算法实现递推推断。
+
+\subsection{序贯重要性重采样与权重退化瓶颈}\label{sec:sir-bottleneck}
+
+经典的序贯重要性重采样（SIR）自举粒子滤波器通过加权经验测度 $\hat{\pi}_t^{(\mathrm{SIR})} = \sum_{i=1}^N w_t^{(i)} \delta_{\bm{X}_t^{-,(i)}}$ 近似后验分布 $\pi_t^+$ \cite{r03,r04}，其每一时间步包含状态传播与似然条件化重采样两步：
+\begin{equation}\label{eq:3}
+\begin{aligned}
+&\text{（传播）} \;\; \bm{X}_t^{-,(i)} \stackrel{\mathrm{i.i.d.}}{\sim} \sum_{j=1}^N w_{t-1}^{(j)}\, a(\cdot \mid \bm{X}_{t-1}^{-,(j)}), \\
+&\text{（条件化）} \;\; w_t^{(i)} = \frac{h(\bm{Y}_t \mid \bm{X}_t^{-,(i)})}{\sum_{j=1}^N h(\bm{Y}_t \mid \bm{X}_t^{-,(j)})}.
+\end{aligned}
+\end{equation}
+
+在实践实现中，式 \eqref{eq:3} 的传播与祖先重采样通常仅在有效样本量降至预设阈值以下时触发\htdfnmark{3}，以抑制重采样引入的额外随机方差。尽管在粒子规模趋于无穷（$N \to \infty$）的渐近极限下，序贯重要性重采样可严格收敛至精确滤波后验，但其在有限粒子规模下深陷维数灾难困扰：随着状态与观测维数 $(n, m)$ 增大或观测噪声收缩，观测似然函数 $h(\bm{Y}_t \mid \cdot)$ 迅速尖锐化并高度集中于极小体积的支撑区域内，使得绝大多数先验粒子 $\bm{X}_t^{-,(i)}$ 落于似然尾部而获得趋近于零的权重。这种被称为粒子权重退化的现象会导致有效样本量塌缩至接近 $1$，除非粒子数 $N$ 随状态维数呈指数级增长，否则后验近似将不可避免地失效 \cite{r05,r06,r07}。
+
+\subsection{等权耦合传输滤波与本文贡献}\label{sec:transport-motivation}
+
+为从根源上规避重要性加权所引发的权重退化，近年滤波研究转向以确定性或随机性测度输运步骤替代式 \eqref{eq:3} 的似然重加权步骤 \cite{r12,r13,r14,r15}。此类耦合传输滤波方法始终以等权重经验分布 $\frac{1}{N}\sum_{i=1}^N \delta_{\bm{X}_t^{+,(i)}}$ 表达后验分布，其一般粒子递推律具有统一形态：
+\begin{equation}\label{eq:4}
+\begin{aligned}
+&\text{（传播）} \;\; \bm{X}_t^{-,(i)} \sim a(\cdot \mid \bm{X}_{t-1}^{+,(i)}), \\
+&\text{（条件化）} \;\; \bm{X}_t^{+,(i)} = T_t(\bm{X}_t^{-,(i)}, \bm{Y}_t), \;\; i = 1, \dots, N.
+\end{aligned}
+\end{equation}
+其中 $T_t(\cdot, \bm{Y}_t) : \mathbb{R}^n \to \mathbb{R}^n$ 为将预测先验分布 $\pi_t^-(\cdot) := \mathbb{P}_{\bm{X}_t \mid \bm{Y}_{1:t-1}}(\cdot \mid \bm{Y}_{1:t-1})$ 推前至滤波后验分布 $\pi_t^+(\cdot) = \mathbb{P}_{\bm{X}_t \mid \bm{Y}_{1:t}}(\cdot \mid \bm{Y}_{1:t})$ 的条件输运映射。由于全体粒子权重恒定为 $1/N$，所有先验粒子均被平滑搬运至高后验概率区域，从而天然消除了离散权重塌缩。
+
+本文深入发展并系统检验了基于凸势梯度最优传输映射的条件输运滤波方法 \cite{r01,r12}。该方法将求解条件输运映射 $T_t$ 的问题转化为一个仅涉及先验预测粒子 $\bm{X}_t^{-,(i)}$ 及其对应仿真观测 $\tilde{\bm{Y}}_t^{(i)} \sim h(\cdot \mid \bm{X}_t^{-,(i)})$ 的分块三角极大极小随机优化问题，并结合残差参数化架构与线性集合增益热启动机制加以求解。这一框架具备两项突出的结构性优势：
+
+\begin{itemize}
+\item \textbf{完全免似然的仿真驱动特性}：算法全过程仅要求能够从转移核 $a(\cdot \mid \cdot)$ 与观测核 $h(\cdot \mid \cdot)$ 中抽取样本，无须知晓或解析求值似然密度 $h(\bm{y} \mid \bm{x})$，可直接处理隐式生成观测模型与强退化尖锐似然。
+\item \textbf{高表达非线性逼近与可控计算预算}：借助参数化残差映射与随机梯度上升—下降优化，算法既能精确刻画强非正态多峰后验分布，又可通过线性集合增益层实现零迭代热启动等价性，在有限计算预算与非线性滤波精度之间实现平滑过渡。
+\end{itemize}
+
+概括而言，本文围绕以下两条主线展开：在理论分析层面（第~\ref{sec:ot-method}~节 与 第~\ref{sec:empirical-theory}~节），证明条件分块三角极大极小变分问题解的存在唯一性、基于总最优性间隙与势函数强凸性的稳定性界，并在有界斜率对偶距离下给出单步最优传输滤波与序贯重要性重采样的定量误差对比；在数值验证层面（第~\ref{sec:experiments}~节），通过条件凸势几何与严格单调性检验、五维强非线性三次观测多步跟踪以及粒子规模与优化预算标度律三组确定性复现实验，全面评估该方法相较于自举粒子滤波与线性集合滤波的综合性能。

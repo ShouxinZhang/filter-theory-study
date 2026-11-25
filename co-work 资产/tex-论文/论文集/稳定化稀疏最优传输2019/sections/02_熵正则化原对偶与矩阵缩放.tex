@@ -1,0 +1,72 @@
+\section{熵正则化原对偶理论与基础矩阵缩放}\label{sec:primal-dual}
+
+\subsection{熵正则化原问题与共轭对偶形式}\label{sec:pd-formulation}
+
+在离散概率空间 $\mathcal{X} = \{x_1, \dots, x_m\}$ 与 $\mathcal{Y} = \{y_1, \dots, y_n\}$ 上，设边际概率向量 $\bm{a} \in \Delta^{m-1}$ 与 $\bm{b} \in \Delta^{n-1}$ 满足严格正性 $a_i > 0, b_j > 0$（零质量支撑点可在预处理阶段直接剔除），代价矩阵 $\bm{C} = (C_{ij}) \in \mathbb{R}^{m \times n}$。对任意联合概率矩阵 $\bm{\Pi} \in \mathbb{R}_+^{m \times n}$，定义其关于计数参考测度的广义负熵泛函：
+\begin{equation}\label{eq:3}
+\mathcal{E}(\bm{\Pi}) := \sum_{i=1}^m \sum_{j=1}^n \Pi_{ij}\bigl(\ln \Pi_{ij} - 1\bigr)
+\end{equation}
+约定 $0 \ln 0 := 0$；对含负元素的矩阵置 $\mathcal{E}(\bm{\Pi}) = +\infty$。若以乘积参考测度 $\bm{R} = \bm{a}\bm{b}^{\mathrm{T}}$ 为基准，相对熵 $D_{\mathrm{rel}}(\bm{\Pi} \| \bm{R}) = \sum_{i,j}\bigl(\Pi_{ij}\ln\frac{\Pi_{ij}}{a_i b_j} - \Pi_{ij} + a_i b_j\bigr)$ 在可行域 $U(\bm{a}, \bm{b})$ 上与 $\mathcal{E}(\bm{\Pi})$ 仅相差与 $\bm{\Pi}$ 无关的常数 $\sum_i a_i \ln a_i + \sum_j b_j \ln b_j - 1$，因此两者诱导完全相同的最优耦合矩阵 $\bm{\Pi}^{\text{✫}}$ \cite{r01,r08}。
+
+对给定的正则化参数 $\varepsilon > 0$，熵正则化最优传输原问题表述为：
+\begin{equation}\label{eq:4}
+P_\varepsilon(\bm{a}, \bm{b}) := \min_{\bm{\Pi} \in U(\bm{a}, \bm{b})} \Bigl\{\langle \bm{C}, \bm{\Pi} \rangle + \varepsilon\,\mathcal{E}(\bm{\Pi})\Bigr\}
+\end{equation}
+利用凸分析中的共轭对偶变换（对边际约束 $\bm{\Pi}\mathbf{1}_n = \bm{a}$ 与 $\bm{\Pi}^{\mathrm{T}}\mathbf{1}_m = \bm{b}$ 引入对偶势函数向量 $\bm{\alpha} \in \mathbb{R}^m$ 与 $\bm{\beta} \in \mathbb{R}^n$），可消去原变量 $\bm{\Pi}$ 而得到无约束凹极大化对偶问题 \cite{r01,r08}：
+\begin{equation}\label{eq:5}
+D_\varepsilon(\bm{a}, \bm{b}) := \max_{\bm{\alpha} \in \mathbb{R}^m,\, \bm{\beta} \in \mathbb{R}^n} \mathcal{D}_\varepsilon(\bm{\alpha}, \bm{\beta})
+\end{equation}
+其中对偶目标泛函 $\mathcal{D}_\varepsilon(\bm{\alpha}, \bm{\beta})$ 具有显式光滑解析表达式：
+\begin{equation}\label{eq:6}
+\mathcal{D}_\varepsilon(\bm{\alpha}, \bm{\beta}) := \langle \bm{\alpha}, \bm{a} \rangle + \langle \bm{\beta}, \bm{b} \rangle - \varepsilon \sum_{i=1}^m \sum_{j=1}^n \exp\!\left(\frac{\alpha_i + \beta_j - C_{ij}}{\varepsilon}\right)
+\end{equation}
+
+\begin{theorem}\label{thm:strong-duality}
+\textbf{熵正则化传输的强对偶性与唯一缩放分解}　对任意 $\varepsilon > 0$ 与严格正边际 $\bm{a} \in \Delta^{m-1}$、$\bm{b} \in \Delta^{n-1}$，原问题 \eqref{eq:4} 存在唯一全局最优耦合 $\bm{\Pi}^{\text{✫}} \in U(\bm{a}, \bm{b})$，且强对偶成立 $P_\varepsilon(\bm{a}, \bm{b}) = D_\varepsilon(\bm{a}, \bm{b})$。对偶最优势函数对 $(\bm{\alpha}^{\text{✫}}, \bm{\beta}^{\text{✫}}) \in \mathbb{R}^m \times \mathbb{R}^n$ 在常数平移变换 $(\bm{\alpha}^{\text{✫}} + c\mathbf{1}_m, \bm{\beta}^{\text{✫}} - c\mathbf{1}_n)$（$c \in \mathbb{R}$）意义下唯一，并且与最优原解满足精确原对偶关系：
+\begin{equation}\label{eq:7}
+\Pi_{ij}^{\text{✫}} = \exp\!\left(\frac{\alpha_i^{\text{✫}} + \beta_j^{\text{✫}} - C_{ij}}{\varepsilon}\right) = u_i^{\text{✫}} K_{ij} v_j^{\text{✫}}
+\end{equation}
+其中指数核矩阵 $K_{ij} := \exp(-C_{ij}/\varepsilon)$，正缩放向量定义为 $u_i := \exp(\alpha_i/\varepsilon)$ 与 $v_j := \exp(\beta_j/\varepsilon)$ \cite{r01,r08}。
+
+\end{theorem}
+
+对任意可行传输矩阵 $\hat{\bm{\Pi}} \in U(\bm{a}, \bm{b})$ 与任意对偶势函数对 $(\bm{\alpha}, \bm{\beta}) \in \mathbb{R}^m \times \mathbb{R}^n$，弱对偶保证原对偶最优间隙非负：
+\begin{equation}\label{eq:8}
+\operatorname{Gap}_\varepsilon(\hat{\bm{\Pi}}; \bm{\alpha}, \bm{\beta}) := \Bigl(\langle \bm{C}, \hat{\bm{\Pi}} \rangle + \varepsilon\,\mathcal{E}(\hat{\bm{\Pi}})\Bigr) - \mathcal{D}_\varepsilon(\bm{\alpha}, \bm{\beta}) \ge 0
+\end{equation}
+当且仅当 $\hat{\bm{\Pi}} = \bm{\Pi}^{\text{✫}}$ 且 $(\bm{\alpha}, \bm{\beta})$ 为对偶最优解时等号成立。该间隙为后续稀疏截断算法提供了严格可计算的后验全局最优性认证准则 \cite{r01}。
+
+\subsection{块坐标上升与朴素矩阵缩放迭代}\label{sec:naive-scaling}
+
+对偶泛函 $\mathcal{D}_\varepsilon(\bm{\alpha}, \bm{\beta})$ 关于 $\bm{\alpha}$ 和 $\bm{\beta}$ 分别严格凹且各分量完全解耦。令一阶偏导数为零：
+\begin{equation}\label{eq:9}
+\frac{\partial \mathcal{D}_\varepsilon}{\partial \alpha_i} = a_i - \sum_{j=1}^n \exp\!\left(\frac{\alpha_i + \beta_j - C_{ij}}{\varepsilon}\right) = 0, \qquad
+\frac{\partial \mathcal{D}_\varepsilon}{\partial \beta_j} = b_j - \sum_{i=1}^m \exp\!\left(\frac{\alpha_i + \beta_j - C_{ij}}{\varepsilon}\right) = 0
+\end{equation}
+将上述一阶最优性条件用线性域缩放变量 $\bm{u} = \exp(\bm{\alpha}/\varepsilon)$、$\bm{v} = \exp(\bm{\beta}/\varepsilon)$ 改写，即得经典的交替块坐标极大化——朴素双边矩阵缩放迭代 \cite{r02,r09}：
+\begin{equation}\label{eq:10}
+u_i^{(\ell+1)} = \frac{a_i}{\sum_{j=1}^n K_{ij} v_j^{(\ell)}}, \qquad v_j^{(\ell+1)} = \frac{b_j}{\sum_{i=1}^m K_{ij} u_i^{(\ell+1)}}
+\end{equation}
+以向量逐元素除法 $\oslash$ 表示，式 \eqref{eq:10} 简写为 $\bm{u}^{(\ell+1)} = \bm{a} \oslash (\bm{K}\bm{v}^{(\ell)})$ 与 $\bm{v}^{(\ell+1)} = \bm{b} \oslash (\bm{K}^{\mathrm{T}}\bm{u}^{(\ell+1)})$。在原问题视角下，每半步更新等价于在相对熵散度意义下将当前矩阵依次投影至行边际仿射子空间 $\{\bm{\Pi} : \bm{\Pi}\mathbf{1}_n = \bm{a}\}$ 与列边际仿射子空间 $\{\bm{\Pi} : \bm{\Pi}^{\mathrm{T}}\mathbf{1}_m = \bm{b}\}$ \cite{r03}。
+
+\subsection{小正则化下的数值崩溃与慢收敛机理}\label{sec:breakdown}
+
+尽管朴素迭代 \eqref{eq:10} 在中等正则化参数下表现优异，其数学结构决定了在 $\varepsilon \to 0$ 时必然发生双重退化：
+
+第一，\textbf{指数尺度失控导致的双精度浮点崩溃}。在 IEEE-754 双精度浮点表示中，最大可表示正规浮点数约为 $1.798 \times 10^{308}$（对应自然对数阈值 $\approx 709.78$），最小正正规数约为 $2.225 \times 10^{-308}$，最小非零次正规数约为 $4.94 \times 10^{-324}$（对应对数阈值 $\approx -745.13$）。对任意源点 $x_i$，记其到达目标支撑的最小输运代价为 $C_i^{\min} := \min_j C_{ij}$。一旦
+\begin{equation}\label{eq:11}
+\varepsilon < \frac{C_i^{\min}}{745.13}
+\end{equation}
+核矩阵第 $i$ 行的所有条目 $K_{ij} = \exp(-C_{ij}/\varepsilon)$ 在双精度下将全部下溢为精确的 $0.0$，导致式 \eqref{eq:10} 中的行和 $(\bm{K}\bm{v})_i = 0$ 而立即触发除零崩溃。甚至在满足 $C_i^{\min}/\varepsilon \in (700, 745)$ 的临界过渡区，即便 $K_{ij}$ 尚未归零，其极小量级（$\sim 10^{-305}$）也会使 $u_i = a_i / (\bm{K}\bm{v})_i$ 瞬时突破 $10^{308}$ 上限而溢出为无穷大。
+
+第二，\textbf{渐近线性收敛因子的指数恶化}。依据正矩阵在正锥射影度量 $d_{\mathrm{proj}}(\bm{u}, \bm{u}') := \ln\bigl(\max_i(u_i/u_i') \cdot \max_j(u_j'/u_j)\bigr)$ 下的压缩定理 \cite{r10}，朴素缩放算子每轮迭代的全局收缩率上界为 $\lambda(\bm{K})^2$，其中
+\begin{equation}\label{eq:12}
+\lambda(\bm{K}) = \frac{\sqrt{\eta(\bm{K})} - 1}{\sqrt{\eta(\bm{K})} + 1}, \qquad \eta(\bm{K}) := \max_{i,i',j,j'} \frac{K_{ij} K_{i'j'}}{K_{ij'} K_{i'j}} = \exp\!\left(\frac{\Delta C_{\max}}{\varepsilon}\right)
+\end{equation}
+此处 $\Delta C_{\max} := \max_{i,i',j,j'}(C_{ij'} + C_{i'j} - C_{ij} - C_{i'j'})$。当 $\varepsilon \to 0$ 时，$\eta(\bm{K})$ 呈指数发散，导致收缩因子 $\lambda(\bm{K})^2 = 1 - O\bigl(\exp(-\Delta C_{\max}/(2\varepsilon))\bigr)$ 急速贴近 $1$，常规固定参数迭代陷入近乎停滞的漫长爬行 \cite{r01,r07}。
+
+然而，从对偶理论审视，这一数值困境实则是\textbf{变量表示方式}而非\textbf{问题本质病态}所致。事实上，当 $\varepsilon \to 0$ 时，最优对偶势函数 $(\bm{\alpha}_\varepsilon^{\text{✫}}, \bm{\beta}_\varepsilon^{\text{✫}})$ 一致收敛至无正则化对偶线性规划的最优势函数 $(\bm{\alpha}_0^{\text{✫}}, \bm{\beta}_0^{\text{✫}})$，后者在全部点对 $(i,j)$ 上满足对偶可行约束 $\alpha_{0,i}^{\text{✫}} + \beta_{0,j}^{\text{✫}} - C_{ij} \le 0$，并在最优传输支撑图上精确取等号 \cite{r01}。因此，在最优解邻域内，组合指数参数
+\begin{equation}\label{eq:13}
+\frac{\alpha_i^{\text{✫}} + \beta_j^{\text{✫}} - C_{ij}}{\varepsilon}
+\end{equation}
+在所有活跃传输对上保持 $O(1)$ 有界量级，而仅在远离最优传输图的非活跃对上趋于 $-\infty$。这一深刻结构观察直接催生了对数域稳定化与稀疏截断两大核心技术。

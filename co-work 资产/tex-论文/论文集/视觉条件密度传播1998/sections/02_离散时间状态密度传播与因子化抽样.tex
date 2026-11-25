@@ -1,0 +1,112 @@
+\section{离散时间状态密度传播与因子化抽样}\label{sec:propagation}
+
+为在数字计算机上实现视频帧序列的条件密度演化，必须将连续时间的漂移—扩散—观测响应过程严格表述于离散时间索引 $t \in \mathbb{N}$ 之上。记目标在时刻 $t$ 的状态向量为 $\bm{x}_t \in \mathcal{S}_{\bm{X}}$，截至时刻 $t$ 的完整状态历史记为 $\bm{x}_{1:t} := (\bm{x}_1, \dots, \bm{x}_t)$；相应地，记时刻 $t$ 从视频帧提取的图像边缘特征集合为 $\bm{z}_t$，截至时刻 $t$ 的完整观测历史记为 $\bm{z}_{1:t} := (\bm{z}_1, \dots, \bm{z}_t)$。需要强调的是，本章的通用概率框架不对任何密度函数施加线性、正态或单峰的结构限定；具体动力学与观测似然的函数形式将在后文 第~\ref{sec:dynamics}~节 与 第~\ref{sec:obs}~节 中结合视觉轮廓追踪问题另行指定。
+
+\subsection{随机动力学与一阶无记忆转移链}\label{sec:prop-dynamics}
+
+概率建模的第一项核心假设是目标状态演化构成一条离散时间一阶无记忆转移链，即新时刻状态的条件分布仅直接依赖于紧邻前一时刻的状态，而与更早的历史状态条件独立：
+\begin{equation}\label{eq:memless}
+p(\bm{x}_t \mid \bm{x}_{1:t-1}) = p(\bm{x}_t \mid \bm{x}_{t-1}).
+\end{equation}
+
+需要指出，式 \eqref{eq:memless} 并未限制系统只能描述一阶物理惯性：通过将连续若干时刻的形状构型堆叠为增广状态向量（如 第~\ref{sec:dyn-model}~节 中的二阶模型 $\bm{x}_t = (\bm{X}_{t-1}^{\mathrm{T}}, \bm{X}_t^{\mathrm{T}})^{\mathrm{T}}$），任意有限阶随机差分方程均可严格重写为式 \eqref{eq:memless} 的一阶无记忆形式。目标的动力学规律由此完全由一步转移密度核 $p(\bm{x}_t \mid \bm{x}_{t-1})$ 决定。作为一个直观的一维示例，转移密度
+\begin{equation}\label{eq:1d-walk}
+p(x_t \mid x_{t-1}) \propto \exp\biggl(-\frac{1}{2}(x_t - x_{t-1} - 1)^2\biggr)
+\end{equation}
+
+刻画了一个叠加有单位速度向右确定性漂移的标准正态步长一维随机游走（离散扩散过程）。在真实视觉追踪任务中，状态 $\bm{x}_t$ 位于多维形状—速度空间，其转移核结构更为丰富，且通常从标注或自举训练序列中统计学习得到\cite{r07}。
+
+\subsection{条件独立观测过程}\label{sec:prop-meas}
+
+概率建模的第二项核心假设规定，各时刻图像特征观测 $\bm{z}_t$ 在给定对应时刻状态 $\bm{x}_t$ 的条件下既相互独立，又独立于动力学转移过程。其精确的概率表达为
+\begin{equation}\label{eq:obs-indep}
+p(\bm{z}_{1:t-1}, \bm{x}_t \mid \bm{x}_{1:t-1}) = p(\bm{x}_t \mid \bm{x}_{1:t-1}) \prod_{i=1}^{t-1} p(\bm{z}_i \mid \bm{x}_i).
+\end{equation}
+
+对式 \eqref{eq:obs-indep} 两端关于状态 $\bm{x}_t$ 积分，立即导出任意长度观测历史关于完整状态轨迹的乘积分解性质（观测条件相互独立性）：
+\begin{equation}\label{eq:obs-prod}
+p(\bm{z}_{1:t} \mid \bm{x}_{1:t}) = \prod_{i=1}^{t} p(\bm{z}_i \mid \bm{x}_i).
+\end{equation}
+由此可见，整个视觉观测过程完全由单帧条件观测似然密度 $p(\bm{z}_t \mid \bm{x}_t)$ 唯一刻画。在后文的计算模型与实验中，常进一步假定观测机理在时间上平稳，即存在不显含时间下标的静态似然函数 $p(\bm{z} \mid \bm{x})$；而在杂波背景下，该函数关于状态 $\bm{x}$ 呈现高度非正态与多峰特性。
+
+\subsection{离散时间条件密度传播递推律}\label{sec:prop-rule}
+
+在上述一阶无记忆转移链与条件独立观测假设下，定义时刻 $t$ 的滤波后验条件状态密度为 $p_t^+(\bm{x}_t) := p(\bm{x}_t \mid \bm{z}_{1:t})$，一步预测先验条件密度为 $p_t^-(\bm{x}_t) := p(\bm{x}_t \mid \bm{z}_{1:t-1})$。它们浓缩了截至时刻 $t$（或 $t-1$）全部视频观测流中所蕴含的关于当前目标状态的完备统计信息。
+
+\begin{proposition}\label{prop:propagation}
+在动力学假设式 \eqref{eq:memless} 与观测条件独立假设式 \eqref{eq:obs-indep} 下，后验状态密度 $p_t^+(\bm{x}_t)$ 与预测先验密度 $p_t^-(\bm{x}_t)$ 满足如下离散时间递推传播方程：
+\begin{equation}\label{eq:prop-recursion}
+\begin{aligned}
+&p_t^-(\bm{x}_t) = p(\bm{x}_t \mid \bm{z}_{1:t-1}) = \int_{\mathcal{S}_{\bm{X}}} p(\bm{x}_t \mid \bm{x}_{t-1}) \, p_{t-1}^+(\bm{x}_{t-1}) \, \mathrm{d}v(\bm{x}_{t-1}), \\
+&p_t^+(\bm{x}_t) = p(\bm{x}_t \mid \bm{z}_{1:t}) = k_t \, p(\bm{z}_t \mid \bm{x}_t) \, p_t^-(\bm{x}_t),
+\end{aligned}
+\end{equation}
+其中 $k_t := p(\bm{z}_t \mid \bm{z}_{1:t-1})^{-1}$ 为与当前状态 $\bm{x}_t$ 无关的归一化常数，$v$ 为状态空间 $\mathcal{S}_{\bm{X}}$ 上的基础体积测度。
+
+\end{proposition}
+
+为确保推导自洽（对应原论文附录 B），先从假设式 \eqref{eq:obs-indep} 与式 \eqref{eq:obs-prod} 证得两条核心条件独立引理。
+
+\begin{lemma}\label{lem:obs-cond}
+当前观测在给定完整状态历史与过往观测时仅依赖当前状态：$p(\bm{z}_t \mid \bm{x}_{1:t}, \bm{z}_{1:t-1}) = p(\bm{z}_t \mid \bm{x}_t)$。
+
+\end{lemma}
+
+\emph{证明}：由联合条件密度乘法分解以及对式 \eqref{eq:obs-prod} 关于 $\bm{z}_t$ 边缘化得到的 $p(\bm{z}_{1:t-1} \mid \bm{x}_{1:t}) = \prod_{i=1}^{t-1} p(\bm{z}_i \mid \bm{x}_i)$，可得
+\begin{equation}\label{eq:static-post}
+\begin{aligned}
+&p(\bm{z}_{1:t} \mid \bm{x}_{1:t}) = p(\bm{z}_t, \bm{z}_{1:t-1} \mid \bm{x}_{1:t}) \\
+= &p(\bm{z}_t \mid \bm{z}_{1:t-1}, \bm{x}_{1:t}) \, p(\bm{z}_{1:t-1} \mid \bm{x}_{1:t}) \\
+= &p(\bm{z}_t \mid \bm{z}_{1:t-1}, \bm{x}_{1:t}) \prod_{i=1}^{t-1} p(\bm{z}_i \mid \bm{x}_i).
+\end{aligned}
+\end{equation}
+
+将上式与式 \eqref{eq:obs-prod} 逐项比对并消去公共非零乘积项，即得 $p(\bm{z}_t \mid \bm{x}_{1:t}, \bm{z}_{1:t-1}) = p(\bm{z}_t \mid \bm{x}_t)$。 $\square$
+
+\begin{lemma}\label{lem:state-cond}
+给定过往完整状态历史与观测历史，下一步状态的预测转移密度简化为一阶转移核：$p(\bm{x}_t \mid \bm{x}_{1:t-1}, \bm{z}_{1:t-1}) = p(\bm{x}_t \mid \bm{x}_{t-1})$。
+
+\end{lemma}
+
+\emph{证明}：结合式 \eqref{eq:obs-indep} 与式 \eqref{eq:obs-prod} 在时刻 $t-1$ 的形式，有 $p(\bm{x}_t, \bm{z}_{1:t-1} \mid \bm{x}_{1:t-1}) = p(\bm{x}_t \mid \bm{x}_{1:t-1}) \, p(\bm{z}_{1:t-1} \mid \bm{x}_{1:t-1})$。由条件概率定义消去 $p(\bm{z}_{1:t-1} \mid \bm{x}_{1:t-1})$，并代入一阶无记忆假设式 \eqref{eq:memless}，即得 $p(\bm{x}_t \mid \bm{x}_{1:t-1}, \bm{z}_{1:t-1}) = p(\bm{x}_t \mid \bm{x}_{1:t-1}) = p(\bm{x}_t \mid \bm{x}_{t-1})$。 $\square$
+
+\emph{命题 命题~\ref{prop:propagation} 的证明}：先对完整轨迹 $\bm{x}_{1:t}$ 应用条件后验更新法则与引理 引理~\ref{lem:obs-cond}，有
+\begin{equation*}
+\begin{aligned}
+&p(\bm{x}_{1:t} \mid \bm{z}_{1:t}) = \frac{p(\bm{z}_t \mid \bm{x}_{1:t}, \bm{z}_{1:t-1}) \, p(\bm{x}_{1:t} \mid \bm{z}_{1:t-1})}{p(\bm{z}_t \mid \bm{z}_{1:t-1})} \\
+= &k_t \, p(\bm{z}_t \mid \bm{x}_t) \, p(\bm{x}_{1:t} \mid \bm{z}_{1:t-1}).
+\end{aligned}
+\end{equation*}
+
+对上式两端关于历史状态 $\bm{x}_{1:t-1}$ 积分边缘化，立即给出后验更新步 $p_t^+(\bm{x}_t) = k_t \, p(\bm{z}_t \mid \bm{x}_t) \, p_t^-(\bm{x}_t)$。再展开预测先验项并代入引理 引理~\ref{lem:state-cond}，可得
+\begin{equation*}
+\begin{aligned}
+&p(\bm{x}_t \mid \bm{z}_{1:t-1}) = \int p(\bm{x}_t \mid \bm{x}_{1:t-1}, \bm{z}_{1:t-1}) \, p(\bm{x}_{1:t-1} \mid \bm{z}_{1:t-1}) \, \mathrm{d}v(\bm{x}_{1:t-1}) \\
+= &\int_{\mathcal{S}_{\bm{X}}} p(\bm{x}_t \mid \bm{x}_{t-1}) \biggl(\int p(\bm{x}_{1:t-1} \mid \bm{z}_{1:t-1}) \, \mathrm{d}v(\bm{x}_{1:t-2})\biggr) \mathrm{d}v(\bm{x}_{t-1}) \\
+= &\int_{\mathcal{S}_{\bm{X}}} p(\bm{x}_t \mid \bm{x}_{t-1}) \, p_{t-1}^+(\bm{x}_{t-1}) \, \mathrm{d}v(\bm{x}_{t-1}).
+\end{aligned}
+\end{equation*}
+
+命题证毕。 $\square$
+
+从动力学演化视角解读式 \eqref{eq:prop-recursion}，其物理图像与 第~\ref{sec:intro-propagation}~节 的连续时间过程完全对应：有效先验 $p_t^-(\bm{x}_t)$ 由上一时刻后验 $p_{t-1}^+(\bm{x}_{t-1})$ 经动力学转移核积分推前一步生成，等价于施加一步确定性漂移与随机扩散；随后乘以非正态观测似然 $p(\bm{z}_t \mid \bm{x}_t)$ 并归一化，即完成外部视觉观测引发的响应强化。由于杂波导致 $p(\bm{z}_t \mid \bm{x}_t)$ 高度多峰，积分与乘积操作不存在解析闭式解，如何在可接受的实时算力内精确逼近式 \eqref{eq:prop-recursion} 便成为非线性滤波的核心难题。
+
+\subsection{静态非正态推断与因子化抽样}\label{sec:factored-sampling}
+
+在将算法推广至时序视频流之前，先考察单帧静态图像中的非正态模式识别问题：已知目标参数 $\bm{x}$ 的先验密度 $p(\bm{x})$ 与单帧图像数据 $\bm{z}$，后验密度由条件概率更新律给出：
+\begin{equation*}
+p(\bm{x} \mid \bm{z}) = k \, p(\bm{z} \mid \bm{x}) \, p(\bm{x}),
+\end{equation*}
+其中 $k$ 为与 $\bm{x}$ 无关的归一化因子。当 $p(\bm{z} \mid \bm{x})$ 因背景杂波而高度复杂、无法对式 \eqref{eq:static-post} 闭式积分时，可借助起源于静态生物形状统计研究的因子化抽样算法\cite{r03}生成服从近似后验分布 $\tilde{p}(\bm{x})$ 的随机样本。
+
+因子化抽样的操作极为直观：首先从先验密度 $p(\bm{x})$ 独立抽取规模为 $N$ 的样本集合 $\{\bm{s}^{(1)}, \dots, \bm{s}^{(N)}\}$；随后为每个样本赋予正比于其观测似然 $p_{\bm{z}}(\bm{x}) := p(\bm{z} \mid \bm{x})$ 的归一化权重：
+\begin{equation}\label{eq:factored-weight}
+\pi^{(n)} = \frac{p_{\bm{z}}\bigl(\bm{s}^{(n)}\bigr)}{\sum_{j=1}^{N} p_{\bm{z}}\bigl(\bm{s}^{(j)}\bigr)},\; n = 1, \dots, N.
+\end{equation}
+
+按离散概率分布 $\{\pi^{(1)}, \dots, \pi^{(N)}\}$ 从样本集中抽取一个指标 $n \in \{1, \dots, N\}$ 并输出 $\bm{x}' = \bm{s}^{(n)}$，所得随机向量 $\bm{x}'$ 的分布 $\tilde{p}(\bm{x})$ 随着样本规模 $N$ 的增大弱收敛至精确后验 $p(\bm{x} \mid \bm{z})$。更进一步，对于任意关注的可测函数 $g(\bm{x})$，其后验条件期望可直接通过加权样本均值估计，无需显式执行重抽样：
+\begin{equation}\label{eq:factored-moment}
+\mathbb{E}[g(\bm{X}) \mid \bm{Z} = \bm{z}] \approx \frac{\sum_{n=1}^{N} g\bigl(\bm{s}^{(n)}\bigr) \, p_{\bm{z}}\bigl(\bm{s}^{(n)}\bigr)}{\sum_{n=1}^{N} p_{\bm{z}}\bigl(\bm{s}^{(n)}\bigr)} = \sum_{n=1}^{N} \pi^{(n)} \, g\bigl(\bm{s}^{(n)}\bigr).
+\end{equation}
+
+取 $g(\bm{x}) = \bm{x}$ 即可获得后验均值构型估计，取 $g(\bm{x}) = \bm{x}\bm{x}^{\mathrm{T}}$ 则可估计二阶矩与协方差。当先验 $p(\bm{x})$ 为低维正态分布时，直接标准随机数变换即可高效完成先验抽样\htdfnmark{3}；而在观测密度退化为正态分布的特例下，因子化抽样给出的均值估计与经典线性最小均方估计相容一致。其真正的威力在于：当后验呈现多个显著分离峰值、致使所有单峰线性估计器全面失效时，加权样本集合 $\{(\bm{s}^{(n)}, \pi^{(n)})\}_{n=1}^{N}$ 仍能忠实维持多峰结构并支持任意统计量评估。

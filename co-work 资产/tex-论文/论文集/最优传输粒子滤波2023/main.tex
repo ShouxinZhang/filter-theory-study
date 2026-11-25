@@ -1,0 +1,37 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{最优传输粒子滤波\htdfnmark{1}}
+\newcommand{\htdsubtitle}{M. Al-Jarrah, B. Hosseini, A. Taghvaei\htdfnmark{2} · Proceedings of the 62nd IEEE Conference on Decision and Control (CDC), pp. 6798–6805, December 2023}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与最优传输滤波视角}
+
+\input{sections/02_滤波问题递推算子与稳定性}
+
+\input{sections/03_最优传输粒子滤波算法构造}
+
+\input{sections/04_一致误差界与偏差方差权衡}
+
+\input{sections/05_极小极大对偶求解与数值实验}
+
+\input{sections/06_讨论展望与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

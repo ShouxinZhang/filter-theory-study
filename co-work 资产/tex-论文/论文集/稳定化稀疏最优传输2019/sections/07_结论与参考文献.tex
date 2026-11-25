@@ -1,0 +1,19 @@
+\section{结论}\label{sec:conclusion}
+
+本文系统重构并验证了文献 \cite{r01} 面向小正则化熵最优传输问题建立的稳定化稀疏缩放算法体系，其核心理论与工程贡献可凝练为以下四个层面：
+
+\begin{itemize}
+\item \textbf{对数域势函数吸收根除数值崩溃}：通过将线性域缩放因子动态吸收至共轭对偶势函数 $(\bm{\alpha}, \bm{\beta})$ 并构造平移稳定化核矩阵 $\tilde{K}_{ij} = \exp((\alpha_i + \beta_j - C_{ij})/\varepsilon)$，彻底消除了双精度浮点算术下的下溢归零与上溢 $\mathrm{NaN}$ 崩溃，同时在远离吸收阈值的迭代步中保持高效的线性域乘加运算。
+\item \textbf{几何温度退火打破小 $\varepsilon$ 慢收敛墙}：利用对偶最优势函数随正则化参数连续演化的正则性，通过由大到小的几何温度序列热启动后续阶段，在 $n = 64$ 基准上于同等 $1200$ 步预算下将目标边际误差降低 $503.6$ 倍，快速克服长程质量调配的低频慢收敛瓶颈。
+\item \textbf{自适应稀疏核截断与全局对偶认证}：借助稳定化核条目的局部归一化尺度按阈值 $\theta$ 实施稀疏剪枝，并辅以全问题违反项扫描与原对偶间隙认证，在 $\varepsilon = 10^{-4}$ 时仅保留 $11.25\%$ 的核矩阵活跃元即维持全区间精确对偶最优间隙 $\le 3.64 \times 10^{-11} \ll 10^{-6}$。
+\item \textbf{多尺度分层与非平衡传输统一拓展}：结合由粗到细的空间层次细化与相对熵近端缩放算子，整套算法自然延伸至超大规模高分辨率几何网格与广义非平衡最优传输任务 \cite{r01,r04,r06}，为现代计算最优传输奠定了兼具严密对偶保障与工业级可扩展性的算法基石。
+\end{itemize}
+
+\section{参考文献}\label{sec:refs}
+
+\bibliography{html/src/refs}
+
+\htdfntext{1}{原文题为 \emph{Stabilized Sparse Scaling Algorithms for Entropy Regularized Transport Problems}，发表于 \emph{SIAM Journal on Scientific Computing}, Vol. 41, No. 3, pp. A1443–A1481, 2019（DOI: \texttt{10.1137/16M1106018}）。本中文校订版遵循仓库统一符号与去人名术语规范，正文及图表均采用数学结构与物理含义命名。}
+\htdfntext{2}{原文作者：Bernhard Schmitzer（德国明斯特大学 / 哥廷根大学数学科学研究所）。}
+
+% <!--FOOTNOTES-->

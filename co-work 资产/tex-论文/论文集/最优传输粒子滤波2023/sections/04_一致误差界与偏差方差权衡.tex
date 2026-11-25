@@ -1,0 +1,144 @@
+\section{一致误差界与偏差-方差权衡}\label{sec:error}
+
+本节针对 第~\ref{sec:otpf}~节 构造的两级近似体系建立严格的时间一致误差上界 \cite{r01}。我们首先剖析函数类限制引入的平均场表示误差，再进一步结合有限样本抽样误差与经验变分优化间隙，导出带均匀重采样有限粒子系统的全局性能界，并据此阐明偏差-方差权衡与维度诅咒之间的内在联系。
+
+\subsection{参数化平均场误差分析}\label{sec:mf-error}
+
+下述命题给出参数化近似平均场分布 $\pi_t^{+,\mathcal{F}}$ 与精确滤波后验 $\pi_t^+$ 之间在距离 \eqref{eq:7} 下的时间一致上界。
+
+\begin{proposition}\label{prop:mf}
+设精确滤波后验 $\pi_t^+ = \bar{\pi}_t^+$ 与参数化近似平均场分布 $\pi_t^{+,\mathcal{F}}$ 分别由式 \eqref{eq:15} 与 \eqref{eq:16} 定义。假设下列三条成立：
+
+\begin{itemize}
+\item 精确滤波器满足定义~\ref{def:stability} 的一致几何稳定性，常数记为 $C > 0$ 与 $\lambda \in (0, 1)$；
+\item 存在与时间无关的常数 $\epsilon_{\mathcal{F}} > 0$，使得对任意时刻 $t \ge 0$ 皆满足变分优化间隙上界
+\end{itemize}
+
+\begin{equation}\label{eq:22}
+\begin{aligned}
+&\inf_{f \in \mathcal{F}} J\!\left(f;\, \mathcal{A}\pi_t^{+,\mathcal{F}}\right) - \inf_{f \in \mathrm{CVX}_{\bm{x}}} J\!\left(f;\, \mathcal{A}\pi_t^{+,\mathcal{F}}\right) \le \epsilon_{\mathcal{F}};
+\end{aligned}
+\end{equation}
+
+\begin{itemize}
+\item 对任意 $\bm{y} \in \mathcal{S}_Y$ 与时刻 $t \ge 1$，极小解 $f_t^{\mathcal{F}}(\cdot; \bm{y})$ 关于 $\bm{x}$ 凸且其梯度 $\nabla_{\bm{x}} f_t^{\mathcal{F}}(\cdot; \bm{y})$ 满足 $\beta$-斜率有界连续性（即 $f_t^{\mathcal{F}}(\cdot; \bm{y})$ 为 $\beta$-梯度光滑凸函数）。
+\end{itemize}
+
+则对所有整数时刻 $t \ge 1$，一致成立
+\begin{equation}\label{eq:23}
+\begin{aligned}
+&d\!\left(\pi_t^+, \pi_t^{+,\mathcal{F}}\right) \le \frac{C\sqrt{2\beta \epsilon_{\mathcal{F}}}}{\lambda},
+\end{aligned}
+\end{equation}
+其中右端全部常数均与时间 $t$ 无关。
+
+\end{proposition}
+
+\begin{remark}\label{rem:mf}
+命题~\ref{prop:mf} 中的三条假设各司其职。第一条一致几何稳定性防止单步近似误差随时间步数指数累积。第二条优化间隙上界 $\epsilon_{\mathcal{F}}$ 刻画参数化函数类 $\mathcal{F}$ 相对于算法轨迹所生成预测分布族 $\{\mathcal{A}\pi_t^{+,\mathcal{F}}\}$ 的函数表示能力：当系统为线性正态模型且 $\mathcal{F}$ 为正定二次凸函数族时，$\epsilon_{\mathcal{F}} = 0$；当高维后验分布存在内在低维流形结构或强正则性时，通过合理架构设计仍可保持 $\epsilon_{\mathcal{F}}$ 处于极小量级。第三条 $\beta$-梯度光滑性刻画推前映射的正则程度，可通过对网络权重施加范数正则或平滑激活函数加以保证。
+
+\end{remark}
+
+命题~\ref{prop:mf} 的关键一步依赖于光滑最优传输映射估计的二次稳定性下界（扩展自文献 \cite{r07}），它将凸势梯度的均方 $L^2$ 估计误差受控于变分泛函 \eqref{eq:11} 的优化间隙。
+
+\begin{lemma}\label{lem:stability-map}
+考虑带目标泛函 \eqref{eq:11} 的变分问题 \eqref{eq:12}，设先验测度 $\pi$ 存在概率密度，$f^{\text{✫}} \in \mathrm{CVX}_{\bm{x}}$ 为其唯一最优凸势，而 $f \in \mathrm{CVX}_{\bm{x}}$ 为任意关于 $\bm{x}$ 凸且 $\beta$-梯度光滑的函数。则有
+\begin{equation}\label{eq:24}
+\begin{aligned}
+&J(f; \pi) - J(f^{\text{✫}}; \pi) \ge \frac{1}{2\beta}\,\mathbb{E}_{\bar{\bm{X}} \sim \pi,\, \bm{Y} \sim \mathbb{P}_{\bm{Y}}}\!\left[\|\nabla_{\bm{x}} f(\bar{\bm{X}}; \bm{Y}) - \nabla_{\bm{x}} f^{\text{✫}}(\bar{\bm{X}}; \bm{Y})\|_2^2\right].
+\end{aligned}
+\end{equation}
+
+\end{lemma}
+
+\emph{命题~\ref{prop:mf} 的证明}：引入近似平均场单步转移算子 $\mathcal{T}_t^{\mathcal{F}}\pi := (\nabla_{\bm{x}} f_t^{\mathcal{F}}(\cdot; \bm{Y}_t))_* \mathcal{A}\pi$。沿时间轴做望远镜差分分解，并依次应用距离 $d$ 的三角不等式与定义~\ref{def:stability} 的一致几何稳定性 \eqref{eq:9}：
+\begin{equation}\label{eq:25}
+\begin{aligned}
+&d\!\left(\pi_t^+, \pi_t^{+,\mathcal{F}}\right) \le \sum_{k=1}^{t} d\!\left(\mathcal{T}_{t, k-1}\pi_{k-1}^{+,\mathcal{F}},\, \mathcal{T}_{t, k}\pi_k^{+,\mathcal{F}}\right) \\
+= &\sum_{k=1}^{t} d\!\left(\mathcal{T}_{t, k}\mathcal{T}_k\pi_{k-1}^{+,\mathcal{F}},\, \mathcal{T}_{t, k}\mathcal{T}_k^{\mathcal{F}}\pi_{k-1}^{+,\mathcal{F}}\right) \\
+\le &\sum_{k=1}^{t} C(1 - \lambda)^{t-k}\, d\!\left(\mathcal{T}_k\pi_{k-1}^{+,\mathcal{F}},\, \mathcal{T}_k^{\mathcal{F}}\pi_{k-1}^{+,\mathcal{F}}\right) \\
+\le &\frac{C}{\lambda} \max_{k \in \{1, \dots, t\}} d\!\left(\mathcal{T}_k\pi_{k-1}^{+,\mathcal{F}},\, \mathcal{T}_k^{\mathcal{F}}\pi_{k-1}^{+,\mathcal{F}}\right).
+\end{aligned}
+\end{equation}
+
+对于每一单步误差，记 $\hat{f}_k^{\text{✫}} := \mathop{\arg\min}_{f \in \mathrm{CVX}_{\bm{x}}} J(f; \mathcal{A}\pi_{k-1}^{+,\mathcal{F}})$，由命题~\ref{prop:1} 有 $\mathcal{T}_k\pi_{k-1}^{+,\mathcal{F}} = (\nabla_{\bm{x}}\hat{f}_k^{\text{✫}}(\cdot; \bm{Y}_k))_* \mathcal{A}\pi_{k-1}^{+,\mathcal{F}}$。依次应用引理~\ref{lem:pushforward}、引理~\ref{lem:stability-map} 及条件 \eqref{eq:22}：
+\begin{equation*}
+\begin{aligned}
+&d\!\left(\mathcal{T}_k\pi_{k-1}^{+,\mathcal{F}},\, \mathcal{T}_k^{\mathcal{F}}\pi_{k-1}^{+,\mathcal{F}}\right) \\
+\le &\left(\mathbb{E}\!\left[\|\nabla_{\bm{x}} \hat{f}_k^{\text{✫}}(\cdot; \bm{Y}_k) - \nabla_{\bm{x}} f_k^{\mathcal{F}}(\cdot; \bm{Y}_k)\|_{L^2(\mathcal{A}\pi_{k-1}^{+,\mathcal{F}})}^2\right]\right)^{1/2} \\
+\le &\sqrt{2\beta\!\left(J\!\left(f_k^{\mathcal{F}}; \mathcal{A}\pi_{k-1}^{+,\mathcal{F}}\right) - J\!\left(\hat{f}_k^{\text{✫}}; \mathcal{A}\pi_{k-1}^{+,\mathcal{F}}\right)\right)} \le \sqrt{2\beta \epsilon_{\mathcal{F}}}.
+\end{aligned}
+\end{equation*}
+
+将其代入前式即证得一致误差界 \eqref{eq:23}。$\blacksquare$
+
+\subsection{带重采样有限粒子系统的误差分析}\label{sec:particle-error}
+
+接下来将上述证明框架延伸至带均匀重采样的有限粒子系统 \eqref{eq:19}，显式计入抽样算子 $\mathcal{S}^N$ 与经验变分求解引入的统计误差。
+
+\begin{proposition}\label{prop:particle}
+设精确滤波后验 $\pi_t^+$ 与带均匀重采样有限粒子分布 $\tilde{\pi}_t^{+,(\mathcal{F}, N)}$ 分别由式 \eqref{eq:15} 与 \eqref{eq:19} 定义。假设下列三条成立：
+
+\begin{itemize}
+\item 精确滤波器满足定义~\ref{def:stability} 的一致几何稳定性（常数 $C > 0, \lambda \in (0, 1)$）；
+\item 存在常数 $\epsilon_{\mathcal{F}, N} > 0$，使得对任意时刻 $t \ge 0$ 与粒子数 $N$ 均成立有限样本优化间隙界
+\end{itemize}
+
+\begin{equation*}
+\begin{aligned}
+&\mathbb{E}\!\left[J\!\left(\tilde{f}_{t+1}^{(\mathcal{F}, N)};\, \mathcal{A}\tilde{\pi}_t^{+,(\mathcal{F}, N)}\right) - \inf_{f \in \mathrm{CVX}_{\bm{x}}} J\!\left(f;\, \mathcal{A}\tilde{\pi}_t^{+,(\mathcal{F}, N)}\right)\right] \le \epsilon_{\mathcal{F}, N};
+\end{aligned}
+\end{equation*}
+
+\begin{itemize}
+\item 对所有 $\bm{y}, t, N$，函数 $\tilde{f}_t^{(\mathcal{F}, N)}(\cdot; \bm{y})$ 关于 $\bm{x}$ 凸且 $\beta$-梯度光滑。
+\end{itemize}
+
+则对所有整数时刻 $t \ge 1$，成立与时间无关的一致误差上界
+\begin{equation}\label{eq:26}
+\begin{aligned}
+&d\!\left(\tilde{\pi}_t^{+,(\mathcal{F}, N)}, \pi_t^+\right) \le \frac{C}{\lambda}\!\left(\sqrt{2\beta \epsilon_{\mathcal{F}, N}} + \frac{1}{\sqrt{N}}\right).
+\end{aligned}
+\end{equation}
+
+\end{proposition}
+
+\emph{证明}：定义有限粒子单步算子 $\tilde{\mathcal{T}}_k^{(\mathcal{F}, N)}\pi := (\nabla_{\bm{x}} \tilde{f}_k^{(\mathcal{F}, N)}(\cdot; \bm{Y}_k))_* \mathcal{S}^N \mathcal{A}\pi$。与命题~\ref{prop:mf} 相同的望远镜差分与一致几何稳定性推导给出
+\begin{equation}\label{eq:27}
+\begin{aligned}
+&d\!\left(\pi_t^+, \tilde{\pi}_t^{+,(\mathcal{F}, N)}\right) \le \frac{C}{\lambda} \max_{k \in \{1, \dots, t\}} d\!\left(\mathcal{T}_k\tilde{\pi}_{k-1}^{+,(\mathcal{F}, N)},\, \tilde{\mathcal{T}}_k^{(\mathcal{F}, N)}\tilde{\pi}_{k-1}^{+,(\mathcal{F}, N)}\right).
+\end{aligned}
+\end{equation}
+
+借助中间测度 $(\nabla_{\bm{x}} \tilde{f}_k^{(\mathcal{F}, N)}(\cdot; \bm{Y}_k))_* \mathcal{A}\tilde{\pi}_{k-1}^{+,(\mathcal{F}, N)}$ 再次使用三角不等式，可将单步误差拆分为「映射近似误差」与「独立抽样误差」之和：
+\begin{equation*}
+\begin{aligned}
+&d\!\left(\mathcal{T}_k\tilde{\pi}_{k-1}^{+,(\mathcal{F}, N)},\, \tilde{\mathcal{T}}_k^{(\mathcal{F}, N)}\tilde{\pi}_{k-1}^{+,(\mathcal{F}, N)}\right) \\
+\le &d\!\left((\nabla_{\bm{x}}\hat{f}_k^{\text{✫}})_* \mathcal{A}\tilde{\pi}_{k-1}^{+,(\mathcal{F}, N)},\, (\nabla_{\bm{x}}\tilde{f}_k^{(\mathcal{F}, N)})_* \mathcal{A}\tilde{\pi}_{k-1}^{+,(\mathcal{F}, N)}\right) \\
+&+ d\!\left((\nabla_{\bm{x}}\tilde{f}_k^{(\mathcal{F}, N)})_* \mathcal{A}\tilde{\pi}_{k-1}^{+,(\mathcal{F}, N)},\, (\nabla_{\bm{x}}\tilde{f}_k^{(\mathcal{F}, N)})_* \mathcal{S}^N \mathcal{A}\tilde{\pi}_{k-1}^{+,(\mathcal{F}, N)}\right).
+\end{aligned}
+\end{equation*}
+
+对于第一项，应用引理~\ref{lem:pushforward}、引理~\ref{lem:stability-map} 与假设 \eqref{eq:25} 即得上界 $\sqrt{2\beta \epsilon_{\mathcal{F}, N}}$。对于第二项，由于给定 $\tilde{\pi}_{k-1}^{+,(\mathcal{F}, N)}$ 后抽样算子 $\mathcal{S}^N$ 产生 $N$ 个独立同分布样本，且检验函数族 $\mathcal{G}$ 中每个函数均满足 $|g| \le 1$，故其均方抽样误差严格受控于 $N^{-1/2}$ \cite{r10}。两项相加即得式 \eqref{eq:26}。$\blacksquare$
+
+\subsection{偏差-方差权衡与高维维度诅咒剖析}\label{sec:bias-variance}
+
+\begin{remark}\label{rem:bias-variance}
+将有限样本优化间隙 \eqref{eq:25} 拆解为经验泛化项与函数类表示项之和（记 $\mu_t := \mathcal{A}\tilde{\pi}_t^{+,(\mathcal{F}, N)}$）：
+\begin{equation*}
+\begin{aligned}
+&J\!\left(\tilde{f}_{t+1}^{(\mathcal{F}, N)}; \mu_t\right) - \inf_{f \in \mathrm{CVX}_{\bm{x}}} J(f; \mu_t) \\
+= &\underbrace{\left[J\!\left(\tilde{f}_{t+1}^{(\mathcal{F}, N)}; \mu_t\right) - \inf_{f \in \mathcal{F}} J(f; \mu_t)\right]}_{\text{统计泛化方差项}} + \underbrace{\left[\inf_{f \in \mathcal{F}} J(f; \mu_t) - \inf_{f \in \mathrm{CVX}_{\bm{x}}} J(f; \mu_t)\right]}_{\text{函数类表示偏差项}}.
+\end{aligned}
+\end{equation*}
+
+式 \eqref{eq:27} 清晰揭示了最优传输粒子滤波的\textbf{偏差-方差权衡}机制 \cite{r01}：
+
+\begin{itemize}
+\item 第二项为表示偏差，取决于参数化凸势族 $\mathcal{F}$ 逼近真实条件最优传输势的表达能力；扩大 $\mathcal{F}$ 可压低表示偏差，甚至在先验与后验具备低维或结构化规律时迅速趋近于零。
+\item 第一项为经验风险最小化的统计泛化误差（方差项），在统计学习理论中典型标度为 $O(C_{\mathcal{F}} / \sqrt{N})$，其中复杂度常数 $C_{\mathcal{F}}$ 仅取决于函数族 $\mathcal{F}$ 的容量而非环境状态空间维数 $n$。
+\end{itemize}
+
+相比之下，传统自举粒子滤波因依赖全空间联合似然比计算重要性权重，其有效样本量随状态维数 $n$ 呈指数衰减，遭遇严重的维度诅咒 \cite{r10}。而在最优传输粒子滤波中，只要目标条件输运映射可由复杂度 $C_{\mathcal{F}}$ 随维数温和增长（例如稀疏耦合、低秩或分块结构）的函数族 $\mathcal{F}$ 以小偏差 $\epsilon_{\mathcal{F}}$ 近似，总误差上界 \eqref{eq:26} 便仅按 $O(N^{-1/2})$ 温和标度，从而在结构化高维非线性滤波问题中展现出规避维度诅咒的潜力。
+
+\end{remark}

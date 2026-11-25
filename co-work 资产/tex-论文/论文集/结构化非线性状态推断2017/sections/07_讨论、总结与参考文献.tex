@@ -1,0 +1,35 @@
+\section{讨论、总结与参考文献}\label{sec:discussion}
+
+\subsection{核心方法论总结}\label{sec:disc-summary}
+
+本文系统重建并核验了面向广义线性与非线性连续正态状态空间模型的结构化推断网络与深度无记忆状态空间模型（DMM）统一学习框架 \cite{r01}。贯穿全文的底层方法论原则极为凝练：\textbf{依据生成概率图模型所决定的精确后验条件独立结构构造编译式变分推断网络，使近似后验在拓扑层面忠实模拟真实后验}。通过推导一阶无记忆潜状态链的精确后验分解 $p(\bm{z}_{1:T} \mid \bm{x}_{1:T}; \bm{\theta}) = p(\bm{z}_1 \mid \bm{x}_{1:T}; \bm{\theta}) \prod_{t=2}^T p(\bm{z}_t \mid \bm{z}_{t-1}, \bm{x}_{t:T}; \bm{\theta})$ 与逐时刻解析相对熵分解的变分证据下界，本框架同步实现了四项关键突破：
+
+\begin{itemize}
+\item \textbf{常数空间复杂度与高维可扩展性}：推断过程整体编译至循环神经网络与组合器的共享参数 $\bm{\phi}$ 之中，算法存储复杂度与序列长度 $T$ 及训练集规模 $N$ 均完全无关（$\mathcal{O}(1)$），相较传统逐序列维护局部变分参数的推断算法带来数量级存储与计算节省。
+\item \textbf{未来观测与状态条件的双重紧致红利}：反向条件结构化平滑网络 \texttt{ST-R} 仅需单向反向循环支路（循环参数仅为双向网络的一半）与上一潜状态条件融合，即可精确覆盖平滑充分统计量；无论是在合成非线性状态空间基准，还是在 $88$ 维复调音乐与变长高缺失率复现基准中，均显著优于仅看过去观测的因果过滤网络 \texttt{ST-F} 以及割裂潜状态链的平均场近似 \texttt{MF-LR}。
+\item \textbf{门控线性—非线性转移的优化稳定性}：以恒等初始化线性捷径与非线性多层感知机动态插值的门控转移函数，在弱非线性区自动借助线性通道抑制梯度波动，在强非线性区自动开启非线性支路捕获复杂动力学，显著降低多步前向生成误差与跨随机初始化的收敛方差。
+\item \textbf{解耦推断与生成带来的缺失边缘化与多模态拓展优势}：由于循环神经网络仅用于推断侧而生成侧保持规整的无记忆概率图结构，一方面可在推断网络中自由增容或融合异构辅助模态而不必担忧生成模型对观测过拟合，另一方面使任意非随机缺失观测的解析边缘化退化为简单的叶节点掩码加权，从而能够以严谨的概率语义支撑电子健康记录纵向建模与反事实治疗效应推断。
+\end{itemize}
+
+\subsection{结构化变分推断的延伸与开放边界}\label{sec:disc-outlook}
+
+原论文第 7 节同时指出若干富有前景的延伸方向与方法论边界 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{对称的反向构造方案}：除本文重点评估的「反向循环网络汇总未来 + 正向递推采样」\texttt{ST-R} 架构外，也可构造对偶的结构化变分近似——例如在学习与推断阶段改用自过去前向演化的循环网络，并以反向汇总得到的未来充分统计量为条件，在特定在线截断或分块流式推理场景中权衡时延与精度。
+\item \textbf{突破单峰正态变分因子限制}：尽管 \texttt{ST-R} 在拓扑依赖上精确匹配真实后验，但在每个时间步仍以对角协方差单峰正态分布参数化条件变分因子 $q(\bm{z}_t \mid \bm{z}_{t-1}, \bm{x}_{t:T}; \bm{\phi})$。除线性正态动力系统可达到精确零间隙平滑外，在强非凸多峰后验分布中单峰正态因子存在表达上限；结合规范化流或隐式变分分布以在不破坏链式条件结构的前提下刻画多峰与非对角相关性，构成迈向通用黑盒精确序贯推断的自然路径。
+\item \textbf{未观测控制动作与混杂因果推断}：在医疗电子健康记录等纵向干预分析中，原论文假定外部治疗动作 $\bm{u}_t$ 与观测 $\bm{x}_t$ 均已完全记录，从而得以忽略处方生成机制 $p(\bm{u}_t \mid \bm{x}_{1:t-1})$；当部分干预记录存在缺失或存在未观测混杂因素时，将动作变量纳入联合潜变量结构化推断，仍是精准医疗序贯因果建模的重要开放课题。
+\end{itemize}
+
+\subsection{参考文献}\label{sec:references}
+
+\bibliography{html/src/refs}
+
+\subsection{脚注}\label{sec:footnotes}
+
+% <!--FOOTNOTES-->
+
+\htdfntext{1}{本文中文校订版严格依据原刊全文重建：Rahul G. Krishnan, Uri Shalit, David Sontag, \emph{Structured Inference Networks for Nonlinear State Space Models}, Proceedings of the Thirty-First AAAI Conference on Artificial Intelligence (AAAI-17), pp. 2101–2109, 2017（预印本编号 arXiv:1609.09869v2，含附录 A–E）。为遵守本论文库统一中文学术风格，正文中涉及的数学与物理概念均按其数学结构或物理含义命名，原文英文书目与作者姓名完整保留于副标题栏、本出处脚注及参考文献列表。}
+\htdfntext{2}{原论文三位作者完成本工作时均任职于美国纽约大学库朗数学科学研究所（Courant Institute of Mathematical Sciences, New York University）。}
+\htdfntext{3}{原论文将保留一阶无记忆链式结构并以深度神经网络参数化转移与发射分布的连续状态空间模型简记为 DMM，同时将反向条件结构化平滑推断网络（即 \texttt{ST-R}）称为深度平滑器变体。为遵守本仓库零人名数学与物理术语规范，本文统一将 DMM 译作「深度无记忆状态空间模型」，将反向条件结构化推断网络统一以结构代号 \texttt{ST-R}（或「深度非线性状态平滑器」）指称，并将原论文中仅利用过去观测的前向结构化过滤网络 \texttt{ST-L} 与本文 \texttt{ST-F} 明确一一对应，完整符号映射见 第~\ref{sec:audit-symbols}~节。}
+\htdfntext{4}{依据仓库《符号习惯》对含参概率密度的严格规范，本文视生成模型参数 $\bm{\Theta} \in \mathcal{S}_{\bm{\Theta}}$ 与推断网络参数 $\bm{\Phi} \in \mathcal{S}_{\bm{\Phi}}$ 为参数空间中的变量，避免使用易混淆下标形式，统一采用条件分号记号 $p(\bm{z}_t \mid \bm{z}_{t-1}; \bm{\theta})$ 与 $q(\bm{z}_t \mid \bm{z}_{t-1}, \bm{x}_{t:T}; \bm{\phi})$ 分别代表 $p_{\bm{Z}_t \mid (\bm{Z}_{t-1}, \bm{\Theta})}(\bm{z}_t \mid \bm{z}_{t-1}, \bm{\theta})$ 与 $q_{\bm{Z}_t \mid (\bm{Z}_{t-1}, \bm{X}_{t:T}, \bm{\Phi})}(\bm{z}_t \mid \bm{z}_{t-1}, \bm{x}_{t:T}, \bm{\phi})$。}

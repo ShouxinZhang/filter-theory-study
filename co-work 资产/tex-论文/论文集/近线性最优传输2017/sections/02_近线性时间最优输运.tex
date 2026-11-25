@@ -1,0 +1,43 @@
+\section{近线性时间最优输运}\label{sec:near-linear-ot}
+
+本节描述本文研究的主算法，其伪代码列于算法 1。该算法的核心在于计算核矩阵 $\bm{A} = \exp(-\eta \bm{C})$ 的近似熵正则矩阵缩放投影（步骤 1），具体细节将在第 @sec:approx-proj 节给出。由于近似矩阵缩放投影所得矩阵并不保证落入可行输运多面体 $\mathcal{U}_{\bm{r},\bm{c}}$ 内，因此需要对近似矩阵执行可行化舍入以确保最终输出属于 $\mathcal{U}_{\bm{r},\bm{c}}$（步骤 2）。这一简单且可并行的舍入过程的伪代码列于算法 2。
+
+\begin{theorem}[1：近线性时间近似最优输运 $\mathrm{ApproxOT}(\bm{C}, \bm{r}, \bm{c}, \varepsilon)$ {\#alg:approx-ot}]
+设定参数 $\eta \leftarrow \frac{4 \ln n}{\varepsilon}$ 与 $\varepsilon' \leftarrow \frac{\varepsilon}{8 \|\bm{C}\|_\infty}$。
+
+\begin{itemize}
+\item \textbf{步骤 1（近似投影至 $\mathcal{U}_{\bm{r},\bm{c}}$）}：令 $\bm{A} \leftarrow \exp(-\eta \bm{C})$，并计算 $\bm{B} \leftarrow \mathrm{Proj}(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}}, \varepsilon')$。
+\item \textbf{步骤 2（舍入至可行集 $\mathcal{U}_{\bm{r},\bm{c}}$）}：输出 $\widehat{\bm{P}} \leftarrow \mathrm{round}(\bm{B}, \mathcal{U}_{\bm{r},\bm{c}})$。
+\end{itemize}
+
+\end{theorem}
+
+\begin{theorem}[2：可行化舍入过程 $\mathrm{round}(\bm{F}, \mathcal{U}_{\bm{r},\bm{c}})$ {\#alg:round}]
+给定非负矩阵 $\bm{F} \in \mathbb{R}_+^{n \times n}$ 与目标边缘 $\bm{r}, \bm{c} \in \Delta^{n-1}$：
+
+\begin{itemize}
+\item 令 $\bm{X} \leftarrow D(\bm{x})$，其中 $x_i = \frac{r_i}{r_i(\bm{F})} \wedge 1$，并计算 $\bm{F}' \leftarrow \bm{X}\bm{F}$；
+\item 令 $\bm{Y} \leftarrow D(\bm{y})$，其中 $y_j = \frac{c_j}{c_j(\bm{F}')} \wedge 1$，并计算 $\bm{F}'' \leftarrow \bm{F}'\bm{Y}$；
+\item 计算残差向量 $\bm{\mathrm{err}}_r \leftarrow \bm{r} - \bm{r}(\bm{F}'')$ 与 $\bm{\mathrm{err}}_c \leftarrow \bm{c} - \bm{c}(\bm{F}'')$；
+\item 输出 $\bm{G} \leftarrow \bm{F}'' + \bm{\mathrm{err}}_r \bm{\mathrm{err}}_c^{\mathrm{T}} / \|\bm{\mathrm{err}}_r\|_1$（当 $\|\bm{\mathrm{err}}_r\|_1 = 0$ 时直接输出 $\bm{F}''$）。
+\end{itemize}
+
+\end{theorem}
+
+算法 1 依托于两个子程序：近似投影 $\mathrm{Proj}$ 与可行化舍入 $\mathrm{round}$。本文针对 $\mathrm{Proj}$ 给出两种具体算法，即经典交替矩阵缩放算法与贪婪行列缩放算法，并在第 @sec:approx-proj 节对其进行独立而系统的分析；而 $\mathrm{round}$ 过程本身结构简洁，其分析留待第 @sec:proof-thm1 节给出。
+
+关于算法 1 的主定理给出了如下精度与运行时间保证。由于证明依赖于对 $\mathrm{Proj}$ 与 $\mathrm{round}$ 的分析，我们将其推迟至第 @sec:proof-thm1 节完成。
+
+\begin{theorem}[1 {\#thm:main}]
+算法 1 返回可行矩阵 $\widehat{\bm{P}} \in \mathcal{U}_{\bm{r},\bm{c}}$，满足
+\begin{equation*}
+\langle \widehat{\bm{P}}, \bm{C} \rangle \le \min_{\bm{P} \in \mathcal{U}_{\bm{r},\bm{c}}} \langle \bm{P}, \bm{C} \rangle + \varepsilon,
+\end{equation*}
+其运行时间为 $O(n^2 + S)$，其中 $S$ 为子程序 $\mathrm{Proj}(\bm{A}, \mathcal{U}_{\bm{r},\bm{c}}, \varepsilon')$ 的运行时间。特别地，若 $\|\bm{C}\|_\infty \le L$，则可取 $S = O(n^2 L^3 (\ln n) \varepsilon^{-3})$，从而算法 1 的总运行时间为 $O(n^2 L^3 (\ln n) \varepsilon^{-3})$。
+
+\end{theorem}
+
+\begin{remark}[1（位复杂度说明） {\#rem:bit-complexity}]
+上述定理中的时间复杂度仅计入基本算术运算次数。为行文清晰起见，我们略去了由指数运算引发的位复杂度细节。这一简化的影响极为有限，因为利用已有结果\cite{r22}容易证明，本文算法整个迭代过程中的最大位长为 $O(L (\ln n) / \varepsilon)$。因此，计入位复杂度后的总运行时间为 $O(n^2 L^4 (\ln n)^2 \varepsilon^{-4})$，依然是真正意义上的近线性时间。
+
+\end{remark}

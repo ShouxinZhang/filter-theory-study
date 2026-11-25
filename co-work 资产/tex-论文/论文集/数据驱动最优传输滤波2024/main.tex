@@ -1,0 +1,35 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{基于最优传输映射的稳态非线性滤波数据驱动逼近\htdfnmark{1}}
+\newcommand{\htdsubtitle}{M. Al-Jarrah, B. Hosseini, A. Taghvaei\htdfnmark{2} · 2024 IEEE 63rd Conference on Decision and Control (CDC), pp. 2727–2733, December 2024 (arXiv:2403.15630)}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与稳态数据驱动滤波问题}
+
+\input{sections/02_平稳状态空间模型与有限窗口滤波}
+
+\input{sections/03_稳态条件最优传输映射与离线优化}
+
+\input{sections/04_数值复现实验与性能对比}
+
+\input{sections/05_讨论展望与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

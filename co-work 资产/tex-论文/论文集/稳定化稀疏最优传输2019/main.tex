@@ -1,0 +1,38 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{面向熵正则化最优传输问题的稳定化稀疏缩放算法\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Bernhard Schmitzer\htdfnmark{2} · SIAM Journal on Scientific Computing, Vol. 41, No. 3, pp. A1443–A1481, 2019}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与计算瓶颈}
+
+\input{sections/02_熵正则化原对偶与矩阵缩放}
+
+\input{sections/03_对数域稳定化与势函数吸收}
+
+\input{sections/04_温度退火缩放与稀疏核截断}
+
+\input{sections/05_多尺度粗到细与非平衡传输推广}
+
+\input{sections/06_数值仿真与性能验证}
+
+\input{sections/07_结论与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

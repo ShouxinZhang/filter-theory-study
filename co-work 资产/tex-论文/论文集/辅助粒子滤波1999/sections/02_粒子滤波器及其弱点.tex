@@ -1,0 +1,126 @@
+\section{粒子滤波器及其弱点}\label{sec:pf-weakness}
+
+\subsection{离散支集如何简化滤波递推}\label{sec:discrete-support}
+
+若隐状态 $x_t$ 的取值空间仅由有限个已知离散点构成而非连续流形，则式 \eqref{eq:pred} 与式 \eqref{eq:filt} 中的高维连续积分将退化为有限求和。具体而言，一步预测分布化为
+\begin{equation}\label{eq:disc-pred}
+p(x_{t+1} \mid \bm{y}_{1:t}) = \sum_{x_t} \mathbb{P}(x_{t+1} \mid x_t)\,p(x_t \mid \bm{y}_{1:t}),
+\end{equation}
+
+其本质是对全部前向传播状态按转移概率加权；相应地，滤波分布化为
+\begin{equation}\label{eq:disc-filt}
+p(x_{t+1} \mid \bm{y}_{1:t+1}) = \frac{p(y_{t+1} \mid x_{t+1})\,p(x_{t+1} \mid \bm{y}_{1:t})}{\sum_{x_{t+1}} p(y_{t+1} \mid x_{t+1})\,p(x_{t+1} \mid \bm{y}_{1:t})},
+\end{equation}
+即用当前量测似然对每个离散状态重新赋权并归一化。由此可见，离散状态空间模型的在线滤波在代数上远比连续状态空间模型易于处理 \cite{r01}。
+
+\subsection{粒子滤波器的形式化定义与在线诊断}\label{sec:pf-def}
+
+粒子滤波器是一类递归随机模拟滤波器：在时刻 $t$，它以一族随机支撑点（称为“粒子”）$x_t^{+,(1)}, \dots, x_t^{+,(M)}$ 及其位于概率单纯形 $\Delta^{M-1}$ 中的离散概率质量 $\bm{w}_t = (w_t^{(1)}, \dots, w_t^{(M)})^{\mathrm{T}}$（对应原文 $\pi_t^{(j)}$）构成的经验概率测度 $\hat{\mathbb{P}}_{X_t \mid \bm{Y}_{1:t}} = \sum_{j=1}^{M} w_t^{(j)} \delta_{x_t^{+,(j)}} \in \mathcal{M}^1(\mathcal{S}_X)$，近似连续条件随机变量 $X_t \mid \bm{Y}_{1:t}$ 的真实分布。传统文献常取等权 $w_t^{(j)} = 1/M$，此处保留一般非均匀权重以兼顾分层与灵活赋权。当粒子数 $M \to \infty$ 时，该随机离散支集经验分布依概率收敛于真实滤波分布。
+
+将上述经验离散测度视为时刻 $t$ 的真实滤波分布并代入式 \eqref{eq:pred}，立得连续混合形式的“经验预测密度”
+\begin{equation}\label{eq:emp-pred}
+\hat{p}(x_{t+1} \mid \bm{y}_{1:t}) = \sum_{j=1}^{M} w_t^{(j)}\,p(x_{t+1} \mid x_t^{+,(j)}).
+\end{equation}
+
+将其与时刻 $t+1$ 的量测密度结合，即得到截至归一化常数的“经验滤波密度”
+\begin{equation}\label{eq:emp-filt}
+\hat{p}(x_{t+1} \mid \bm{y}_{1:t+1}) \propto p(y_{t+1} \mid x_{t+1}) \sum_{j=1}^{M} w_t^{(j)}\,p(x_{t+1} \mid x_t^{+,(j)}).
+\end{equation}
+
+通用粒子滤波器随后从经验滤波密度 \eqref{eq:emp-filt} 中抽样产生新一代粒子 $x_{t+1}^{+,(1)}, \dots, x_{t+1}^{+,(M)}$ 及其权重 $w_{t+1}^{(1)}, \dots, w_{t+1}^{(M)}$，如此逐拍向前推进。若某粒子滤波器能从经验滤波密度 \eqref{eq:emp-filt} 中精确生成独立同分布样本，则称其为“精确粒子滤波器”。
+
+粒子滤波器除服务于实时在线状态追踪外，还自然支持两项核心统计计算任务 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{一步预测似然与联合边缘似然估计}：通过预测分解 $p(\bm{y}_{1:n}) = \prod_{t=0}^{n-1} p(y_{t+1} \mid \bm{y}_{1:t})$，单步预测边缘密度可由每个父粒子独立前向模拟 $K$ 次加以无偏估计：
+\end{itemize}
+
+\begin{equation}\label{eq:step-lik}
+\hat{p}(y_{t+1} \mid \bm{y}_{1:t}) = \sum_{j=1}^{M} w_t^{(j)} \left(\frac{1}{K}\sum_{k=1}^{K} p\bigl(y_{t+1} \mid x_{t+1}^{-,(j,k)}\bigr)\right),
+\end{equation}
+其中 $x_{t+1}^{-,(j,k)} \sim p(\cdot \mid x_t^{+,(j)})$。当关注似然精度时，可取 $K > 1$，或在已知转移密度结构时引入重要性抽样与对偶控制变量削减方差。
+\begin{itemize}
+\item \textbf{一步预测概率积分变换诊断}：对非正态非线性时序模型，记实际观测值为 $y_{t+1}^{\mathrm{obs}}$，可在线估计一步预测分布函数值
+\end{itemize}
+
+\begin{equation}\label{eq:pit}
+\hat{u}_{t+1} = \hat{\mathbb{P}}(Y_{t+1} \le y_{t+1}^{\mathrm{obs}} \mid \bm{y}_{1:t}) = \sum_{j=1}^{M} w_t^{(j)} \left(\frac{1}{K}\sum_{k=1}^{K} \mathbb{P}\bigl(Y_{t+1} \le y_{t+1}^{\mathrm{obs}} \mid x_{t+1}^{-,(j,k)}\bigr)\right).
+\end{equation}
+
+依据概率积分变换定理 \cite{r19}，若模型设定与先验均正确，则序列 $\{\hat{u}_{t+1}\}$ 应近似服从 $[0, 1]$ 上的独立同分布标准均匀分布。借助随机模拟检验 \cite{r18}，该序列构成了一整套无需 $O(n^2)$ 重复全样本后验迭代即可实时完成的模型拟合优度诊断体系。
+
+\subsection{经验滤波密度的三类抽样实现与效率分析}\label{sec:three-samplers}
+
+为抽象讨论从式 \eqref{eq:emp-filt} 抽样的统计学本质，暂省略时间下标与历史观测条件，将经验预测密度 \eqref{eq:emp-pred} 简记为先验混合密度 $p(x)$，将量测密度简记为似然 $p(y \mid x)$。由于能够从每个转移分量 $p(x_{t+1} \mid x_t^{+,(j)})$ 模拟抽样，我们可直接按概率 $w_t^{(j)}$ 抽取父粒子并向前传播，从而从先验 $p(x)$ 中抽样。结合量测似然求值能力，共有三类基础抽样器可用于逼近后验 $p(x \mid y)$。
+
+\subsubsection{抽样—重要性重采样（SIR）及其异常值崩溃解析}\label{sec:sir-analysis}
+
+抽样—重要性重采样（SIR）方法 \cite{r10,r11} 首先从先验 $p(x)$ 中抽取 $R$ 个候选粒子 $x^{-,(1)}, \dots, x^{-,(R)}$，并赋予归一化重要性权重
+\begin{equation}\label{eq:sir-weights}
+\tilde{w}^{(j)} = p(y \mid x^{-,(j)}), \; \bar{w}^{(j)} = \frac{\tilde{w}^{(j)}}{\sum_{i=1}^{R} \tilde{w}^{(i)}}, \; j = 1, \dots, R.
+\end{equation}
+当 $R \to \infty$ 时，按大数定律 $\frac{1}{R}\sum_{i=1}^{R}\tilde{w}^{(i)} \to p(y)$，加权样本收敛于目标后验 $p(x \mid y)$；再以权重 $\{\bar{w}^{(j)}\}$ 从中重采样出 $M$ 个粒子（典型地需 $R \gg M$）即可转化为近似独立样本 \cite{r02,r03,r06,r07}。
+
+为量化 SIR 的统计抽样效率，将其视为泛函期望 $\mathbb{E}_{X \sim p(\cdot \mid y)}[h(X)] = \int h(x)\,\varpi(x)\,\mathrm{d}\mathbb{P}_{X}(x)$ 的重要性抽样近似，其中精确标准化权重函数为 $\varpi(x) = p(y \mid x) / p(y)$，满足 $\mathbb{E}_{X \sim p}[\varpi(X)] = 1$。已有理论分析表明 \cite{r09}，当测试函数 $h(x)$ 相对平缓时，该重要性估计量的方差近似正比于
+\begin{equation}\label{eq:sir-var}
+\frac{1 + \operatorname{Var}_{X \sim p}\bigl(\varpi(X)\bigr)}{R} = \frac{\mathbb{E}_{X \sim p}\bigl[\varpi(X)^2\bigr]}{R}.
+\end{equation}
+因此，一旦标准化权重的二阶矩 $\mathbb{E}_{X \sim p}[\varpi(X)^2]$ 剧烈膨胀，SIR 的精度便会灾难性恶化。这一现象在似然函数相对先验高度尖锐，或出现远离先验中心的极端异常观测时必然触发。
+
+\begin{proposition}\label{prop:1}
+\textbf{正态先验—正态量测下 SIR 权重二阶矩的指数爆炸性}：设先验 $X \sim \mathcal{N}(0, 1)$，量测 $Y \mid X \sim \mathcal{N}(x, \sigma^2)$。利用非中心卡方分布的矩生成函数可得，对任意正整数 $k$，未归一化权重 $W = \exp\bigl(-(y - X)^2 / (2\sigma^2)\bigr)$ 的 $k$ 阶矩满足
+\begin{equation}\label{eq:sir-moment-k}
+\mathbb{E}_{X \sim \mathcal{N}(0,1)}[W^k] = \left(1 + \frac{k}{\sigma^2}\right)^{-1/2} \exp\left(-\frac{k y^2}{2(\sigma^2 + k)}\right).
+\end{equation}
+由此立得标准化权重二阶矩的闭式解析表达式：
+\begin{equation}\label{eq:sir-second-moment}
+\begin{aligned}
+&\mathbb{E}_{X \sim \mathcal{N}(0,1)}\bigl[\varpi(X)^2\bigr] = \frac{\mathbb{E}_{X}[W^2]}{\bigl(\mathbb{E}_{X}[W]\bigr)^2} \\
+= &\frac{1 + \sigma^{-2}}{\bigl(1 + 2\sigma^{-2}\bigr)^{1/2}} \exp\left(\frac{y^2}{(\sigma^2 + 2)(\sigma^2 + 1)}\right).
+\end{aligned}
+\end{equation}
+当观测异常偏离增大时，上式随 $y^2$ 呈\textbf{指数级发散}；当量测精度提高（$\sigma^2 \to 0$）时，上式亦无界趋于无穷大。
+
+\end{proposition}
+
+式 \eqref{eq:sir-second-moment} 从解析层面确凿证明了标准 SIR 面对极端异常值与高信息尖锐似然时的结构性脆弱。
+
+\subsubsection{拒绝抽样与无后效转移链抽样的自适应瓶颈}\label{sec:rej-chain-bottleneck}
+
+除 SIR 外，还可采用拒绝抽样 \cite{r18,r11}：从先验 $p(x)$ 抽样并以概率 $p(y \mid x) / p(y \mid x_{\max})$ 接受，其中 $x_{\max} = \arg\max_x p(y \mid x)$。拒绝抽样虽对任意 $M$ 均产生精确独立样本，但在高维空间求取全局极大值 $x_{\max}$ 往往代价高昂，且当 $\operatorname{Var}_{X \sim p}(\varpi(X))$ 很大时接受率骤降。另一种替代方案是构建以 $p(x \mid y)$ 为平稳分布的独立提议接受—拒绝转移链：由当前态 $x^{(i)}$ 提议新态 $x^{\prime} \sim p(x)$，并以概率 $\min\bigl(1, p(y \mid x^{\prime}) / p(y \mid x^{(i)})\bigr)$ 接受。同样，当似然尖锐时该转移链会产生大量拒绝与强自相关，收敛极为缓慢。
+
+若能够构造吸收观测信息 $y$ 的自适应提议分布 $q(x \mid y)$（例如当先验为正态且 $\log p(y \mid x)$ 为凹函数时，将 $\log p(y \mid x)$ 作局部二阶展开并与先验配平方），则三类抽样器的效率均可大幅提升：SIR 权重变为 $p(y \mid x) p(x) / q(x \mid y)$，转移链接受率亦随之大幅改善。然而，在粒子滤波的混合先验背景 \eqref{eq:emp-pred} 下，实施此类直接自适应面临致命计算障碍：为计算重要性权重或接受率中的先验密度 $p(x) = \sum_{j=1}^{M} w_t^{(j)} p(x_{t+1} \mid x_t^{+,(j)})$，不仅要求转移密度可显式求值，而且每生成一个候选粒子就须对全部 $M$ 个混合分量求和，总计算复杂度由 $O(M + R)$ 恶化为不可承受的 $O(MR)$ \cite{r01}。
+
+\subsection{粒子滤波器的双重根本弱点与极端异常值基准}\label{sec:two-weaknesses}
+
+上述分析表明，基于 SIR 的标准粒子滤波器在面对极端异常观测时存在两类性质截然不同的根本弱点 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{第一类弱点（抽样器不可适应引发的权重退化）}：面对极端异常值或高敏感度量测密度 $p(y_{t+1} \mid x_{t+1})$，绝大多数由先验传播生成的候选粒子落在似然尾部，归一化权重高度集中于极少数粒子。该问题并非源于 $M$ 不足（$M$ 控制经验预测密度 \eqref{eq:emp-pred} 本身的精度），而是源于给定 $M$ 后无法高效从经验滤波密度 \eqref{eq:emp-filt} 抽样，迫使算法必须耗费极其庞大的候选规模 $R$。
+\item \textbf{第二类弱点（离散混合支集在先验尾部的系统性失真）}：即便令 $R \to \infty$ 使抽样误差归零，由于经验预测密度 \eqref{eq:emp-pred} 仅由时刻 $t$ 有限个离散支撑点 $x_t^{+,(1..M)}$ 经单步转移混合而成，其远尾概率衰减往往严重偏离真实连续预测密度 $p(x_{t+1} \mid \bm{y}_{1:t})$ 的尾部形态。当极端异常值迫使后验质量移向先验极远尾部时，经验滤波密度 \eqref{eq:emp-filt} 自身即存在显著系统性偏差。
+\end{itemize}
+
+为实证刻画这两类弱点，原论文考察了如下带观测噪声的一阶自回归标量模型：
+\begin{equation}\label{eq:ar-outlier}
+\begin{aligned}
+&y_t = x_t + N_{y,t}, \; N_{y,t} \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, 1), \\
+&x_{t+1} = \phi x_t + N_{x,t}, \; N_{x,t} \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, \sigma_v^2),
+\end{aligned}
+\end{equation}
+
+取 $\phi = 0.9$，$\sigma_v^2 = 0.01$，初始态取平稳先验 $x_0 \sim \mathcal{N}(0, \sigma_v^2 / (1 - \phi^2))$。令序列长度 $n = 6$，前 $5$ 步按式 \eqref{eq:ar-outlier} 模拟生成，而第 $6$ 步人为置为偏离预测约 $20$ 倍标准差的极端异常值 $y_6 = 20$，完整观测序列为 $\bm{y}_{1:6} = (-0.65201, -0.34482, -0.67626, 1.1423, 0.72085, 20.000)^{\mathrm{T}}$。由于该模型线性正态，可由精确线性最小均方误差递推滤波器求得真实滤波均值 $\mathbb{E}[X_6 \mid \bm{y}_{1:6}] = 0.90743$。表 1 汇总了原论文在 $125$ 次独立重复下，标准 SIR 粒子滤波器与将于第~\ref{sec:apf}~节引入的辅助粒子滤波器在多组 $(M, R)$ 配置下的估计均值。
+
+\begin{htdtable}{lllllllX}
+\toprule
+候选规模 $R$ & 精确真值 & 标准 SIR ($M = 1000$) & 标准 SIR ($M = 10000$) & 标准 SIR ($M = 50000$) & 辅助粒子滤波 ($M = 1000$) & 辅助粒子滤波 ($M = 10000$) & 辅助粒子滤波 ($M = 50000$) \\
+\midrule
+$50$ & $0.90743$ & $0.43523$ & $0.42183$ & $0.43504$ & $0.52630$ & $0.54516$ & $0.54920$ \\
+$250$ & $0.90743$ & $0.55188$ & $0.55829$ & $0.55579$ & $0.65437$ & $0.65274$ & $0.66682$ \\
+$2000$ & $0.90743$ & $0.65164$ & $0.65384$ & $0.66269$ & $0.71899$ & $0.77279$ & $0.76714$ \\
+$10000$ & $0.90743$ & $0.71235$ & $0.73396$ & $0.73382$ & $0.72653$ & $0.79637$ & $0.82569$ \\
+$25000$ & $0.90743$ & $0.73433$ & $0.77206$ & $0.76071$ & $0.73043$ & $0.81076$ & $0.83324$ \\
+$100000$ & $0.90743$ & $0.73083$ & $0.79238$ & $0.81929$ & $0.74424$ & $0.81975$ & $0.85721$ \\
+\bottomrule
+\end{htdtable}
+
+表 1 清晰暴露出双重弱点的各自贡献：一方面，固定 $M = 50000$ 时，标准 SIR 即使把候选规模推升至 $R = 100000$，均值仍停留在 $0.81929$，显著低估真值 $0.90743$，而辅助粒子滤波仅用 $R = 10000$ 即已达到 $0.82569$，实现约一个数量级的抽样效率跃升；另一方面，当 $M = 1000$ 时，无论 SIR 还是辅助粒子滤波，将 $R$ 从 $10000$ 扩至 $100000$ 均受限于 $0.73$–$0.74$ 的上限，这正是第二类弱点（离散支集尾部欠覆盖）的直接体现，将在第~\ref{sec:fixed-lag}~节中通过固定滞后成批更新加以系统缓解。

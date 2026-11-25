@@ -10,7 +10,9 @@
       liveReady = rawChildren.length === docRoot.children.length;
     } catch {}
 
-    if (isSplit) await setSplitMode(true);
+    setupReadingAnchorTracking();
+    if (isSplit) await setSplitMode(true, { initial: true });
+    else if (!location.hash) restoreReadingAnchor(loadSavedAnchor());
     liveLoop();
   });
 })();

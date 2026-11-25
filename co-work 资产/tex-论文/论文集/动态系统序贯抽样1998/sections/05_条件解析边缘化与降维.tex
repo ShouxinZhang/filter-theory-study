@@ -1,0 +1,83 @@
+\section{条件解析边缘化与降维}\label{sec:rb}
+
+在任何带重采样的序贯重要性抽样（SISR）过程中，尽管重采样能够有效防止当前时刻新状态 $x_t$ 的权重退化，却不可避免地引发\textbf{历史轨迹样本贫化}：随着时刻 $t$ 与 $t+s$ 之间累计重采样次数的增加，以历史状态 $\bm{x}_t^{(j)}$ 配以未来权重 $w_{t+s}^{(j)}$ 构成的对滞后平滑分布 $\pi_{t+s}(\bm{x}_t)$ 的离散支撑集迅速萎缩，最终退化为极少数甚至单一一条幸存祖先路径。
+
+这一病态现象在含静态未知参数的动态系统中尤为致命。以算例~\ref{ex:1}（缺失数据推断）为例，静参数 $x_0 = \bm{\theta}$ 在演化过程中没有过程噪声注入；每经历一次重采样，样本池中互异的 $\bm{\theta}^{(j)}$ 取值个数单调不增，很快导致参数后验分布塌缩为若干离散孤立尖峰。本节系统阐述两类密切关联的\textbf{条件解析边缘化}机制——后验混合解析平均与条件线性子结构解析折叠消元——以从根本上压缩模拟方差并突破高维与历史贫化瓶颈 \cite{r01,r02,r11,r12}。
+
+\subsection{静参数后验与似然的条件解析边缘化}\label{sec:rb-param}
+
+设在时刻 $t$ 的缺失数据问题中，我们已获得关于联合目标 $\pi_t(\bm{\theta}, \bm{x}_t)$ 恰当加权的样本集合 $\{(\bm{\theta}^{(j)}, \bm{x}_t^{(j)}), w_t^{(j)}\}_{j=1}^{N}$。当互异参数值 $\bm{\theta}^{(j)}$ 的数目因前期重采样而过小时，可实施两项条件解析化改进：
+
+\begin{itemize}
+\item \textbf{流分裂再抽样（多样性再生）}：针对每条样本流 $(\bm{\theta}^{(j)}, \bm{x}_t^{(j)})$，从完整数据条件后验分布 $p_{\bm{\Theta} \mid \bm{X}_t, \bm{Y}_{1:t}}(\cdot \mid \bm{x}_t^{(j)}, \bm{y}_{1:t})$ 中抽取 $k$ 个新参数实现 $\bm{\theta}^{(j,1)}, \dots, \bm{\theta}^{(j,k)}$，并为每条分裂流赋予原权重 $w_t^{(j)}$。当参数后验连续时，该步骤立即将互异参数数目恢复至 $kN$ 个。其严格合法性源于不变核性质：对恰当加权样本施加若干步以 $\pi_t$ 为不变分布的转移更新后，所得样本关于 $\pi_t$ 仍保持严格恰当加权 \cite{r18}。为维持总流数恒定为 $N$，可取 $k = 1$ 或从 $kN$ 条分裂流中按权残差重采样回 $N$ 条。
+\item \textbf{混合密度条件解析估计}：若推断目标为参数后验密度 $p_{\bm{\Theta} \mid \bm{Y}_{1:t}}(\bm{\theta} \mid \bm{y}_{1:t})$，不应使用已退化的样本 $\bm{\theta}^{(j)}$ 构造加权直方图，而应利用完整数据解析后验构造光滑混合估计量：
+\end{itemize}
+
+\begin{equation}\label{eq:24}
+\begin{aligned}
+&\hat{p}_{\bm{\Theta} \mid \bm{Y}_{1:t}}(\bm{\theta} \mid \bm{y}_{1:t}) = \frac{\sum_{j=1}^{N} w_t^{(j)}\,p_{\bm{\Theta} \mid \bm{X}_t, \bm{Y}_{1:t}}(\bm{\theta} \mid \bm{x}_t^{(j)}, \bm{y}_{1:t})}{\sum_{j=1}^{N} w_t^{(j)}}.
+\end{aligned}
+\end{equation}
+
+同理，在评估边缘似然函数 $L(\bm{\theta} \mid \bm{y}_{1:t})$ 时，可在有界参数空间上赋予平坦先验（无界情形可结合少量初始数据构造恰当先验），联合运行 SIS 获得带权样本 $\{(\bm{\theta}^{(j)}, \bm{x}_t^{(j)}), w_t^{(j)}\}_{j=1}^{N}$，继而以平坦先验下的完整数据条件后验给出低方差光滑似然估计：
+\begin{equation}\label{eq:25}
+\begin{aligned}
+&\hat{L}(\bm{\theta} \mid \bm{y}_{1:t}) \propto \frac{\sum_{j=1}^{N} w_t^{(j)}\,p_{\bm{\Theta} \mid \bm{X}_t, \bm{Y}_{1:t}}^{\mathrm{flat}}(\bm{\theta} \mid \bm{x}_t^{(j)}, \bm{y}_{1:t})}{\sum_{j=1}^{N} w_t^{(j)}}.
+\end{aligned}
+\end{equation}
+
+\subsection{条件线性正态子结构的解析边缘化降维}\label{sec:rb-clgss}
+
+在工程控制、目标追踪与计量经济学的大量混合状态空间模型中，总状态可自然分解为两部分：$\bm{x}_t = (\bm{z}_t, s_t)$，其中 $s_t$ 为低维非线性或离散切换分量（如机动模式、杂波关联指示或离散通信符号），而条件于历史切换序列 $s_{1:t}$，高维连续子状态 $\bm{z}_t \in \mathbb{R}^{d_z}$ 遵循\textbf{条件线性正态动态方程}：
+\begin{equation}\label{eq:26}
+\begin{aligned}
+&\bm{z}_t = \bm{F}(s_t)\,\bm{z}_{t-1} + \bm{b}(s_t) + \bm{N}_{z,t},\; \bm{N}_{z,t} \sim \mathcal{N}\bigl(\bm{0}, \bm{Q}(s_t)\bigr), \\
+&\bm{y}_t = \bm{H}(s_t)\,\bm{z}_t + \bm{N}_{y,t},\; \bm{N}_{y,t} \sim \mathcal{N}\bigl(\bm{0}, \bm{R}(s_t)\bigr).
+\end{aligned}
+\end{equation}
+若对联合空间 $(\bm{z}_t, s_t)$ 直接实施全状态粒子抽样，大量粒子将耗散在 $d_z$ 维连续空间 $\mathbb{R}^{d_z}$ 的随机探索中，导致有效样本量随维数 $d_z$ 急剧恶化。利用条件概率链式分解：
+\begin{equation}\label{eq:27}
+\begin{aligned}
+&p(\bm{z}_t, s_{1:t} \mid \bm{y}_{1:t}) = p(\bm{z}_t \mid s_{1:t}, \bm{y}_{1:t})\,p(s_{1:t} \mid \bm{y}_{1:t}),
+\end{aligned}
+\end{equation}
+
+可将条件线性正态分量 $\bm{z}_t$ 完全\textbf{解析积分消去（折叠边缘化）}：对每条仅追踪非线性/离散轨迹 $s_{1:t}^{(j)}$ 的粒子流，条件后验 $p(\bm{z}_t \mid s_{1:t}^{(j)}, \bm{y}_{1:t}) = \mathcal{N}\bigl(\bm{z}_t;\; \bm{m}_t^{+,(j)}, \bm{P}_t^{+,(j)}\bigr)$ 的充分统计量严格由闭式线性最小均方误差递推给出：
+\begin{equation}\label{eq:28}
+\begin{aligned}
+&\bm{m}_t^{-,(j)} = \bm{F}(s_t)\,\bm{m}_{t-1}^{+,(j)} + \bm{b}(s_t),\; \bm{P}_t^{-,(j)} = \bm{F}(s_t)\,\bm{P}_{t-1}^{+,(j)}\,\bm{F}(s_t)^{\mathrm{T}} + \bm{Q}(s_t), \\
+&\bm{S}_t^{(j)} = \bm{H}(s_t)\,\bm{P}_t^{-,(j)}\,\bm{H}(s_t)^{\mathrm{T}} + \bm{R}(s_t),\; \bm{K}_t^{(j)} = \bm{P}_t^{-,(j)}\,\bm{H}(s_t)^{\mathrm{T}}\bigl(\bm{S}_t^{(j)}\bigr)^{-1}, \\
+&\bm{m}_t^{+,(j)} = \bm{m}_t^{-,(j)} + \bm{K}_t^{(j)}\bigl(\bm{y}_t - \bm{H}(s_t)\,\bm{m}_t^{-,(j)}\bigr),\; \bm{P}_t^{+,(j)} = \bigl(\bm{I} - \bm{K}_t^{(j)}\bm{H}(s_t)\bigr)\bm{P}_t^{-,(j)}.
+\end{aligned}
+\end{equation}
+
+与此同时，单步边缘预测似然 $p(\bm{y}_t \mid s_{1:t-1}^{(j)}, s_t, \bm{y}_{1:t-1}) = \mathcal{N}\bigl(\bm{y}_t;\; \bm{H}(s_t)\bm{m}_t^{-,(j)}, \bm{S}_t^{(j)}\bigr)$ 具有精确闭式表达。当 $s_t$ 取值于有限离散集 $\mathcal{S}_s$ 时，一步最优条件提议分布 \eqref{eq:6} 与独立于抽样结果的增量权重 \eqref{eq:7} 均可精确解析求得：
+\begin{equation}\label{eq:29}
+\begin{aligned}
+&u_t^{\text{✫},(j)} = \sum_{s \in \mathcal{S}_s} \mathbb{P}\bigl(s_t = s \mid s_{t-1}^{(j)}\bigr)\,p(\bm{y}_t \mid s_{1:t-1}^{(j)}, s_t = s, \bm{y}_{1:t-1}), \\
+&g_t^{\text{✫}}(s_t = s \mid s_{1:t-1}^{(j)}, \bm{y}_{1:t}) = \frac{\mathbb{P}\bigl(s_t = s \mid s_{t-1}^{(j)}\bigr)\,p(\bm{y}_t \mid s_{1:t-1}^{(j)}, s_t = s, \bm{y}_{1:t-1})}{u_t^{\text{✫},(j)}}.
+\end{aligned}
+\end{equation}
+
+结合式 \eqref{eq:11} 与步内最优插位 \eqref{eq:21}，连续子状态的即时滤波估计直接在抽取 $s_t^{(j)}$ 之前由双重条件期望给出：
+\begin{equation}\label{eq:30}
+\begin{aligned}
+&\hat{\bm{z}}_t^{+} = \sum_{j=1}^{N} \tilde{w}_t^{(j)} \sum_{s \in \mathcal{S}_s} g_t^{\text{✫}}(s \mid s_{1:t-1}^{(j)}, \bm{y}_{1:t})\,\bm{m}_t^{+,(j)}(s).
+\end{aligned}
+\end{equation}
+
+\begin{proposition}\label{prop:4}
+\textbf{条件解析边缘化的严格降方差性}：在式 \eqref{eq:27} 所刻画的混合状态空间分解下，对任意平方可积函数 $h(\bm{z}_t)$，记 $\bar{h}(s_{1:t}) := \mathbb{E}[h(\bm{z}_t) \mid s_{1:t}, \bm{y}_{1:t}]$，则由全方差恒等式必有
+\begin{equation}\label{eq:31}
+\begin{aligned}
+&\operatorname{Var}\!\bigl(\bar{h}(s_{1:t})\bigr) = \operatorname{Var}\!\bigl(h(\bm{z}_t)\bigr) - \mathbb{E}\!\left[\operatorname{Var}\!\bigl(h(\bm{z}_t) \mid s_{1:t}, \bm{y}_{1:t}\bigr)\right] \le \operatorname{Var}\!\bigl(h(\bm{z}_t)\bigr).
+\end{aligned}
+\end{equation}
+
+同时，由于抽样空间维度由 $d_z + \dim(s)$ 缩减至 $\dim(s)$，边缘化后的重要性权重方差亦满足严格不增性质，从而在同等粒子规模 $N$ 下同时实现估计方差锐减与有效样本量 $\mathrm{ESS}_t$ 显著跃升。
+
+\end{proposition}
+
+\subsection{历史状态剥离与条件解析边缘化的协同}\label{sec:disengage}
+
+在具有条件独立结构的动态系统中（例如算例~\ref{ex:1} 给定 $\bm{\theta}$ 后各期缺失数据独立，或算例~\ref{ex:2} 给定当前状态 $x_t$ 后早期轨迹 $x_{1:t-1}$ 与观测 $\bm{y}_{1:t-1}$ 条件独立），从存储与计算效率出发，常希望将早期观测与历史插补变量从当前状态向量中\textbf{剥离}（对应定义~\ref{def:1} 中的维数缩减演化）\cite{r07}。然而，一旦直接丢弃早期轨迹，形如式 \eqref{eq:24} 的完整数据条件后验便无法直接求值。解决这一矛盾的系统性途径，是在剥离早期分量之前，将其中承载的参数充分信息通过条件解析边缘化压缩为参数 $\bm{\theta}$ 的解析混合充分统计量（例如式 \eqref{eq:28} 中的均值与协方差矩阵 $(\bm{m}_t^{+,(j)}, \bm{P}_t^{+,(j)})$），随后仅沿时间传递紧致的充分统计量并配合动态残差重采样继续演进。

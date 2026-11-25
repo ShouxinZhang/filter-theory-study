@@ -1,0 +1,110 @@
+\section{最优传输粒子滤波算法构造}\label{sec:otpf}
+
+最优传输粒子滤波的整体架构建立在条件概率算子 $\mathcal{B}_{\bm{y}}$ 的变分最优传输表征之上 \cite{r02,r01}。本节首先给出条件更新的变分凸势极小化定理，继而沿「精确平均场过程 $\to$ 参数化函数类近似平均场过程 $\to$ 有限粒子离散化」的三层递进路径导出可执行的滤波算法。
+
+\subsection{条件更新法则的变分最优传输表征}\label{sec:variational-cond}
+
+对任意先验概率测度 $\pi \in \mathcal{M}^1(\mathcal{S}_X)$ 及实值势函数 $f : \mathcal{S}_X \times \mathcal{S}_Y \to \mathbb{R}$，构造目标泛函
+\begin{equation}\label{eq:11}
+\begin{aligned}
+&J(f; \pi) := \mathbb{E}_{(\bm{X}, \bm{Y}) \sim \pi \otimes_m h,\, \bar{\bm{X}} \sim \pi}\bigl[f(\bar{\bm{X}}; \bm{Y}) + f^{\star}(\bm{X}; \bm{Y})\bigr],
+\end{aligned}
+\end{equation}
+其中 $\bm{X} \sim \pi$，$\bm{Y} \mid \bm{X} \sim h(\cdot \mid \bm{X})$ 构成联合分布 $\mathbb{P}_{(\bm{X}, \bm{Y})} = \pi \otimes_m h$，$\bar{\bm{X}} \sim \pi$ 与 $(\bm{X}, \bm{Y})$ 相互独立，而 $f^{\star}(\bm{x}; \bm{y}) := \sup_{\bm{z} \in \mathcal{S}_X}\{\bm{x}^{\mathrm{T}}\bm{z} - f(\bm{z}; \bm{y})\}$ 为 $f(\cdot; \bm{y})$ 关于第一自变量的凸共轭。考虑如下无穷维凸变分极小化问题：
+\begin{equation}\label{eq:12}
+\begin{aligned}
+&\inf_{f \in \mathrm{CVX}_{\bm{x}}} J(f; \pi).
+\end{aligned}
+\end{equation}
+
+文献 \cite{r02} 证明了该变分问题的唯一极小解在梯度推前意义下精确复现条件概率更新算子 $\mathcal{B}_{\bm{y}}$。为完整起见，将其核心结论重述如下。
+
+\begin{proposition}\label{prop:1}
+设先验测度 $\pi \in \mathcal{M}^1(\mathcal{S}_X)$ 关于体积测度 $v$ 存在概率密度函数，且二阶矩有限。则目标泛函 \eqref{eq:11} 在凸势函数类 $\mathrm{CVX}_{\bm{x}}$ 上存在在相差仅依赖 $\bm{y}$ 的加性常数意义下唯一的极小解 $f^{\text{✫}} \in \mathrm{CVX}_{\bm{x}}$，且对几乎处处任意观测实现 $\bm{y} \in \mathcal{S}_Y$，均满足
+\begin{equation}\label{eq:13}
+\begin{aligned}
+&(\nabla_{\bm{x}} f^{\text{✫}}(\cdot; \bm{y}))_* \pi = \mathcal{B}_{\bm{y}} \pi.
+\end{aligned}
+\end{equation}
+
+\end{proposition}
+
+命题~\ref{prop:1} 的核心意义在于将依赖显式似然归一化积分的乘性权重更新 $\mathcal{B}_{\bm{y}}\pi$ 彻底转化为一个免似然、确定性推送的几何映射 $\bm{x}^- \mapsto \nabla_{\bm{x}} f^{\text{✫}}(\bm{x}^-; \bm{y})$：一旦求得最优凸势 $f^{\text{✫}}$，不仅对单一观测实现，而且对观测空间中几乎所有可能取值 $\bm{y}$，该梯度映射均同步给出从先验到对应条件后验的二次最优传输映射。
+
+\subsection{精确平均场过程}\label{sec:exact-mf}
+
+借助命题~\ref{prop:1} 的条件最优传输刻画，可构造一个分布依赖的精确平均场随机过程 $\bar{\bm{X}}_t^+$，使其边缘概率分布 $\bar{\pi}_t^+$ 在每一时刻严格等于真实滤波后验 $\pi_t^+$。设初始状态 $\bar{\bm{X}}_0^+ \sim \bar{\pi}_0^+ = \pi_0^+$，并在每个离散时刻 $t = 1, 2, \dots$ 定义平均场更新律：
+\begin{equation}\label{eq:14}
+\begin{aligned}
+&\bar{\bm{X}}_t^- = \bar{\bm{a}}(\bar{\bm{X}}_{t-1}^+, \bar{\bm{N}}_{x,t}), \\
+&f_t^{\text{✫}} = \mathop{\arg\min}_{f \in \mathrm{CVX}_{\bm{x}}} J(f; \mathcal{A}\bar{\pi}_{t-1}^+), \\
+&\bar{\bm{X}}_t^+ = \nabla_{\bm{x}} f_t^{\text{✫}}(\bar{\bm{X}}_t^-; \bm{Y}_t),
+\end{aligned}
+\end{equation}
+其中 $\bar{\bm{N}}_{x,t}$ 是过程噪声 $\bm{N}_{x,t}$ 的独立副本。由 $\bar{\bm{X}}_t^- \sim \mathcal{A}\bar{\pi}_{t-1}^+$ 及命题~\ref{prop:1} 立得
+\begin{equation}\label{eq:15}
+\begin{aligned}
+&\bar{\pi}_t^+ = (\nabla_{\bm{x}} f_t^{\text{✫}}(\cdot; \bm{Y}_t))_* (\mathcal{A}\bar{\pi}_{t-1}^+) = \mathcal{B}_{\bm{Y}_t} \mathcal{A}\bar{\pi}_{t-1}^+.
+\end{aligned}
+\end{equation}
+由此归纳可知，只要初始分布满足 $\bar{\pi}_0^+ = \pi_0^+$，便有 $\bar{\pi}_t^+ = \pi_t^+$ 对一切 $t \ge 0$ 严格成立。因此称 $\bar{\bm{X}}_t^+$ 为精确平均场过程。实际可计算的最优传输粒子滤波算法通过对式 \eqref{eq:14} 实施两步逐级近似而获得。
+
+\subsection{参数化函数类近似平均场过程}\label{sec:approx-mf}
+
+第一步近似是将变分问题 \eqref{eq:12} 的无穷维可行域 $\mathrm{CVX}_{\bm{x}}$ 限制为一个可参数化计算的光滑凸势函数子类 $\mathcal{F} \subset \mathrm{CVX}_{\bm{x}}$（例如固定宽度的部分输入凸神经网络或凸基函数展开族）。记由此诱导的近似后验测度序列为 $\pi_t^{+,\mathcal{F}}$，其递推更新方程为
+\begin{equation}\label{eq:16}
+\begin{aligned}
+&f_t^{\mathcal{F}} = \mathop{\arg\min}_{f \in \mathcal{F}} J(f; \mathcal{A}\pi_{t-1}^{+,\mathcal{F}}), \\
+&\pi_t^{+,\mathcal{F}} = (\nabla_{\bm{x}} f_t^{\mathcal{F}}(\cdot; \bm{Y}_t))_* (\mathcal{A}\pi_{t-1}^{+,\mathcal{F}}),\; \pi_0^{+,\mathcal{F}} = \pi_0^+.
+\end{aligned}
+\end{equation}
+
+该测度递推对应于如下参数化近似平均场随机过程：
+\begin{equation}\label{eq:17}
+\begin{aligned}
+&\bm{X}_t^{+,\mathcal{F}} = \nabla_{\bm{x}} f_t^{\mathcal{F}}\!\left(\bar{\bm{a}}(\bm{X}_{t-1}^{+,\mathcal{F}}, \bar{\bm{N}}_{x,t}); \bm{Y}_t\right),\; \bm{X}_0^{+,\mathcal{F}} \sim \pi_0^+.
+\end{aligned}
+\end{equation}
+当状态转移与观测模型均为线性正态模型、且函数类 $\mathcal{F}$ 包含关于 $\bm{x}$ 为正定二次型的函数时，最优凸势 $f_t^{\text{✫}}$ 恰好属于 $\mathcal{F}$，此时函数类近似误差恒为零，最优传输粒子滤波精确退化为确定性线性集合平方根滤波 \cite{r16}。对于一般非线性非正态系统，$\pi_t^{+,\mathcal{F}}$ 与精确后验 $\pi_t^+$ 之间的函数类表示误差将在 第~\ref{sec:mf-error}~节 中严格量化。
+
+\subsection{有限粒子系统离散化}\label{sec:finite-particle}
+
+第二步近似是以有限规模 $N$ 个粒子组成的经验概率测度 $\frac{1}{N}\sum_{i=1}^{N} \delta_{\bm{X}_t^{+,(i)}}$ 替代连续平均场分布 $\pi_t^{+,\mathcal{F}}$（记样本列向量行排列矩阵为 $\bm{X}_{t;1..N}^+ := (\bm{X}_t^{+,(1)}, \dots, \bm{X}_t^{+,(N)}) \in \mathbb{R}^{n \times N}$）。原论文给出了两种结构不同、各具侧重的有限粒子离散化构造方案 \cite{r01}。
+
+\subsubsection{带均匀重采样的有限粒子系统}
+
+为使误差分析中各粒子在给定前一时刻经验测度后保持条件独立性，先引入概率测度上的 $N$ 点独立抽样算子 $\mathcal{S}^N$：
+\begin{equation}\label{eq:18}
+\begin{aligned}
+&\pi \mapsto \mathcal{S}^N \pi := \frac{1}{N} \sum_{i=1}^{N} \delta_{\bm{X}^{(i)}},\; \bm{X}^{(i)} \stackrel{\mathrm{i.i.d.}}{\sim} \pi.
+\end{aligned}
+\end{equation}
+
+在递推方程 \eqref{eq:16} 的预测测度前插入抽样算子 $\mathcal{S}^N$，即得带重采样的有限粒子测度序列 $\tilde{\pi}_t^{+,(\mathcal{F}, N)}$：
+\begin{equation}\label{eq:19}
+\begin{aligned}
+&\tilde{f}_t^{(\mathcal{F}, N)} = \mathop{\arg\min}_{f \in \mathcal{F}} J\!\left(f;\, \mathcal{S}^N \mathcal{A}\tilde{\pi}_{t-1}^{+,(\mathcal{F}, N)}\right), \\
+&\tilde{\pi}_t^{+,(\mathcal{F}, N)} = \left(\nabla_{\bm{x}} \tilde{f}_t^{(\mathcal{F}, N)}(\cdot; \bm{Y}_t)\right)_* \left(\mathcal{S}^N \mathcal{A}\tilde{\pi}_{t-1}^{+,(\mathcal{F}, N)}\right),\; \tilde{\pi}_0^{+,(\mathcal{F}, N)} = \pi_0^+.
+\end{aligned}
+\end{equation}
+
+由于 $\mathcal{S}^N$ 产生均匀等权经验测度，式 \eqref{eq:19} 的输出必为等权粒子经验测度 $\tilde{\pi}_t^{+,(\mathcal{F}, N)} = \frac{1}{N}\sum_{i=1}^{N} \delta_{\tilde{\bm{X}}_t^{+,(i)}}$，其显式粒子递推法则写作
+\begin{equation}\label{eq:20}
+\begin{aligned}
+&\tilde{\bm{X}}_t^{-,(i)} = \bar{\bm{a}}\!\left(\tilde{\bm{X}}_{t-1}^{+,(\sigma_i)}, \bm{N}_{x,t}^{(i)}\right),\; \sigma_i \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Unif}\{1, \dots, N\}, \\
+&\tilde{\bm{X}}_t^{+,(i)} = \nabla_{\bm{x}} \tilde{f}_t^{(\mathcal{F}, N)}\!\left(\tilde{\bm{X}}_t^{-,(i)}; \bm{Y}_t\right),\; i = 1, \dots, N,
+\end{aligned}
+\end{equation}
+其中 $\{\bm{N}_{x,t}^{(i)}\}_{i=1}^{N}$ 为独立过程噪声副本。与传统自举粒子滤波中按非均匀重要性权重执行重采样不同，此处的索引抽取 $\sigma_i$ 权重完全均匀；该步骤刻意切断粒子间的历史相关性，从而使 第~\ref{sec:particle-error}~节 的大样本统计分析得以直接展开。
+
+\subsubsection{无重采样的相互作用粒子系统}
+
+在实际数值计算中，均匀随机索引重采样会引入额外抽样方差，因此更实用的构造方式是直接对近似平均场方程 \eqref{eq:17} 进行逐粒子离散化，得到无重采样的相互作用粒子系统：
+\begin{equation}\label{eq:21}
+\begin{aligned}
+&\bm{X}_t^{-,(i)} = \bar{\bm{a}}\!\left(\bm{X}_{t-1}^{+,(i)}, \bm{N}_{x,t}^{(i)}\right),\; i = 1, \dots, N, \\
+&f_t^{(\mathcal{F}, N)} = \mathop{\arg\min}_{f \in \mathcal{F}} J\!\left(f;\, \frac{1}{N}\sum_{j=1}^{N} \delta_{\bm{X}_t^{-,(j)}}\right), \\
+&\bm{X}_t^{+,(i)} = \nabla_{\bm{x}} f_t^{(\mathcal{F}, N)}\!\left(\bm{X}_t^{-,(i)}; \bm{Y}_t\right),\; i = 1, \dots, N.
+\end{aligned}
+\end{equation}
+若定义随机逐粒子传播算子 $\mathcal{A}^N\!\left(\frac{1}{N}\sum_{i=1}^{N}\delta_{\bm{x}^{(i)}}\right) := \frac{1}{N}\sum_{i=1}^{N}\delta_{\bar{\bm{a}}(\bm{x}^{(i)}, \bm{N}_{x,t}^{(i)})}$，则经验测度 $\pi_t^{+,(\mathcal{F}, N)} := \frac{1}{N}\sum_{i=1}^{N}\delta_{\bm{X}_t^{+,(i)}}$ 满足紧凑关系 $\pi_t^{+,(\mathcal{F}, N)} = (\nabla_{\bm{x}} f_t^{(\mathcal{F}, N)}(\cdot; \bm{Y}_t))_* \mathcal{A}^N \pi_{t-1}^{+,(\mathcal{F}, N)}$。所有 $N$ 个粒子均通过共享的凸势函数 $f_t^{(\mathcal{F}, N)}$ 相互耦合，无需计算似然权重，亦无需执行丢弃粒子的离散重采样，因而天然保持 $100\%$ 的唯一粒子多样性。需要说明的是，由于相互作用粒子在演化中彼此相关，其严格的大样本收敛分析涉及混沌传播理论，原论文将其列为后续理论课题，而在数值实验中统一采用这一零重采样相互作用粒子系统进行验证 \cite{r01}。

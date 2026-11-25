@@ -17,7 +17,7 @@ BOX_OPEN = re.compile(
 
 MD_FIG = re.compile(r"^!\[(.*?)\]\(([^)]+)\)\s*(?:\{#([^}]+)\})?\s*$")
 
-ITEM = re.compile(r"^(\d+\.|-)\s+")
+ITEM = re.compile(r"^(?:(?:\d+\.|-)\s+|（\d+）\s*)")
 
 RAW = re.compile(r"^<(figure|table|header|div|nav|section|ol|ul|img|p|h[1-6]|blockquote|details|!--)")
 

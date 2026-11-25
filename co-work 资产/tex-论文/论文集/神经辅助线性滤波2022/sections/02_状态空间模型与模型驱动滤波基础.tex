@@ -1,0 +1,96 @@
+\section{状态空间模型与模型驱动滤波基础}\label{sec:model}
+
+为精确界定混合滤波框架所解决的问题边界与理论基准，本节首先建立离散时间连续值状态空间模型的标准数学表述，继而刻画部分已知动力学条件下的有监督数据辅助滤波设定，综述深度学习与状态空间模型结合的既有路线，并完整写出作为混合架构骨架的经典模型驱动线性与一阶线性化递归滤波方程 \cite{r01,r04,r05}。
+
+\subsection{离散时间状态空间模型}\label{sec:ssm}
+
+考虑定义在离散时间索引 $k \in \mathbb{Z}_{>0}$ 上的连续值动力系统，其隐含状态空间记作 $\mathcal{S}_X = \mathbb{R}^m$，观测空间记作 $\mathcal{S}_Y = \mathbb{R}^n$。系统在时刻 $k$ 的状态演化与观测生成由如下非线性状态空间方程刻画：
+\begin{equation}\label{eq:ssm-nonlinear}
+\begin{aligned}
+&\bm{x}_k = \bm{f}(\bm{x}_{k-1}) + \bm{n}_{x,k}, && \bm{x}_k \in \mathbb{R}^m, \\
+&\bm{y}_k = \bm{h}(\bm{x}_k) + \bm{n}_{y,k}, && \bm{y}_k \in \mathbb{R}^n,
+\end{aligned}
+\end{equation}
+其中 $\bm{x}_k$ 为系统在时刻 $k$ 的隐含状态向量，$\bm{y}_k$ 为传感器在时刻 $k$ 采集的观测向量；$\bm{f}:\mathbb{R}^m \to \mathbb{R}^m$ 为（一般非线性的）状态转移映射，$\bm{h}:\mathbb{R}^m \to \mathbb{R}^n$ 为（一般非线性的）状态观测发射映射；过程噪声随机向量 $N_{x,k}$ 与观测噪声随机向量 $N_{y,k}$ 分别产生互不相关的零均值加性噪声实现 $\bm{n}_{x,k}$ 与 $\bm{n}_{y,k}$。在经典正态白噪声假设下，两类噪声满足 $\bm{n}_{x,k} \sim \mathcal{N}(\bm{0}, \bm{Q})$ 与 $\bm{n}_{y,k} \sim \mathcal{N}(\bm{0}, \bm{R})$，其中 $\bm{Q} \in \mathbb{R}^{m \times m}$ 与 $\bm{R} \in \mathbb{R}^{n \times n}$ 分别为对称正定过程噪声与观测噪声协方差矩阵。
+
+当状态转移与观测映射均为线性变换时，存在常值（或时变）状态转移矩阵 $\bm{F} \in \mathbb{R}^{m \times m}$ 与观测矩阵 $\bm{H} \in \mathbb{R}^{n \times m}$，使式 式~\eqref{eq:ssm-nonlinear} 退化为线性状态空间模型：
+\begin{equation}\label{eq:ssm-linear}
+\begin{aligned}
+&\bm{x}_k = \bm{F}\bm{x}_{k-1} + \bm{n}_{x,k}, \\
+&\bm{y}_k = \bm{H}\bm{x}_k + \bm{n}_{y,k}.
+\end{aligned}
+\end{equation}
+
+围绕状态空间模型展开的统计推断任务可归纳为两大类：一是\textbf{观测近似任务}，包括基于历史观测预测未来观测、对缺失观测块进行插补以及观测信号去噪；二是\textbf{隐状态恢复任务}，涵盖利用整段观测序列进行离线恢复的平滑（smoothing）问题 \cite{r24}，以及本文聚焦的\textbf{在线实时滤波（filtering）}问题——即给定初始状态 $\bm{x}_0$ 与时间视界 $T$，在每个时刻 $k \in \{1, 2, \dots, T\}$ 仅依赖截至当前时刻的因果观测序列 $\{\bm{y}_1, \dots, \bm{y}_k\}$，实时输出当前隐状态 $\bm{x}_k$ 的瞬时后验估计 $\hat{\bm{x}}_k^+$ \cite{r01}。
+
+\subsection{部分已知动力学下的数据辅助滤波问题}\label{sec:problem-formulation}
+
+经典模型驱动滤波理论假定设计者完整掌握四元组 $(\bm{f}, \bm{h}, \bm{Q}, \bm{R})$，且其与真实物理生成过程严格一致。然而，在实际物理与工程系统中，设计者通常仅能依据机理建模、运动学方程与传感器标称参数获得\textbf{部分领域知识}。具体而言，本文确立如下部分已知动力学假设 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{噪声统计特性完全未知}：过程噪声 $\bm{n}_{x,k}$ 与观测噪声 $\bm{n}_{y,k}$ 的概率分布形式及其协方差矩阵 $\bm{Q}, \bm{R}$ 均不可得，且真实噪声不必严格服从独立同分布正态假设。
+\item \textbf{动力学与观测映射仅近似已知}：可供滤波器调用的名义状态转移函数 $\bm{f}(\cdot)$ 与名义观测映射 $\bm{h}(\cdot)$ 可能与真实生成动力学之间存在结构性失配，典型诱因包括将连续时间常微分方程粗步长离散化带来的截断误差、多传感器坐标系未精确标定导致的旋转偏斜，以及被忽略的高阶物理非线性效应。
+\item \textbf{离线有监督轨迹数据可得}：假定在系统设计阶段拥有包含 $N$ 条带真值状态标签的轨迹数据集 $\mathcal{D} = \{(\bm{Y}_i, \bm{X}_i)\}_{i=1}^{N}$，每条轨迹包含观测序列 $\bm{Y}_i = (\bm{y}_1^{(i)}, \dots, \bm{y}_{T_i}^{(i)})$ 与对应隐状态序列 $\bm{X}_i = (\bm{x}_0^{(i)}, \bm{x}_1^{(i)}, \dots, \bm{x}_{T_i}^{(i)})$。在工程实践中，此类真值既可通过标定阶段加装高精度辅助基准传感器采集，也可借助离线高复杂度平滑算法反演得到。
+\item \textbf{在线推断复杂度受限}：训练完成后的实时滤波器，其单步在线推断复杂度应与经典一阶线性化递归滤波处于同一量级（理想情况下更低），以便直接部署于嵌入式移动平台。
+\end{itemize}
+
+上述设定明确区分了神经辅助线性滤波与两类极端路线：既区别于依赖精确模型与噪声协方差的纯模型驱动滤波，也区别于完全抛弃物理方程的纯黑箱深度序列预测。
+
+\subsection{相关混合滤波与状态空间学习研究}\label{sec:related-work}
+
+将机器学习融入状态空间状态估计的研究近年来迅速涌现，按领域知识利用方式与任务目标可划分为四条主要脉络 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{经典非线性与鲁棒模型驱动滤波}：为处理式 式~\eqref{eq:ssm-nonlinear} 中的非线性，一阶线性化递归滤波采用解析切线近似 \cite{r05}，无迹采样滤波 \cite{r06} 与球面容积积分滤波 \cite{r07} 通过确定性积分点近似非线性矩传播，而序贯随机抽样粒子滤波 \cite{r08,r09} 借助加权粒子集合渐近逼近任意非正态后验但计算代价高昂。面向不确定模型的鲁棒滤波 \cite{r10,r11} 则通过在预设摄动球内极小化最坏均方误差换取稳定性，却无法利用观测数据逼近真实工况的最优精度。
+\item \textbf{参数辨识与可微噪声估计}：一类传统思路保留参数化状态空间形式，通过期望最大化算法或离线有监督反向传播直接辨识缺失的噪声协方差 $\bm{Q}, \bm{R}$ \cite{r21}。然而，这类方法受限于预设正态噪声假设，当 $\bm{f}, \bm{h}$ 本身存在结构性失配或维度升高导致协方差矩阵难以精确估计时，其补偿能力存在本质上限。
+\item \textbf{深度变分推断与潜空间编码滤波}：面向完全未知或难以写出解析观测模型的高维复杂观测（如原始图像序列），深度状态空间模型与结构化变分推断网络 \cite{r16,r17} 将序贯后验推断转化为参数化变分下界最大化；另一类工作利用神经网络将高维原始观测编码至假定服从简单线性动力学的低维潜空间执行递归滤波 \cite{r19,r20}。前者通常面向离线平滑或无监督生成建模，难以直接承担低时延在线滤波，后者则主要应对缺失解析状态方程的感知场景，与本文拥有部分物理动力学先验的设定互补。
+\item \textbf{图神经网络增强的离线平滑}：部分混合方法在完整已知模型驱动平滑器之外并行附加图神经网络，通过对整条时间视界执行迭代消息传递以修正平滑残差 \cite{r18}。此类方案高度适合离线固定区间平滑，但需访问全序列观测且计算开销较大，无法直接满足因果在线实时滤波约束。
+\end{itemize}
+
+\subsection{模型驱动线性与一阶线性化递归滤波回顾}\label{sec:mb-rf}
+
+作为混合架构的理论基石，模型驱动线性递归滤波在每个时刻 $k$ 仅需维护上一拍后验一阶矩 $\hat{\bm{x}}_{k-1}^+$ 与二阶矩 $\bm{\Sigma}_{k-1}^+$ 作为充分统计量，经由\textbf{预测（prediction）}与\textbf{更新（update）}两步完成常数复杂度的在线递推 \cite{r01,r03}。
+
+对于线性状态空间模型 式~\eqref{eq:ssm-linear}，预测步利用转移矩阵 $\bm{F}$、观测矩阵 $\bm{H}$ 及精确噪声协方差 $\bm{Q}, \bm{R}$，前向传播先验一阶矩与二阶矩：
+\begin{equation}\label{eq:rf-predict}
+\begin{aligned}
+&\hat{\bm{x}}_k^- = \bm{F}\hat{\bm{x}}_{k-1}^+, && \bm{\Sigma}_k^- = \bm{F}\bm{\Sigma}_{k-1}^+\bm{F}^{\mathrm{T}} + \bm{Q}, \\
+&\hat{\bm{y}}_k^- = \bm{H}\hat{\bm{x}}_k^-, && \bm{S}_k^- = \bm{H}\bm{\Sigma}_k^-\bm{H}^{\mathrm{T}} + \bm{R}.
+\end{aligned}
+\end{equation}
+
+进入更新步后，滤波器首先构造承载当拍全部新观测信息的\textbf{观测新息（innovation）}向量：
+\begin{equation}\label{eq:innovation}
+\Delta\bm{y}_k = \bm{y}_k - \hat{\bm{y}}_k^-.
+\end{equation}
+
+随后依据先验状态误差协方差 $\bm{\Sigma}_k^-$ 与新息协方差 $\bm{S}_k^-$ 解析计算\textbf{最优滤波增益矩阵} $\bm{K}_k \in \mathbb{R}^{m \times n}$，并据此更新状态后验均值与误差协方差：
+\begin{equation}\label{eq:rf-update}
+\begin{aligned}
+&\bm{K}_k = \bm{\Sigma}_k^- \bm{H}^{\mathrm{T}} (\bm{S}_k^-)^{-1}, \\
+&\hat{\bm{x}}_k^+ = \hat{\bm{x}}_k^- + \bm{K}_k \Delta\bm{y}_k, \\
+&\bm{\Sigma}_k^+ = \bm{\Sigma}_k^- - \bm{K}_k \bm{S}_k^- \bm{K}_k^{\mathrm{T}}.
+\end{aligned}
+\end{equation}
+
+面对非线性状态空间模型 式~\eqref{eq:ssm-nonlinear}，经典一阶线性化递归滤波将式 式~\eqref{eq:rf-predict} 中的一阶矩预测直接替换为非线性名义映射：
+\begin{equation}\label{eq:lin-mean}
+\begin{aligned}
+&\hat{\bm{x}}_k^- = \bm{f}(\hat{\bm{x}}_{k-1}^+), \\
+&\hat{\bm{y}}_k^- = \bm{h}(\hat{\bm{x}}_k^-).
+\end{aligned}
+\end{equation}
+
+由于二阶矩无法解析穿过一般非线性映射，一阶线性化滤波在当前工作点处对可微函数 $\bm{f}, \bm{h}$ 计算瞬时一阶偏导数矩阵：
+\begin{equation}\label{eq:lin-deriv}
+\begin{aligned}
+&\hat{\bm{F}}_k = \frac{\mathrm{d}\bm{f}}{\mathrm{d}\bm{x}^{\mathrm{T}}}(\hat{\bm{x}}_{k-1}^+), \\
+&\hat{\bm{H}}_k = \frac{\mathrm{d}\bm{h}}{\mathrm{d}\bm{x}^{\mathrm{T}}}(\hat{\bm{x}}_k^-),
+\end{aligned}
+\end{equation}
+并将 $\hat{\bm{F}}_k, \hat{\bm{H}}_k$ 代入式 式~\eqref{eq:rf-predict} 与式 式~\eqref{eq:rf-update} 近似递推协方差与滤波增益矩阵。
+
+\begin{remark}\label{rem:bottleneck}
+审视式 式~\eqref{eq:rf-predict}–式~\eqref{eq:lin-deriv} 揭示了模型驱动滤波的核心解耦结构：在一阶矩状态演化路径中，仅需调用已知（或名义近似）映射 $\bm{f}(\cdot)$ 与 $\bm{h}(\cdot)$；全部对未知噪声协方差 $\bm{Q}, \bm{R}$、局部偏导线性化 $\hat{\bm{F}}_k, \hat{\bm{H}}_k$ 以及数值病态矩阵求逆 $(\bm{S}_k^-)^{-1}$ 的依赖，均完全封装在\textbf{增益矩阵 $\bm{K}_k$ 的生成支路}之中。这一精确的结构洞察正是下一节构造神经辅助线性滤波架构的直接出发点。
+
+\end{remark}

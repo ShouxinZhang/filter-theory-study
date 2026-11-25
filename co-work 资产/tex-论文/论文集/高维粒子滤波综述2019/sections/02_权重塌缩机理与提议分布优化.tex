@@ -1,0 +1,73 @@
+\section{权重塌缩机理与提议分布优化}\label{sec:collapse-proposal}
+
+标准自举粒子滤波在低维非线性系统中表现优异，但一旦观测维数 $m$ 增大至数十乃至数千，仅需单次同化更新便几乎必然发生\textbf{权重塌缩}：归一化权重的最大值 $\max_{1 \le i \le N} w_k^{(i)} \to 1$，其余 $N - 1$ 个粒子的权重趋于零，重采样后全部粒子复制为同一状态点，后验分布退化为单点质量测度。本节首先建立权重退化的定量测度与渐近标度律，继而系统阐述利用当前观测构造提议密度以抑制权重方差的核心理论及其根本极限。
+
+\subsection{有效样本量与对数权重方差标度律}\label{sec:ess-collapse}
+
+在粒子滤波实践中，衡量权重分布均匀程度与退化严重性的标准统计量为\textbf{有效样本量}（Effective Sample Size）：
+\begin{equation}\label{eq:6}
+N_{\mathrm{eff}} := \frac{1}{\sum_{i=1}^N \bigl(w_k^{(i)}\bigr)^2} \in [1, N]
+\end{equation}
+当全体粒子等权（$w_k^{(i)} = 1/N$）时达到上界 $N_{\mathrm{eff}} = N$；当权重完全塌缩到单一粒子时跌至下界 $N_{\mathrm{eff}} = 1$。记第 $i$ 个粒子的负对数未归一化权重为
+\begin{equation}\label{eq:7}
+\psi_k^{(i)} := -\ln \tilde{w}_k^{(i)}
+\end{equation}
+
+给定当前观测实现 $\bm{y}_k$，令 $\tau^2 := \operatorname{Var}\bigl(\psi_k^{(i)} \mid \bm{Y}_k = \bm{y}_k\bigr)$ 表示单粒子对数权重在提议分布下的条件方差。经典高维渐近分析 \cite{r04,r05} 揭示了权重塌缩由无量纲比值 $\tau / \sqrt{2 \ln N}$ 主导的普适相变律：
+
+\begin{theorem}\label{thm:weight-collapse}
+\textbf{（高维粒子滤波权重塌缩的指数标度律 \cite{r04,r05}）} 设高维同化系统包含 $d$ 个独立或弱空间相依的状态与观测分量，使得单粒子对数权重方差满足 $\tau^2 = d\,\tau_1^2$（其中 $\tau_1^2 > 0$ 为单维平均对数权重方差常数）。则在单步观测更新后，为保证期望最大权重 $\mathbb{E}[\max_i w_k^{(i)}]$ 严格远离 $1$ 或有效样本占比 $N_{\mathrm{eff}} / N$ 不趋于零，粒子总数 $N$ 必须随维数 $d$ 呈指数级增长：
+\begin{equation}\label{eq:8}
+N \gtrsim \exp\!\left(\frac{\tau^2}{2}\right) = \exp\!\left(\frac{d\,\tau_1^2}{2}\right)
+\end{equation}
+
+反之，若 $\ln N / \tau^2 \to 0$，则当 $d \to \infty$ 时必有 $\max_{1 \le i \le N} w_k^{(i)} \xrightarrow{\mathbb{P}} 1$ 且 $N_{\mathrm{eff}} \xrightarrow{\mathbb{P}} 1$。
+
+\end{theorem}
+
+以单步独立同分布正态模型为例，设先验粒子各分量方差为 $\sigma_p^2$、观测误差方差为 $\sigma_r^2$，令信噪比 $\rho := \sigma_p^2 / \sigma_r^2$。此时各分量对数似然为 $-\frac{1}{2\sigma_r^2}(y_{k,j} - x_{k,j}^{-,(i)})^2$，对观测边缘分布取平均后的单维对数权重期望方差满足精确解析关系：
+\begin{equation}\label{eq:9}
+\tau_{1,\mathrm{boot}}^2 = \mathbb{E}_{Y_{k,j}}\!\left[\operatorname{Var}_{X_{k,j}^-}\!\left(-\frac{(Y_{k,j} - X_{k,j}^-)^2}{2\sigma_r^2} \;\middle|\; Y_{k,j}\right)\right] = \frac{3}{2}\rho^2 + \rho
+\end{equation}
+
+式 \eqref{eq:8} 与 \eqref{eq:9} 清晰解释了自举粒子滤波在高维失效的物理根源：状态空间体积随维数呈指数增长，仅凭模式先验盲目抽样时，有限个粒子几乎必然全部落在观测似然高概率区域（典型集）之外，导致极少数偶然略近观测的粒子独占全部归一化权重。
+
+\subsection{广义重要性提议与最优提议分布}\label{sec:optimal-proposal}
+
+降低对数权重方差 $\tau^2$ 最直接的途径，是在抽样阶段引入当前时刻的观测信息 $\bm{y}_k$，构造依赖前态与观测的\textbf{提议分布密度} $q(\bm{x}_k \mid \bm{x}_{k-1}^{+,(i)}, \bm{y}_k)$ 替代盲目的先验转移密度 $p_{X_k \mid X_{k-1}}(\bm{x}_k \mid \bm{x}_{k-1}^{+,(i)})$ \cite{r03,r01}。从 $q(\cdot \mid \bm{x}_{k-1}^{+,(i)}, \bm{y}_k)$ 抽取候选粒子 $\bm{x}_k^{(i)}$ 后，为保持关于精确后验密度 \eqref{eq:4} 的渐近无偏性，重要性权重必须包含提议密度与转移密度的比值校正：
+\begin{equation}\label{eq:10}
+\tilde{w}_k^{(i)} = w_{k-1}^{(i)} \frac{p_{Y_k \mid X_k}(\bm{y}_k \mid \bm{x}_k^{(i)})\, p_{X_k \mid X_{k-1}}(\bm{x}_k^{(i)} \mid \bm{x}_{k-1}^{+,(i)})}{q(\bm{x}_k^{(i)} \mid \bm{x}_{k-1}^{+,(i)}, \bm{y}_k)}
+\end{equation}
+
+在所有满足绝对连续支撑条件的可行提议密度族中，存在唯一最小化给定前态下权重条件方差的\textbf{最优提议分布} $q^{\text{✫}}$ \cite{r03}：
+
+\begin{proposition}\label{prop:optimal-proposal}
+\textbf{（最优提议分布及其最小条件方差性质 \cite{r03,r01}）} 给定前一步粒子状态 $\bm{x}_{k-1}^{+,(i)}$ 与当前观测 $\bm{y}_k$，使未归一化权重 $\tilde{w}_k^{(i)}$ 的条件方差 $\operatorname{Var}_{X_k \sim q}(\tilde{w}_k^{(i)} \mid \bm{x}_{k-1}^{+,(i)}, \bm{y}_k)$ 达到绝对下界零的唯一最优提议密度为单粒子条件后验密度：
+\begin{equation}\label{eq:11}
+q^{\text{✫}}\bigl(\bm{x}_k \mid \bm{x}_{k-1}^{+,(i)}, \bm{y}_k\bigr) = p_{X_k \mid (X_{k-1}, Y_k)}\bigl(\bm{x}_k \mid \bm{x}_{k-1}^{+,(i)}, \bm{y}_k\bigr) = \frac{p_{Y_k \mid X_k}(\bm{y}_k \mid \bm{x}_k)\, p_{X_k \mid X_{k-1}}(\bm{x}_k \mid \bm{x}_{k-1}^{+,(i)})}{p_{Y_k \mid X_{k-1}}(\bm{y}_k \mid \bm{x}_{k-1}^{+,(i)})}
+\end{equation}
+
+将其代入式 \eqref{eq:10}，分子与分母中的 $\bm{x}_k^{(i)}$ 依赖项精确对消，所得未归一化权重仅取决于上一步状态对当前观测的\textbf{预报边际似然}：
+\begin{equation}\label{eq:12}
+\tilde{w}_k^{(i),\text{✫}} = w_{k-1}^{(i)}\, p_{Y_k \mid X_{k-1}}\bigl(\bm{y}_k \mid \bm{x}_{k-1}^{+,(i)}\bigr)
+\end{equation}
+
+\end{proposition}
+
+当模式误差为正态分布 $\bm{N}_{x,k} \sim \mathcal{N}(\bm{0}, \bm{Q})$、观测算子线性 $\mathcal{H}_k(\bm{x}) = \bm{H}\bm{x}$ 且观测噪声 $\bm{N}_{y,k} \sim \mathcal{N}(\bm{0}, \bm{R})$ 时，即便动力学算子 $\mathcal{M}_k$ 高度非线性，最优提议分布 \eqref{eq:11} 与预报似然 \eqref{eq:12} 仍具有显式解析正态形式：
+\begin{equation}\label{eq:13}
+q^{\text{✫}}\bigl(\bm{x}_k \mid \bm{x}_{k-1}^{+,(i)}, \bm{y}_k\bigr) = \mathcal{N}\!\left(\bm{x}_k;\; \mathcal{M}_k(\bm{x}_{k-1}^{+,(i)}) + \bm{K}_q\bigl(\bm{y}_k - \bm{H}\mathcal{M}_k(\bm{x}_{k-1}^{+,(i)})\bigr),\; (\bm{I}_d - \bm{K}_q \bm{H})\bm{Q}\right)
+\end{equation}
+其中 $\bm{K}_q := \bm{Q}\bm{H}^{\mathrm{T}}(\bm{H}\bm{Q}\bm{H}^{\mathrm{T}} + \bm{R})^{-1}$，且权重 \eqref{eq:12} 中的有效观测协方差由 $\bm{R}$ 扩张为 $\bm{H}\bm{Q}\bm{H}^{\mathrm{T}} + \bm{R}$。一方面，抽样时每个粒子已借由 $\bm{K}_q$ 被主动牵引向观测区域；另一方面，权重不再承受一步模式噪声 $\bm{N}_{x,k}$ 带来的额外离散度，且分母协方差增大显著压缩了对数权重方差 $\tau_1^2$。
+
+\subsection{最优提议的高维性能上界与根本局限}\label{sec:optimal-bound}
+
+既然最优提议分布已将给定 $\bm{x}_{k-1}^{+,(i)}$ 时的单步权重条件方差降至零，一个自然而深刻的问题随之浮现：采用最优提议分布（乃至其任何近似）能否彻底消除高维粒子滤波的维数灾难？
+
+文献 \cite{r10} 通过严格理论分析给出了否定的定量回答：式 \eqref{eq:12} 仅消除了单步转移噪声引发的条件方差，但不同粒子之间的上一步状态 $\bm{x}_{k-1}^{+,(i)}$ 本身仍具有非零先验分散度（协方差 $\bm{P}_{k-1}$）。因此，跨粒子的对数权重方差仍正比于独立观测维数 $m$（或有效状态维数 $d$），只是单维方差系数由 $\tau_{1,\mathrm{boot}}^2$ 缩小为更小的 $\tau_{1,\mathrm{opt}}^2$：
+
+\begin{itemize}
+\item 在各向同性线性正态标度模型 $\bm{X}_k = \alpha \bm{X}_{k-1} + \bm{N}_{x,k}$、$\bm{Y}_k = \bm{X}_k + \bm{N}_{y,k}$ 中，若前态方差为 $\sigma_0^2$、模式噪声方差为 $\sigma_q^2$、观测噪声方差为 $\sigma_r^2$，则最优提议的有效信噪比降为 $\rho_{\mathrm{opt}} = \alpha^2 \sigma_0^2 / (\sigma_q^2 + \sigma_r^2)$，对应单维对数权重方差 $\tau_{1,\mathrm{opt}}^2 = \frac{3}{2}\rho_{\mathrm{opt}}^2 + \rho_{\mathrm{opt}}$。
+\item 尽管在模式误差 $\sigma_q^2$ 较大时，$\tau_{1,\mathrm{opt}}^2$ 可比 $\tau_{1,\mathrm{boot}}^2$ 缩小一个数量级以上（第 第~\ref{sec:sim-exp1}~节 节的确定性仿真即验证了 $10.88$ 倍的压缩效应），但总对数权重方差 $\tau_{\mathrm{opt}}^2 = d\,\tau_{1,\mathrm{opt}}^2$ 依然随 $d$ 线性增长，所需粒子数仍服从指数律 $N \gtrsim \exp(d\,\tau_{1,\mathrm{opt}}^2 / 2)$。
+\item 此外，文献 \cite{r10} 进一步证明：在所有仅依赖当前单步观测 $\bm{y}_k$ 的提议分布中，最优提议分布所给出的对数权重方差下界是不可逾越的理论极限；唯有借助跨时间窗口的\textbf{未来观测松弛（平滑提议）}、放弃全局单一权重的\textbf{空间局地化分解}，或利用\textbf{同伦/最优传输连续演化}重构采样路径，方能在超高维地球科学系统中真正驯服指数级维数灾难 \cite{r01}。
+\end{itemize}

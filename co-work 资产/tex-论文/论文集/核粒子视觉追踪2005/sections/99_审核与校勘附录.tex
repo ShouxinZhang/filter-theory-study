@@ -1,0 +1,50 @@
+\section{审核与校勘附录}\label{sec:audit}
+
+本附录汇总本中文校订版在统一符号映射、底本核验边界、确定性数值复现参数与指标以及零人名术语与双形态构建门禁四个维度的完整核查记录。
+
+\subsection{符号对照表}\label{sec:audit-symbols}
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+本文记号 & 仓库《符号习惯》对应规范 & 原论文记号与数学含义 \\
+\midrule
+$\mathcal{S}_X, \mathcal{S}_Y, \Delta^{N-1}$ & 状态空间、观测空间与概率单纯形 & 对应原文 $\mathbb{R}^{n_x}, \mathbb{R}^{n_y}$ 及归一化粒子权重向量空间 \\
+$p^-(\bm{x}_t), p^+(\bm{x}_t), \hat{\bm{x}}_t^+$ & 预测与后验统一置于上标 $-, +$ & 对应原文 $p(\mathbf{x}_t \mid \mathbf{Y}_{t-1}), p(\mathbf{x}_t \mid \mathbf{Y}_t)$ 与后验均值估计 $\hat{\mathbf{x}}_t$ \\
+$\bm{N}_{x,t}, \bm{N}_{y,t}$ & 噪声随机变量统一记号 & 对应原文系统过程噪声 $\mathbf{w}_t$ 与量测噪声 $\mathbf{v}_t$ \\
+$\lambda^{\text{✫}}, K^{\text{✫}}, k^{\text{✫}}$ & 空心亮星 ${}^{\text{✫}}$ 专表最优解 & 对应原文均方积分误差最优带宽 $\lambda_{\mathrm{opt}}$ 与最优紧支二次核及其剖面 \\
+$\hat{\bm{C}}_t = \bm{A}_t \bm{A}_t^{\mathrm{T}}, \det(\cdot)$ & 正体转置与行列式算子 & 对应原文粒子集经验协方差矩阵与下三角平方根白化因子 \\
+$\frac{\mathrm{d}\hat{p}_K}{\mathrm{d}\bm{x}^{\mathrm{T}}}, \mathbb{E}[\cdot], \mathbb{P}(\cdot)$ & 分式向量导数、期望与概率记号 & 对应原文连续核后验密度空间梯度与统计期望运算 \\
+$\delta_{\bm{s}}, \rho(\bm{x}), d_{\mathrm{hist}}(\bm{x})$ & 单点质量测度与直方图平方根内积相似度 & 对应离散粒子经验测度与外观颜色直方图相似度距离度量 \\
+\bottomrule
+\end{htdtable}
+
+\subsection{底本核验与内容边界}\label{sec:audit-source}
+
+\begin{itemize}
+\item \textbf{书目与全文核验}：本中文校订版严格对照本地归档的原文 PDF（\emph{IEEE Signal Processing Letters}，Vol. 12，No. 3，pp. 242–245，March 2005）\cite{r01} 及逐页高精度渲染图像完成公式、伪代码与实验参数的逐项核验，精确核对原文式 (1)–(10)、Table I 伪代码及 Fig. 1–4 原始实验设定，并补充了 12 条真实学术书目元数据。
+\item \textbf{结构忠实度}：正文严格按原快报五个自然章节划分（引言、基于核函数的后验密度估计、核粒子滤波算法与粒子重加权、实验验证与计算复杂度分析、结论），完整保留核密度估计、均方积分误差最优带宽、白化加权均值漂移、核密度比重要性重加权校正、Table I 单步算法、四维常速小噪声仿真、797 帧人脸椭圆追踪实验与计算复杂度分析，并将全部审核说明置入本末位附录。
+\item \textbf{零人名术语规范映射}：全文除标题副栏作者姓名、标题脚注原文出处与 \texttt{refs.bib} 文献元数据外，严格遵循零人名数学与物理术语规范，将原文及视觉追踪相关文献中的学者姓名冠名术语统一译写为数学结构或物理含义名称：线性正态最优滤波器、标准正态核/正态分布、最优紧支二次核、直方图平方根内积系数（或直方图内积相似度）、下三角平方根分解、条件概率递推估计、无后效状态转移、单点质量测度、独立随机重复试验以及均方积分误差最优带宽法则。
+\item \textbf{确定性仿真复现边界说明}：除完整核验原论文四维常速基准（种子 \texttt{200500}）外，针对原论文私有视频序列无法直接离线重跑的客观边界，本中文校订版在 第~\ref{sec:exp1}~节、第~\ref{sec:exp-vis}~节 与 第~\ref{sec:exp-cost}~节 采用纯 Python 标准库与固定随机种子独立实现了三项可完全审计复现的二维视觉外观追踪与标度数值基准，正文、表格与三张矢量图全部定量数值均直接取自仿真汇总输出文件。
+\end{itemize}
+
+\subsection{确定性仿真复现参数与指标核对表}\label{sec:audit-sim}
+
+全部纯标准库确定性仿真源码与真 MathJax 矢量出图脚本均隔离存放于任务产出目录，正式论文目录严格保持纯文档与成品矢量图，零 \texttt{.py} 文件。核心配置与复现指标逐项核对如下：
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+实验编号与配置参数 & 核心复现指标 & 对照基准与核验结论 \\
+\midrule
+原文核验基准零（种子 \texttt{200500}，$T = 25, q = 0.002, r = 0.05, R = 12$） & KPF（$N = 200, I = 3$）：全程均值 $0.4216$、末步误差 $0.7320$ & 同等 $600$ 次权重预算下 PF 全程 $0.7595$（末步 $1.3720$）、RPF 全程 $0.7231$（末步 $1.3897$） \\
+基准一（种子 \texttt{200501}，$N = 60, K_{\mathrm{ms}} = 4, \alpha = 0.88, R = 60$） & KPF 核密度比校正：均方根误差 $0.5288 \to 0.3143$，$\mathrm{ESS}/N$ 升至 $71.19\%$ & 三峰邻域粒子占比由 $28.11\%$ 跃升至 $88.53\%$；跳过密度比校正误差恶化至 $0.5739$（高出 $82.6\%$） \\
+基准二（种子 \texttt{200502}，$180 \times 120\,\mathrm{px}, T = 80, N = 40, R = 30$） & KPF（$K_{\mathrm{ms}} = 3$）：全程 $7.356\,\mathrm{px}$、机动期 $2.366\,\mathrm{px}$、失锁率 $6.67\%$ & SIR 全程 $18.391\,\mathrm{px}$（失锁 $56.67\%$）；Mean Shift 遮挡期被诱饵锁死，末帧 $53.483\,\mathrm{px}$（失锁 $83.33\%$） \\
+基准三（种子 \texttt{200503}，$N \in [15, 320], K_{\mathrm{ms}} \in \{0,1,3,5\}, R = 12$） & $N = 60$ 拐点处 $K_{\mathrm{ms}} = 1, 3, 5$ 全达 $0\%$ 失锁，误差 $3.323\text{–}3.433\,\mathrm{px}$ & SIR 需 $5.3\times$ 粒子（$N = 320$）才降至 $5.044\,\mathrm{px}$；单帧耗时按 $(K_{\mathrm{ms}} + 1)N$ 线性标度，$K_{\mathrm{ms}} = 5$ 边际饱和 \\
+\bottomrule
+\end{htdtable}
+
+\subsection{术语合规与构建门禁核查}\label{sec:audit-gates}
+
+\begin{itemize}
+\item \textbf{零人名术语合规核查}：已对正文全部 Markdown 源文件（含本附录，排除标题副栏作者姓名、出处脚注与 \texttt{refs.bib} 文献元数据）及 $3$ 张成品矢量 SVG 图执行完整中英文正则扫描，确认违禁人名数学/物理术语命中数为 $0$。
+\item \textbf{双形态构建与视觉门禁核查}：无分页 HTML 站点不含正文行内目录（\texttt{<nav class="toc"} 计数为 $0$），包含显式 \texttt{<p class="h2">摘要</p>}、$12$ 条真实参考文献与 $4$ 条实质性脚注；$3$ 张内联矢量 SVG 图均通过严格数学定界真 MathJax 矢量路径预渲染与 XML 合法性校验，并经无头 Chrome 浅色与深色模式共 $6$ 张实图逐张目视复核确认字形锐利、零重叠零压盖；\texttt{import-tex --check} 验证双向往返 $0$ 差异；父级 XeLaTeX 工程 \texttt{build.sh} 编译输出 \texttt{outputs/main.pdf} 零报错、零缺字；论文目录内 \texttt{.py} 文件数为 $0$，双级 \texttt{.gitignore} 屏蔽全部中间构建缓存。
+\end{itemize}

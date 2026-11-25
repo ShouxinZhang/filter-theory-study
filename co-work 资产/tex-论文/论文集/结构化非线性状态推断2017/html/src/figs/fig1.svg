@@ -1,0 +1,299 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-htd-inline="1" viewBox="0 0 880 480" width="880" height="480" class="ec-svg">
+  <style>
+.ec-svg {
+  font-family: var(--ec-font-prose);
+  font-feature-settings: "pnum" on, "lnum" on, "liga" on;
+}
+.ec-card-bg {
+  fill: var(--ec-card);
+  stroke: var(--ec-border);
+  stroke-width: 1;
+}
+.ec-title {
+  fill: var(--ec-fg);
+  font-size: 17px;
+  font-weight: 600;
+}
+.ec-subtitle {
+  fill: var(--ec-muted);
+  font-size: 12.8px;
+}
+.ec-grid {
+  stroke: var(--ec-rule);
+  stroke-width: 1;
+}
+.ec-grid-subtle {
+  stroke: var(--ec-rule);
+  stroke-width: 0.8;
+  stroke-dasharray: 3 4;
+  opacity: 0.7;
+}
+.ec-axis {
+  stroke: var(--ec-fg);
+  stroke-width: 1.15;
+}
+.ec-tick {
+  fill: var(--ec-muted);
+  font-family: var(--ec-font-math);
+  font-size: 12px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.ec-axis-label {
+  fill: var(--ec-fg);
+  font-size: 13.5px;
+  font-weight: 400;
+}
+.ec-line {
+  fill: none;
+  stroke-width: 2.3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ec-line-thin {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ec-line-dashed {
+  stroke-dasharray: 7 5;
+}
+.ec-band-edge {
+  fill: none;
+  stroke-width: 1.15;
+  stroke-dasharray: 4 3.5;
+  opacity: 0.85;
+}
+.ec-ref-line {
+  stroke: var(--ec-fg);
+  stroke-width: 1.3;
+  stroke-dasharray: 5 4;
+  opacity: 0.85;
+}
+.ec-annot {
+  fill: var(--ec-fg);
+  font-size: 12.5px;
+  font-weight: 400;
+  paint-order: stroke;
+  stroke: var(--ec-card);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.ec-annot-muted {
+  fill: var(--ec-muted);
+  font-size: 12px;
+  paint-order: stroke;
+  stroke: var(--ec-card);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.ec-legend-text {
+  fill: var(--ec-fg);
+  font-size: 13px;
+  font-weight: 400;
+}
+.ec-math-fg {
+  color: var(--ec-fg);
+}
+.ec-math-muted {
+  color: var(--ec-muted);
+}
+.ec-m-var,
+.ec-m-num {
+  font-family: var(--ec-font-math);
+  font-style: normal;
+  font-weight: 400;
+}
+.ec-m-sub,
+.ec-m-sub-i {
+  font-family: var(--ec-font-math);
+  font-style: normal;
+  font-size: 74%;
+  baseline-shift: sub;
+  font-weight: 400;
+}
+.ec-s-primary { stroke: var(--ec-primary); }
+.ec-s-secondary { stroke: var(--ec-secondary); }
+.ec-s-accent { stroke: var(--ec-accent); }
+.ec-s-aux { stroke: var(--ec-aux); }
+.ec-s-fg { stroke: var(--ec-fg); }
+.ec-f-primary { fill: var(--ec-primary); }
+.ec-f-secondary { fill: var(--ec-secondary); }
+.ec-f-accent { fill: var(--ec-accent); }
+.ec-f-aux { fill: var(--ec-aux); }
+.ec-f-fg { fill: var(--ec-fg); }
+.ec-svg {
+  /* Bridge html-tex-doc page theme variables with editorial light fallbacks */
+  --ec-card: var(--card, #FAF9F5);
+  --ec-fg: var(--fg, #141413);
+  --ec-muted: var(--muted, #73726C);
+  --ec-rule: var(--rule, #D1CFC5);
+  --ec-border: var(--ui-border, #E2E0D8);
+
+  /* Semantic series palette */
+  --ec-primary: #629987;
+  --ec-secondary: #EB6834;
+  --ec-accent: #6A9BCC;
+  --ec-aux: #827DBD;
+
+  /* Typography: New Century + standard Songti + OpenType Math */
+  --ec-font-prose: "C059", "New Century Schoolbook", "TeX Gyre Schola",
+    "SimSun", "宋体", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC",
+    Georgia, serif;
+  --ec-font-math: "Latin Modern Math", "TeX Gyre Schola Math", "STIXGeneral", serif;
+}
+  </style>
+  <defs><clipPath id="ec-clip-31c5765f"><rect x="74.0" y="113.0" width="712.0" height="313.0"/></clipPath><symbol id="ec-glyph-triangle" viewBox="-12 -12 24 24"><polygon points="0.00,-10.00 -8.66,6.50 8.66,6.50"
+           fill="var(--ec-glyph-fill, var(--ec-card, #FAF9F5))"
+           stroke="currentColor" stroke-width="3.0" stroke-linejoin="round"/></symbol><symbol id="ec-glyph-star" viewBox="-12 -12 24 24"><path d="M0.00,-10.00L2.54,-3.49L9.51,-3.09L4.11,1.33L5.88,8.09L0.00,4.32L-5.88,8.09L-4.11,1.33L-9.51,-3.09L-2.54,-3.49Z"
+        fill="currentColor" stroke="var(--ec-card, #FAF9F5)" stroke-width="1.35" stroke-linejoin="round"/></symbol></defs>
+  <rect class="ec-card-bg" width="880" height="480" rx="8"/>
+  <text class="ec-title" x="28.0" y="30.0">四类变分推断网络拓扑在合成非线性状态空间基准上的收敛对比</text>
+  <g class="ec-math-muted"><text class="ec-subtitle" x="28.00" y="50.00">序列长度 </text><svg x="82.78" y="40.20" width="43.98" height="10.99" viewBox="0 -677 3037.6 759" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path></g><g data-mml-node="mo" transform="translate(981.8,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mn" transform="translate(2037.6,0)"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(500,0)"></path></g></g></g></svg><text class="ec-subtitle" x="128.26" y="50.00">，第 </text><svg x="155.53" y="40.36" width="7.24" height="9.64" viewBox="0 -666 500 666" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g></g></g></svg><text class="ec-subtitle" x="162.77" y="50.00"> 至 </text><svg x="182.74" y="40.20" width="14.48" height="10.12" viewBox="0 -677 1000 699" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z"></path><path data-c="35" d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" transform="translate(500,0)"></path></g></g></g></svg><text class="ec-subtitle" x="197.21" y="50.00"> 轮收敛轨线 · 左轴实线为变分证据下界 </text><svg x="427.23" y="39.15" width="27.42" height="14.48" viewBox="0 -750 1894 1000" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="4C" d="M62 -22T47 -22T32 -11Q32 -1 56 24T83 55Q113 96 138 172T180 320T234 473T323 609Q364 649 419 677T531 705Q559 705 578 696T604 671T615 645T618 623V611Q618 582 615 571T598 548Q581 531 558 520T518 509Q503 509 503 520Q503 523 505 536T507 560Q507 590 494 610T452 630Q423 630 410 617Q367 578 333 492T271 301T233 170Q211 123 204 112L198 103L224 102Q281 102 369 79T509 52H523Q535 64 544 87T579 128Q616 152 641 152Q656 152 656 142Q656 101 588 40T433 -22Q381 -22 289 1T156 28L141 29L131 20Q111 0 87 -11Z"></path></g></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(690,0)"><g data-mml-node="mo"><path data-c="2F" d="M423 750Q432 750 438 744T444 730Q444 725 271 248T92 -240Q85 -250 75 -250Q68 -250 62 -245T56 -231Q56 -221 230 257T407 740Q411 750 423 750Z"></path></g></g><g data-mml-node="mi" transform="translate(1190,0)"><path data-c="1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path></g></g></g></svg><text class="ec-subtitle" x="456.15" y="50.00">，右轴虚线为测试负对数似然</text></g>
+  <line x1="28.0" y1="69.0" x2="46.0" y2="69.0" stroke="var(--ec-primary)" stroke-width="2.4" stroke-linecap="round"/>
+  <g class="ec-math-fg"><text class="ec-legend-text" x="52.00" y="73.00">反向条件结构化平滑 ST-R (</text><svg x="208.78" y="63.20" width="14.70" height="10.12" viewBox="0 -666 1000 688" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="38" d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z"></path><path data-c="38" d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z" transform="translate(500,0)"></path></g></g></g></svg><text class="ec-legend-text" x="223.48" y="73.00"> 参)</text></g>
+  <line x1="264.5" y1="69.0" x2="282.5" y2="69.0" stroke="var(--ec-aux)" stroke-width="2.4" stroke-linecap="round"/>
+  <g class="ec-math-fg"><text class="ec-legend-text" x="288.54" y="73.00">双向结构化平滑 ST-LR (</text><svg x="426.34" y="63.20" width="22.06" height="10.12" viewBox="0 -666 1500 688" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(500,0)"></path><path data-c="36" d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z" transform="translate(1000,0)"></path></g></g></g></svg><text class="ec-legend-text" x="448.40" y="73.00"> 参)</text></g>
+  <line x1="489.5" y1="69.0" x2="507.5" y2="69.0" stroke="var(--ec-secondary)" stroke-width="2.4" stroke-linecap="round"/>
+  <g class="ec-math-fg"><text class="ec-legend-text" x="513.46" y="73.00">仅前向结构化过滤 ST-F (</text><svg x="657.24" y="63.20" width="14.70" height="10.12" viewBox="0 -666 1000 688" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="38" d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z"></path><path data-c="38" d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z" transform="translate(500,0)"></path></g></g></g></svg><text class="ec-legend-text" x="671.95" y="73.00"> 参)</text></g>
+  <line x1="28.0" y1="89.0" x2="46.0" y2="89.0" stroke="var(--ec-muted)" stroke-width="2.4" stroke-linecap="round"/>
+  <g class="ec-math-fg"><text class="ec-legend-text" x="52.00" y="93.00">平均场双向推断 MF-LR (</text><svg x="193.18" y="83.04" width="22.06" height="9.96" viewBox="0 -677 1500 677" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" transform="translate(500,0)"></path><path data-c="34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" transform="translate(1000,0)"></path></g></g></g></svg><text class="ec-legend-text" x="215.24" y="93.00"> 参)</text></g>
+  <line class="ec-grid" x1="74.0" x2="786.0" y1="399.17" y2="399.17"/>
+  <text class="ec-tick" x="65.0" y="399.17" dy="0.35em" text-anchor="end">-3.2</text>
+  <line class="ec-grid" x1="74.0" x2="786.0" y1="327.63" y2="327.63"/>
+  <text class="ec-tick" x="65.0" y="327.63" dy="0.35em" text-anchor="end">-2.8</text>
+  <line class="ec-grid" x1="74.0" x2="786.0" y1="256.09" y2="256.09"/>
+  <text class="ec-tick" x="65.0" y="256.09" dy="0.35em" text-anchor="end">-2.4</text>
+  <line class="ec-grid" x1="74.0" x2="786.0" y1="184.54" y2="184.54"/>
+  <text class="ec-tick" x="65.0" y="184.54" dy="0.35em" text-anchor="end">-2</text>
+  <line class="ec-grid" x1="74.0" x2="786.0" y1="148.77" y2="148.77"/>
+  <text class="ec-tick" x="65.0" y="148.77" dy="0.35em" text-anchor="end">-1.8</text>
+  <line class="ec-grid" x1="74.0" x2="786.0" y1="113.00" y2="113.00"/>
+  <text class="ec-tick" x="65.0" y="113.00" dy="0.35em" text-anchor="end">-1.6</text>
+  <line class="ec-grid-subtle" x1="135.91" x2="135.91" y1="113.0" y2="426.0"/>
+  <line class="ec-grid-subtle" x1="213.30" x2="213.30" y1="113.0" y2="426.0"/>
+  <line class="ec-grid-subtle" x1="290.70" x2="290.70" y1="113.0" y2="426.0"/>
+  <line class="ec-grid-subtle" x1="368.09" x2="368.09" y1="113.0" y2="426.0"/>
+  <line class="ec-grid-subtle" x1="445.48" x2="445.48" y1="113.0" y2="426.0"/>
+  <line class="ec-grid-subtle" x1="522.87" x2="522.87" y1="113.0" y2="426.0"/>
+  <line class="ec-grid-subtle" x1="600.26" x2="600.26" y1="113.0" y2="426.0"/>
+  <line class="ec-grid-subtle" x1="677.65" x2="677.65" y1="113.0" y2="426.0"/>
+  <line class="ec-grid-subtle" x1="755.04" x2="755.04" y1="113.0" y2="426.0"/>
+  <g clip-path="url(#ec-clip-31c5765f)">
+  <path class="ec-line ec-line-dashed" stroke="var(--ec-muted)" d="M89.48,259.77L135.91,371.22L213.30,377.54L290.70,381.87L399.04,381.61L522.87,381.77L646.70,381.10L755.04,383.40"/>
+  <rect x="86.38" y="256.67" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-muted)" stroke-width="1.7"/>
+  <rect x="132.81" y="368.12" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-muted)" stroke-width="1.7"/>
+  <rect x="210.20" y="374.44" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-muted)" stroke-width="1.7"/>
+  <rect x="287.60" y="378.77" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-muted)" stroke-width="1.7"/>
+  <rect x="395.94" y="378.51" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-muted)" stroke-width="1.7"/>
+  <rect x="519.77" y="378.67" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-muted)" stroke-width="1.7"/>
+  <rect x="643.60" y="378.00" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-muted)" stroke-width="1.7"/>
+  <rect x="751.94" y="380.30" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-muted)" stroke-width="1.7"/>
+  <path class="ec-line ec-line-dashed" stroke="var(--ec-secondary)" d="M89.48,214.31L135.91,376.74L213.30,383.94L290.70,385.56L399.04,384.60L522.87,386.92L646.70,385.75L755.04,385.36"/>
+  <circle cx="89.48" cy="214.31" r="3.4" fill="var(--ec-card)" stroke="var(--ec-secondary)" stroke-width="1.8"/>
+  <circle cx="135.91" cy="376.74" r="3.4" fill="var(--ec-card)" stroke="var(--ec-secondary)" stroke-width="1.8"/>
+  <circle cx="213.30" cy="383.94" r="3.4" fill="var(--ec-card)" stroke="var(--ec-secondary)" stroke-width="1.8"/>
+  <circle cx="290.70" cy="385.56" r="3.4" fill="var(--ec-card)" stroke="var(--ec-secondary)" stroke-width="1.8"/>
+  <circle cx="399.04" cy="384.60" r="3.4" fill="var(--ec-card)" stroke="var(--ec-secondary)" stroke-width="1.8"/>
+  <circle cx="522.87" cy="386.92" r="3.4" fill="var(--ec-card)" stroke="var(--ec-secondary)" stroke-width="1.8"/>
+  <circle cx="646.70" cy="385.75" r="3.4" fill="var(--ec-card)" stroke="var(--ec-secondary)" stroke-width="1.8"/>
+  <circle cx="755.04" cy="385.36" r="3.4" fill="var(--ec-card)" stroke="var(--ec-secondary)" stroke-width="1.8"/>
+  <path class="ec-line ec-line-dashed" stroke="var(--ec-aux)" d="M89.48,203.29L135.91,383.30L213.30,387.78L290.70,388.89L399.04,389.59L522.87,388.75L646.70,390.09L755.04,390.69"/>
+  <rect x="86.38" y="200.19" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-aux)" stroke-width="1.7"/>
+  <rect x="132.81" y="380.20" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-aux)" stroke-width="1.7"/>
+  <rect x="210.20" y="384.68" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-aux)" stroke-width="1.7"/>
+  <rect x="287.60" y="385.79" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-aux)" stroke-width="1.7"/>
+  <rect x="395.94" y="386.49" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-aux)" stroke-width="1.7"/>
+  <rect x="519.77" y="385.65" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-aux)" stroke-width="1.7"/>
+  <rect x="643.60" y="386.99" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-aux)" stroke-width="1.7"/>
+  <rect x="751.94" y="387.59" width="6.2" height="6.2" fill="var(--ec-card)" stroke="var(--ec-aux)" stroke-width="1.7"/>
+  <path class="ec-line ec-line-dashed" stroke="var(--ec-primary)" d="M89.48,249.67L135.91,384.71L213.30,390.38L290.70,391.35L399.04,391.07L522.87,389.59L646.70,391.12L755.04,391.15"/>
+  <circle cx="89.48" cy="249.67" r="3.4" fill="var(--ec-card)" stroke="var(--ec-primary)" stroke-width="1.8"/>
+  <circle cx="135.91" cy="384.71" r="3.4" fill="var(--ec-card)" stroke="var(--ec-primary)" stroke-width="1.8"/>
+  <circle cx="213.30" cy="390.38" r="3.4" fill="var(--ec-card)" stroke="var(--ec-primary)" stroke-width="1.8"/>
+  <circle cx="290.70" cy="391.35" r="3.4" fill="var(--ec-card)" stroke="var(--ec-primary)" stroke-width="1.8"/>
+  <circle cx="399.04" cy="391.07" r="3.4" fill="var(--ec-card)" stroke="var(--ec-primary)" stroke-width="1.8"/>
+  <circle cx="522.87" cy="389.59" r="3.4" fill="var(--ec-card)" stroke="var(--ec-primary)" stroke-width="1.8"/>
+  <circle cx="646.70" cy="391.12" r="3.4" fill="var(--ec-card)" stroke="var(--ec-primary)" stroke-width="1.8"/>
+  <circle cx="755.04" cy="391.15" r="3.4" fill="var(--ec-card)" stroke="var(--ec-primary)" stroke-width="1.8"/>
+  <path class="ec-line" stroke="var(--ec-muted)" d="M89.48,276.10L135.91,178.11L213.30,161.36L290.70,159.90L399.04,157.19L522.87,162.66L646.70,157.12L755.04,156.70"/>
+  <circle cx="89.48" cy="276.10" r="2.8" fill="var(--ec-muted)" fill-opacity="0.85"/>
+  <circle cx="135.91" cy="178.11" r="2.8" fill="var(--ec-muted)" fill-opacity="0.85"/>
+  <circle cx="213.30" cy="161.36" r="2.8" fill="var(--ec-muted)" fill-opacity="0.85"/>
+  <circle cx="290.70" cy="159.90" r="2.8" fill="var(--ec-muted)" fill-opacity="0.85"/>
+  <circle cx="399.04" cy="157.19" r="2.8" fill="var(--ec-muted)" fill-opacity="0.85"/>
+  <circle cx="522.87" cy="162.66" r="2.8" fill="var(--ec-muted)" fill-opacity="0.85"/>
+  <circle cx="646.70" cy="157.12" r="2.8" fill="var(--ec-muted)" fill-opacity="0.85"/>
+  <circle cx="755.04" cy="156.70" r="2.8" fill="var(--ec-muted)" fill-opacity="0.85"/>
+  <path class="ec-line" stroke="var(--ec-secondary)" d="M89.48,325.68L135.91,167.73L213.30,162.63L290.70,159.25L399.04,157.52L522.87,157.03L646.70,157.96L755.04,158.61"/>
+  <use href="#ec-glyph-triangle" x="86.48" y="322.68" width="6.00" height="6.00" style="color:var(--ec-secondary);--ec-glyph-fill:var(--ec-card)"/>
+  <use href="#ec-glyph-triangle" x="132.91" y="164.73" width="6.00" height="6.00" style="color:var(--ec-secondary);--ec-glyph-fill:var(--ec-card)"/>
+  <use href="#ec-glyph-triangle" x="210.30" y="159.63" width="6.00" height="6.00" style="color:var(--ec-secondary);--ec-glyph-fill:var(--ec-card)"/>
+  <use href="#ec-glyph-triangle" x="287.70" y="156.25" width="6.00" height="6.00" style="color:var(--ec-secondary);--ec-glyph-fill:var(--ec-card)"/>
+  <use href="#ec-glyph-triangle" x="396.04" y="154.52" width="6.00" height="6.00" style="color:var(--ec-secondary);--ec-glyph-fill:var(--ec-card)"/>
+  <use href="#ec-glyph-triangle" x="519.87" y="154.03" width="6.00" height="6.00" style="color:var(--ec-secondary);--ec-glyph-fill:var(--ec-card)"/>
+  <use href="#ec-glyph-triangle" x="643.70" y="154.96" width="6.00" height="6.00" style="color:var(--ec-secondary);--ec-glyph-fill:var(--ec-card)"/>
+  <use href="#ec-glyph-triangle" x="752.04" y="155.61" width="6.00" height="6.00" style="color:var(--ec-secondary);--ec-glyph-fill:var(--ec-card)"/>
+  <path class="ec-line" stroke="var(--ec-aux)" d="M89.48,333.67L135.91,153.28L213.30,146.35L290.70,141.71L399.04,140.02L522.87,138.74L646.70,140.90L755.04,140.50"/>
+  <circle cx="89.48" cy="333.67" r="2.9" fill="var(--ec-aux)" fill-opacity="0.90"/>
+  <circle cx="135.91" cy="153.28" r="2.9" fill="var(--ec-aux)" fill-opacity="0.90"/>
+  <circle cx="213.30" cy="146.35" r="2.9" fill="var(--ec-aux)" fill-opacity="0.90"/>
+  <circle cx="290.70" cy="141.71" r="2.9" fill="var(--ec-aux)" fill-opacity="0.90"/>
+  <circle cx="399.04" cy="140.02" r="2.9" fill="var(--ec-aux)" fill-opacity="0.90"/>
+  <circle cx="522.87" cy="138.74" r="2.9" fill="var(--ec-aux)" fill-opacity="0.90"/>
+  <circle cx="646.70" cy="140.90" r="2.9" fill="var(--ec-aux)" fill-opacity="0.90"/>
+  <circle cx="755.04" cy="140.50" r="2.9" fill="var(--ec-aux)" fill-opacity="0.90"/>
+  <path class="ec-line" stroke="var(--ec-primary)" d="M89.48,310.88L135.91,158.61L213.30,142.29L290.70,137.77L399.04,139.47L522.87,141.91L646.70,135.79L755.04,139.90"/>
+  <use href="#ec-glyph-star" x="85.68" y="307.08" width="7.60" height="7.60" style="color:var(--ec-primary)"/>
+  <use href="#ec-glyph-star" x="132.11" y="154.81" width="7.60" height="7.60" style="color:var(--ec-primary)"/>
+  <use href="#ec-glyph-star" x="209.50" y="138.49" width="7.60" height="7.60" style="color:var(--ec-primary)"/>
+  <use href="#ec-glyph-star" x="286.90" y="133.97" width="7.60" height="7.60" style="color:var(--ec-primary)"/>
+  <use href="#ec-glyph-star" x="395.24" y="135.67" width="7.60" height="7.60" style="color:var(--ec-primary)"/>
+  <use href="#ec-glyph-star" x="519.07" y="138.11" width="7.60" height="7.60" style="color:var(--ec-primary)"/>
+  <use href="#ec-glyph-star" x="642.90" y="131.99" width="7.60" height="7.60" style="color:var(--ec-primary)"/>
+  <use href="#ec-glyph-star" x="751.24" y="136.10" width="7.60" height="7.60" style="color:var(--ec-primary)"/>
+  </g>
+  <line class="ec-axis" x1="74.0" x2="74.0" y1="113.0" y2="426.0"/>
+  <line class="ec-axis" x1="74.0" x2="786.0" y1="426.0" y2="426.0"/>
+  <line class="ec-axis" x1="135.91" x2="135.91" y1="426.0" y2="430.5"/>
+  <text class="ec-tick" x="135.91" y="445.0" text-anchor="middle">5</text>
+  <line class="ec-axis" x1="213.30" x2="213.30" y1="426.0" y2="430.5"/>
+  <text class="ec-tick" x="213.30" y="445.0" text-anchor="middle">10</text>
+  <line class="ec-axis" x1="290.70" x2="290.70" y1="426.0" y2="430.5"/>
+  <text class="ec-tick" x="290.70" y="445.0" text-anchor="middle">15</text>
+  <line class="ec-axis" x1="368.09" x2="368.09" y1="426.0" y2="430.5"/>
+  <text class="ec-tick" x="368.09" y="445.0" text-anchor="middle">20</text>
+  <line class="ec-axis" x1="445.48" x2="445.48" y1="426.0" y2="430.5"/>
+  <text class="ec-tick" x="445.48" y="445.0" text-anchor="middle">25</text>
+  <line class="ec-axis" x1="522.87" x2="522.87" y1="426.0" y2="430.5"/>
+  <text class="ec-tick" x="522.87" y="445.0" text-anchor="middle">30</text>
+  <line class="ec-axis" x1="600.26" x2="600.26" y1="426.0" y2="430.5"/>
+  <text class="ec-tick" x="600.26" y="445.0" text-anchor="middle">35</text>
+  <line class="ec-axis" x1="677.65" x2="677.65" y1="426.0" y2="430.5"/>
+  <text class="ec-tick" x="677.65" y="445.0" text-anchor="middle">40</text>
+  <line class="ec-axis" x1="755.04" x2="755.04" y1="426.0" y2="430.5"/>
+  <text class="ec-tick" x="755.04" y="445.0" text-anchor="middle">45</text>
+  <g class="ec-math-fg"><text class="ec-axis-label" x="370.55" y="467.00">随机梯度训练轮次 </text><svg x="482.33" y="460.25" width="7.11" height="6.92" viewBox="0 -442 466 453" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D452" d="M39 168Q39 225 58 272T107 350T174 402T244 433T307 442H310Q355 442 388 420T421 355Q421 265 310 237Q261 224 176 223Q139 223 138 221Q138 219 132 186T125 128Q125 81 146 54T209 26T302 45T394 111Q403 121 406 121Q410 121 419 112T429 98T420 82T390 55T344 24T281 -1T205 -11Q126 -11 83 42T39 168ZM373 353Q367 405 305 405Q272 405 244 391T199 357T170 316T154 280T149 261Q149 260 169 260Q282 260 327 284T373 353Z"></path></g></g></g></svg></g>
+  <g class="ec-math-fg" transform="translate(20, 269.5) rotate(-90)"><text class="ec-axis-label" x="-162.56" y="0.00">留出测试集每步变分证据下界 </text><svg x="16.72" y="-11.45" width="28.92" height="15.27" viewBox="0 -750 1894 1000" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="4C" d="M62 -22T47 -22T32 -11Q32 -1 56 24T83 55Q113 96 138 172T180 320T234 473T323 609Q364 649 419 677T531 705Q559 705 578 696T604 671T615 645T618 623V611Q618 582 615 571T598 548Q581 531 558 520T518 509Q503 509 503 520Q503 523 505 536T507 560Q507 590 494 610T452 630Q423 630 410 617Q367 578 333 492T271 301T233 170Q211 123 204 112L198 103L224 102Q281 102 369 79T509 52H523Q535 64 544 87T579 128Q616 152 641 152Q656 152 656 142Q656 101 588 40T433 -22Q381 -22 289 1T156 28L141 29L131 20Q111 0 87 -11Z"></path></g></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(690,0)"><g data-mml-node="mo"><path data-c="2F" d="M423 750Q432 750 438 744T444 730Q444 725 271 248T92 -240Q85 -250 75 -250Q68 -250 62 -245T56 -231Q56 -221 230 257T407 740Q411 750 423 750Z"></path></g></g><g data-mml-node="mi" transform="translate(1190,0)"><path data-c="1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path></g></g></g></svg><text class="ec-axis-label" x="47.14" y="0.00">（实线，越高越优）</text></g>
+  <line class="ec-axis" x1="786.0" x2="786.0" y1="113.0" y2="426.0"/>
+  <line class="ec-axis" x1="786.0" x2="790.5" y1="414.82" y2="414.82"/>
+  <text class="ec-tick" x="794.0" y="414.82" dy="0.35em" text-anchor="start">1.6</text>
+  <line class="ec-axis" x1="786.0" x2="790.5" y1="370.11" y2="370.11"/>
+  <text class="ec-tick" x="794.0" y="370.11" dy="0.35em" text-anchor="start">1.8</text>
+  <line class="ec-axis" x1="786.0" x2="790.5" y1="325.39" y2="325.39"/>
+  <text class="ec-tick" x="794.0" y="325.39" dy="0.35em" text-anchor="start">2</text>
+  <line class="ec-axis" x1="786.0" x2="790.5" y1="280.68" y2="280.68"/>
+  <text class="ec-tick" x="794.0" y="280.68" dy="0.35em" text-anchor="start">2.2</text>
+  <line class="ec-axis" x1="786.0" x2="790.5" y1="235.96" y2="235.96"/>
+  <text class="ec-tick" x="794.0" y="235.96" dy="0.35em" text-anchor="start">2.4</text>
+  <line class="ec-axis" x1="786.0" x2="790.5" y1="191.25" y2="191.25"/>
+  <text class="ec-tick" x="794.0" y="191.25" dy="0.35em" text-anchor="start">2.6</text>
+  <line class="ec-axis" x1="786.0" x2="790.5" y1="146.54" y2="146.54"/>
+  <text class="ec-tick" x="794.0" y="146.54" dy="0.35em" text-anchor="start">2.8</text>
+  <g class="ec-math-fg" transform="translate(840.0, 269.5) rotate(90)"><text class="ec-axis-label" x="-160.93" y="0.00">留出测试集每步负对数似然 </text><svg x="-1.29" y="-11.02" width="49.58" height="14.70" viewBox="0 -750 3371 1000" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mstyle"><g data-mml-node="mspace"></g></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(167,0)"><g data-mml-node="mi"><path data-c="4E" d="M42 46Q74 48 94 56T118 69T128 86V634H124Q114 637 52 637H25V683H232L235 680Q237 679 322 554T493 303L578 178V598Q572 608 568 613T544 627T492 637H475V683H483Q498 680 600 680Q706 680 715 683H724V637H707Q634 633 622 598L621 302V6L614 0H600Q585 0 582 3T481 150T282 443T171 605V345L172 86Q183 50 257 46H274V0H265Q250 3 150 3Q48 3 33 0H25V46H42Z"></path><path data-c="4C" d="M128 622Q121 629 117 631T101 634T58 637H25V683H36Q48 680 182 680Q324 680 348 683H360V637H333Q273 637 258 635T233 622L232 342V129Q232 57 237 52Q243 47 313 47Q384 47 410 53Q470 70 498 110T536 221Q536 226 537 238T540 261T542 272T562 273H582V268Q580 265 568 137T554 5V0H25V46H58Q100 47 109 49T128 61V622Z" transform="translate(750,0)"></path><path data-c="4C" d="M128 622Q121 629 117 631T101 634T58 637H25V683H36Q48 680 182 680Q324 680 348 683H360V637H333Q273 637 258 635T233 622L232 342V129Q232 57 237 52Q243 47 313 47Q384 47 410 53Q470 70 498 110T536 221Q536 226 537 238T540 261T542 272T562 273H582V268Q580 265 568 137T554 5V0H25V46H58Q100 47 109 49T128 61V622Z" transform="translate(1375,0)"></path></g></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(2167,0)"><g data-mml-node="mo"><path data-c="2F" d="M423 750Q432 750 438 744T444 730Q444 725 271 248T92 -240Q85 -250 75 -250Q68 -250 62 -245T56 -231Q56 -221 230 257T407 740Q411 750 423 750Z"></path></g></g><g data-mml-node="mi" transform="translate(2667,0)"><path data-c="1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path></g></g></g></svg><text class="ec-axis-label" x="49.78" y="0.00">（虚线，越低越优）</text></g>
+  <line x1="646.7" y1="131.8" x2="640.7" y2="125.0" stroke="var(--ec-primary)" stroke-width="1.2"/>
+  <g class="ec-math-fg"><text class="ec-annot" x="238.88" y="129.00">ST-R 仅用半数循环参数达最优下界 </text><svg x="435.38" y="118.40" width="88.85" height="14.14" viewBox="0 -750 6283.6 1000" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="4C" d="M62 -22T47 -22T32 -11Q32 -1 56 24T83 55Q113 96 138 172T180 320T234 473T323 609Q364 649 419 677T531 705Q559 705 578 696T604 671T615 645T618 623V611Q618 582 615 571T598 548Q581 531 558 520T518 509Q503 509 503 520Q503 523 505 536T507 560Q507 590 494 610T452 630Q423 630 410 617Q367 578 333 492T271 301T233 170Q211 123 204 112L198 103L224 102Q281 102 369 79T509 52H523Q535 64 544 87T579 128Q616 152 641 152Q656 152 656 142Q656 101 588 40T433 -22Q381 -22 289 1T156 28L141 29L131 20Q111 0 87 -11Z"></path></g></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(690,0)"><g data-mml-node="mo"><path data-c="2F" d="M423 750Q432 750 438 744T444 730Q444 725 271 248T92 -240Q85 -250 75 -250Q68 -250 62 -245T56 -231Q56 -221 230 257T407 740Q411 750 423 750Z"></path></g></g><g data-mml-node="mi" transform="translate(1190,0)"><path data-c="1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path></g><g data-mml-node="mo" transform="translate(2171.8,0)"><path data-c="3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g data-mml-node="mo" transform="translate(3227.6,0)"><path data-c="2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g data-mml-node="mn" transform="translate(4005.6,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)"></path><path data-c="37" d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" transform="translate(778,0)"></path><path data-c="35" d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" transform="translate(1278,0)"></path><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(1778,0)"></path></g></g></g></svg><text class="ec-annot" x="524.23" y="129.00"> (ST-LR 为 </text><svg x="585.23" y="119.43" width="43.21" height="10.73" viewBox="0 -677 3056 759" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mo"><path data-c="2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g data-mml-node="mn" transform="translate(778,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)"></path><path data-c="37" d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" transform="translate(778,0)"></path><path data-c="35" d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" transform="translate(1278,0)"></path><path data-c="34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" transform="translate(1778,0)"></path></g></g></g></svg><text class="ec-annot" x="628.45" y="129.00">)</text></g>
+  <line x1="522.9" y1="154.0" x2="518.9" y2="188.0" stroke="var(--ec-secondary)" stroke-width="1.2"/>
+  <g class="ec-math-fg"><text class="ec-annot" x="138.32" y="203.96">ST-F 缺失未来观测，下界滞于 </text><svg x="307.94" y="194.55" width="43.21" height="10.57" viewBox="0 -666 3056 748" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mo"><path data-c="2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g data-mml-node="mn" transform="translate(778,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)"></path><path data-c="38" d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z" transform="translate(778,0)"></path><path data-c="35" d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" transform="translate(1278,0)"></path><path data-c="35" d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" transform="translate(1778,0)"></path></g></g></g></svg><text class="ec-annot" x="351.16" y="203.96"> (MF-LR 因解耦滞于 </text><svg x="465.41" y="194.39" width="43.21" height="10.73" viewBox="0 -677 3056 759" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mo"><path data-c="2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g data-mml-node="mn" transform="translate(778,0)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)"></path><path data-c="38" d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z" transform="translate(778,0)"></path><path data-c="34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" transform="translate(1278,0)"></path><path data-c="34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" transform="translate(1778,0)"></path></g></g></g></svg><text class="ec-annot" x="508.62" y="203.96">)</text></g>
+  <g class="ec-math-fg"><text class="ec-annot" x="356.97" y="319.94">右轴测试 </text><svg x="410.47" y="309.34" width="45.31" height="14.14" viewBox="0 -750 3204 1000" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="4E" d="M42 46Q74 48 94 56T118 69T128 86V634H124Q114 637 52 637H25V683H232L235 680Q237 679 322 554T493 303L578 178V598Q572 608 568 613T544 627T492 637H475V683H483Q498 680 600 680Q706 680 715 683H724V637H707Q634 633 622 598L621 302V6L614 0H600Q585 0 582 3T481 150T282 443T171 605V345L172 86Q183 50 257 46H274V0H265Q250 3 150 3Q48 3 33 0H25V46H42Z"></path><path data-c="4C" d="M128 622Q121 629 117 631T101 634T58 637H25V683H36Q48 680 182 680Q324 680 348 683H360V637H333Q273 637 258 635T233 622L232 342V129Q232 57 237 52Q243 47 313 47Q384 47 410 53Q470 70 498 110T536 221Q536 226 537 238T540 261T542 272T562 273H582V268Q580 265 568 137T554 5V0H25V46H58Q100 47 109 49T128 61V622Z" transform="translate(750,0)"></path><path data-c="4C" d="M128 622Q121 629 117 631T101 634T58 637H25V683H36Q48 680 182 680Q324 680 348 683H360V637H333Q273 637 258 635T233 622L232 342V129Q232 57 237 52Q243 47 313 47Q384 47 410 53Q470 70 498 110T536 221Q536 226 537 238T540 261T542 272T562 273H582V268Q580 265 568 137T554 5V0H25V46H58Q100 47 109 49T128 61V622Z" transform="translate(1375,0)"></path></g></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(2000,0)"><g data-mml-node="mo"><path data-c="2F" d="M423 750Q432 750 438 744T444 730Q444 725 271 248T92 -240Q85 -250 75 -250Q68 -250 62 -245T56 -231Q56 -221 230 257T407 740Q411 750 423 750Z"></path></g></g><g data-mml-node="mi" transform="translate(2500,0)"><path data-c="1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path></g></g></g></svg><text class="ec-annot" x="457.28" y="319.94">：ST-R (</text><svg x="502.66" y="310.38" width="32.21" height="9.87" viewBox="0 -676 2278 698" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)"></path><path data-c="37" d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" transform="translate(778,0)"></path><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" transform="translate(1278,0)"></path><path data-c="36" d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z" transform="translate(1778,0)"></path></g></g></g></svg><text class="ec-annot" x="534.87" y="319.94">) 低于 ST-F (</text><svg x="605.87" y="310.38" width="32.21" height="9.87" viewBox="0 -676 2278 698" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)"></path><path data-c="37" d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" transform="translate(778,0)"></path><path data-c="33" d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" transform="translate(1278,0)"></path><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" transform="translate(1778,0)"></path></g></g></g></svg><text class="ec-annot" x="638.08" y="319.94">) 与 MF-LR (</text><svg x="706.58" y="310.37" width="32.21" height="9.88" viewBox="0 -677 2278 699" overflow="visible"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path data-c="2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" transform="translate(500,0)"></path><path data-c="37" d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" transform="translate(778,0)"></path><path data-c="34" d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" transform="translate(1278,0)"></path><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" transform="translate(1778,0)"></path></g></g></g></svg><text class="ec-annot" x="738.79" y="319.94">)</text></g>
+</svg>

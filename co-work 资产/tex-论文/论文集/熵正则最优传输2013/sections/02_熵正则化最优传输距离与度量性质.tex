@@ -1,0 +1,93 @@
+\section{熵正则化最优传输距离与度量性质}\label{sec:metric}
+
+\subsection{输运多面体与无正则化最优传输}\label{sec:polytope}
+
+设 $\bm{a} \in \Delta^{n-1}$ 与 $\bm{b} \in \Delta^{m-1}$ 为两个离散概率直方图，$\mathbf{1}_n := (1, \dots, 1)^{\mathrm{T}} \in \mathbb{R}^n$ 为全 $1$ 列向量。所有以 $\bm{a}$ 为行边缘分布、以 $\bm{b}$ 为列边缘分布的离散联合概率矩阵构成\textbf{输运多面体} \cite{r06,r07}：
+\begin{equation}\label{eq:2}
+U(\bm{a}, \bm{b}) := \Bigl\{\bm{\Pi} \in \mathbb{R}_{+}^{n \times m} : \bm{\Pi}\mathbf{1}_m = \bm{a},\; \bm{\Pi}^{\mathrm{T}}\mathbf{1}_n = \bm{b}\Bigr\}
+\end{equation}
+由于独立乘积分布 $\bm{a}\bm{b}^{\mathrm{T}}$ 恒满足 $(\bm{a}\bm{b}^{\mathrm{T}})\mathbf{1}_m = \bm{a}$ 与 $(\bm{a}\bm{b}^{\mathrm{T}})^{\mathrm{T}}\mathbf{1}_n = \bm{b}$，集合 $U(\bm{a}, \bm{b})$ 恒为非空紧致凸多面体。当 $m = n$ 且 $\bm{a} = \bm{b} = \frac{1}{n}\mathbf{1}_n$ 时，$n \cdot U(\bm{a}, \bm{b})$ 即退化为全体 $n \times n$ 双随机矩阵构成的双随机多面体。
+
+给定非负输运代价矩阵 $\bm{C} \in \mathbb{R}_{+}^{n \times m}$，定义矩阵标准内积 $\langle \bm{\Pi}, \bm{C}\rangle := \operatorname{tr}(\bm{\Pi}^{\mathrm{T}}\bm{C}) = \sum_{i=1}^n \sum_{j=1}^m \Pi_{ij} C_{ij}$。无正则化的\textbf{精确最优传输代价}定义为线性规划极值：
+\begin{equation}\label{eq:3}
+d_{\bm{C}}(\bm{a}, \bm{b}) := \min_{\bm{\Pi} \in U(\bm{a}, \bm{b})} \langle \bm{\Pi}, \bm{C}\rangle
+\end{equation}
+其最优耦合矩阵记为 $\bm{\Pi}^{\text{✫}} \in \arg\min_{\bm{\Pi} \in U(\bm{a}, \bm{b})} \langle \bm{\Pi}, \bm{C}\rangle$。在方形情形（$m = n$）下，若代价矩阵 $\bm{C}$ 满足度量矩阵的四条公理——非负性 $C_{ij} \ge 0$、正定性 $C_{ij} = 0 \iff i = j$、对称性 $C_{ij} = C_{ji}$ 以及三角不等式 $C_{ik} \le C_{ij} + C_{jk}$（$\forall i, j, k$）——则 $d_{\bm{C}}(\bm{a}, \bm{b})$ 构成概率单纯形 $\Delta^{n-1}$ 上的严格度量 \cite{r06}。
+
+\subsection{熵约束输运子集与原问题距离}\label{sec:entropic-polytope}
+
+对任意离散联合概率矩阵 $\bm{\Pi} \in U(\bm{a}, \bm{b})$，其离散信息熵定义为（约定 $0 \ln 0 = 0$）：
+\begin{equation}\label{eq:4}
+h(\bm{\Pi}) := -\sum_{i=1}^n \sum_{j=1}^m \Pi_{ij} \ln \Pi_{ij}
+\end{equation}
+相应地，边缘分布的熵分别为 $h(\bm{a}) = -\sum_{i=1}^n a_i \ln a_i$ 与 $h(\bm{b}) = -\sum_{j=1}^m b_j \ln b_j$。联合分布 $\bm{\Pi}$ 相对于独立乘积分布 $\bm{a}\bm{b}^{\mathrm{T}}$ 的\textbf{相对熵}（亦即两随机变量的互信息）满足恒等式：
+\begin{equation}\label{eq:5}
+D\bigl(\bm{\Pi} \,\|\, \bm{a}\bm{b}^{\mathrm{T}}\bigr) := \sum_{i=1}^n \sum_{j=1}^m \Pi_{ij} \ln \frac{\Pi_{ij}}{a_i b_j} = h(\bm{a}) + h(\bm{b}) - h(\bm{\Pi}) \ge 0
+\end{equation}
+等号成立当且仅当 $\bm{\Pi} = \bm{a}\bm{b}^{\mathrm{T}}$。式 \eqref{eq:5} 表明，在输运多面体 $U(\bm{a}, \bm{b})$ 的所有可行联合分布中，独立乘积分布 $\bm{a}\bm{b}^{\mathrm{T}}$ 具有最大联合熵 $h(\bm{a}) + h(\bm{b})$，而精确最优传输计划 $\bm{\Pi}^{\text{✫}}$ 由于支撑高度稀疏，通常处于低熵、高互信息的边界极点上。
+
+从信息论视角来看，若希望禁止输运计划过度退化为稀疏极点，自然应当要求耦合矩阵与独立分布的相对熵不超过给定阈值 $\alpha \ge 0$。据此，定义\textbf{熵约束输运子集} \cite{r07}：
+\begin{equation}\label{eq:6}
+\begin{aligned}
+&U_{\alpha}(\bm{a}, \bm{b}) := \Bigl\{\bm{\Pi} \in U(\bm{a}, \bm{b}) : D\bigl(\bm{\Pi} \,\|\, \bm{a}\bm{b}^{\mathrm{T}}\bigr) \le \alpha\Bigr\} \\
+= &\Bigl\{\bm{\Pi} \in U(\bm{a}, \bm{b}) : h(\bm{\Pi}) \ge h(\bm{a}) + h(\bm{b}) - \alpha\Bigr\}
+\end{aligned}
+\end{equation}
+由于相对熵 $D(\cdot \,\|\, \bm{a}\bm{b}^{\mathrm{T}})$ 是关于 $\bm{\Pi}$ 的严格凸连续函数且 $\bm{a}\bm{b}^{\mathrm{T}} \in U_{\alpha}(\bm{a}, \bm{b})$，故对任意 $\alpha \ge 0$，$U_{\alpha}(\bm{a}, \bm{b})$ 均为非空紧致凸子集，且满足嵌套单调性：当 $\alpha = 0$ 时 $U_0(\bm{a}, \bm{b}) = \{\bm{a}\bm{b}^{\mathrm{T}}\}$；当 $\alpha \ge \min\{h(\bm{a}), h(\bm{b})\}$ 时 $U_{\alpha}(\bm{a}, \bm{b}) = U(\bm{a}, \bm{b})$。
+
+由此引出原问题形式的\textbf{熵约束最优传输距离}：
+\begin{equation}\label{eq:7}
+d_{\bm{C}, \alpha}(\bm{a}, \bm{b}) := \min_{\bm{\Pi} \in U_{\alpha}(\bm{a}, \bm{b})} \langle \bm{\Pi}, \bm{C}\rangle
+\end{equation}
+当 $\alpha$ 从 $0$ 增大至 $\min\{h(\bm{a}), h(\bm{b})\}$ 时，$d_{\bm{C}, \alpha}(\bm{a}, \bm{b})$ 从独立乘积期望代价 $\bm{a}^{\mathrm{T}}\bm{C}\bm{b}$ 单调平滑地下降至精确最优传输距离 $d_{\bm{C}}(\bm{a}, \bm{b})$。
+
+\subsection{度量公理与三角不等式证明}\label{sec:theorem1}
+
+熵约束不仅赋予问题良好的光滑性，更在代数结构上神奇地保留了三角不等式。这一核心几何性质的关键在于互信息的\textbf{数据处理不等式}与概率耦合的\textbf{粘合引理} \cite{r06,r07}。需要注意的是，当 $\bm{a} = \bm{b}$ 且 $\alpha < h(\bm{a})$ 时，对角恒等耦合 $\operatorname{diag}(\bm{a})$ 的相对熵等于 $h(\bm{a}) > \alpha$，因而不属于 $U_{\alpha}(\bm{a}, \bm{a})$，从而导致 $d_{\bm{C}, \alpha}(\bm{a}, \bm{a}) > 0$。为此，将对角项规范化为零后定义 $\tilde{d}_{\bm{C}, \alpha}(\bm{a}, \bm{b}) := \mathbb{I}_{\{\bm{a} \neq \bm{b}\}}\, d_{\bm{C}, \alpha}(\bm{a}, \bm{b})$，即可得到如下基础定理 \cite{r07}：
+
+\begin{theorem}\label{thm:metric}
+\textbf{熵约束最优传输距离的度量性}　设 $m = n$ 且代价矩阵 $\bm{C} \in \mathbb{R}_{+}^{n \times n}$ 满足度量矩阵公理（$C_{ii} = 0$，$C_{ij} > 0$ 对 $i \neq j$，$C_{ij} = C_{ji}$ 且 $C_{ik} \le C_{ij} + C_{jk}$）。则对任意阈值 $\alpha \ge 0$，函数 $\tilde{d}_{\bm{C}, \alpha}: \Delta^{n-1} \times \Delta^{n-1} \to [0, \infty)$ 是概率单纯形 $\Delta^{n-1}$ 上的严格度量；特别地，对任意 $\bm{a}, \bm{b}, \bm{c} \in \Delta^{n-1}$ 均成立三角不等式：
+\begin{equation}\label{eq:8}
+\tilde{d}_{\bm{C}, \alpha}(\bm{a}, \bm{c}) \le \tilde{d}_{\bm{C}, \alpha}(\bm{a}, \bm{b}) + \tilde{d}_{\bm{C}, \alpha}(\bm{b}, \bm{c})
+\end{equation}
+
+\end{theorem}
+
+\textbf{证明概要}　非负性、对称性与正定性由 $\bm{C}$ 的度量公理及 $U_{\alpha}(\bm{b}, \bm{a}) = \{\bm{\Pi}^{\mathrm{T}} : \bm{\Pi} \in U_{\alpha}(\bm{a}, \bm{b})\}$ 直接导出：当 $\bm{a} \neq \bm{b}$ 时，任意 $\bm{\Pi} \in U_{\alpha}(\bm{a}, \bm{b})$ 必在非对角位置携带正质量，故 $d_{\bm{C}, \alpha}(\bm{a}, \bm{b}) > 0$。下证三角不等式 \eqref{eq:8}。若 $\bm{a} = \bm{b}$、$\bm{b} = \bm{c}$ 或 $\bm{a} = \bm{c}$，不等式由非负性与对角归零定义显然成立；故可设 $\bm{a}, \bm{b}, \bm{c}$ 两两互异，并在必要时将索引限制在支撑集 $\{j : b_j > 0\}$ 上。
+
+取最优耦合 $\bm{\Pi}_{12} \in U_{\alpha}(\bm{a}, \bm{b})$ 与 $\bm{\Pi}_{23} \in U_{\alpha}(\bm{b}, \bm{c})$，分别达到 $d_{\bm{C}, \alpha}(\bm{a}, \bm{b})$ 与 $d_{\bm{C}, \alpha}(\bm{b}, \bm{c})$。依照粘合引理构造三元条件独立随机变量链 $(X, Y, Z)$，使 $(X, Y) \sim \bm{\Pi}_{12}$、$(Y, Z) \sim \bm{\Pi}_{23}$，且在给定 $Y$ 的条件下 $X$ 与 $Z$ 条件独立。此时 $(X, Z)$ 的边缘联合概率矩阵为
+\begin{equation}\label{eq:9}
+\bm{\Pi}_{13} := \bm{\Pi}_{12} \operatorname{diag}(\bm{b})^{-1} \bm{\Pi}_{23},\; (\Pi_{13})_{ik} = \sum_{j : b_j > 0} \frac{(\Pi_{12})_{ij}(\Pi_{23})_{jk}}{b_j}
+\end{equation}
+直接验证可知 $\bm{\Pi}_{13}\mathbf{1}_n = \bm{a}$ 且 $\bm{\Pi}_{13}^{\mathrm{T}}\mathbf{1}_n = \bm{c}$，故 $\bm{\Pi}_{13} \in U(\bm{a}, \bm{c})$。进一步地，因为 $X \to Y \to Z$ 构成条件独立链，由互信息的数据处理不等式立得：
+\begin{equation}\label{eq:10}
+D\bigl(\bm{\Pi}_{13} \,\|\, \bm{a}\bm{c}^{\mathrm{T}}\bigr) = I(X; Z) \le \min\bigl\{I(X; Y),\, I(Y; Z)\bigr\} = \min\Bigl\{D\bigl(\bm{\Pi}_{12} \,\|\, \bm{a}\bm{b}^{\mathrm{T}}\bigr),\, D\bigl(\bm{\Pi}_{23} \,\|\, \bm{b}\bm{c}^{\mathrm{T}}\bigr)\Bigr\} \le \alpha
+\end{equation}
+因此粘合后的联合概率矩阵 $\bm{\Pi}_{13}$ 必然落入熵约束子集 $U_{\alpha}(\bm{a}, \bm{c})$ 之中。最后利用代价矩阵的三角不等式 $C_{ik} \le C_{ij} + C_{jk}$，推得：
+\begin{equation}\label{eq:11}
+\begin{aligned}
+&d_{\bm{C}, \alpha}(\bm{a}, \bm{c}) \le \langle \bm{\Pi}_{13}, \bm{C}\rangle = \sum_{i, k} \sum_{j : b_j > 0} \frac{(\Pi_{12})_{ij}(\Pi_{23})_{jk}}{b_j} C_{ik} \\
+\le &\sum_{i, j, k} \frac{(\Pi_{12})_{ij}(\Pi_{23})_{jk}}{b_j} (C_{ij} + C_{jk}) = \langle \bm{\Pi}_{12}, \bm{C}\rangle + \langle \bm{\Pi}_{23}, \bm{C}\rangle \\
+= &d_{\bm{C}, \alpha}(\bm{a}, \bm{b}) + d_{\bm{C}, \alpha}(\bm{b}, \bm{c}).
+\end{aligned}
+\end{equation}
+证毕。上述证明揭示了一个深刻事实：约束 $U_{\alpha}(\bm{a}, \bm{b})$ 在概率转移复合运算下是封闭的，这正是原问题熵约束距离保持三角不等式的几何根源 \cite{r07}。
+
+\subsection{对偶罚函数形式与正则化路径}\label{sec:dual-distance}
+
+在数值求解中，直接指定硬阈值 $\alpha$ 不便于快速迭代。依据凸优化强对偶原理，对每一组给定的边缘分布 $(\bm{a}, \bm{b})$ 与阈值 $\alpha > 0$，存在对应的对偶乘子 $\lambda > 0$（等价地记正则化温度参数为 $\varepsilon := 1/\lambda > 0$），使得约束问题 \eqref{eq:7} 与如下无熵约束的严格凸罚问题拥有完全相同的最优解 \cite{r07}：
+\begin{equation}\label{eq:12}
+\bm{\Pi}^{\lambda} := \arg\min_{\bm{\Pi} \in U(\bm{a}, \bm{b})} \left\{\langle \bm{\Pi}, \bm{C}\rangle - \frac{1}{\lambda} h(\bm{\Pi})\right\} = \arg\min_{\bm{\Pi} \in U(\bm{a}, \bm{b})} \left\{\langle \bm{\Pi}, \bm{C}\rangle + \varepsilon \sum_{i,j} \Pi_{ij} \ln \Pi_{ij}\right\}
+\end{equation}
+注意到 $h(\bm{a}) + h(\bm{b})$ 在给定 $(\bm{a}, \bm{b})$ 时为常数，因此最小化 $\langle \bm{\Pi}, \bm{C}\rangle - \lambda^{-1} h(\bm{\Pi})$ 与最小化 $\langle \bm{\Pi}, \bm{C}\rangle + \lambda^{-1} D(\bm{\Pi} \,\|\, \bm{a}\bm{b}^{\mathrm{T}})$ 完全等价。我们将最优熵正则化耦合 $\bm{\Pi}^{\lambda}$ 所对应的期望输运代价定义为\textbf{对偶熵正则化最优传输距离} \cite{r07}：
+\begin{equation}\label{eq:13}
+d_{\bm{C}}^{\lambda}(\bm{a}, \bm{b}) := \langle \bm{\Pi}^{\lambda}, \bm{C}\rangle
+\end{equation}
+
+由于负熵 $-h(\bm{\Pi})$ 在 $U(\bm{a}, \bm{b})$ 上严格凸，对任意 $\lambda \in (0, \infty)$，最优耦合 $\bm{\Pi}^{\lambda}$ 存在且\textbf{严格唯一}。随着正则化强度 $\lambda$ 变化，$\bm{\Pi}^{\lambda}$ 描绘出一条连接两个极端的光滑正则化路径：
+\begin{itemize}
+\item 当 $\lambda \to 0^{+}$（强正则化、高温极限 $\varepsilon \to \infty$）时，负熵项主导目标函数，$\bm{\Pi}^{\lambda} \to \bm{a}\bm{b}^{\mathrm{T}}$，$h(\bm{\Pi}^{\lambda}) \to h(\bm{a}) + h(\bm{b})$，且 $d_{\bm{C}}^{\lambda}(\bm{a}, \bm{b}) \to \bm{a}^{\mathrm{T}}\bm{C}\bm{b}$；
+\item 当 $\lambda \to \infty$（弱正则化、低温极限 $\varepsilon \to 0^{+}$）时，$\bm{\Pi}^{\lambda}$ 收敛至所有精确最优传输计划中联合熵最大的那一个，且 $d_{\bm{C}}^{\lambda}(\bm{a}, \bm{b})$ 从上方单调收敛至 $d_{\bm{C}}(\bm{a}, \bm{b})$ \cite{r07,r10}。特别地，当底层代价严格凸（如一维平方距离）以致无正则化最优计划 $\bm{\Pi}^{\text{✫}}$ 唯一时，$\bm{\Pi}^{\lambda}$ 将唯一收敛至 $\bm{\Pi}^{\text{✫}}$。
+\end{itemize}
+
+需要指出的是，固定同一标量 $\lambda$ 时，$d_{\bm{C}}^{\lambda}(\bm{a}, \bm{b})$ 在数学上并非严格意义下的度量（例如 $d_{\bm{C}}^{\lambda}(\bm{a}, \bm{a}) > 0$，且固定 $\lambda$ 对不同分布对对应的有效阈值 $\alpha$ 略有差异），但在实际判别学习与检索应用中，固定 $\lambda$ 的 $d_{\bm{C}}^{\lambda}$ 计算极其迅捷，且当 $\lambda$ 适度偏大时以极小代价高度逼近严格度量 $d_{\bm{C}}$ \cite{r07}。

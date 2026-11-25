@@ -1,0 +1,100 @@
+\section{序贯插补方法与递推权值理论}\label{sec:method}
+
+\subsection{缺失数据分解与序贯插补递推算法}\label{sec:si-algorithm}
+
+设 $\bm{\Theta}: \Omega \to \mathcal{S}_{\bm{\Theta}}$ 为待推断的参数随机向量，其取值记为 $\bm{\theta} \in \mathcal{S}_{\bm{\Theta}}$，先验密度记为 $p_{\bm{\Theta}}(\bm{\theta})$（为兼容原文记号，在无歧义时亦简记为 $\pi(\bm{\theta})$）。设完备数据样本数组为 $x_{1..n} = (x_1, \dots, x_n)$，并假设完备数据后验密度 $p_{\bm{\Theta} \mid X_{1..n}}(\bm{\theta} \mid x_{1..n})$ 具有简单的解析形式。在实际观测中，$x_{1..n}$ 仅被部分观测，可划分为观测部分 $\bm{y} = (y_1, \dots, y_n)$ 与缺失部分 $\bm{z} = (z_1, \dots, z_n)$，使得第 $t$ 条完备记录分解为 $x_t = (y_t, z_t)$（$t = 1, \dots, n$），整体记为
+\begin{equation}\label{eq:1}
+x_{1..n} = (x_1, \dots, x_n) = (y_1, z_1, \dots, y_n, z_n) = (\bm{y}, \bm{z})
+\end{equation}
+在许多应用中，给定参数 $\bm{\Theta} = \bm{\theta}$ 时各条记录 $X_t$ 条件独立同分布，但这并非序贯插补成立的必要条件。同时，不同时刻 $t$ 的缺失模式可以完全不同，特别地，当第 $t$ 条观测完备时有 $y_t = x_t$ 且 $z_t$ 为空。由全概率积分恒等式，目标不完备数据后验密度满足
+\begin{equation}\label{eq:2}
+p_{\bm{\Theta} \mid \bm{Y}}(\bm{\theta} \mid \bm{y}) = \int_{\mathcal{S}_{\bm{Z}}} p_{\bm{\Theta} \mid (\bm{Y}, \bm{Z})}(\bm{\theta} \mid \bm{y}, \bm{z})\, p_{\bm{Z} \mid \bm{Y}}(\bm{z} \mid \bm{y})\, \mathrm{d}v(\bm{z})
+\end{equation}
+由此可见，若能从精确条件分布 $p_{\bm{Z} \mid \bm{Y}}(\bm{z} \mid \bm{y})$ 直接独立抽取 $N$ 份缺失数据副本 $\bm{z}^{(1)}, \dots, \bm{z}^{(N)}$（原文记样本规模为 $m$，本文统一记为 $N$ 以与后续收敛分析保持一致），则可以等权完备后验混合 $\frac{1}{N}\sum_{j=1}^N p_{\bm{\Theta} \mid X_{1..n}}(\bm{\theta} \mid \bm{x}^{(j)})$ 逼近 $p_{\bm{\Theta} \mid \bm{Y}}(\bm{\theta} \mid \bm{y})$，其中 $\bm{x}^{(j)} = (\bm{y}, \bm{z}^{(j)})$ 表示第 $j$ 份增广完备数据集。
+
+然而在一般缺失模式下，直接从高维联合条件分布 $p_{\bm{Z} \mid \bm{Y}}(\bm{z} \mid \bm{y})$ 抽样极为困难。序贯插补通过逐个时刻插补缺失分量并同步累积重要性抽样权值，彻底规避了迭代过程 \cite{r01}：
+
+\begin{definition}\label{def:si}
+\textbf{序贯插补（Sequential Imputation）递推流程}　给定不完备观测序列 $\bm{y} = (y_1, \dots, y_n)$ 与目标插补规模 $N$，对每个独立样本轨线 $j = 1, \dots, N$ 执行如下递推：
+
+\begin{itemize}
+\item \textbf{初始步（$t = 1$）}：从条件预测分布 $p_{Z_1 \mid Y_1}(z_1 \mid y_1)$ 中抽取 $z_1^{*,(j)}$，并令初始权值 $w_1^{(j)} = p_{Y_1}(y_1)$（若 $y_1$ 为完备观测则无需抽样，直接置 $w_1^{(j)} = p_{Y_1}(y_1)$）。
+\item \textbf{步骤 a（$t = 2, \dots, n$，条件似然引导局部最优插补）}：从条件分布 $p_{Z_t \mid (X_{1..t-1}, Y_t)}(z_t \mid x_{1..t-1}^{*,(j)}, y_t)$ 中抽取缺失分量 $z_t^{*,(j)}$，其中 $x_{1..t-1}^{*,(j)} = (y_1, z_1^{*,(j)}, \dots, y_{t-1}, z_{t-1}^{*,(j)})$。
+\item \textbf{步骤 b（$t = 2, \dots, n$，一步预测似然权值更新）}：计算当前观测 $y_t$ 在既往增广历史下的边缘预测概率密度 $p_{Y_t \mid X_{1..t-1}}(y_t \mid x_{1..t-1}^{*,(j)})$，并按乘性法则递推更新重要性权值：
+\begin{equation}\label{eq:3}
+w_t^{(j)} = w_{t-1}^{(j)}\, p_{Y_t \mid X_{1..t-1}}\bigl(y_t \mid y_1, z_1^{*,(j)}, \dots, y_{t-1}, z_{t-1}^{*,(j)}\bigr)
+\end{equation}
+令终态权值 $w^{(j)} := w_n^{(j)} = p_{Y_1}(y_1)\prod_{t=2}^n p_{Y_t \mid X_{1..t-1}}(y_t \mid x_{1..t-1}^{*,(j)})$，并记总权值和 $W := \sum_{j=1}^N w^{(j)}$，则不完备数据后验分布由如下加权完备后验混合估计：
+\begin{equation}\label{eq:4}
+\hat{p}_{\bm{\Theta} \mid \bm{Y}}(\bm{\theta} \mid \bm{y}) = \frac{1}{W} \sum_{j=1}^N w^{(j)}\, p_{\bm{\Theta} \mid X_{1..n}}\bigl(\bm{\theta} \mid \bm{x}^{*,(j)}\bigr)
+\end{equation}
+其中 $\bm{x}^{*,(j)} = (\bm{y}, \bm{z}^{*,(j)})$。
+\end{itemize}
+
+\end{definition}
+
+上述构造的严格正确性源自重要性抽样恒等式 \cite{r01}。注意到每条独立插补轨线 $\bm{z}^{*,(j)} = (z_1^{*,(j)}, \dots, z_n^{*,(j)})$ 并非抽取自真实目标条件分布 $p_{\bm{Z} \mid \bm{Y}}(\bm{z} \mid \bm{y})$，而是抽取自如下序贯构造的\textbf{试探提议密度}（trial density）：
+\begin{equation}\label{eq:5}
+p^*(\bm{z}^{*(j)} \mid \bm{y}) = p_{Z_1 \mid Y_1}\bigl(z_1^{*,(j)} \mid y_1\bigr) \prod_{t=2}^n p_{Z_t \mid (X_{1..t-1}, Y_t)}\bigl(z_t^{*,(j)} \mid y_1, z_1^{*,(j)}, \dots, y_{t-1}, z_{t-1}^{*,(j)}, y_t\bigr)
+\end{equation}
+由此计算目标密度与试探提议密度之比，即精确的重要性抽样比值权值 $w^{*,(j)}$，展开后相邻因子的联合分布恰好逐项对消：
+\begin{equation}\label{eq:6}
+\begin{aligned}
+&w^{*,(j)} = \frac{p_{\bm{Z} \mid \bm{Y}}(\bm{z}^{*,(j)} \mid \bm{y})}{p^*(\bm{z}^{*,(j)} \mid \bm{y})} \\
+= &\frac{p_{(\bm{Y}, \bm{Z})}(\bm{y}, \bm{z}^{*,(j)})}{p_{\bm{Y}}(\bm{y})} \frac{p_{Y_1}(y_1)}{p_{(Y_1, Z_1)}(y_1, z_1^{*,(j)})} \prod_{t=2}^n \frac{p_{(X_{1..t-1}, Y_t)}(x_{1..t-1}^{*,(j)}, y_t)}{p_{X_{1..t}}(x_{1..t}^{*,(j)})} \\
+= &\frac{p_{Y_1}(y_1)}{p_{\bm{Y}}(\bm{y})} \prod_{t=2}^n \frac{p_{(X_{1..t-1}, Y_t)}(x_{1..t-1}^{*,(j)}, y_t)}{p_{X_{1..t-1}}(x_{1..t-1}^{*,(j)})} = \frac{p_{Y_1}(y_1)}{p_{\bm{Y}}(\bm{y})} \prod_{t=2}^n p_{Y_t \mid X_{1..t-1}}\bigl(y_t \mid x_{1..t-1}^{*,(j)}\bigr) = \frac{w^{(j)}}{p_{\bm{Y}}(\bm{y})}
+\end{aligned}
+\end{equation}
+由于归一化因子 $1 / p_{\bm{Y}}(\bm{y})$ 与样本指标 $j$ 无关，在式 \eqref{eq:4} 的自归一化权值 $\tilde{w}^{(j)} := w^{(j)} / W$ 中完全抵消，从而保证了加权混合 \eqref{eq:4} 在 $N \to \infty$ 时几乎必然收敛于真实后验分布 $p_{\bm{\Theta} \mid \bm{Y}}(\bm{\theta} \mid \bm{y})$。
+
+\subsection{共轭结构下的闭式预测分布}\label{sec:predictive}
+
+定义~\ref{def:si} 能否高效实施，核心在于每一步的预测分布 $p_{X_t \mid X_{1..t-1}}(x_t \mid x_{1..t-1})$ 及其边缘与条件分解是否易于计算与抽样。若完备数据似然 $p_{X_t \mid \bm{\Theta}}(x_t \mid \bm{\theta})$ 与先验分布 $p_{\bm{\Theta}}(\bm{\theta})$ 构成共轭族（这同时也是完备数据后验分布解析简洁的必要条件），则一步预测密度通常具有直接的闭式表达式 \cite{r01}。这是因为
+\begin{equation}\label{eq:7}
+p_{X_t \mid X_{1..t-1}}(x_t \mid x_{1..t-1}) = \frac{p_{X_{1..t}}(x_{1..t})}{p_{X_{1..t-1}}(x_{1..t-1})}
+\end{equation}
+而联合边缘密度 $p_{X_{1..t}}(x_{1..t}) = \int_{\mathcal{S}_{\bm{\Theta}}} \prod_{l=1}^t p_{X_l \mid \bm{\Theta}}(x_l \mid \bm{\theta})\, p_{\bm{\Theta}}(\bm{\theta})\, \mathrm{d}v(\bm{\theta})$ 恰等于完备数据后验密度的归一化常数之倒数，即对任意支撑点 $\bm{\theta} \in \mathcal{S}_{\bm{\Theta}}$ 恒成立如下候选恒等式 \cite{r09}：
+\begin{equation}\label{eq:8}
+p_{X_{1..t}}(x_{1..t}) = \frac{p_{X_{1..t} \mid \bm{\Theta}}(x_{1..t} \mid \bm{\theta})\, p_{\bm{\Theta}}(\bm{\theta})}{p_{\bm{\Theta} \mid X_{1..t}}(\bm{\theta} \mid x_{1..t})}
+\end{equation}
+在两类最常见的统计模型族中，该预测分布尤为简洁：其一，对于配备共轭先验的多元正态数据模型，一步预测分布为闭式多维非中心厚尾对称分布（即多维 $t$ 分布）\cite{r10}，其任意边缘与条件分解仍属同族分布；其二，对于配备单纯形共轭先验的离散多项或可分解图模型 \cite{r14,r15}，一步预测分布满足精确的\textbf{后验均值代入恒等式}：
+\begin{equation}\label{eq:9}
+p_{X_t \mid X_{1..t-1}}(x_t \mid x_{1..t-1}) = p_{X_t \mid \bm{\Theta}}(x_t \mid \hat{\bm{\theta}}_{t-1}), \;\; \hat{\bm{\theta}}_{t-1} = \mathbb{E}_{\bm{\Theta} \mid X_{1..t-1}}[\bm{\Theta} \mid x_{1..t-1}]
+\end{equation}
+即新观测的预测分布恰好等同于将未知参数固定在其当前后验均值 $\hat{\bm{\theta}}_{t-1}$ 处的抽样分布。
+
+\subsection{递推权值，自适应重采样与在线预测}\label{sec:weights-resampling}
+
+将重要性权值写成式 \eqref{eq:3} 的递推形式具有三方面重要意义。首先，它摆脱了固定样本总量 $n$ 的限制，天然适配观测按时间流序贯到达的在线推断场景。式 \eqref{eq:3} 赋予权值演化鲜明的统计解释：每条增广轨线的权值依据其预测下一条新观测 $y_t$ 的准确度动态缩放。
+
+其次，当同步推进全部 $N$ 条增广轨线时，在任意中间时刻 $t$ 均可直接利用当前累积权值 $w_t^{(j)}$（记 $W_t := \sum_{j=1}^N w_t^{(j)}$）逼近截至时刻 $t$ 的滤波后验分布：
+\begin{equation}\label{eq:10}
+\hat{p}_{\bm{\Theta} \mid Y_{1..t}}(\bm{\theta} \mid y_{1..t}) = \frac{1}{W_t} \sum_{j=1}^N w_t^{(j)}\, p_{\bm{\Theta} \mid X_{1..t}}\bigl(\bm{\theta} \mid x_{1..t}^{*,(j)}\bigr)
+\end{equation}
+若随着时刻 $t$ 推进，部分增广轨线的权值 $w_t^{(j)}$ 相对其余轨线变得微不足道，原文第 2.2 节提出了里程碑式的\textbf{序贯重采样补救机制} \cite{r01}：在同化新观测 $y_{t+1}$ 之前，按正比于当前权值 $w_t^{(j)}$ 的概率从集合 $\{x_{1..t}^{*,(1)}, \dots, x_{1..t}^{*,(N)}\}$ 中独立抽取 $N$ 个副本 $\{x_{1..t}^{**,(1)}, \dots, x_{1..t}^{**,(N)}\}$ 并将其重置为\textbf{等权}状态；随后在时刻 $t+1$ 从条件分布 $p_{Z_{t+1} \mid (X_{1..t}, Y_{t+1})}(z_{t+1} \mid x_{1..t}^{**,(j)}, y_{t+1})$ 抽取 $z_{t+1}^{**,(j)}$，并赋予新权值 $p_{Y_{t+1} \mid X_{1..t}}(y_{t+1} \mid x_{1..t}^{**,(j)})$。这一思想与次年及此后蓬勃发展的序贯重要性重采样滤波体系一脉相承。
+
+最后，逆概率后验预测分布自动内嵌于序贯插补输出之中。给定截至时刻 $t$ 的观测历史 $y_{1..t}$，下一条完备观测 $x_{t+1}$ 的预测密度与新观测缺失部分 $z_{t+1}$ 的条件预测密度分别直接由加权平均给出：
+\begin{equation}\label{eq:11}
+\begin{aligned}
+&\hat{p}_{X_{t+1} \mid Y_{1..t}}(x_{t+1} \mid y_{1..t}) = \frac{1}{W_t} \sum_{j=1}^N w_t^{(j)}\, p_{X_{t+1} \mid X_{1..t}}\bigl(x_{t+1} \mid x_{1..t}^{*,(j)}\bigr) \\
+&\hat{p}_{Z_{t+1} \mid Y_{1..t+1}}(z_{t+1} \mid y_{1..t+1}) = \frac{1}{W_{t+1}} \sum_{j=1}^N w_{t+1}^{(j)}\, p_{Z_{t+1} \mid (X_{1..t}, Y_{t+1})}\bigl(z_{t+1} \mid x_{1..t}^{*,(j)}, y_{t+1}\bigr)
+\end{aligned}
+\end{equation}
+
+\subsection{插补次序优化与无偏模型边缘似然估计}\label{sec:order-likelihood}
+
+当数据集并非真正按时间流逐条到达，而是静态批量给定时，算法可自由选择处理各条样本的次序。不同排序虽然在渐近意义下均收敛于同一真实后验，但在有限样本 $N$ 下的统计效率可能相差悬殊 \cite{r01}。核心指导原则是令试探提议分布 $p^*(\bm{z} \mid \bm{y})$ 尽可能逼近真实条件分布 $p_{\bm{Z} \mid \bm{Y}}(\bm{z} \mid \bm{y})$。因此，应当\textbf{优先处理全部完备样本，随后按缺失程度由少到多（单调嵌套优先）的次序处理不完备样本}，以确保早期缺失分量的插补尽可能多地以已观测数据为条件。
+
+除后验推断外，序贯插补还提供了一项迭代逐分量满条件抽样难以直接获取的关键副产品——\textbf{模型边缘似然（模型证据）的无偏估计} \cite{r01}。对于候选模型 $M$，其在不完备观测数据 $\bm{y}$ 下的边缘似然定义为
+\begin{equation}\label{eq:12}
+p_{M}(\bm{y}) = \int_{\mathcal{S}_{\bm{\Theta}}} p_{\bm{Y} \mid (\bm{\Theta}, M)}(\bm{y} \mid \bm{\theta}, M)\, p_{\bm{\Theta} \mid M}(\bm{\theta} \mid M)\, \mathrm{d}v(\bm{\theta})
+\end{equation}
+由式 \eqref{eq:5}–\eqref{eq:6} 可立即验证，试探分布 $p^*$ 下比值权值的数学期望严格为 $1$：
+\begin{equation}\label{eq:13}
+\mathbb{E}_{\bm{Z}^* \sim p^*}\bigl[w^{*,(j)}\bigr] = \int_{\mathcal{S}_{\bm{Z}}} \frac{p_{\bm{Z} \mid \bm{Y}}(\bm{z} \mid \bm{y})}{p^*(\bm{z} \mid \bm{y})}\, p^*(\bm{z} \mid \bm{y})\, \mathrm{d}v(\bm{z}) = 1
+\end{equation}
+结合式 \eqref{eq:6} 中的 $w^{(j)} = p_M(\bm{y})\, w^{*,(j)}$，立得 $\mathbb{E}_{\bm{Z}^* \sim p^*}[w^{(j)}] = p_M(\bm{y})$。因此，未归一化序贯权值的样本算术均值
+\begin{equation}\label{eq:14}
+\hat{p}_M(\bm{y}) := \frac{1}{N} \sum_{j=1}^N w^{(j)}
+\end{equation}
+是模型边缘似然 $p_M(\bm{y})$ 的严格无偏估计量，并且其相对均方根误差直接由权值变异系数 $\mathrm{cv}$ 精确刻画：$\bigl(\mathbb{E}[(\hat{p}_M(\bm{y}) / p_M(\bm{y}) - 1)^2]\bigr)^{1/2} = \mathrm{cv} \cdot N^{-1/2}$。这一性质使序贯插补天然适用于跨模型比较与复杂潜变量似然评估。

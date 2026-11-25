@@ -144,7 +144,7 @@
     e.stopPropagation();
     clearAim();
     const probe = extractClickProbe(e.clientX, e.clientY);
-    if (!isSplit) await setSplitMode(true);
+    if (!isSplit) await setSplitMode(true, { skipAnchorSync: true });
     const ok = await openFile(info.file, info.line, probe);
     if (ok) {
       flashPairedHighlight(info.el, info.l1, info.l2, false);
@@ -164,4 +164,75 @@
     flashPairedHighlight(hit.el, hit.l1, hit.l2, true);
     setStatus(`正向对齐 → ${curFile}:${line}`);
   }
+
+  let anchorSaveTimer = null;
+  let anchorLockUntil = 0;
+
+  function captureReadingAnchor() {
+    if (!docRoot) return null;
+    const scrolled = isSplit ? docRoot.scrollTop : window.scrollY;
+    if (scrolled < 16) return null;
+    const paneTop = isSplit ? docRoot.getBoundingClientRect().top : 0;
+    const probeY = paneTop + 48;
+    const blocks = docRoot.querySelectorAll("[data-file][data-l1]");
+    let chosen = null;
+    for (const el of blocks) {
+      const r = el.getBoundingClientRect();
+      if (r.height <= 0) continue;
+      if (r.bottom > probeY) { chosen = { el, r }; break; }
+    }
+    if (!chosen) return null;
+    return {
+      file: chosen.el.dataset.file,
+      line: Number(chosen.el.dataset.l || chosen.el.dataset.l1 || 1),
+      offsetY: Math.round(chosen.r.top - paneTop),
+    };
+  }
+
+  function loadSavedAnchor() {
+    try {
+      const raw = store.get("reader.anchor");
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return obj?.file ? obj : null;
+    } catch { return null; }
+  }
+
+  function saveReadingAnchor() {
+    if (Date.now() < anchorLockUntil) return;
+    const a = captureReadingAnchor();
+    store.set("reader.anchor", a ? JSON.stringify(a) : null);
+  }
+
+  function restoreReadingAnchor(anchor) {
+    if (!anchor?.file || !docRoot) return;
+    const hit = findRenderedForSource(anchor.file, anchor.line || 1);
+    if (!hit?.el) return;
+    anchorLockUntil = Date.now() + 450;
+    const apply = () => {
+      const el = hit.el;
+      if (isSplit) {
+        const pr = docRoot.getBoundingClientRect();
+        const er = el.getBoundingClientRect();
+        const off = Math.max(-240, Math.min(docRoot.clientHeight * 0.6, anchor.offsetY ?? 48));
+        docRoot.scrollTo({ top: Math.max(0, er.top - pr.top + docRoot.scrollTop - off), behavior: "auto" });
+      } else {
+        const er = el.getBoundingClientRect();
+        const off = Math.max(-240, Math.min(window.innerHeight * 0.6, anchor.offsetY ?? 48));
+        window.scrollTo({ top: Math.max(0, er.top + window.scrollY - off), behavior: "auto" });
+      }
+    };
+    requestAnimationFrame(() => requestAnimationFrame(apply));
+  }
+
+  function setupReadingAnchorTracking() {
+    const onScroll = (fromSplit) => {
+      if (fromSplit !== isSplit || Date.now() < anchorLockUntil) return;
+      clearTimeout(anchorSaveTimer);
+      anchorSaveTimer = setTimeout(saveReadingAnchor, 180);
+    };
+    window.addEventListener("scroll", () => onScroll(false), { passive: true });
+    docRoot?.addEventListener("scroll", () => onScroll(true), { passive: true });
+  }
+
 

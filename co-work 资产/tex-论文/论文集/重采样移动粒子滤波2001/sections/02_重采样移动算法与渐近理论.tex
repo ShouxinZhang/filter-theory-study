@@ -1,0 +1,198 @@
+\section{重采样—移动算法与渐近理论}\label{sec:method}
+
+设存在一列随离散时间 $t = 1, 2, \dots$ 演化的目标概率分布 $\pi_t \in \mathcal{M}^{1}(\mathcal{S}_{\bm{\Theta}})$。为便于清晰呈现核心理论机制，本节先假定所有 $\pi_t$ 共享同一支撑空间 $\mathcal{S}_{\bm{\Theta}}$（不随 $t$ 变化）；第~\ref{sec:augment}~节 将证明，本节全部算法步骤与渐近结论均可直接延拓至维数随时间扩张的动态空间 $\mathcal{S}_{\bm{\Theta}_t}$。值得强调的是，本方法对目标序列 $\{\pi_t\}$ 的生成机理不作任何先验限定：在动态后验推断中，$\pi_t(\mathrm{d}\bm{\theta}) = \mathbb{P}_{\bm{\Theta} \mid \bm{Y}_{1:t}}(\mathrm{d}\bm{\theta} \mid \bm{y}_{1:t})$ 表示吸收截至时刻 $t$ 的观测数据后的参数后验；但在一般情形下，$\pi_t$ 甚至不必是后验分布，而可以是任意关注的分布序列（例如尾部加权重要性分布）。
+
+我们的核心推断目标是，在任意时刻 $t$ 针对任意关注的可积检验函数 $g : \mathcal{S}_{\bm{\Theta}} \to \mathbb{R}$，利用随机模拟估计目标期望：
+\begin{equation}\label{eq:4}
+\mathbb{E}_{\bm{\Theta} \sim \pi_t}[g(\bm{\Theta})] = \langle g, \pi_t \rangle_{\mathcal{S}_{\bm{\Theta}}} = \int_{\mathcal{S}_{\bm{\Theta}}} g(\bm{\theta}) \, \pi_t(\mathrm{d}\bm{\theta}).
+\end{equation}
+
+下文在上下文明确时亦简记 $\mathbb{E}_{\pi_t}[g] := \mathbb{E}_{\bm{\Theta} \sim \pi_t}[g(\bm{\Theta})]$。
+
+\subsection{预备记号与不变分布转移核}\label{sec:prelim}
+
+不失一般性，假定在每个正整数时刻 $t = 1, 2, \dots$ 执行一次粒子采样或活化操作（若仅在特定触发时刻 $t_1 < t_2 < \dots$ 执行活化，只需对时间指标重标即可）。记时刻 $k$ 生成的粒子集合为 $S_k = \{\bm{\theta}_k^{(j)} : j = 1, \dots, n_k\}$，其中 $n_k$ 为阶段 $k$ 的粒子规模（允许随 $k$ 动态变化），$\bm{\theta}_k^{(j)}$ 为第 $j$ 个粒子。
+
+对任意 $1 \le k \le t$，定义从目标测度 $\pi_k$ 到 $\pi_t$ 的\textbf{增量权重函数（incremental weight function）}（即测度密度导数）：
+\begin{equation*}
+w_{kt}(\bm{\theta}) = \frac{\mathrm{d}\pi_t}{\mathrm{d}\pi_k}(\bm{\theta}),
+\end{equation*}
+
+在密度存在时即密度比 $\pi_t(\bm{\theta}) / \pi_k(\bm{\theta})$。当 $t = k + 1$ 时省略第二下标，简记 $w_k(\bm{\theta}) := w_{k,k+1}(\bm{\theta})$。
+
+进一步，对每个 $k = 1, 2, \dots$，令 $q_k(\bm{\theta}_k, \mathrm{d}\bm{\theta}_{k+1})$ 表示以目标分布 $\pi_{k+1}$ 为\textbf{不变分布（平稳分布）}的无后效转移核，即满足测度核复合不变方程 \cite{r10}：
+\begin{equation}\label{eq:5}
+(q_k \circ_m \pi_{k+1})(\mathrm{d}\bm{\theta}_{k+1}) = \int_{\mathcal{S}_{\bm{\Theta}}} \pi_{k+1}(\mathrm{d}\bm{\theta}_k) \, q_k(\bm{\theta}_k, \mathrm{d}\bm{\theta}_{k+1}) = \pi_{k+1}(\mathrm{d}\bm{\theta}_{k+1}).
+\end{equation}
+
+为记述紧凑，约定变量的首个下标 $k$ 表示其作为粒子集合 $S_k$ 的函数，与上标 $(j)$ 联用时仅依赖于第 $j$ 个粒子 $\bm{\theta}_k^{(j)}$，例如 $g_k^{(j)} := g(\bm{\theta}_k^{(j)})$、$w_k^{(j)} := w_k(\bm{\theta}_k^{(j)})$、$w_{kt}^{(j)} := w_{kt}(\bm{\theta}_k^{(j)})$ 以及 $q_k^{(j)}(\mathrm{d}\bm{\theta}_{k+1}) := q_k(\bm{\theta}_k^{(j)}, \mathrm{d}\bm{\theta}_{k+1})$。
+
+\subsection{重采样—移动算法与无需预烧期的保真机理}\label{sec:rm-algo}
+
+在时刻 $t = 1$ 完成初始抽样之后，重采样—移动算法在随后的每个整数时刻执行一次\textbf{粒子活化（rejuvenation）}，每次活化由重采样步与移动步两个基本环节串联组成 \cite{r01}：
+
+\begin{remark}\label{alg:1}
+\textbf{重采样—移动（Resample–Move）算法}
+
+\begin{itemize}
+\item \textbf{初始化（$t = 1$）}：独立抽取 $n_1$ 个初始粒子构成集合 $S_1 = \{\bm{\theta}_1^{(j)}\}_{j=1}^{n_1}$，满足
+\end{itemize}
+
+\begin{equation}\label{eq:6}
+\bm{\theta}_1^{(j)} \sim \pi_1, \, j = 1, \dots, n_1.
+\end{equation}
+
+\begin{itemize}
+\item \textbf{递推活化—权重与重采样步（$t = k + 1,\ k = 1, 2, \dots$）}：对当前集合 $S_k$ 中全部粒子计算增量权重 $w_k^{(i)}$（$i = 1, \dots, n_k$）；随后对 $j = 1, \dots, n_{k+1}$ 条件独立地从 $S_k$ 中按与 $w_k^{(i)}$ 成正比的概率有放回随机抽取父粒子 $\bm{\theta}_k^{(i_j)}$。
+\item \textbf{递推活化—平稳移动步（Move）}：以不变分布转移核 $q_k$ 将每个选中父粒子 $\bm{\theta}_k^{(i_j)}$ 移动到新位置 $\bm{\theta}_{k+1}^{(j)}$，即
+\end{itemize}
+
+\begin{equation}\label{eq:7}
+\bm{\theta}_{k+1}^{(j)} \sim q_k\!\left(\bm{\theta}_k^{(i_j)}, \cdot\right),
+\end{equation}
+
+最终获得时刻 $k + 1$ 的等权粒子集合 $S_{k+1} = \{\bm{\theta}_{k+1}^{(j)}\}_{j=1}^{n_{k+1}}$。
+
+\end{remark}
+
+关于 算法~\ref{alg:1} 的实现与概率保真性质，有四项关键要点值得阐明 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{初始分布抽样}：通常 $\pi_1$ 取为模型参数的先验分布，对绝大多数有向无环图模型可直接独立抽样。若初始先验本身难以直接抽样（例如含空间相互作用项的非有向无环模型），可将 $\pi_1$ 设为便于独立抽样的近似先验，而将 $\pi_2$ 设为真实先验分布。
+\item \textbf{未归一化权重替代}：在绝大多数后验概率推断问题中，仅能计算未归一化密度 $\tilde{\pi}_k = c_k \pi_k$ 与 $\tilde{\pi}_{k+1} = c_{k+1} \pi_{k+1}$，归一化常数 $c_k, c_{k+1}$ 涉及高维难解积分。由于重采样步仅依赖相对比例，可直接以可精确计算的未归一化增量权重替代 $w_k^{(i)}$：
+\end{itemize}
+
+\begin{equation}\label{eq:8}
+\tilde{w}_k^{(i)} = \frac{\tilde{\pi}_{k+1}(\bm{\theta}_k^{(i)})}{\tilde{\pi}_k(\bm{\theta}_k^{(i)})} \propto w_k^{(i)}.
+\end{equation}
+
+\begin{itemize}
+\item \textbf{重采样的依赖性与近似目标分布}：重采样步属于带权有放回抽样（即重要性重采样或带权自举抽样 \cite{r06,r07}）。当粒子规模 $n_k$ 充分大时，在实施移动步之前，重采样所得粒子 $\{\bm{\theta}_k^{(i_j)}\}_{j=1}^{n_{k+1}}$ 的边缘分布已近似服从新目标分布 $\pi_{k+1}$；需注意尽管在给定 $S_k$ 条件下各 $j$ 相互独立，但由于共享前序集合 $S_k$，它们在边缘意义下构成相关样本。
+\item \textbf{任意不变核的严格无偏性与免预烧特性}：移动步 \eqref{eq:7} 对每个经重采样选出的粒子执行一次或多次以 $\pi_{k+1}$ 为平稳分布的转移核迭代，例如逐分量满条件抽样核、接受—拒绝平稳转移核，甚至仅更新参数向量 $\bm{\theta}$ 中单一分量的局部转移核 \cite{r10,r16,r17}。至关重要的一点是：\textbf{核 $q_k$ 既不必可逆，也不必不可约（irreducible）}，唯一核心要求是满足不变性方程 \eqref{eq:5}。因为重采样选出的父粒子 $\bm{\theta}_k^{(i_j)}$ 已经近似服从目标分布 $\pi_{k+1}$，经满足式 \eqref{eq:5} 的核 $q_k$ 转移一步后，新粒子 $\bm{\theta}_{k+1}^{(j)}$ 依然严格近似服从 $\pi_{k+1}$——这不仅从根源上保证了无偏性，也彻底省去了常规平稳分布采样链必须经历的漫长预烧期。
+\end{itemize}
+
+\subsection{期望估计量的中心极限定理与方差分解}\label{sec:clt}
+
+运行重采样—移动算法至时刻 $t$ 后，可直接利用等权粒子集合 $S_t$ 的经验均值估计目标期望 $\mathbb{E}_{\pi_t}[g]$：
+\begin{equation}\label{eq:9}
+\tilde{g}_t = \frac{1}{n_t} \sum_{j=1}^{n_t} g(\bm{\theta}_t^{(j)}).
+\end{equation}
+
+为精确刻画估计量 $\tilde{g}_t$ 的渐近分布与误差传播机理，对任意满足 $1 \le k \le t$ 的整数定义如下后向积分算子 $I_{kt}$：
+\begin{equation}\label{eq:10}
+I_{kt}(h)(\bm{\theta}_k) =
+\begin{cases}
+\displaystyle \int_{\mathcal{S}_{\bm{\Theta}}^{t-k}} h(\bm{\theta}_t) \prod_{l=k+1}^{t} w_{l-1}(\bm{\theta}_{l-1}) \, q_{l-1}(\bm{\theta}_{l-1}, \mathrm{d}\bm{\theta}_l), & k < t, \\
+h(\bm{\theta}_k), & k = t.
+\end{cases}
+\end{equation}
+
+该算子将关于 $\bm{\theta}_t$ 的函数 $h(\bm{\theta}_t)$ 映射为关于 $\bm{\theta}_k$ 的函数（下文省略自变量记作 $I_{kt}(h)$）。进一步定义第 $k$ 阶段引入的渐近方差贡献项：
+\begin{equation}\label{eq:11}
+V_{k-1, t}^{\circ}(g) = \mathbb{E}_{\bm{\Theta}_k \sim \pi_k}\!\left[I_{kt}^{2}\!\left(g - \mathbb{E}_{\pi_t}[g]\right)\right].
+\end{equation}
+
+据此可建立重采样—移动估计量的核心渐近正态定理（原论文定理 1 与附录 A 定理 2、推论 2）\cite{r01}：
+
+\begin{theorem}\label{thm:1}
+\textbf{重采样—移动估计量的中心极限定理}
+
+记 $\mathbb{E}_{q_{k-1}}[\cdot]$ 为关于转移核 $q_{k-1}(\bm{\theta}_{k-1}, \cdot)$ 的条件期望（并约定 $q_0 \equiv \pi_1$）。若对每个 $l = 1, \dots, t$ 及全部 $k < l$，下列一致有界二阶矩可积条件成立：
+\begin{equation}\label{eq:12}
+\begin{aligned}
+&\sup_{\bm{\theta}_{k-1} \in \mathcal{S}_{\bm{\Theta}}} \mathbb{E}_{q_{k-1}}\!\left[I_{k, l}^{2}\!\left(I_{lt}^{2}(g)\right)\right] < \infty, \,
+\sup_{\bm{\theta}_{k-1} \in \mathcal{S}_{\bm{\Theta}}} \mathbb{E}_{q_{k-1}}\!\left[I_{k, l}^{2}\!\left(I_{lt}^{2}(1)\right)\right] < \infty, \\
+&\sup_{\bm{\theta}_{k-1} \in \mathcal{S}_{\bm{\Theta}}} \mathbb{E}_{q_{k-1}}\!\left[I_{k, l}^{2}\!\left(I_{lt}(g) I_{lt}(1)\right)\right] < \infty, \\
+&\sup_{\bm{\theta}_{k-1} \in \mathcal{S}_{\bm{\Theta}}} \mathbb{E}_{q_{k-1}}\!\left[I_{k, l}^{2}\!\left(I_{lt}(g)\right)\right] < \infty, \,
+\sup_{\bm{\theta}_{k-1} \in \mathcal{S}_{\bm{\Theta}}} \mathbb{E}_{q_{k-1}}\!\left[I_{k, l}^{2}\!\left(I_{lt}(1)\right)\right] < \infty,
+\end{aligned}
+\end{equation}
+则当粒子规模依次趋于无穷（即先 $n_1 \to \infty$，继而 $n_2 \to \infty$，直至 $n_t \to \infty$）时，经验均值估计量 $\tilde{g}_t$ 满足
+\begin{equation*}
+\frac{\tilde{g}_t - \mathbb{E}_{\pi_t}[g]}{\sqrt{V_t(g)}} \xrightarrow{\mathrm{d}} \mathcal{N}(0, 1),
+\end{equation*}
+其中渐近总方差按各次活化阶段精确分解为
+\begin{equation*}
+V_t(g) = \sum_{k=1}^{t} \frac{1}{n_k} V_{k-1, t}^{\circ}(g).
+\end{equation*}
+
+\end{theorem}
+
+\emph{证明概要（对应原论文附录 A 引理 1–5 与定理 2）}：
+
+1. \textbf{时间反转核与后向算子恒等式}：对任意不变分布转移核 $q_k$，定义时间反转转移核
+
+\begin{equation}\label{eq:13}
+q_k^{\mathrm{R}}(\bm{\theta}_{k+1}, \mathrm{d}\bm{\theta}_k) = \frac{\pi_{k+1}(\mathrm{d}\bm{\theta}_k) \, q_k(\bm{\theta}_k, \mathrm{d}\bm{\theta}_{k+1})}{\pi_{k+1}(\mathrm{d}\bm{\theta}_{k+1})}.
+\end{equation}
+
+由不变性方程 \eqref{eq:5} 直接验知 $q_k^{\mathrm{R}}$ 同样以 $\pi_{k+1}$ 为平稳测度。将其代入式 \eqref{eq:10} 即可将 $I_{kt}(g)$ 等价改写为时间反转链积分，并立刻导出关键无偏恒等式：$\mathbb{E}_{\pi_k}[I_{kt}(g)] = \mathbb{E}_{\pi_t}[g]$（$0 < k \le t$），以及半群复合律 $I_{k, l}(I_{lt}(g)) = I_{kt}(g)$（$k \le l \le t$）。
+
+2. \textbf{分阶段比值估计量与逐阶段归纳}：对 $1 \le k \le t$ 定义中间桥接估计量 $\tilde{g}_{kt} = \sum_{j=1}^{n_k} I_{kt}^{(j)}(g) / \sum_{j=1}^{n_k} I_{kt}^{(j)}(1)$（并置 $\tilde{g}_{0t} = \mathbb{E}_{\pi_t}[g]$，显然 $\tilde{g}_{tt} = \tilde{g}_t$）。在给定 $S_{k-1}$ 条件下，$\tilde{g}_{kt}$ 是条件独立同分布随机变量和的比值，由一阶渐近展开法（比值中心极限定理 \cite{r05}）可得 $(\tilde{g}_{kt} - \tilde{g}_{k-1, t}) / \sqrt{V_{k-1, t}(g) / n_k} \xrightarrow{\mathrm{d}} \mathcal{N}(0, 1)$（$n_k \to \infty$），其中条件方差项 $V_{k-1, t}(g)$ 随 $n_1, \dots, n_{k-1} \to \infty$ 依概率收敛至 $V_{k-1, t}^{\circ}(g)$。利用标准化误差的特征函数分解与有界收敛定理、连续性定理 \cite{r18} 对 $k = 1, \dots, t$ 施以数学归纳，即得 $\tilde{g}_t = \tilde{g}_{tt}$ 满足式 \eqref{eq:12}。$\square$
+
+\begin{remark}\label{rem:limit-mode}
+定理~\ref{thm:1} 的极限是在逐阶段大粒子规模 $n_1 \to \infty, \dots, n_t \to \infty$（而非大时间 $t \to \infty$）下建立的，这直接对应在每个固定时刻 $t$ 实施有效统计推断的实际需求。若考察统一粒子数 $n = n_1 = \dots = n_t \to \infty$ 同步趋于无穷时的收敛性，则需要借助相互作用粒子系统理论建立对应结果 \cite{r12}。
+
+\end{remark}
+
+\subsection{重采样贫化机理与平稳移动核的降方差效应}\label{sec:rejuv-mechanism}
+
+渐近方差分解式 \eqref{eq:12} 为理解「为何纯重采样必然导致退化」以及「为何平稳移动核能够逆转退化」提供了极其透彻的数学剖析 \cite{r01}。
+
+首先考察\textbf{纯重采样的样本贫化代价}。设粒子规模恒定为 $n_k = n_{k+1} = n$，在时刻 $k + 1$ 实施一次多项式重采样后，$S_k$ 中完全未被选中的粒子期望占比满足
+\begin{equation*}
+\frac{1}{n} \sum_{j=1}^{n} \left(1 - \frac{w_k^{(j)}}{\sum_{i=1}^{n} w_k^{(i)}}\right)^{n} \ge \left(1 - \frac{1}{n}\right)^{n} \longrightarrow \mathrm{e}^{-1} \approx 0.3679 \, (n \to \infty),
+\end{equation*}
+其中不等号直接由函数 $u \mapsto (1 - u)^{n}$ 的凸性（凸函数不等式）推出。换言之，\textbf{每次重采样至少会永久丢失超过三分之一的现有粒子}，且权重越不均匀丢失率越高。这一渐进贫化在式 \eqref{eq:12} 中表现为每次活化都向 $V_t(g)$ 叠加一个新的非负方差项 $V_{k-1, t}^{\circ}(g) / n_k$。
+
+尤为极端的情形是\textbf{无移动步（纯重采样）}：令 $q_k(\bm{\theta}_k, \mathrm{d}\bm{\theta}_{k+1}) = \delta_{\bm{\theta}_k}(\mathrm{d}\bm{\theta}_{k+1})$ 将全部概率质量置于原位不动。此时积分算子退化为直接乘以累积权重比 $w_{kt}$，方差贡献退化为 $V_{k-1, t}^{\circ}(g) = \mathbb{E}_{\pi_t}[(g - \mathbb{E}_{\pi_t}[g])^{2} w_{kt}]$，从而式 \eqref{eq:12} 退化为
+\begin{equation*}
+V_t(g) = \mathbb{E}_{\bm{\Theta} \sim \pi_t}\!\left[\left(g(\bm{\Theta}) - \mathbb{E}_{\pi_t}[g]\right)^{2} \sum_{k=1}^{t} \frac{1}{n_k} w_{kt}(\bm{\Theta})\right].
+\end{equation*}
+
+由式 \eqref{eq:13} 一目了然：在缺乏移动步的纯重采样算法中，\textbf{每增加一次重采样，$V_t(g)$ 都严格单调递增}！特别地，当 $t = 1$（即不作任何重采样，退化为普通重要性抽样 \cite{r11}）时，仅保留 $k = 1$ 一项。这说明单靠重采样本身既非一致估计所必需，反而会不断侵蚀粒子多样性。
+
+那么活化的真正威力何在？答案在于\textbf{移动步 $q_k$ 的混合降方差效应} \cite{r01}：
+
+\begin{proposition}\label{prop:1}
+\textbf{完全混合转移核对历史方差分量的完全消除}
+
+若在某时刻 $l \le t$，不变分布转移核 $q_l$ 实现完全独立混合，即 $q_l(\bm{\theta}_l, \mathrm{d}\bm{\theta}_{l+1}) = \pi_{l+1}(\mathrm{d}\bm{\theta}_{l+1})$，则对所有早于该时刻的历史阶段 $k \le l$，其贡献于时刻 $t$ 估计方差的历史分量恒为零：
+\begin{equation}\label{eq:14}
+V_{k-1, t}^{\circ}(g) = 0, \, \forall\, k \le l.
+\end{equation}
+
+\end{proposition}
+
+\emph{证明}：将 $q_l(\bm{\theta}_l, \mathrm{d}\bm{\theta}_{l+1}) = \pi_{l+1}(\mathrm{d}\bm{\theta}_{l+1})$ 代入算子定义 \eqref{eq:10}，结合无偏恒等式 $\mathbb{E}_{\pi_{l+1}}[I_{l+1, t}(h)] = \mathbb{E}_{\pi_t}[h]$，立得 $I_{lt}(h)(\bm{\theta}_l) = w_l(\bm{\theta}_l) \, \mathbb{E}_{\pi_t}[h]$。将其应用于零均值函数 $h = g - \mathbb{E}_{\pi_t}[g]$，得 $I_{lt}(g - \mathbb{E}_{\pi_t}[g]) \equiv 0$。再利用半群复合律 $I_{kt} = I_{k, l} \circ I_{lt}$ 与定义 \eqref{eq:11}，即得对所有 $k \le l$ 均有 $V_{k-1, t}^{\circ}(g) = \mathbb{E}_{\pi_k}[(I_{k, l}(0))^{2}] = 0$。$\square$
+
+从直观机制看，若某粒子 $\bm{\theta}_k^{(i)}$ 具有较大增量权重 $w_k^{(i)}$，它在重采样步会被复制出多个副本；随后经过快速混合的不变转移核 $q_k$ 移动，这些副本将彼此分离并散落至新目标 $\pi_{k+1}$ 高密度支撑区域的不同位置，从而主动追踪移动目标分布。由此可见，每次活化都存在「重采样带来的贫化代价」与「移动核带来的混合收益」之间的权衡：当目标分布迁移较快且移动核混合良好时，适时活化可显著压缩 $V_t(g)$。
+
+\subsection{基于共同祖先谱系的在线方差估计}\label{sec:var-est}
+
+为了在运行过程中实时评估估计精度、决定活化时机及选择粒子规模 $n_t$，本文提出一种仅需利用末时刻 $t$ 粒子集合 $S_t$ 及其谱系关系的渐近方差一致性估计量 \cite{r01}。
+
+在 算法~\ref{alg:1} 中，称被重采样选中的 $\bm{\theta}_k^{(i_j)}$ 为 $\bm{\theta}_{k+1}^{(j)}$ 的\textbf{父粒子（parent）}；一般地，对 $k \le l$，若从 $\bm{\theta}_l^{(m)}$ 沿父子链回溯经过 $\bm{\theta}_k^{(j)}$，则称 $\bm{\theta}_k^{(j)}$ 为 $\bm{\theta}_l^{(m)}$ 的\textbf{祖先（ancestor）}，并定义祖先指示变量：
+\begin{equation*}
+C_{k, l}^{(j, m)} =
+\begin{cases}
+1, & \text{若 } \bm{\theta}_k^{(j)} \text{ 是 } \bm{\theta}_l^{(m)} \text{ 的祖先}, \\
+0, & \text{否则}.
+\end{cases}
+\end{equation*}
+
+对任意 $k \le t$，构造算子值 $I_{kt}^{(j)}(g)$ 与阶段方差分量 $V_{l-1, t}^{\circ}(g)$ 的经验估计量：
+\begin{equation}\label{eq:15}
+\hat{I}_{kt}^{(j)}(g) = \frac{n_k}{n_t} \sum_{m=1}^{n_t} C_{kt}^{(j, m)} g_t^{(m)}, \,
+\hat{V}_{l-1, t}^{\circ}(g) = \frac{1}{n_l} \sum_{j=1}^{n_l} \left(\hat{I}_{lt}^{(j)}(g) - \tilde{g}_t\right)^{2}.
+\end{equation}
+由此定义总渐近方差的一致性估计量（原论文附录 A 引理 6–9 与定理 3 证明了 $\hat{V}_t(g) / \mathrm{Var}(\tilde{g}_t) \xrightarrow{\mathbb{P}} 1$）\cite{r01}：
+\begin{equation}\label{eq:16}
+\hat{V}_t(g) = \sum_{l=1}^{t} \frac{1}{n_l} \hat{V}_{l-1, t}^{\circ}(g).
+\end{equation}
+
+将式 \eqref{eq:15} 展开并交换求和次序，可化简为计算上极为便捷的\textbf{共同祖先计数双和公式}：
+\begin{equation}\label{eq:17}
+\hat{V}_t(g) = \frac{1}{n_t^{2}} \sum_{m_1 = 1}^{n_t} \sum_{m_2 = 1}^{n_t} N_t^{(m_1, m_2)} \left(g_t^{(m_1)} - \tilde{g}_t\right)\left(g_t^{(m_2)} - \tilde{g}_t\right),
+\end{equation}
+其中 $N_t^{(m_1, m_2)} = \sum_{l=1}^{t} \sum_{j=1}^{n_l} C_{lt}^{(j, m_1)} C_{lt}^{(j, m_2)}$ 恰好表示末时刻粒子 $\bm{\theta}_t^{(m_1)}$ 与 $\bm{\theta}_t^{(m_2)}$ 共享的\textbf{共同祖先总数}。式 \eqref{eq:17} 深刻揭示了样本退化的谱系本质：若两粒子共享越多的近期祖先（反映重采样复制后缺乏充分移动混合），其对估计方差的交叉协方差惩罚权重 $N_t^{(m_1, m_2)}$ 越大；而当所有粒子彼此独立无共同祖先（$N_t^{(m_1, m_2)} = \mathbb{I}_{\{m_1 = m_2\}}$）时，式 \eqref{eq:17} 精确退化为经典独立样本方差公式 $\frac{1}{n_t^{2}} \sum_{m=1}^{n_t} (g_t^{(m)} - \tilde{g}_t)^{2}$。

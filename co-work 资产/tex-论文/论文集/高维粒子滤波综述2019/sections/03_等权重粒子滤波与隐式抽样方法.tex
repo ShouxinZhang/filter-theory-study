@@ -1,0 +1,61 @@
+\section{等权重粒子滤波与隐式抽样方法}\label{sec:implicit-ew}
+
+在非线性观测算子 $\mathcal{H}_k$ 或非正态误差情形下，第 第~\ref{sec:optimal-proposal}~节 节中的精确最优提议分布 \eqref{eq:11} 一般无法闭式抽样，更无法直接评估其归一化常数 $p_{Y_k \mid X_{k-1}}(\bm{y}_k \mid \bm{x}_{k-1}^{+,(i)})$。为此，高维地球科学粒子滤波发展出两类极具代表性的提议密度构造方法：\textbf{隐式粒子滤波} \cite{r06} 与\textbf{等权重粒子滤波} \cite{r07,r08}。两者的共同出发点是绕过先验盲目抽样，通过求解以目标后验对数密度为核心的代数或优化方程，直接将粒子定向引导至高概率密度区域。
+
+\subsection{隐式粒子滤波与概率质量定向映射}\label{sec:implicit-pf}
+
+隐式粒子滤波 \cite{r06} 将单个粒子 $i$ 在观测 $\bm{y}_k$ 下的目标负对数联合密度定义为势函数：
+\begin{equation}\label{eq:14}
+F_i(\bm{x}_k) := -\ln\!\left(p_{Y_k \mid X_k}(\bm{y}_k \mid \bm{x}_k)\, p_{X_k \mid X_{k-1}}(\bm{x}_k \mid \bm{x}_{k-1}^{+,(i)})\right)
+\end{equation}
+设 $\bm{x}_k^{\text{✫},(i)} := \arg\min_{\bm{x}_k \in \mathbb{R}^d} F_i(\bm{x}_k)$ 为该单粒子势函数的极小值点（即该粒子轨迹的局部极大后验模式），记极小值为 $\phi_i := F_i(\bm{x}_k^{\text{✫},(i)})$。隐式抽样的核心思想在于：先从易抽样的标准正态参考分布 $\bm{\xi}^{(i)} \sim \mathcal{N}(\bm{0}, \bm{I}_d)$ 抽取参考随机向量，再隐式求解如下非线性标量方程以确定目标状态 $\bm{x}_k^{(i)}$：
+\begin{equation}\label{eq:15}
+F_i(\bm{x}_k^{(i)}) - \phi_i = \frac{1}{2}\,\|\bm{\xi}^{(i)}\|_2^2
+\end{equation}
+
+由于方程 \eqref{eq:15} 在 $d$ 维空间中仅有 $1$ 个标量约束，其解集构成围绕极小值点 $\bm{x}_k^{\text{✫},(i)}$ 的等势超曲面，因而需要指定从 $\bm{\xi}^{(i)}$ 到 $\bm{x}_k^{(i)}$ 的确定性双射映射 $\bm{x}_k^{(i)} = \mathcal{T}_i(\bm{\xi}^{(i)})$。最常用的构造方式包括\textbf{随机方向径向映射}与\textbf{局部二阶曲率映射}：
+\begin{itemize}
+\item \textbf{局部二阶近似预条件映射}：计算 $F_i$ 在 $\bm{x}_k^{\text{✫},(i)}$ 处的二阶导数矩阵 $\bm{S}_i := \frac{\mathrm{d}^2 F_i}{\mathrm{d}\bm{x}_k \mathrm{d}\bm{x}_k^{\mathrm{T}}}(\bm{x}_k^{\text{✫},(i)})$ 及其平方根因子 $\bm{L}_i$（满足 $\bm{L}_i \bm{L}_i^{\mathrm{T}} = \bm{S}_i^{-1}$），令搜索射线为 $\bm{x}_k^{(i)}(\lambda) = \bm{x}_k^{\text{✫},(i)} + \lambda(\bm{\xi}^{(i)})\,\bm{L}_i \bm{\xi}^{(i)}$，从而将高维隐式方程 \eqref{eq:15} 约化为关于正标量步长 $\lambda > 0$ 的一维单调求根问题。
+\end{itemize}
+
+由随机变量变换公式，经由双射 $\mathcal{T}_i$ 诱导的提议密度满足 $q(\bm{x}_k^{(i)} \mid \bm{x}_{k-1}^{+,(i)}, \bm{y}_k) = (2\pi)^{-d/2} \exp\bigl(-\frac{1}{2}\|\bm{\xi}^{(i)}\|_2^2\bigr) \bigl|\det\!\bigl(\frac{\mathrm{d}\mathcal{T}_i}{\mathrm{d}\bm{\xi}^{\mathrm{T}}}(\bm{\xi}^{(i)})\bigr)\bigr|^{-1}$。将其代入式 \eqref{eq:10} 并利用式 \eqref{eq:15} 精确消去指数项中的随机部分，得到隐式粒子滤波的精确未归一化重要性权重：
+\begin{equation}\label{eq:16}
+\tilde{w}_k^{(i)} \propto w_{k-1}^{(i)}\, \exp(-\phi_i)\, \left|\det\!\left(\frac{\mathrm{d}\mathcal{T}_i}{\mathrm{d}\bm{\xi}^{\mathrm{T}}}(\bm{\xi}^{(i)})\right)\right|
+\end{equation}
+
+式 \eqref{eq:16} 呈现出极具洞察力的分解结构：权重仅由两部分决定——极小势能因子 $\exp(-\phi_i)$（度量粒子前态 $\bm{x}_{k-1}^{+,(i)}$ 与当前观测的相容程度）以及切映射行列式因子 $\bigl|\det(\mathrm{d}\mathcal{T}_i / \mathrm{d}\bm{\xi}^{\mathrm{T}})\bigr|$（刻画目标势能谷底的局部体积伸缩与非正态曲率修正）。当势函数 $F_i$ 严格二次时，行列式为常数，隐式粒子滤波精确退化为第 第~\ref{sec:optimal-proposal}~节 节的最优提议粒子滤波；当 $F_i$ 非二次但单峰时，它提供了一个渐近精确的高效非正态采样器。然而，受限于与最优提议相同的理论屏障（第 第~\ref{sec:optimal-bound}~节 节），全局势能极小值 $\phi_i$ 的跨粒子方差仍随维数 $d$ 线性增长，且在高维下计算与求逆 $d \times d$ 二阶导数矩阵的开销极大，制约了其在超大规模地球科学模式中的直接全局应用 \cite{r01}。
+
+\subsection{等权重粒子滤波及其松弛两阶段构造}\label{sec:ewpf}
+
+为在极端高维下彻底杜绝权重退化，等权重粒子滤波 \cite{r07,r08} 采取了一种更具进取性的构造思路：利用预报窗口内的多步动力学演化，主动将所有粒子平滑引导至观测高似然区域，并在同化时刻通过求解目标权重方程使最终粒子权重严格相等。
+
+考虑两个连续观测时刻之间的若干模式积分步（令 $k-1$ 至 $k$ 之间含多步推进），等权重粒子滤波分为两个阶段：
+
+1. \textbf{松弛引导阶段（前驱牵引）}：在观测到来前的预报窗口内，对模式方程 \eqref{eq:1} 施加一个指向未来观测 $\bm{y}_k$ 的温和松弛（牵引）漂移项：
+
+\begin{equation}\label{eq:17}
+\bm{x}_t^{(i)} = \mathcal{M}_t(\bm{x}_{t-1}^{(i)}) + \bm{B}_t\bigl(\bm{y}_k - \mathcal{H}_k(\bm{x}_{t-1}^{(i)})\bigr) + \bm{\eta}_t^{(i)}
+\end{equation}
+其中 $\bm{B}_t$ 为松弛增益矩阵。因提议均值被人为偏移，每一步均需在粒子对数权重中精确累加修正项 $\ln p(\bm{x}_t^{(i)} \mid \bm{x}_{t-1}^{(i)}) - \ln q(\bm{x}_t^{(i)} \mid \bm{x}_{t-1}^{(i)}, \bm{y}_k)$，以维持统计无偏性。该阶段使粒子群在抵达观测时刻 $k$ 之前便整体靠近真实轨迹的吸引子邻域。
+
+2. \textbf{等权重同步更新阶段}：在观测时刻 $k$，基于松弛后的状态 $\tilde{\bm{x}}_k^{(i)}$ 与累积历史权重 $\tilde{w}_k^{\mathrm{rel},(i)}$，算法首先确定一个全体粒子（或绝大多数粒子）可达的目标负对数权重阈值 $C_{\mathrm{target}}$（通常取使全体粒子 $80\%$ 至 $100\%$ 满足最小可达负对数权重 $\phi_i \le C_{\mathrm{target}}$ 的临界值），然后对每个粒子求解确定性位移 $\alpha_i \in [0, 1]$，使其精确满足等权重方程：
+
+\begin{equation}\label{eq:18}
+-\ln \tilde{w}_k^{\mathrm{rel},(i)} + F_i\!\left(\tilde{\bm{x}}_k^{(i)} + \alpha_i\,\bm{K}_q\bigl(\bm{y}_k - \mathcal{H}_k(\tilde{\bm{x}}_k^{(i)})\bigr)\right) = C_{\mathrm{target}}
+\end{equation}
+其中 $\bm{K}_q = \bm{Q}\bm{H}^{\mathrm{T}}(\bm{H}\bm{Q}\bm{H}^{\mathrm{T}} + \bm{R})^{-1}$ 沿最优提议方向移动粒子。在确定性步长将所有粒子调至相同权重后，再叠加极小幅度的各向同性随机扰动以维持样本连续性。
+
+\begin{remark}\label{rem:ewpf-consistency}
+\textbf{（等权重粒子滤波的统计一致性边界 \cite{r01,r08}）} 等权重粒子滤波在百万维量级的海洋与大气准地转模式测试中成功避免了权重塌缩，使 $N_{\mathrm{eff}} \approx N$ 得以在极小集合规模（$N \sim 20\text{--}100$）下长期维持。然而，文献 \cite{r01} 客观而审慎地指出了该家族的根本理论局限：在式 \eqref{eq:18} 的隐式等权重步中，由于随机扰动尺度极小且目标阈值 $C_{\mathrm{target}}$ 依赖全体粒子的极值统计量，不同粒子不再条件独立，且真实提议密度 $q(\bm{x}_k^{(i)} \mid \bm{x}_{k-1}^{+,(1..N)}, \bm{y}_k)$ 包含难以解析计算的切映射体积畸变项。当强行忽略该畸变项并令所有权重严格相等时，滤波后验虽可追踪真实状态均值附近，但其后验方差与高阶矩（尤其是尾部概率）会出现系统性偏差——在大样本极限 $N \to \infty$ 下并不收敛至精确条件后验分布 \eqref{eq:4}。
+
+\end{remark}
+
+\subsection{提议密度路线的整体评估与局限汇总}\label{sec:proposal-summary}
+
+综上所述，隐式抽样、最优提议与等权重粒子滤波代表了「在全局状态空间内直接改造提议密度」这一研究范式的巅峰成果：
+\begin{itemize}
+\item \textbf{精确提议路线（最优提议、隐式抽样）} 严格保持大样本渐近一致性，且可将单维对数权重方差压缩数倍至数十倍，但无法绕过式 \eqref{eq:8} 揭示的指数级高维性能极限 \cite{r10}；
+\item \textbf{强制等权路线（等权重粒子滤波）} 虽能以极少粒子在超高维模式下稳定运行，却以牺牲大样本渐近无偏性与高阶后验不确定性保真度为代价 \cite{r01}。
+\end{itemize}
+
+由此可见，若要在超高维地球科学同化中同时实现「抗权重塌缩」与「非正态后验精度」，仅靠全局提议密度优化远远不够，必须利用地球物理场中普遍存在的\textbf{空间相关性指数衰减结构}，将全局高维权重问题分解为低维局地更新问题。

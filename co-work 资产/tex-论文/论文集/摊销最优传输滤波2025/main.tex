@@ -1,0 +1,35 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{基于摊销最优传输映射的非正态模型快速滤波\htdfnmark{1}}
+\newcommand{\htdsubtitle}{M. Al-Jarrah, B. Hosseini, A. Taghvaei\htdfnmark{2} · arXiv:2503.12633v2 [math.OC], May 2025}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r1,r2,r3,r4,r5,r6,r7,r8,r9,r10,r11,r12,%
+  r13,r14,r15}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与摊销最优传输滤波动机}
+
+\input{sections/02_非线性滤波问题与最优传输表述}
+
+\input{sections/03_摊销最优传输滤波器架构与理论直觉}
+
+\input{sections/04_数值复现实验与基准对比}
+
+\input{sections/05_讨论展望与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

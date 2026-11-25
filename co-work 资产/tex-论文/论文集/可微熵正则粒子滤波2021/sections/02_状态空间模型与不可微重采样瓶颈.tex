@@ -1,0 +1,65 @@
+\section{状态空间模型与不可微重采样瓶颈}\label{sec:ssm-bottleneck}
+
+\subsection{含参状态空间模型与序贯重要性采样}\label{sec:ssm-setup}
+
+考虑定义在状态空间 $\mathcal{S}_X \subseteq \mathbb{R}^{d_x}$ 与观测空间 $\mathcal{S}_Y \subseteq \mathbb{R}^{d_y}$ 上的离散时间隐状态空间模型，模型参数记为 $\bm{\theta} \in \mathcal{S}_{\bm{\Theta}}$。系统由初始状态分布、一阶条件独立状态转移密度与观测似然密度共同刻画：
+\begin{equation}\label{eq:2}
+X_0 \sim p_{X_0 \mid \bm{\Theta}}(\cdot \mid \bm{\theta}), \qquad
+X_k \mid (X_{k-1} = x_{k-1}) \sim p_{X_k \mid (X_{k-1}, \bm{\Theta})}(\cdot \mid x_{k-1}, \bm{\theta}), \qquad
+Y_k \mid (X_k = x_k) \sim p_{Y_k \mid (X_k, \bm{\Theta})}(\cdot \mid x_k, \bm{\theta})
+\end{equation}
+其中 $k = 1, \dots, T$。给定观测序列 $y_{1:T}$，我们的核心推断目标包括每一时刻的滤波后验测度 $\pi_{k \mid \bm{\Theta}}(\mathrm{d} x_k \mid y_{1:k}, \bm{\theta})$ 以及总边缘对数似然 $\ell(\bm{\theta}) = \ln p_{Y_{1:T} \mid \bm{\Theta}}(y_{1:T} \mid \bm{\theta})$。
+
+标准粒子滤波维护由 $N$ 个粒子构成的样本列向量行排列矩阵 $\bm{X}_{k-1}^+ := x_{k-1; 1..N}^+ = (x_{k-1}^{+,(1)}, \dots, x_{k-1}^{+,(N)}) \in \mathbb{R}^{d_x \times N}$ 及其对应归一化权重 $\bm{w}_{k-1}^+ \in \Delta^{N-1}$。在时刻 $k$，算法依次执行三个基本操作 \cite{r01,r03}：
+
+1. \textbf{重参数化前向传播}：假定提议分布 $q_{X_k \mid (X_{k-1}, Y_k, \bm{\Theta})}$ 可借助独立标准辅助随机变量 $\xi_k^{(i)} \sim \mathbb{P}_{\Xi}$ 写为光滑确定性映射
+\begin{equation}\label{eq:3}
+   x_k^{-,(i)} = \mathcal{T}_k\bigl(x_{k-1}^{+,(i)}, \xi_k^{(i)}, y_k; \bm{\theta}\bigr), \qquad i = 1, \dots, N
+\end{equation}
+   在自举粒子滤波特例中，提议分布直接取作状态转移密度本身，此时 $\mathcal{T}_k$ 即状态演化方程。由于 $\xi_k^{(i)}$ 与参数 $\bm{\theta}$ 无关，传播步对 $(x_{k-1}^{+,(i)}, \bm{\theta})$ 天然光滑可微。
+2. \textbf{重要性加权与边缘似然累积}：计算未归一化对数权重与增量权重：
+\begin{equation}\label{eq:4}
+   \tilde{w}_k^{(i)} = w_{k-1}^{+,(i)} \, \frac{p_{Y_k \mid (X_k, \bm{\Theta})}\bigl(y_k \mid x_k^{-,(i)}, \bm{\theta}\bigr)\, p_{X_k \mid (X_{k-1}, \bm{\Theta})}\bigl(x_k^{-,(i)} \mid x_{k-1}^{+,(i)}, \bm{\theta}\bigr)}{q_{X_k \mid (X_{k-1}, Y_k, \bm{\Theta})}\bigl(x_k^{-,(i)} \mid x_{k-1}^{+,(i)}, y_k, \bm{\theta}\bigr)}
+\end{equation}
+   归一化权重为 $w_k^{(i)} = \tilde{w}_k^{(i)} / \sum_{r=1}^N \tilde{w}_k^{(r)}$，构成预测加权经验测度 $\mu_k^- = \sum_{i=1}^N w_k^{(i)} \delta_{x_k^{-,(i)}} \in \mathcal{M}^1(\mathcal{S}_X)$。相应地，单步边缘似然估计量为 $Z_k(\bm{\theta}) = \sum_{i=1}^N \tilde{w}_k^{(i)}$，总边缘对数似然估计量写为
+\begin{equation}\label{eq:5}
+   \hat{\ell}_N(\bm{\theta}) = \sum_{k=1}^{T} \ln \left(\sum_{i=1}^{N} \tilde{w}_k^{(i)}\right)
+\end{equation}
+   显然，给定粒子位置 $\bm{X}_k^-$，式 \eqref{eq:4} 与式 \eqref{eq:5} 仅涉及初等光滑函数与对数求和指数运算，关于 $(\bm{X}_k^-, \bm{w}_{k-1}^+, \bm{\theta})$ 同样无限次可微。
+3. \textbf{重采样步骤}：当有效样本量 $\mathrm{ESS}_k := \bigl(\sum_{i=1}^N (w_k^{(i)})^2\bigr)^{-1}$ 过低（或每步强制执行）时，将加权经验测度 $\mu_k^-$ 转化为近似等权的后验粒子集合 $(\bm{X}_k^+, \bm{w}_k^+)$，其中标准重采样令 $\bm{w}_k^+ = \frac{1}{N} \mathbf{1}_N$。
+
+\subsection{离散重采样的阶跃不连续性与梯度失效机理}\label{sec:discontinuity}
+
+在标准多项式重采样中，祖先索引 $a_k^{(j)} \in \{1, \dots, N\}$ 通过逆累计分布函数映射生成：给定独立均匀随机数 $u_k^{(j)} \sim \mathrm{Unif}(0, 1)$，令
+\begin{equation}\label{eq:6}
+a_k^{(j)}(\bm{\theta}) = \min \left\{ m \in \{1, \dots, N\} : \sum_{i=1}^{m} w_k^{(i)}(\bm{\theta}) \ge u_k^{(j)} \right\}, \qquad x_k^{+,(j)} = x_k^{-,\bigl(a_k^{(j)}(\bm{\theta})\bigr)}
+\end{equation}
+即便在所有优化或绘图评估中严格固定公共随机种子 $\{\xi_{1:T}^{(1..N)}, u_{1:T}^{(1..N)}\}$，映射 $\bm{\theta} \mapsto a_k^{(j)}(\bm{\theta})$ 仍是分段常值的阶梯函数：
+
+\begin{itemize}
+\item 在任意光滑开区间内，$\frac{\mathrm{d} a_k^{(j)}}{\mathrm{d}\bm{\theta}^{\mathrm{T}}} = \bm{0}$，导致重采样后的粒子状态 $x_k^{+,(j)}$ 完全丧失关于权重 $\bm{w}_k(\bm{\theta})$ 的灵敏度信息；
+\item 一旦 $\bm{\theta}$ 跨越临界超曲面 $\sum_{i=1}^m w_k^{(i)}(\bm{\theta}) = u_k^{(j)}$，祖先索引 $a_k^{(j)}$ 发生离散跳变，$x_k^{+,(j)}$ 随之跳至另一粒子位置，进而通过后续时刻的传播与观测似然被级联放大，致使 $\hat{\ell}_N(\bm{\theta})$ 出现密集的阶跃间断点。
+\end{itemize}
+
+这一离散跳变引发了双重灾难：一方面，若直接对 $\hat{\ell}_N(\bm{\theta})$ 使用有限差分，微小步长一旦跨过阶跃点就会产生剧烈爆炸的伪梯度，而在平滑段内部又完全丢失权重梯度；另一方面，若在自动微分中直接沿当前祖先路径求导（即\textbf{停止梯度重采样}），实际计算的是不含祖先分布导数的残缺期望，下面对其准确分解予以阐明。
+
+记整个粒子滤波的随机轨迹为 $(\bm{X}_{0:T}^-, \bm{A}_{1:T-1})$，联合路径概率关于离散祖先索引的依赖为 $\mathbb{P}_{\bm{A}_{1:T-1} \mid (\bm{X}_{0:T}^-, \bm{\Theta})}(\bm{a}_{1:T-1} \mid \bm{x}_{0:T}^-, \bm{\theta}) = \prod_{k=1}^{T-1} \prod_{j=1}^N w_k^{(a_k^{(j)})}(\bm{\theta})$。对滤波变分目标 $\mathcal{L}_N(\bm{\theta}) := \mathbb{E}[\hat{\ell}_N(\bm{\theta})]$ 关于 $\bm{\theta}$ 求导可得精确梯度分解 \cite{r06,r07,r13}：
+\begin{equation}\label{eq:7}
+\nabla_{\bm{\theta}} \mathcal{L}_N(\bm{\theta}) = \underbrace{\mathbb{E}\!\left[\nabla_{\bm{\theta}}^{\mathrm{path}} \hat{\ell}_N(\bm{\theta})\right]}_{\text{重参数化路径梯度项}} + \underbrace{\mathbb{E}\!\left[\hat{\ell}_N(\bm{\theta}) \sum_{k=1}^{T-1} \sum_{j=1}^{N} \nabla_{\bm{\theta}} \ln w_k^{(a_k^{(j)})}(\bm{\theta})\right]}_{\text{离散重采样得分梯度项}}
+\end{equation}
+
+式 \eqref{eq:7} 清晰揭示了既有两类主流方法的根本局限：
+
+\begin{htdtable}{llllX}
+\toprule
+可微近似方案 & 核心重采样机制 & 梯度偏差特性 & 梯度方差与稳定性 & 大样本一致性 ($N \to \infty$) \\
+\midrule
+多项式重采样（有限差分） & 逆累计分布抽样 \eqref{eq:6} & 跨阶跃点出现剧烈畸变 & 极高，常导致优化停滞 & 似然一致，梯度不可用 \\
+停止梯度重采样 \cite{r06,r07} & 舍弃式 \eqref{eq:7} 第二项 & 系统性有偏（丢弃权重梯度） & 中等，随 $T$ 累积偏差 & 梯度估计极限仍可能有偏 \\
+完整得分函数估计 \cite{r06,r08} & 保留式 \eqref{eq:7} 得分项 & 理论上无偏 & 方差随 $T$ 迅速爆炸 & 实用步长下难以收敛 \\
+软重采样 \cite{r09,r10} & $q_k^{(i)} = \alpha w_k^{(i)} + (1-\alpha)/N$ & $\alpha < 1$ 仍含停止梯度偏置 & 权重比方差随 $1-\alpha$ 放大 & 依赖权重再平衡，仍有跳变 \\
+\textbf{熵正则化最优传输重采样} \cite{r13} & 重心投影 $\bm{X}_k^+ = \bm{X}_k^-(N\bm{\Pi}_{\varepsilon}^{\text{✫}})$ & 可控平滑偏差（随 $\varepsilon \to 0^+$ 消失） & 确定性光滑，方差极低 & $N \to \infty, \varepsilon \to 0^+$ 严格一致 \\
+\bottomrule
+\end{htdtable}
+
+要彻底走出「高偏差 vs. 高方差」的困境，关键在于放弃离散随机索引抽样，转而构造一种直接作用于粒子集合的\textbf{确定性、光滑可微且保持测度逼近一致性的传输映射}。这正是熵正则化最优传输重采样得以发挥决定性作用的理论起点。

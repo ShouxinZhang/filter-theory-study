@@ -1,0 +1,35 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{深度变分状态滤波：从原始观测数据无监督学习状态空间模型\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Maximilian Karl, Maximilian Soelch, Justin Bayer, Patrick van der Smagt\htdfnmark{2} · ICLR 2017 (arXiv:1605.06432v3)}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16,r17,r18,r19,r20,r21,r22,r23,r24}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言}
+
+\input{sections/02_背景与相关工作}
+
+\input{sections/03_深度变分状态滤波理论与局部线性转移}
+
+\input{sections/04_原论文实验基准与系统辨识分析}
+
+\input{sections/05_确定性数值仿真验证与结论}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

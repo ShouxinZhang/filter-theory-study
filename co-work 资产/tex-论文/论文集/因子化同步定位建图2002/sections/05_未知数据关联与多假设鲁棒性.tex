@@ -1,0 +1,37 @@
+\section{未知数据关联与多假设鲁棒性}\label{sec:data-association}
+
+\subsection{未知对应关系与动态地图基数问题}\label{sec:da-formulation}
+
+在绝大多数真实移动机器人场景中，环境路标并不携带人工识别标签，且路标总数 $K$ 事先亦无法获知。此时，机器人在接收到每一条匿名传感器观测 $\bm{z}_t$ 后，必须同步解决两项耦合的决策难题：其一是在当前地图已有路标集合中推断本次观测最可能源自哪一个路标（即\textbf{数据关联问题}）；其二是判定该观测是否源自一个此前从未探测过的全新路标，若判定为新路标则须动态扩增地图规模 \cite{r17,r18}。
+
+在既有联合一阶线性化滤波 SLAM 方案中，数据关联通常通过\textbf{最大似然估计}在线求解。为在因子化框架内精确刻画任意候选对应关系 $n_t$ 的条件后验概率，将联合后验对路径与路标位置执行边缘化积分可得：
+\begin{equation}\label{eq:da-likelihood}
+\begin{aligned}
+&p(n_t \mid \bm{z}^t, \bm{u}^t, n^{t-1}) \\
+= &\iint p(n_t \mid \bm{s}^t, \bm{\Theta}, \bm{z}^t, \bm{u}^t, n^{t-1})\, p(\bm{s}^t, \bm{\Theta} \mid \bm{z}^t, \bm{u}^t, n^{t-1})\,\mathrm{d}\bm{s}^t\,\mathrm{d}\bm{\Theta} \\
+\propto &\int p(\bm{z}_t \mid n_t, \bm{s}_t, \bm{\theta}_{n_t})\, p(n_t \mid \bm{s}^{t}, \bm{z}^{t-1}, \bm{u}^t, n^{t-1})\, p(\bm{s}^t, \bm{\Theta} \mid \bm{z}^{t-1}, \bm{u}^t, n^{t-1})\,\mathrm{d}\bm{s}^t\,\mathrm{d}\bm{\Theta} \\
+\approx &\frac{1}{M} \sum_{m=1}^{M} \int_{\mathbb{R}^2} p(\bm{z}_t \mid \bm{\theta}_{n_t}, \bm{s}_t^{-,(m)}, n_t)\, p(\bm{\theta}_{n_t} \mid \bm{s}^{t-1,(m)}, \bm{z}^{t-1}, \bm{u}^{t-1}, n^{t-1})\,\mathrm{d}\bm{\theta}_{n_t},
+\end{aligned}
+\end{equation}
+其中最后一步利用粒子集合对路径后验的经验逼近以及均匀对应先验 $p(n_t) = \text{const}$ \cite{r02,r18}。注意到式 \eqref{eq:da-likelihood} 求和号内的二维积分与式 \eqref{eq:weight-closed} 完全同构——对每枚粒子 $m$ 与每个候选路标 $j \in \{1, \dots, K_{t-1}^{(m)}\}$，其边缘似然均可按二维正态新息密度闭式求值：
+\begin{equation}\label{eq:da-per-particle-lik}
+\ell_{t,j}^{(m)} := \mathcal{N}\!\left(\bm{z}_t;\, \hat{\bm{z}}_{t,j}^{(m)},\, \bm{Q}_{t,j}^{(m)}\right) = \frac{1}{2\pi\sqrt{\det(\bm{Q}_{t,j}^{(m)})}}\exp\!\left(-\frac{1}{2} d_{t,j}^{2,(m)}\right),
+\end{equation}
+其中 $d_{t,j}^{2,(m)} := \bigl(\bm{z}_t - \hat{\bm{z}}_{t,j}^{(m)}\bigr)^{\mathrm{T}} (\bm{Q}_{t,j}^{(m)})^{-1} \bigl(\bm{z}_t - \hat{\bm{z}}_{t,j}^{(m)}\bigr)$ 为新息协方差加权二次距离（亦称归一化新息平方距离）。
+
+\subsection{每粒子独立最大似然关联与单假设滤波的本质分野}\label{sec:per-particle-da}
+
+虽然表面上可以将式 \eqref{eq:da-likelihood} 跨全体粒子求平均后选取单一全局最大似然对应，但 FastSLAM 最具突破性的设计在于：\textbf{放弃全局统一判决，改为在每枚粒子内部独立执行最大似然数据关联} \cite{r18}：
+\begin{equation}\label{eq:per-particle-ml}
+n_t^{(m)} = \arg\max_{j \in \{1, \dots, K_{t-1}^{(m)} + 1\}} \ell_{t,j}^{(m)}, \; \text{其中 } \ell_{t,\,K_{t-1}^{(m)} + 1}^{(m)} := p_0.
+\end{equation}
+
+此处 $p_0 > 0$ 为经过归一化常数严格标定的新路标判定阈值（常与二维显著性卡方门限 $d_{t,j}^{2,(m)} \le \chi_{2,\alpha}^2$ 联合使用）：若对粒子 $m$ 而言，全部既有路标的边缘似然均低于阈值 $p_0$（或均落于一致性门限之外），则粒子 $m$ 判定该观测源自一个此前未见的全新路标，令 $K_t^{(m)} = K_{t-1}^{(m)} + 1$ 并在其自身地图中初始化该路标，同时赋予对应重要性权重 $p_0$；否则将其关联至最优既有路标 $n_t^{(m)}$ 并按式 \eqref{eq:lm-lin-update} 与式 \eqref{eq:weight-closed} 执行二维正态更新与赋权。
+
+这一“\textbf{每粒子独立数据关联}”机制带来了 FastSLAM 与传统联合一阶线性化滤波之间最深刻的本质差异：
+
+1. \textbf{并行多假设关联历史与异构地图基数}：在 FastSLAM 中，不同粒子可以依据各自不同的位姿假设 $\bm{s}_t^{-,(m)}$ 与历史地图，对同一条观测作出截然不同的对应选择 $n_t^{(m)}$，甚至不同粒子在同一时刻维护的路标总数 $K_t^{(m)}$ 亦可互不相同。粒子群天然化身为一座多假设数据关联假设库。
+2. \textbf{错误关联的自动纠错与自然淘汰}：既有文献早已反复观察到，由于传统联合一阶线性化滤波每拍仅维护单一联合正态假设并作出唯一不可逆关联判决，一旦在观测歧义或里程计漂移下发生哪怕单次错误关联，错误的新息将通过稠密互协方差矩阵瞬间污染机器人位姿与地图中全体相关路标，同时错误收缩协方差门限，进而诱发后续一连串错误关联与\textbf{灾难性发散} \cite{r02}。相反，在 FastSLAM 中，即便部分粒子在歧义路标群处选错了对应关系，只要另有兄弟粒子覆盖了正确位姿并选中了正确对应，随着机器人继续行进并观测到打破局部对称性的后续路标，持有错误关联历史与畸变地图的粒子将在期望意义下持续获得极低的新息似然权重，从而在随后的重采样步骤中被迅速淘汰，使正确假设胜出并实现自我恢复。
+3. \textbf{对数级数据关联检索的潜在扩展}：若在每枚粒子内部逐一遍历全部 $K$ 个已有路标计算式 \eqref{eq:da-per-particle-lik}，单粒子关联搜索代价为 $O(K)$。本文指出，在温和的几何规律假设下（例如相邻路标间存在最小间距下界且传感器最大探测距离与噪声有界），可将平衡二叉树中的索引键由抽象路标编号替换为空间坐标，借助多分辨率空间划分树结构 \cite{r11} 仅对传感视场邻域内的常数个候选路标计算似然，从而将未知数据关联条件下的整体单步更新复杂度同样保持在 $O(M \log K)$ 对数级别 \cite{r18}。
+
+第~\ref{sec:exp3}~节将构造具有周期性重复廊柱与非对称锚点路标的经典高观测歧义回环基准，定量对比单假设联合一阶线性化滤波与每粒子独立最大似然关联 FastSLAM 在回环位姿误差与路标定位误差上的悬殊差距。

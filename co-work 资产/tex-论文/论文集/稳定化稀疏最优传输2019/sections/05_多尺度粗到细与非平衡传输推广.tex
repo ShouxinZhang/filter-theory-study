@@ -1,0 +1,48 @@
+\section{多尺度粗到细分层与广义非平衡传输推广}\label{sec:multiscale-unbalanced}
+
+\subsection{由粗到细的多尺度分层求解框架}\label{sec:multiscale}
+
+当源分布与目标分布位于高分辨率二维或三维规则网格（例如 $m, n \sim 10^5$）上时，即便在最终小 $\varepsilon$ 下活跃核支持集仅占极小比例，直接在最细尺度上执行一次全量 $O(mn)$ 的全局扫描来初始化 $\mathcal{S}$ 仍会成为算力瓶颈。文献 \cite{r01,r06} 将稳定化稀疏缩放进一步嵌入\textbf{由粗到细的多尺度金字塔层级}，彻底消除对最细层全量代价矩阵的显式构造。
+
+设对源空间与目标空间分别构造 $H$ 层空间聚类或网格粗化层次 $\mathcal{X}^{(0)}, \mathcal{X}^{(1)}, \dots, \mathcal{X}^{(H)}$ 与 $\mathcal{Y}^{(0)}, \mathcal{Y}^{(1)}, \dots, \mathcal{Y}^{(H)}$，其中第 $0$ 层为最粗网格、第 $H$ 层为原始最细网格。粗层边际质量由细层子块质量累加聚合得到，层级间通过延拓算子将粗层对偶势函数 $(\bm{\alpha}^{(h)}, \bm{\beta}^{(h)})$ 映射为细层热启动初值 $(\bm{\alpha}^{(h+1),0}, \bm{\beta}^{(h+1),0})$。核心协同策略包含以下三个要素：
+
+1. \textbf{空间尺度与正则化温度联动}：在第 $h$ 层网格（典型网格步长 $\Delta x_h$），选取与局部网格平方尺度相匹配的正则化温度范围 $\varepsilon \gtrsim (\Delta x_h)^2$。如此既防止在粗层上过早使用过小 $\varepsilon$ 导致核矩阵退化为孤立对角元，又保证最粗层上的稠密矩阵规模极小（例如 $m_0, n_0 \le 10^2$），可在毫秒内完成全局传输结构定型。
+2. \textbf{父子支持集继承与局部细化}：从第 $h$ 层的活跃稀疏支持集 $\mathcal{S}^{(h)}$ 出发，第 $h+1$ 层的候选活跃支持集直接由 $\mathcal{S}^{(h)}$ 中每个活跃父节点对展开为其全部细层子节点对构成，并借助空间层次包围盒的代价下界估计直接剪枝零贡献区域，使最细层的总计算与内存开销趋近于与网格点数成线性关系 $O(m + n)$ \cite{r01,r06}。
+3. \textbf{跨层温度连续衔接}：细层初始温度承接粗层终止温度并继续几何退火，同时结合吸收稳定化与周期性支持集剪枝，避免在任何单一分辨率上积累过多冗余非零元。
+
+其中第 2 项的父子支持集继承映射可显式写为：
+\begin{equation}\label{eq:27}
+\mathcal{S}_{\mathrm{cand}}^{(h+1)} := \bigl\{(i', j') : (\operatorname{parent}(i'),\, \operatorname{parent}(j')) \in \mathcal{S}^{(h)}\bigr\}
+\end{equation}
+
+\subsection{广义非平衡最优传输的近端缩放统一框架}\label{sec:unbalanced}
+
+经典最优传输要求源测度与目标测度严格满足总质量守恒（$\bm{a}^{\mathrm{T}}\mathbf{1}_m = \bm{b}^{\mathrm{T}}\mathbf{1}_n = 1$）。在实际图像处理、细胞演化追踪与局部特征匹配中，两分布往往存在质量增减或局部噪声扰动，因而需要将刚性边际等式约束松弛为凸散度惩罚，构成\textbf{广义非平衡最优传输}问题 \cite{r01,r04}：
+\begin{equation}\label{eq:28}
+\min_{\bm{\Pi} \in \mathbb{R}_+^{m \times n}} \Bigl\{\langle \bm{C}, \bm{\Pi} \rangle + \varepsilon\,\mathcal{E}(\bm{\Pi}) + F_1(\bm{\Pi}\mathbf{1}_n) + F_2(\bm{\Pi}^{\mathrm{T}}\mathbf{1}_m)\Bigr\}
+\end{equation}
+其中 $F_1: \mathbb{R}_+^m \to \mathbb{R} \cup \{+\infty\}$ 与 $F_2: \mathbb{R}_+^n \to \mathbb{R} \cup \{+\infty\}$ 为下半连续真凸边际惩罚泛函。利用凸共轭函数 $F_1^{\star}$ 与 $F_2^{\star}$，式 \eqref{eq:28} 的无约束对偶问题写为：
+\begin{equation}\label{eq:29}
+\max_{\bm{\alpha} \in \mathbb{R}^m,\, \bm{\beta} \in \mathbb{R}^n} \Bigl\{-F_1^{\star}(-\bm{\alpha}) - F_2^{\star}(-\bm{\beta}) - \varepsilon \sum_{i=1}^m \sum_{j=1}^n \exp\!\left(\frac{\alpha_i + \beta_j - C_{ij}}{\varepsilon}\right)\Bigr\}
+\end{equation}
+
+\begin{proposition}\label{prop:unbalanced-prox}
+\textbf{广义边际惩罚的稳定化近端缩放算子}　在式 \eqref{eq:29} 的块坐标极大化中，固定 $\bm{\beta}$ 优化 $\bm{\alpha}$ 等价于求解相对熵意义下的标量近端算子（同理优化 $\bm{\beta}$），其吸收稳定化更新可统一表为：
+\begin{equation}\label{eq:30}
+\tilde{u}_i^{(\ell+1)} = \operatorname{prox}_{F_1 / \varepsilon}^{\mathrm{div}}\!\Bigl(\bigl(\tilde{\bm{K}}\tilde{\bm{v}}^{(\ell)}\bigr)_i;\; \alpha_i\Bigr), \qquad
+\tilde{v}_j^{(\ell+1)} = \operatorname{prox}_{F_2 / \varepsilon}^{\mathrm{div}}\!\Bigl(\bigl(\tilde{\bm{K}}^{\mathrm{T}}\tilde{\bm{u}}^{(\ell+1)}\bigr)_j;\; \beta_j\Bigr)
+\end{equation}
+特别地，针对两类最常见的边际模型，该算子均具有显式闭式解析解 \cite{r01,r04}：
+\begin{itemize}
+\item \textbf{标准平衡传输}（示性惩罚 $F_1(\bm{p}) = \iota_{\{\bm{a}\}}(\bm{p})$）：退化为式 \eqref{eq:18} 的常规除法 $\tilde{u}_i = a_i / (\tilde{\bm{K}}\tilde{\bm{v}})_i$；
+\item \textbf{相对熵软惩罚非平衡传输}（$F_1(\bm{p}) = \rho\, D_{\mathrm{rel}}(\bm{p} \| \bm{a})$，惩罚强度 $\rho > 0$）：导出如下阻尼幂次吸收更新：
+\end{itemize}
+
+\begin{equation}\label{eq:31}
+\tilde{u}_i^{(\ell+1)} = \left(\frac{a_i}{\bigl(\tilde{\bm{K}}\tilde{\bm{v}}^{(\ell)}\bigr)_i}\right)^{\!\frac{\rho}{\rho + \varepsilon}} \exp\!\left(-\frac{\alpha_i}{\rho + \varepsilon}\right)
+\end{equation}
+当 $\rho \to +\infty$ 时平滑退化为精确平衡传输，且势函数吸收规则 \eqref{eq:20}、温度退火缩放 \eqref{eq:22} 与稀疏核截断 \eqref{eq:24} 全数保持适用。
+
+\end{proposition}
+
+由此可见，文献 \cite{r01} 所构建的稳定化稀疏缩放框架不仅解决了经典平衡最优传输的小正则化数值瓶颈，更以统一的代数结构覆盖了从平衡到非平衡、从单尺度到多尺度的广泛凸传输优化问题族。

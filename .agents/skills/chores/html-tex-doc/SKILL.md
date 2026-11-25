@@ -60,6 +60,7 @@ node .agents/skills/chores/html-tex-doc/scripts/perf/cdp_debug.mjs <url> scroll 
 
 ## 参考
 
+- [references/paper-workflow.md](references/paper-workflow.md): 经典论文中/英文重建与入库标准工作流（目录纯度、版式硬规范、仿真出图联动与交付前五项门禁）。
 - [references/spec.md](references/spec.md): 受控 Markdown 与 HTML 标签语法、BibTeX、双层 SyncMap 协议、双栏 API 与阅读器细则。
 - [references/texsync.md](references/texsync.md): 双向 TeX 互换细则（`import-tex`/`export-tex` 参数、`texsync.json` 清单、`F`/`G` 对照表、嵌套 `\input` 协议与最小差异门禁）。
 - [references/templates/src/](references/templates/src/)、[references/templates/academic-md/src/](references/templates/academic-md/src/) 与 [references/templates/tex-article/](references/templates/tex-article/): `basic`、`academic-md` 预设骨架与通用 `ctexart` 父级 LaTeX 工程模板。

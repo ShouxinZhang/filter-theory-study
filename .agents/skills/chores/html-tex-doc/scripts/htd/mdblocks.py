@@ -13,6 +13,8 @@ if TYPE_CHECKING:
 _CODE_RE = re.compile(r"`[^`\n]+`")
 _XREF_RE = re.compile(r"\{@[^}\n]+\}")
 _FN_PLACEHOLDER = re.compile(r"<!--\s*FOOTNOTES\s*-->")
+_NESTED_ITEM_RE = re.compile(r"^([ \t]*)((?:\d+\.|-)\s+|（\d+）\s*)(.*)$")
+_FENCE_RE = re.compile(r"^\s*\$\$(?:\s*\{#[^}]+\})?\s*$")
 
 
 def is_pipe_table_start(lines: list[str], idx: int) -> bool:
@@ -83,6 +85,69 @@ def render_pipe_table(conv: MarkdownInline, pairs: list[tuple[int, str]], fname:
         body_rows.append(f'<tr data-file="{ef}" data-l="{rln}">{tds}</tr>')
     tbody = f"<tbody>{''.join(body_rows)}</tbody>"
     return f'<table data-file="{ef}" data-l1="{l1}" data-l2="{l2}">{thead}{tbody}</table>'
+
+
+def render_list_block(conv: MarkdownInline, pairs: list[tuple[int, str]], fname: str) -> str:
+    """将带缩进嵌套的 Markdown 列表块递归编译为带源码锚点的 <ul>/<ol>。"""
+    ef = html.escape(fname, quote=True)
+    m0 = _NESTED_ITEM_RE.match(pairs[0][1])
+    base = len(m0.group(1).expandtabs(4)) if m0 else 0
+    tag = "ul" if (m0 and m0.group(2).strip() == "-") else "ol"
+    l1, l2 = pairs[0][0], pairs[-1][0]
+    items: list[tuple[int, int, list[tuple[str, list[tuple[int, str]]]]]] = []
+    i, n = 0, len(pairs)
+    while i < n:
+        ln, raw = pairs[i]
+        m = _NESTED_ITEM_RE.match(raw)
+        if not m:
+            i += 1
+            continue
+        segs: list[tuple[str, list[tuple[int, str]]]] = [("text", [(ln, m.group(3))])]
+        end_ln = ln
+        i += 1
+        in_eq = False
+        while i < n:
+            cln, craw = pairs[i]
+            if _FENCE_RE.match(craw):
+                in_eq = not in_eq
+                if segs[-1][0] != "text":
+                    segs.append(("text", []))
+                segs[-1][1].append((cln, craw.strip()))
+                end_ln = cln
+                i += 1
+                continue
+            if not in_eq and (cm := _NESTED_ITEM_RE.match(craw)):
+                cind = len(cm.group(1).expandtabs(4))
+                if cind <= base:
+                    break
+                sub: list[tuple[int, str]] = []
+                sub_eq = False
+                while i < n:
+                    sln, sraw = pairs[i]
+                    if _FENCE_RE.match(sraw):
+                        sub_eq = not sub_eq
+                    elif not sub_eq and (sm := _NESTED_ITEM_RE.match(sraw)):
+                        if len(sm.group(1).expandtabs(4)) <= base:
+                            break
+                    sub.append((sln, sraw))
+                    end_ln = sln
+                    i += 1
+                segs.append(("list", sub))
+                continue
+            if segs[-1][0] != "text":
+                segs.append(("text", []))
+            segs[-1][1].append((cln, craw.strip()))
+            end_ln = cln
+            i += 1
+        items.append((ln, end_ln, segs))
+    li_parts: list[str] = []
+    for il1, il2, segs in items:
+        inner = "".join(
+            conv._render_item(chunk, fname) if kind == "text" else render_list_block(conv, chunk, fname)
+            for kind, chunk in segs
+        )
+        li_parts.append(f'<li data-file="{ef}" data-l1="{il1}" data-l2="{il2}">{inner}</li>')
+    return f'<{tag} data-file="{ef}" data-l1="{l1}" data-l2="{l2}">{"".join(li_parts)}</{tag}>'
 
 
 def footnotes_html(footnotes: dict[str, str]) -> str:

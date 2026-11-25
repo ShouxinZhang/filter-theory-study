@@ -44,6 +44,8 @@ class ShellAssetsAndIsolation(unittest.TestCase):
         core_js = (ASSETS_DIR / "js" / "core.js").read_text(encoding="utf-8")
         self.assertTrue(shell_js.startswith(core_js))
         self.assertIn("MAX_ALIVE = 3", shell_js)
+        self.assertIn("ShellFolders", shell_js)
+        self.assertIn("sh-folder-hd", shell_js)
 
         html_doc = assets.render_shell_html("测试<工作区>")
         self.assertIn("<title>测试&lt;工作区&gt;</title>", html_doc)
@@ -163,6 +165,44 @@ console.log(JSON.stringify({{
         self.assertIsNone(out["bSplit"])
         self.assertIn("htd:非线性滤波/html:editor.lastFile", out["keys"])
         self.assertIn("htd:kalman-note:editor.lastFile", out["keys"])
+
+    @unittest.skipUnless(shutil.which("node"), "需要 node 运行前端文件夹状态测试")
+    def test_shell_folders_state_and_drag_ops(self):
+        folders_path = ASSETS_DIR / "js" / "shell" / "00_folders.js"
+        script = f"""
+const fs = require("fs");
+const vm = require("vm");
+const code = fs.readFileSync({json.dumps(str(folders_path))}, "utf8");
+const bag = {{}};
+const ls = {{
+  getItem: (k) => (k in bag ? bag[k] : null),
+  setItem: (k, v) => {{ bag[k] = String(v); }},
+  removeItem: (k) => {{ delete bag[k]; }},
+}};
+const ctx = {{ window: {{ HTD: {{ escHtml: (s) => String(s), ico: () => "" }} }}, localStorage: ls }};
+vm.runInNewContext(code, ctx);
+const SF = ctx.window.HTD.ShellFolders;
+SF.sync([{{id:"p1"}}, {{id:"p2"}}, {{id:"p3"}}]);
+const f1 = SF.create("参考文献");
+const f2 = SF.create("草稿");
+SF.movePaperToFolder("p2", f1.id);
+SF.movePaperToFolder("p3", f1.id);
+SF.movePaperBefore("p3", "p2");
+SF.rename(f1.id, "经典文献");
+SF.moveFolder(f1.id, f2.id);
+const mid = JSON.parse(JSON.stringify(SF.getState()));
+SF.remove(f1.id);
+const afterRemove = JSON.parse(JSON.stringify(SF.getState()));
+console.log(JSON.stringify({{ mid, afterRemove }}));
+"""
+        proc = subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
+        out = json.loads(proc.stdout)
+        self.assertEqual(out["mid"]["folders"][0]["name"], "经典文献")
+        self.assertEqual(out["mid"]["folders"][0]["items"], ["p3", "p2"])
+        self.assertEqual(out["mid"]["root"], ["p1"])
+        # Deleting folder safely returns papers to root without losing any paper
+        self.assertEqual(out["afterRemove"]["root"], ["p1", "p3", "p2"])
+        self.assertEqual(len(out["afterRemove"]["folders"]), 1)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,81 @@
+\section{潜空间多步过冲变分目标}\label{sec:overshooting}
+
+\subsection{一步变分下界的梯度流局限与容量失配}\label{sec:one-step-limit}
+
+回溯式 \eqref{eq:elbo-1step} 所示的标准一步变分证据下界：目标函数仅由逐拍观测重建似然与逐拍\textbf{一步}相对熵正则项 $\mathcal{D}\bigl(q(s_t \mid o_{\le t}, a_{< t}, \bm{\theta}) \parallel p(s_t \mid s_{t-1}, a_{t-1}, \bm{\theta})\bigr)$ 构成。审视该目标的反向传播路径可以发现一个深刻的结构性盲区：随机转移核 $p(s_t \mid s_{t-1}, a_{t-1}, \bm{\theta})$ 的梯度仅通过一步相对熵直接回传至上一拍滤波后验 $q(s_{t-1} \mid o_{\le t-1}, a_{< t-1}, \bm{\theta})$，而\textbf{从未穿越由多个连续先验转移核串联而成的多步预测链} $p(s_t \mid s_{t-1}) p(s_{t-1} \mid s_{t-2}) \cdots p(s_{t-d+1} \mid s_{t-d})$ \cite{r01}。
+
+诚然，如果动力学模型具备无限表达容量与无限制的分布族，将一步预测训练至全局最优即自然蕴含完美的多步预测。然而在现实参数化学习中，受限于神经网络有限容量、对角正态分布族的因子化约束以及样本噪声，仅凭一步预测损失收敛得到的参数极值点通常\textbf{并不重合于}在 $H$ 步开环展开中误差最小的最优动力学模型 \cite{r01,r13}。若照搬观测空间多步过冲方案 \cite{r13}——将所有距离 $d = 1, \dots, D$ 的开环预测状态全部经反卷积网络解码为像素图像以计算多步图像重建误差——在 $64 \times 64 \times 3$ 图像域中计算与显存开销将随过冲步数 $D$ 呈二次方暴增，难以承受。为此，本文提出完全运行于紧凑潜空间的广义多步变分推断目标：\textbf{潜空间多步过冲（Latent Overshooting）}，无需解码任何额外图像即可显式训练全部步长 $1 \le d \le D$ 的多步开环先验转移链 \cite{r01}。
+
+\subsection{固定步长 $d$ 的多步边缘预测分布与变分下界}\label{sec:d-step-bound}
+
+为书写紧凑，本节在不引起歧义时省写条件集合中的历史动作 $a_{< t}$ 与模型参数 $\bm{\theta}$（所有时刻 $t$ 的状态分布均隐含条件于 $a_{< t}$ 与 $\bm{\theta}$）。首先通过反复迭代单步转移核并对全部中间隐状态积分边缘化，定义\textbf{$d$ 步开环预测转移核} \cite{r01}：
+\begin{equation}\label{eq:d-step-prior}
+\begin{aligned}
+&p(s_t \mid s_{t-d}) := \int \prod_{\tau=t-d+1}^{t} p(s_\tau \mid s_{\tau-1})\,\mathrm{d}v(s_{t-d+1:t-1}) \\
+= & \mathbb{E}_{S_{t-1} \sim p(\cdot \mid s_{t-d})}\bigl[p(s_t \mid S_{t-1})\bigr].
+\end{aligned}
+\end{equation}
+
+显见，当 $d = 1$ 时式 \eqref{eq:d-step-prior} 严格退化为标准单步转移核 $p(s_t \mid s_{t-1})$。借助该 $d$ 步转移核，构造对应的 $d$ 步预测联合观测分布 $p_d(o_{1:T}) := \int \prod_{t=1}^{T} p(s_t \mid s_{t-d})\, p(o_t \mid s_t)\,\mathrm{d}v(s_{1:T})$。下面给出其可计算的潜空间变分下界（对应原论文式 (6) 与附录 F 式 (9)）\cite{r01}。
+
+\begin{proposition}\label{prop:d-step-elbo}
+\textbf{固定距离 $d$ 步预测分布的潜空间变分下界}
+
+对任意预测距离 $d \in \mathbb{N}_+$ 与任意因果变分滤波后验 $q(s_{1:T} \mid o_{1:T}) = \prod_{t=1}^{T} q(s_t \mid o_{\le t})$，$d$ 步预测对数似然满足如下双层下界：
+\begin{equation}\label{eq:d-step-elbo}
+\begin{aligned}
+&\ln p_d(o_{1:T}) := \ln \int \prod_{t=1}^{T} p(s_t \mid s_{t-d})\, p(o_t \mid s_t)\,\mathrm{d}v(s_{1:T}) \\
+\ge & \sum_{t=1}^{T} \Bigl(\mathbb{E}_{S_t \sim q(\cdot \mid o_{\le t})}\bigl[\ln p(o_t \mid S_t)\bigr] \\
+& - \mathbb{E}_{S_{t-1} \sim p(\cdot \mid S_{t-d}),\, S_{t-d} \sim q(\cdot \mid o_{\le t-d})}\Bigl[\mathcal{D}\bigl(q(s_t \mid o_{\le t}) \parallel p(s_t \mid S_{t-1})\bigr)\Bigr]\Bigr).
+\end{aligned}
+\end{equation}
+\end{proposition}
+
+\textbf{证明}（对应原论文附录 F 式 (9)）：先以变分后验 $q(s_{1:T} \mid o_{1:T})$ 执行重要性加权并应用对数凹性期望不等式，得到第一层下界；随后代入式 \eqref{eq:d-step-prior} 的递推期望形式 $p(s_t \mid s_{t-d}) = \mathbb{E}_{p(s_{t-1} \mid s_{t-d})}[p(s_t \mid s_{t-1})]$，第二次应用对数凹性期望不等式将对数算子移入内层多步先验期望中：
+\begin{equation}\label{eq:d-step-proof}
+\begin{aligned}
+&\ln p_d(o_{1:T}) = \ln \mathbb{E}_{S_{1:T} \sim q}\left[\prod_{t=1}^{T} \frac{p(o_t \mid S_t)\, p(S_t \mid S_{t-d})}{q(S_t \mid o_{\le t})}\right] \\
+\ge & \mathbb{E}_{S_{1:T} \sim q}\left[\sum_{t=1}^{T} \Bigl(\ln p(o_t \mid S_t) + \ln p(S_t \mid S_{t-d}) - \ln q(S_t \mid o_{\le t})\Bigr)\right] \\
+\ge & \mathbb{E}_{S_{1:T} \sim q}\left[\sum_{t=1}^{T} \Bigl(\ln p(o_t \mid S_t) + \mathbb{E}_{S'_{t-1} \sim p(\cdot \mid S_{t-d})}\bigl[\ln p(S_t \mid S'_{t-1})\bigr] - \ln q(S_t \mid o_{\le t})\Bigr)\right] \\
+= & \sum_{t=1}^{T} \Bigl(\mathbb{E}_{q(s_t \mid o_{\le t})}[\ln p(o_t \mid s_t)] - \mathbb{E}_{p(s_{t-1} \mid s_{t-d}) q(s_{t-d} \mid o_{\le t-d})}\Bigl[\mathcal{D}\bigl(q(s_t \mid o_{\le t}) \parallel p(s_t \mid s_{t-1})\bigr)\Bigr]\Bigr).
+\end{aligned}
+\end{equation}
+
+值得强调的是，在最终表达式 \eqref{eq:d-step-elbo} 中，全部期望算子均处于相对熵与对数似然项的\textbf{最外层}，因此只需在潜空间自 $S_{t-d} \sim q(\cdot \mid o_{\le t-d})$ 出发连续执行 $d - 1$ 步纯先验重参数化采样得到 $S_{t-1} \sim p(\cdot \mid S_{t-d})$，再计算单步解析对角正态相对熵 $\mathcal{D}(q_t \parallel p(s_t \mid S_{t-1}))$，即可获得完全无偏且可微的随机梯度估计器 \cite{r01}。该过程与在线规划时脱离观测连续滚动状态转移核的场景高度一致。
+
+\subsection{信息处理不等式下的下界一致性与全距离过冲目标}\label{sec:full-overshooting}
+
+进一步考察多步预测对数似然 $\ln p_d(o_{1:T})$ 与标准一步边缘对数似然 $\ln p(o_{1:T})$ 之间的理论联系。由于底层潜状态序列满足无记忆转移性质，对任意 $d \ge 1$，信息论中的\textbf{数据处理不等式}保证历史越久远的状态携带关于当期状态的互信息越小，即 $I(S_t; S_{t-d}) \le I(S_t; S_{t-1})$。按互信息与条件熵关系 $I(S_t; S_{t-d}) = H(S_t) - H(S_t \mid S_{t-d})$ 展开，即得条件负交叉熵的有序关系（原论文附录 F 式 (10)）\cite{r01}：
+\begin{equation}\label{eq:dpi-relation}
+\begin{aligned}
+&I(S_t; S_{t-d}) \le I(S_t; S_{t-1}) \\
+\implies & H(S_t) - H(S_t \mid S_{t-d}) \le H(S_t) - H(S_t \mid S_{t-1}) \\
+\implies & \mathbb{E}[\ln p(S_t \mid S_{t-d})] \le \mathbb{E}[\ln p(S_t \mid S_{t-1})] \\
+\implies & \mathbb{E}[\ln p_d(o_{1:T})] \le \mathbb{E}[\ln p(o_{1:T})].
+\end{aligned}
+\end{equation}
+
+基于式 \eqref{eq:dpi-relation}，原论文提出理论猜想：在数据集分布的期望意义下，针对任意固定步长 $d \ge 1$ 构造的多步变分下界 \eqref{eq:d-step-elbo} 同时也是标准一步数据对数似然 $\mathbb{E}[\ln p(o_{1:T})]$ 的合法下界 \cite{r01}。
+
+由于在线规划需要模型在从 $1$ 步到最大视野 $D$ 的\textbf{全部距离}上均具备高预测精度，将式 \eqref{eq:d-step-elbo} 在预测距离 $d = 1, \dots, D$ 上求均值，并仿照受约束变分自编码器 \cite{r14} 为各步长引入权重系数 $\{\beta_d\}_{d=1}^{D}$，即可导出完整的\textbf{潜空间多步过冲目标函数}（原论文式 (7)）\cite{r01}：
+\begin{equation}\label{eq:latent-overshooting}
+\begin{aligned}
+&\frac{1}{D}\sum_{d=1}^{D} \ln p_d(o_{1:T}) \\
+\ge & \sum_{t=1}^{T} \Biggl(\mathbb{E}_{S_t \sim q(\cdot \mid o_{\le t})}\bigl[\ln p(o_t \mid S_t)\bigr] \\
+& - \frac{1}{D}\sum_{d=1}^{D} \beta_d \, \mathbb{E}_{S_{t-1} \sim p(\cdot \mid S_{t-d}),\, S_{t-d} \sim q(\cdot \mid o_{\le t-d})}\Bigl[\mathcal{D}\bigl(q_{\mathrm{sg}}(s_t \mid o_{\le t}) \parallel p(s_t \mid S_{t-1})\bigr)\Bigr]\Biggr).
+\end{aligned}
+\end{equation}
+
+\begin{remark}\label{rem:stop-grad}
+\textbf{后验停止梯度与单步方差保护机制}
+
+在实际梯度优化中，式 \eqref{eq:latent-overshooting} 具有两项至关重要的实现细节 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{后验停止梯度（$q_{\mathrm{sg}}$）}：对所有超距项 $d > 1$，必须阻断相对熵梯度流回目标滤波后验 $q(s_t \mid o_{\le t})$（记为 $q_{\mathrm{sg}}$），确保是多步开环先验预测主动向富含观测信息的后验对齐，而非诱使后验退化妥协以迎合失准的多步先验。
+\item \textbf{步长权重与方差标定权衡}：权重 $\beta_d$ 决定了优化器在短期精度与长期开环稳定性之间的分配；同时，当多步展开距离 $d$ 较大时，式 \eqref{eq:d-step-proof} 第二次凹性放缩在分母中保留的是单步转移方差 $\sigma_p^2$，若不加约束地允许 $d > 1$ 的大轨迹残差反传至单步方差头，优化器可能通过人为吹大单步采样方差来降低相对熵惩罚，反而劣化开环轨迹。因此，保持由 $d = 1$ 项标定真实单步噪声尺度、并由 $d \ge 2$ 项聚焦校准多步先验转移轨迹漂移，是发挥潜空间多步过冲收益的关键实践准则。
+\end{itemize}
+
+\end{remark}
+
+从物理直觉上看，潜空间多步过冲可理解为一种纯潜空间内的\textbf{多步自洽正则化器}：它强制所有由不同历史锚点出发的 $d$ 步开环先验预测在潜流形上与一步观测过滤后验保持期望一致。原论文附录 D 进一步指出，对于包含双循环编解码器夹持随机状态序列（DRNN）及容量受限纯随机状态空间模型（SSM）在内的多种潜序列架构，潜空间多步过冲均可大幅提升长时域预测精度与规划回报；而在具备强大 $200$ 维门控循环确定性路径的完整 RSSM 上，一步变分目标本身已可通过确定性隐藏向量自然传递跨步梯度，因而多步过冲在不同容量模型上呈现出鲜明的结构互补性——这一理论与实证细节将在第 4 章的确定性数值复现实验中得到精确量化验证。

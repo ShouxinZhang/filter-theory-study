@@ -1,0 +1,35 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{序贯插补与逆概率缺失数据问题\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Augustine Kong · Jun S. Liu · Wing Hung Wong\htdfnmark{2} · Journal of the American Statistical Association, Vol. 89, No. 425, pp. 278–288, March 1994}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16,r17,r18}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_概述与缺失数据条件推断背景}
+
+\input{sections/02_序贯插补方法与递推权值理论}
+
+\input{sections/03_典型缺失数据与非参数推断实例}
+
+\input{sections/04_效率分析权值退化定理与数值验证}
+
+\input{sections/05_先验敏感性个案影响与讨论参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

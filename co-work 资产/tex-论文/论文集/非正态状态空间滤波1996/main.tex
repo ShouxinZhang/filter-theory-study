@@ -1,0 +1,37 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{非正态非线性状态空间模型的随机模拟滤波与平滑器\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Genshiro Kitagawa\htdfnmark{2} · Journal of Computational and Graphical Statistics, Vol. 5, No. 1, pp. 1–25, March 1996}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16,r17,r18,r19,r20}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与非正态状态空间建模}
+
+\input{sections/02_序贯随机模拟滤波与似然估计}
+
+\input{sections/03_固定滞后与双滤波平滑算法}
+
+\input{sections/04_低方差分层重采样与理论分析}
+
+\input{sections/05_经典算例与数值复现验证}
+
+\input{sections/06_结论与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

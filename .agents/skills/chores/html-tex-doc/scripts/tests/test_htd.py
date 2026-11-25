@@ -82,6 +82,54 @@ class Markdown(unittest.TestCase):
         _, errors = self.compile("见[@nope]。\n")
         self.assertTrue(any("nope" in e for e in errors))
 
+    def test_zh_abstract_marked_as_kai_and_en_untouched(self):
+        from htd.render import _mark_zh_abstracts
+        html_in = (
+            '<p class="h2" data-l1="1">摘要</p>\n'
+            '<p data-l1="3"><em>中文第一段</em></p>\n'
+            '<p class="cont" data-l1="5"><em>中文第二段</em></p>\n'
+            '<p class="h2">Abstract</p>\n'
+            '<p data-l1="9"><em>English abstract</em></p>\n'
+            '<h2 id="sec-1">正文</h2>'
+        )
+        out = _mark_zh_abstracts(html_in)
+        self.assertIn('<p class="abstract-zh" data-l1="3"><em>中文第一段</em></p>', out)
+        self.assertIn('<p class="cont abstract-zh" data-l1="5"><em>中文第二段</em></p>', out)
+        self.assertIn('<p data-l1="9"><em>English abstract</em></p>', out)
+
+    def test_nested_indented_lists(self):
+        md = (
+            "1. 外层甲\n"
+            "2. 外层乙：\n"
+            "   - 中层一\n"
+            "   - 中层二：\n"
+            "     - 内层A\n"
+            "     - 内层B\n"
+            "   - 中层三\n"
+        )
+        html_, errors = self.compile(md)
+        self.assertEqual(errors, [])
+        self.assertIn("<ol ", html_)
+        self.assertEqual(html_.count("<ul "), 2)
+        self.assertIn("内层A", html_)
+        self.assertNotIn("- 中层一", html_)
+        self.assertNotIn("- 内层A", html_)
+
+    def test_fullwidth_paren_ordered_list(self):
+        md = (
+            "实验共对比三种方案：\n"
+            "（1）**BPF**：基线；\n"
+            "（2）**ETPF**：正则化；\n"
+            "（3） **OTPF**：摊销。\n"
+        )
+        html_, errors = self.compile(md)
+        self.assertEqual(errors, [])
+        self.assertIn("<p ", html_)
+        self.assertIn("<ol ", html_)
+        self.assertEqual(html_.count("<li "), 3)
+        self.assertNotIn("（1）", html_)
+        self.assertIn("<strong>BPF</strong>", html_)
+
 
 class Assets(unittest.TestCase):
     LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|border-radius:[^;]*\dpx|z-index:\s*\d|\"[A-Z][^\"]* (?:CJK|Mono|Sans|Serif)[^\"]*\"")

@@ -1,0 +1,35 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{基于凸势梯度最优传输映射的非线性滤波\htdfnmark{1}}
+\newcommand{\htdsubtitle}{M. Al-Jarrah, N. Jin, B. Hosseini, A. Taghvaei\htdfnmark{2} · Proceedings of the 41st International Conference on Machine Learning (ICML), PMLR 235, pp. 813–839, July 2024}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与输运视角下的非线性滤波}
+
+\input{sections/02_分块三角最优传输与极小极大变分框架}
+
+\input{sections/03_经验极小极大求解、线性热启动与误差理论比较}
+
+\input{sections/04_数值复现实验与性能分析}
+
+\input{sections/05_耦合滤波比较、讨论与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

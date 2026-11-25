@@ -1,0 +1,89 @@
+\section{经验极小极大求解、线性热启动与误差理论比较}\label{sec:empirical-theory}
+
+\subsection{经验样本近似与免似然最优传输粒子滤波}\label{sec:empirical-approx}
+
+为在有限粒子集合上数值求解条件极大极小问题 \eqref{eq:12}，用经验样本平均替代理论期望 \eqref{eq:13}。具体而言，在第 $t$ 步传播后获得 $N$ 个先验状态粒子 $\{\bm{X}_t^{-,(i)}\}_{i=1}^N$，通过观测模型仿真抽样生成配对观测样本 $\tilde{\bm{Y}}_t^{(i)} \sim h(\cdot \mid \bm{X}_t^{-,(i)})$，构成联合分布 $\mathbb{P}_{(\bm{X}, \bm{Y})}$ 的经验样本对 $\{(\bm{X}_t^{-,(i)}, \tilde{\bm{Y}}_t^{(i)})\}_{i=1}^N$；与此同时，对先验粒子下标施加一次独立随机置换 $\{\sigma_i\}_{i=1}^N$，令 $\bar{\bm{X}}_t^{-,(i)} := \bm{X}_t^{-,(\sigma_i)}$，从而构造出乘积分布 $\mathbb{P}_{\bm{X}} \otimes \mathbb{P}_{\bm{Y}}$ 的经验耦合样本 $\{(\bar{\bm{X}}_t^{-,(i)}, \tilde{\bm{Y}}_t^{(i)})\}_{i=1}^N$。由此定义经验极大极小目标泛函：
+\begin{equation}\label{eq:17}
+J^{(N)}(f, T) := \frac{1}{N} \sum_{i=1}^N \left[ f(\bm{X}_t^{-,(i)}, \tilde{\bm{Y}}_t^{(i)}) + \frac{1}{2}\bigl\|T(\bar{\bm{X}}_t^{-,(i)}, \tilde{\bm{Y}}_t^{(i)}) - \bar{\bm{X}}_t^{-,(i)}\bigr\|_2^2 - f\bigl(T(\bar{\bm{X}}_t^{-,(i)}, \tilde{\bm{Y}}_t^{(i)}), \tilde{\bm{Y}}_t^{(i)}\bigr) \right].
+\end{equation}
+
+将对偶势 $f$ 与传输映射 $T$ 分别限定在参数化函数族 $\mathcal{F}$ 与 $\mathcal{T}$ 中（对应参数随机变量取值 $\bm{\theta}_f, \bm{\theta}_T \in \mathcal{S}_{\bm{\Theta}}$），得到有限样本优化问题：
+\begin{equation}\label{eq:18}
+\max_{f \in \mathcal{F}} \min_{T \in \mathcal{T}} J^{(N)}(f, T).
+\end{equation}
+
+求解 \eqref{eq:18} 采用交替随机梯度上升—下降流程：每轮外层迭代 $k = 1, \dots, K_t^{(\mathrm{out})}$ 中，首先随机抽取批量样本并执行 $K^{(\mathrm{in})}$ 次内层梯度下降以更新映射参数 $\bm{\theta}_T$，随后执行一次外层梯度上升以更新对偶势参数 $\bm{\theta}_f$。训练结束后，将学得的映射 $\hat{T}_t$ 直接作用于当前时刻真实观测 $\bm{Y}_t$，完成全量等权粒子条件化更新 $\bm{X}_t^{+,(i)} = \hat{T}_t(\bm{X}_t^{-,(i)}, \bm{Y}_t)$。为节约在线滤波耗时，由于相邻时刻的条件输运映射通常演化平缓，外层迭代步数 $K_t^{(\mathrm{out})}$ 可随时间步逐拍减半衰减至预设稳态下限 $K_s$，以前一拍学得的网络权重作为下一拍优化的热启动初值 \cite{r01}。
+
+\subsection{线性集合增益层热启动与架构设计权衡}\label{sec:warmstart-arch}
+
+在参数化函数族 $\mathcal{F}$ 与 $\mathcal{T}$ 的结构设计上，本文采用多层残差网络架构，并在传输映射 $T$ 的输出端显式嵌入\textbf{线性集合增益残差块}：
+\begin{equation}\label{eq:19}
+T_{\bm{\theta}_T}(\bm{x}, \bm{y}) = \underbrace{T_{\mathrm{lin}}(\bm{x}, \bm{y})}_{\text{线性集合仿射基准}} + \underbrace{\bm{R}_{\bm{\theta}_T}(\bm{x}, \bm{y})}_{\text{非线性残差网络}},
+\end{equation}
+其中基准映射 $T_{\mathrm{lin}}$ 依据当前时刻预测粒子与仿真观测的经验均值 $\hat{\bm{\mu}}_x, \hat{\bm{\mu}}_y$、经验交叉协方差 $\hat{\bm{C}}_t^{xy}$、观测自协方差 $\hat{\bm{C}}_t^{yy}$ 及正定正则化矩阵 $\bm{\Gamma} \succ \bm{0}$ 构造：
+\begin{equation*}
+\hat{\bm{K}}_t := \hat{\bm{C}}_t^{xy}(\hat{\bm{C}}_t^{yy} + \bm{\Gamma})^{-1}, \;\; T_{\mathrm{lin}}(\bm{x}, \bm{y}) = \bm{x} + \hat{\bm{K}}_t(\bm{y} - \tilde{\bm{y}}) \;\;\text{或}\;\; \hat{\bm{\mu}}_x + \hat{\bm{K}}_t(\bm{y} - \hat{\bm{\mu}}_y) + \hat{\bm{A}}_{\mathrm{lin}}(\bm{x} - \hat{\bm{\mu}}_x).
+\end{equation*}
+
+上述热启动残差分解赋予算法一项极为可贵的计算预算弹性：当残差层权重初始化为零且优化迭代步数 $K = 0$ 时，$\bm{R}_{\bm{0}} \equiv \bm{0}$，式 \eqref{eq:19} \textbf{精确退化并严格等价于线性集合滤波仿射更新}；而一旦投入正的计算预算（增大优化步数 $K$ 与残差表达容量），优化器便从线性正态基准出发，专门吸收并修正观测非线性与后验多峰偏态所带来的残余误差，使滤波后验误差随预算增加单调下降并平滑逼近非线性单调最优传输极限。
+
+\begin{remark}\label{rem:convexity}
+（放宽硬凸性约束与事后单调性检验）式 \eqref{eq:18} 中对偶函数族 $\mathcal{F}$ 采用无约束残差网络，而未强行施加输入凸神经网络硬约束。其工程动因在于：输入凸架构在高维多峰场景下表达受限且训练极易陷入病态梯度 \cite{r01,r10}。需要强调的是，命题 命题~\ref{prop:stability} 的误差上界仅要求所求得的最终解 $\hat{f}$ 满足 $\frac{1}{2}\|\bm{x}\|_2^2 - \hat{f}(\bm{x}, \bm{y})$ 具有强凸性，该性质可于训练完成后事后定量核查。对任意映射 $S : \mathbb{R}^n \to \mathbb{R}^n$ 与两点 $\bm{x}, \bm{x}' \in \mathbb{R}^n$，定义两点单调商
+\begin{equation}\label{eq:20}
+\varrho(S, \bm{x}, \bm{x}') := \frac{\bigl(S(\bm{x}) - S(\bm{x}')\bigr)^{\mathrm{T}}(\bm{x} - \bm{x}')}{\|\bm{x} - \bm{x}'\|_2^2}.
+\end{equation}
+若 $S$ 为单调映射则 $\varrho \ge 0$ 处处成立；若 $S$ 为 $\alpha$-强凸函数的梯度则 $\varrho \ge \alpha$。通过在大样本独立抽样对上统计非单调事件概率 $\mathbb{P}(\varrho \le 0)$ 与平均单调度 $\mathbb{E}[\varrho]$，即可无需依赖二阶偏导矩阵（对分段线性激活函数不可微处亦适用）定量刻画映射单调性与势函数凸性。
+\end{remark}
+
+\begin{remark}\label{rem:manifold}
+（向弯曲度规流形状态空间的推广）上述二次代价与极小极大变分求解流程可自然推广至一般光滑弯曲度规流形状态空间：只需将代价函数 $c(\bm{x}, \bm{x}')$ 替换为流形上测地距离平方的一半，并将传输映射 $T(\bm{x}, \bm{y})$ 参数化为切空间参数化向量场的流形指数映射，即可在姿态估计等几何非线性滤波问题中保持等权免似然特性。
+\end{remark}
+
+\subsection{单步条件化误差理论比较：最优传输与序贯重要性重采样}\label{sec:sir-vs-ot}
+
+为在统一的概率测度距离下严格对比最优传输滤波与序贯重要性重采样（SIR）的单步条件化近似精度，引入由单位有界且单位斜率连续函数族 $\mathcal{G} := \{g : \mathbb{R}^n \to \mathbb{R} \mid \sup_{\bm{x}} |g(\bm{x})| \le 1,\; |g(\bm{x}) - g(\bm{x}')| \le \|\bm{x} - \bm{x}'\|_2\}$ 诱导的对偶随机测度距离：
+\begin{equation}\label{eq:21}
+d(\mu, \nu) := \sup_{g \in \mathcal{G}} \left( \mathbb{E}\!\left[ \bigl(\langle g, \mu \rangle_{\mathbb{R}^n} - \langle g, \nu \rangle_{\mathbb{R}^n}\bigr)^2 \right] \right)^{1/2}.
+\end{equation}
+
+对给定先验 $\pi$ 与随机观测 $\bm{Y} \sim h(\cdot \mid \bm{X})$，两种方法构造的后验近似分别为：
+\begin{equation}\label{eq:22}
+\begin{aligned}
+&\pi^{(\mathrm{SIR})} := \frac{\sum_{i=1}^N h(\bm{Y} \mid \bm{X}^{(i)})\,\delta_{\bm{X}^{(i)}}}{\sum_{j=1}^N h(\bm{Y} \mid \bm{X}^{(j)})} = \mathcal{B}_{\bm{Y}}\!\bigl(\mathcal{S}^{(N)}\pi\bigr), \;\; \mathcal{S}^{(N)}\pi := \frac{1}{N}\sum_{i=1}^N \delta_{\bm{X}^{(i)}}, \\
+&\pi^{(\mathrm{OT})} := \hat{T}(\cdot, \bm{Y})_* \pi,
+\end{aligned}
+\end{equation}
+其中 $(\hat{f}, \hat{T})$ 为经验极大极小问题 \eqref{eq:18} 的数值解。
+
+\begin{proposition}\label{prop:error-compare}
+（单步条件化误差下界与上界对比）设 $\bm{X} \sim \pi$、$\bm{Y} \sim h(\cdot \mid \bm{X})$，$\bar{\bm{X}} \sim \pi$ 为与 $(\bm{X}, \bm{Y})$ 独立的副本。记归一化似然为 $\bar{h}(\bm{y} \mid \bm{x}) := h(\bm{y} \mid \bm{x}) / \int_{\mathbb{R}^n} h(\bm{y} \mid \bm{x}')\,\mathrm{d}\pi(\bm{x}')$，方差泛函为 $V_h(g) := \mathbb{E}\bigl[\bar{h}(\bm{Y} \mid \bar{\bm{X}})^2 \bigl(g(\bar{\bm{X}}) - \mathbb{E}[g(\bm{X}) \mid \bm{Y}]\bigr)^2\bigr]$。假设势函数 $\bm{x} \mapsto \frac{1}{2}\|\bm{x}\|_2^2 - \hat{f}(\bm{x}, \bm{y})$ 关于 $\bm{x}$ 均为 $\alpha$-强凸，则有：
+\begin{equation}\label{eq:23}
+\begin{aligned}
+&\liminf_{N \to \infty} \sqrt{N}\,d\bigl(\pi^{(\mathrm{SIR})}, \mathcal{B}_{\bm{Y}}(\pi)\bigr) \ge \sup_{g \in \mathcal{G}} \sqrt{V_h(g)}, \\
+&d\bigl(\pi^{(\mathrm{OT})}, \mathcal{B}_{\bm{Y}}(\pi)\bigr) \le \sqrt{\frac{4}{\alpha}\,\epsilon(\hat{f}, \hat{T})}.
+\end{aligned}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+对于式 \eqref{eq:23} 第一式，注意到自归一化重要性抽样积分误差满足
+\begin{equation*}
+\sqrt{N}\bigl(\langle g, \pi^{(\mathrm{SIR})} \rangle_{\mathbb{R}^n} - \langle g, \mathcal{B}_{\bm{Y}}(\pi) \rangle_{\mathbb{R}^n}\bigr) = \frac{\frac{1}{\sqrt{N}}\sum_{i=1}^N \bar{h}(\bm{Y} \mid \bm{X}^{(i)})\bigl(g(\bm{X}^{(i)}) - \mathbb{E}[g(\bm{X}) \mid \bm{Y}]\bigr)}{\frac{1}{N}\sum_{i=1}^N \bar{h}(\bm{Y} \mid \bm{X}^{(i)})}.
+\end{equation*}
+
+由大数定律分母依概率收敛至 $1$，而由中心极限定理分子依分布收敛至零均值、方差为 $V_h(g)$ 的正态随机变量。结合上确界与下极限的交换不等式 $\liminf_N \sup_{g \in \mathcal{G}}(\cdot) \ge \sup_{g \in \mathcal{G}} \liminf_N(\cdot)$ 即证第一式。对于式 \eqref{eq:23} 第二式，由命题 命题~\ref{prop:existence} 知 $\mathcal{B}_{\bm{Y}}(\pi) = T^{\text{✫}}(\cdot, \bm{Y})_*\pi$，故利用推前测度配对恒等式、凸函数期望不等式及 $g \in \mathcal{G}$ 的单位斜率性质可得
+\begin{equation*}
+\begin{aligned}
+&d\bigl(\pi^{(\mathrm{OT})}, \mathcal{B}_{\bm{Y}}(\pi)\bigr) = \sup_{g \in \mathcal{G}} \left(\mathbb{E}\!\left[\bigl(\mathbb{E}[g(\hat{T}(\bar{\bm{X}}, \bm{Y})) - g(T^{\text{✫}}(\bar{\bm{X}}, \bm{Y})) \mid \bm{Y}]\bigr)^2\right]\right)^{1/2} \\
+\le &\sup_{g \in \mathcal{G}} \left(\mathbb{E}\!\left[\bigl(g(\hat{T}(\bar{\bm{X}}, \bm{Y})) - g(T^{\text{✫}}(\bar{\bm{X}}, \bm{Y}))\bigr)^2\right]\right)^{1/2} \\
+\le &\left(\mathbb{E}_{(\bar{\bm{X}}, \bm{Y})}\!\left[\|\hat{T}(\bar{\bm{X}}, \bm{Y}) - T^{\text{✫}}(\bar{\bm{X}}, \bm{Y})\|_2^2\right]\right)^{1/2} \le \sqrt{\frac{4}{\alpha}\,\epsilon(\hat{f}, \hat{T})},
+\end{aligned}
+\end{equation*}
+其中最后一步直接引用命题 命题~\ref{prop:stability} 的式 \eqref{eq:15}。
+\end{proof}
+
+命题 命题~\ref{prop:error-compare} 深刻揭示了两类滤波范式在高维情形下的本质分水岭。考察特殊的高维独立同分布分量情形：设 $\bm{X} = (X^{(1)}, \dots, X^{(n)})^{\mathrm{T}}$ 与 $\bm{Y} = (Y^{(1)}, \dots, Y^{(n)})^{\mathrm{T}}$ 各分量彼此独立同分布，记单维似然二阶矩因子 $\gamma := \mathbb{E}[\bar{h}(Y^{(1)} \mid \bar{X}^{(1)})^2] > 1$。由于联合归一化似然呈各分量乘积形式，方差泛函随维数 $n$ 呈指数爆炸，从而当 $N$ 充分大时，序贯重要性重采样误差下界退化为
+\begin{equation}\label{eq:24}
+d\bigl(\pi^{(\mathrm{SIR})}, \mathcal{B}_{\bm{Y}}(\pi)\bigr) \ge \frac{C\,\gamma^n}{\sqrt{N}},
+\end{equation}
+其中 $C > 0$ 为常数——这正是维数灾难的定量刻画 \cite{r05,r06}。相比之下，最优传输上界 \eqref{eq:23} 由总最优性间隙 $\epsilon(\hat{f}, \hat{T})$ 主导，该间隙自然分解为两项：其一为\textbf{逼近偏置项}，取决于参数化函数族 $(\mathcal{F}, \mathcal{T})$ 相对真实条件输运映射光滑结构与低维流形特征的表达能力；其二为\textbf{统计泛化方差项}，源于经验目标 $J^{(N)}$ 逼近总体目标 $J$ 的抽样误差，其典型标度为 $O(N^{-1/2})$ 且比例系数仅取决于函数族复杂度而非似然的指数退化因子。尽管在完全无结构假设的最坏情形下最优传输仍面临一般非参数估计的维数制约，但相比仅依赖逐点似然重加权的序贯重要性重采样，最优传输框架能够通过网络结构归纳偏置与线性热启动充分利用问题的正则性与空间结构，从而在中小粒子规模下有效缓解权重塌缩 \cite{r01}。

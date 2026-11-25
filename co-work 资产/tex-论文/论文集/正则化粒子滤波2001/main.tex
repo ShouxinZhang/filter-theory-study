@@ -1,0 +1,35 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{改进正则化粒子滤波器\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Christian Musso, Nadia Oudjane, François Le Gland\htdfnmark{2} · Sequential Monte Carlo Methods in Practice, Chapter 12, pp. 247–271, Springer, 2001}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与最优非线性滤波模型}
+
+\input{sections/02_正则化粒子滤波器}
+
+\input{sections/03_渐进校正方法}
+
+\input{sections/04_局部拒绝正则化粒子滤波}
+
+\input{sections/05_目标追踪应用与数值仿真验证}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

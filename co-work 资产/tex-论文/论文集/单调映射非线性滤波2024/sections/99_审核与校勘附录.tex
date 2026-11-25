@@ -1,0 +1,53 @@
+\section{审核与校勘附录}\label{sec:audit}
+
+本附录系统汇总本中文校订版在符号体系映射、底本核验边界、确定性仿真复现参数与定量指标以及零人名术语与双形态构建门禁四个维度的完整审核记录。
+
+\subsection{符号对照表}\label{sec:audit-symbols}
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+本文记号 & 仓库《符号习惯》对应规范 & 原论文记号与含义说明 \\
+\midrule
+$\bm{X}_t, \bm{Y}_t, \bm{Y}_{1:t}$ & 向量加粗 $\bm{\cdot}$ 与列栈记号 $1:t$ & 对应原文状态 $X_t \in \mathbb{R}^n$、观测 $Y_t \in \mathbb{R}^m$ 与观测历史 $\mathcal{Y}_t$ \\
+$\pi_t^-, \pi_t^+, \bm{X}_t^{-,(i)}, \bm{X}_t^{+,(i)}$ & 上标 $-, +$ 表预测先验 / 滤波后验 & 对应原文 $\pi_{t\mid t-1}, \pi_t$ 与传播/条件化粒子 $X_{t\mid t-1}^i, X_t^i$ \\
+$T_* \mu, T^* f, \langle f, \mu \rangle_{\mathcal{S}}$ & 测度推前 $T_*$、函数拉回与空间配对 & 对应原文推前算子 $T_{\#}\mu$ 与积分 $\int f\,\mathrm{d}\mu$ \\
+$T^{\text{✫}}, f^{\text{✫}}, \varphi^{\text{✫}}$ & 最优解统一使用空心亮星上标 ${}^{\text{✫}}$ & 对应原文最优传输映射与最优对偶势解对 \\
+$\varphi^{\star}, E^{\star}, T^{\star}$ & 泛函对偶、凸共轭与伴随统一用实心星号 $\star$ & 对应原文凸共轭函数 $\phi^*$，与最优解上标 ${}^{\text{✫}}$ 严格区分 \\
+$\bm{A}^{\mathrm{T}}, \operatorname{tr}(\cdot), \det(\cdot)$ & 正体转置、迹算子与行列式 & 统一替代非标准转置记号 \\
+$\mathbb{P}_{(\bm{X}, \bm{Y})} = \mathbb{P}_{\bm{X}} \otimes_m \mathbb{P}_{\bm{Y} \mid \bm{X}}$ & 联合测度与核乘积耦合，独立乘积 $\mathbb{P}_{\bm{X}} \otimes \mathbb{P}_{\bm{Y}}$ & 对应原文 $P_{X, Y}$ 与 $P_X \otimes P_Y$ \\
+$\mathcal{M}^1(\mathbb{R}^n), \delta_{\bm{x}}, v$ & 概率测度全体、单点质量测度与体积测度 & 对应原文概率分布空间、点质量测度与基础体积测度 \\
+$\bm{\theta}_f, \bm{\theta}_T \in \mathcal{S}_{\bm{\Theta}}$ & 参数取值与参数空间记号 $\mathcal{S}_{\bm{\Theta}}$ & 对应原文网络权重参数 $\theta_f, \theta_T$ \\
+\bottomrule
+\end{htdtable}
+
+\subsection{底本核验与内容边界}\label{sec:audit-source}
+
+\begin{itemize}
+\item \textbf{底本核验}：本中文校订版直接对照仓库归档的 ICML 2024 原刊 PDF 全文（PMLR 235, pp. 813–839）与论文摘要笔记完成逐章核对 \cite{r01}，完整覆盖正文第 1–5 节及附录 A–C 的核心定义、算法流程与证明链路，包括条件分块三角极小极大变分表述（式 \eqref{eq:12}–\eqref{eq:13}）、存在唯一性命题 命题~\ref{prop:existence}（含二次近端光滑正则化证明）、强凸—光滑稳定性界命题 命题~\ref{prop:stability}、线性集合增益层热启动式 \eqref{eq:19}、事后单调商检验式 \eqref{eq:20} 以及单步误差上下界对比命题 命题~\ref{prop:error-compare}。
+\item \textbf{确定性复现边界}：原论文高维神经网络实验（三变量与九变量非线性对流系统、百维生成潜在空间手写数字修补）依赖大规模图形处理器神经网络训练，本文在 第~\ref{sec:paper-benchmarks}~节 忠实综述其核心结论，同时在 第~\ref{sec:experiments}~节 构建了零第三方依赖、纯标准库确定性数值复现套件，直接实算求解精确一维条件凸势与经验极小极大双峰映射、五维三次非线性多步跟踪以及单步粒子规模与线性热启动预算标度律，所有正文字面数值 $100\%$ 源自确定性仿真汇总记录。
+\end{itemize}
+
+\subsection{确定性仿真复现参数与指标核对表}\label{sec:audit-sim}
+
+全部仿真源码与矢量出图脚本均隔离存放于任务产出目录，正式论文目录内严格保持零 \texttt{.py} 文件纯度。三组核心实验参数与复现指标核对如下：
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+实验编号与核心设定 & 复现关键数值（源自确定性仿真汇总） & 验证结论与理论对应 \\
+\midrule
+实验一：双峰二次观测（$\lambda_w = 0.35, N = 600$，种子 \texttt{202401}） & 精确最小斜率 $\min \partial_x T^{\text{✫}} \in [0.165099, 0.304181]$；边界凸势 $\varphi^{\text{✫}}(\pm 2.6, y) \in [1.5235, 5.2668]$ & 四组观测值 $y \in \{-0.2, 0.4, 1.0, 2.0\}$ 均严格满足 $\partial_x T^{\text{✫}} > 0$ 与全局严格凸性（对应命题 命题~\ref{prop:existence}） \\
+实验一：免似然经验极小极大解 $\hat{T}(x, 1.0)$（$5000$ 对单调商测试） & 非单调对比例 $0.0020$（$0.20\%$）；平均单调度 $\mathbb{E}[\varrho] = 0.9835$；先验加权 $L^2$ 误差 $0.1967$ & 验证注 评注~\ref{rem:convexity}：无硬凸约束求解器在事后检验中仍保持高度单调保真度 \\
+实验二：五维三次非线性多步跟踪（$d = 5, T = 40, N = 120, \lambda_w = 0.36$） & OTPF 平均 $\mathrm{RMSE} = 0.2861$（峰值 $0.7018$），全五维 $95\%$ 覆盖率 $95.0\%$（首分量 $92.5\%$） & 均方根误差较线性集合滤波（$0.3353$）降 $14.7\%$、较 SIR（$0.5325$）降 $46.3\%$，不确定性校准最优 \\
+实验二：SIR 权重退化与线性集合滤波钝化对照 & SIR 峰值 $\mathrm{RMSE} = 1.6088$，$\mathrm{ESS}_{\mathrm{avg}} = 1.26$（最低 $1.00$），全五维覆盖率仅 $13.5\%$（带宽 $0.2262$） & 直观验证高维紧致似然下的粒子塌缩与三次观测下的线性增益偏置 \\
+实验三：零迭代线性热启动等价性检验（$N \in [32, 1024]$，$10$ 次重复） & $K = 0$ 步 OTPF 与线性集合仿射映射最大逐粒子绝对差值 $= 0.0$ & 机器精度验证式 \eqref{eq:19} 零迭代严格退化为线性集合滤波 \\
+实验三：优化预算单调过渡与标度律（$y_{\mathrm{obs}} = 0.45$，$8$ 维 SIR 对照） & $N = 256$ 下 $K: 0 \to 120$ 使 $W_2$ 单调由 $0.4630$ 降至 $0.1595$（降 $65.6\%$）；$N = 512$ 降至 $0.1584$（降 $68.2\%$） & 相比 $8$ 维 SIR（$N = 1024$ 时 $W_2 = 0.4452, \mathrm{ESS}_{\mathrm{avg}} = 3.26$）与线性集合偏置平台（$0.4959$）展现显著样本效率与预算可控性 \\
+\bottomrule
+\end{htdtable}
+
+\subsection{术语合规与双形态构建门禁核查}\label{sec:audit-gates}
+
+\begin{itemize}
+\item \textbf{零人名术语合规核查}：已对本论文目录全部 Markdown 源文件（含主入口、各编号正文、脚注与本审核附录）及 $3$ 张成品矢量 SVG 图执行完整正则扫描，确认中文正文与图表中零违禁人名数学/物理术语命中（原始英文书目人名严格限定于 \texttt{refs.bib} 文献元数据与标题副栏作者署名）。
+\item \textbf{无分页 HTML 与 XeLaTeX 双形态构建核查}：HTML 站点构建 $0$ 报错，无正文内联目录占位符（\texttt{<nav class="toc"} 计数为 $0$），含显式 \texttt{<p class="h2">摘要</p>}、$16$ 条真实学术参考文献（\texttt{<!--REFS-->}）与 $3$ 条实质性脚注（\texttt{<!--FOOTNOTES-->}）；双向 TeX 互换 \texttt{import-tex --check} 为 $0$ 差异；父级 XeLaTeX 工程 \texttt{build.sh} 编译生成 \texttt{outputs/main.pdf} $0$ 报错、$0$ 缺字；论文目录内 \texttt{.py} 文件数为 $0$。
+\item \textbf{深浅色实图目视复核}：$3$ 张成品图均经严格数学定界模式以真 MathJax 矢量路径预渲染并导出同名矢量 PDF，且已通过无头浏览器截取浅色与深色模式共 $6$ 张高清实图逐张目视复核，确认公式字形清晰锐利、图例曲线标注零重叠且深浅色自动适配无瑕疵。
+\end{itemize}

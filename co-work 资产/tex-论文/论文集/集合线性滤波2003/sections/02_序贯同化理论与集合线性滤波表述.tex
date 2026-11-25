@@ -1,0 +1,139 @@
+\section{序贯同化理论与集合线性滤波表述}\label{sec:theory}
+
+本节回顾基于方差极小化的序贯数据同化框架，对比线性最小均方滤波与一阶线性化非线性滤波的误差协方差演化方程，并分三个阶段系统推导集合线性最小均方滤波的理论表述与统计一致性条件。
+
+\subsection{方差极小化线性分析方程}\label{sec:theory-analysis}
+
+序贯滤波方法交替执行两类操作：在无观测区间将动力学模型沿时间前向积分以生成预报估计；当观测数据到达时，融合预报信息与观测信息重新初始化模型状态，随后继续前向积分。在单一分析时刻省略时间下标，记状态空间的预报估计与分析（后验）估计分别为 $\bm{x}^-, \bm{x}^+ \in \mathcal{S}_X = \mathbb{R}^n$，真实状态为 $\bm{x}^{\mathrm{t}} \in \mathbb{R}^n$，观测向量为 $\bm{y} \in \mathcal{S}_Y = \mathbb{R}^m$。设线性观测算子 $\bm{H} \in \mathbb{R}^{m \times n}$ 将真实状态映射至观测空间：
+\begin{equation}\label{eq:obs-model}
+\bm{y} = \bm{H}\bm{x}^{\mathrm{t}} + \bm{N}_y,
+\end{equation}
+其中随机观测噪声 $\bm{N}_y \in \mathbb{R}^m$ 均值为零且协方差矩阵为 $\bm{R} \in \mathbb{R}^{m \times m}$。记预报误差协方差与分析误差协方差分别为 $\bm{P}^-, \bm{P}^+ \in \mathbb{R}^{n \times n}$。在最小均方误差准则下，最优线性分析状态与分析误差协方差由下式给出 \cite{r06}：
+\begin{equation}\label{eq:linear-analysis}
+\begin{aligned}
+&\bm{x}^+ = \bm{x}^- + \bm{K}(\bm{y} - \bm{H}\bm{x}^-), \\
+&\bm{P}^+ = (\bm{I}_n - \bm{K}\bm{H})\bm{P}^- = \bm{P}^- - \bm{P}^- \bm{H}^{\mathrm{T}}(\bm{H}\bm{P}^- \bm{H}^{\mathrm{T}} + \bm{R})^{-1}\bm{H}\bm{P}^-,
+\end{aligned}
+\end{equation}
+其中最优线性增益矩阵 $\bm{K} \in \mathbb{R}^{n \times m}$ 定义为
+\begin{equation}\label{eq:linear-gain}
+\bm{K} = \bm{P}^- \bm{H}^{\mathrm{T}} (\bm{H}\bm{P}^- \bm{H}^{\mathrm{T}} + \bm{R})^{-1}.
+\end{equation}
+
+式~\eqref{eq:linear-analysis} 表明，分析状态 $\bm{x}^+$ 等于预报状态 $\bm{x}^-$ 与对应各观测分量的影响函数列向量（即 $\bm{P}^- \bm{H}^{\mathrm{T}}$ 的各列）的加权线性组合，组合权重由投影至观测空间的预报误差协方差 $\bm{H}\bm{P}^- \bm{H}^{\mathrm{T}}$、观测误差协方差 $\bm{R}$ 以及新息向量 $\bm{y} - \bm{H}\bm{x}^-$ 共同决定。观测误差协方差 $\bm{R}$ 通常依据测量仪器精度与代表性误差先验给定，而预报误差协方差 $\bm{P}^-$ 则需通过动力学误差演化方程求得。
+
+\subsection{线性与一阶线性化误差协方差演化}\label{sec:theory-lin-nl}
+
+对于离散时间线性动力学模型
+\begin{equation}\label{eq:linear-dyn}
+\bm{x}_{k+1} = \bm{F}_k \bm{x}_k + \bm{N}_{x,k},
+\end{equation}
+其中模型过程噪声 $\bm{N}_{x,k}$ 反映被忽略的物理过程与数值离散近似误差，其协方差矩阵为 $\bm{Q}_k$，则预报误差协方差精确满足如下线性递推方程：
+\begin{equation}\label{eq:linear-cov-prop}
+\bm{P}_{k+1}^- = \bm{F}_k \bm{P}_k^+ \bm{F}_k^{\mathrm{T}} + \bm{Q}_k.
+\end{equation}
+
+结合分析式~\eqref{eq:linear-analysis}，式~\eqref{eq:linear-dyn} 与 式~\eqref{eq:linear-cov-prop} 构成标准线性最小均方滤波器。
+
+当动力学模型为非线性映射 $\bm{x}_{k+1} = \bm{f}(\bm{x}_k) + \bm{N}_{x,k}$ 时，一阶线性化非线性滤波沿当前估计轨迹 $\hat{\bm{x}}_k$ 对非线性算子求取切线性矩阵 $\bm{F}_k = \frac{\mathrm{d}\bm{f}(\bm{x})}{\mathrm{d}\bm{x}^{\mathrm{T}}}(\hat{\bm{x}}_k)$，并继续沿用式~\eqref{eq:linear-cov-prop} 近似预报误差协方差。该近似隐式施加了二阶矩截断闭合假设，完全丢弃了非线性动力学引发的三阶及更高阶统计矩耦合项。文献 \cite{r04,r19} 在准地转环流与低维混沌系统中的研究表明，在强非线性失稳区，这种线性化闭合不仅严重失真，甚至会引发误差方差无界增长与滤波发散；同时，对于状态维数 $n \sim 10^5\text{--}10^7$ 的大气海洋数值模式，显式存储与积分 $n \times n$ 阶稠密协方差矩阵 $\bm{P}_k$ 在计算与内存上均完全不可行。
+
+\subsection{集合线性滤波的三阶段理论表述}\label{sec:theory-ens}
+
+为同时破解一阶线性化闭合失效与高维协方差积分存储瓶颈，文献 \cite{r02} 与 \cite{r06} 建立了集合线性最小均方滤波理论，可分解为误差统计的集合表示、基于概率密度演化偏微分方程的统计预报以及含扰动观测的一致性分析三个逻辑阶段。
+
+\subsubsection{误差统计的集合表示}\label{sec:theory-repr}
+
+在标准线性滤波中，预报与分析误差协方差均相对未知的真实状态 $\bm{x}^{\mathrm{t}}$ 定义为
+\begin{equation}\label{eq:true-cov-def}
+\bm{P}^- = \mathbb{E}\bigl[(\bm{x}^- - \bm{x}^{\mathrm{t}})(\bm{x}^- - \bm{x}^{\mathrm{t}})^{\mathrm{T}}\bigr],\; \bm{P}^+ = \mathbb{E}\bigl[(\bm{x}^+ - \bm{x}^{\mathrm{t}})(\bm{x}^+ - \bm{x}^{\mathrm{t}})^{\mathrm{T}}\bigr].
+\end{equation}
+
+由于真实状态 $\bm{x}^{\mathrm{t}}$ 不可观测，集合滤波维护一个包含 $N$ 个状态样本的集合 $\bm{x}_{1..N} = (\bm{x}^{(1)}, \dots, \bm{x}^{(N)}) \in \mathbb{R}^{n \times N}$，以集合样本均值 $\bar{\bm{x}} = \frac{1}{N}\sum_{j=1}^N \bm{x}^{(j)}$ 作为最优状态估计，并以围绕集合均值的样本协方差近似真实误差协方差：
+\begin{equation}\label{eq:ens-cov-def}
+\begin{aligned}
+&\bm{P}^- \simeq \bm{P}_e^- = \frac{1}{N-1}\sum_{j=1}^N \bigl(\bm{x}^{-,(j)} - \bar{\bm{x}}^-\bigr)\bigl(\bm{x}^{-,(j)} - \bar{\bm{x}}^-\bigr)^{\mathrm{T}}, \\
+&\bm{P}^+ \simeq \bm{P}_e^+ = \frac{1}{N-1}\sum_{j=1}^N \bigl(\bm{x}^{+,(j)} - \bar{\bm{x}}^+\bigr)\bigl(\bm{x}^{+,(j)} - \bar{\bm{x}}^+\bigr)^{\mathrm{T}}.
+\end{aligned}
+\end{equation}
+由此可见，不再需要显式存储规模为 $O(n^2)$ 的完整协方差矩阵，仅需保存规模为 $O(nN)$ 的状态集合即可隐式承载全部误差统计结构。当集合规模 $N$ 增大时，随机抽样带来的协方差估计误差按 $O(N^{-1/2})$ 速率衰减。在几何视角下，每个集合成员对应 $n$ 维状态空间中的一个点，全体成员构成一团点云；在 $N \to \infty$ 的极限下，该点云等价刻画状态空间的连续概率密度函数 $p_{\bm{X}}(\bm{x}) = \mathrm{d}N / (N\,\mathrm{d}v(\bm{x}))$，由此可按需计算任意阶统计矩。
+
+\subsubsection{概率密度演化偏微分方程与随机集合预报}\label{sec:theory-forecast}
+
+考虑含加性随机模型误差的连续时间非线性随机微分方程：
+\begin{equation}\label{eq:sde}
+\mathrm{d}\bm{x}(t) = \bm{f}(\bm{x}(t))\,\mathrm{d}t + \bm{G}(\bm{x}(t))\,\mathrm{d}\bm{q}(t),
+\end{equation}
+其中 $\bm{q}(t)$ 为独立正态增量连续随机过程，其增量协方差满足 $\mathbb{E}[\mathrm{d}\bm{q}\,\mathrm{d}\bm{q}^{\mathrm{T}}] = \bm{Q}\,\mathrm{d}t$，随机积分采用非预期左端点定义 \cite{r17}。当模型误差为无后效正态过程时，状态概率密度函数 $\varphi(\bm{x}, t) = p_{\bm{X}(t)}(\bm{x})$ 严格满足如下概率密度演化偏微分方程 \cite{r17}：
+\begin{equation}\label{eq:fp-pde}
+\frac{\partial \varphi}{\partial t} + \sum_{i=1}^n \frac{\partial (f_i \varphi)}{\partial x_i} = \frac{1}{2}\sum_{i=1}^n \sum_{j=1}^n \frac{\partial^2 \bigl[\varphi (\bm{G}\bm{Q}\bm{G}^{\mathrm{T}})_{ij}\bigr]}{\partial x_i \partial x_j}.
+\end{equation}
+
+式~\eqref{eq:fp-pde} 未施加任何线性化或高阶矩截断近似，是描述非线性随机系统误差统计演化的基本精确方程：左端散度项刻画确定性非线性动力学引起的概率通量输运，右端二阶扩散项刻画随机模型误差对概率密度的平滑展宽效应。然而在高维状态空间中直接离散求解偏微分方程（式~\eqref{eq:fp-pde}）面临指数级维数灾难。集合线性滤波采用状态空间粒子随机抽样思想：将代表初始密度的 $N$ 个集合成员各自独立地按随机微分方程（式~\eqref{eq:sde}）前向积分，从而以 $O(N)$ 次前向模式积分隐式逼近 式~\eqref{eq:fp-pde} 所刻画的精确概率密度演化，完整保留了非线性平流与误差饱和效应。
+
+\subsubsection{含扰动观测的一致性分析方案}\label{sec:theory-perturbed}
+
+集合线性滤波分析步的核心精髓在于必须将观测视为随机变量 \cite{r06,r01}。具体而言，围绕实际测量向量 $\bm{y} \in \mathbb{R}^m$，为每个集合成员独立添加零均值随机观测扰动 $\bm{\varepsilon}^{(j)}$，构造观测集合：
+\begin{equation}\label{eq:obs-ens}
+\bm{y}^{(j)} = \bm{y} + \bm{\varepsilon}^{(j)},\; j = 1, \dots, N,
+\end{equation}
+并强制去除样本均值使 $\frac{1}{N}\sum_{j=1}^N \bm{\varepsilon}^{(j)} = \bm{0}$，其样本观测误差协方差矩阵定义为
+\begin{equation}\label{eq:re-def}
+\bm{R}_e = \frac{1}{N-1}\sum_{j=1}^N \bm{\varepsilon}^{(j)} (\bm{\varepsilon}^{(j)})^{\mathrm{T}}.
+\end{equation}
+
+在集合规模 $N \to \infty$ 时，$\bm{R}_e$ 收敛至先验给定的观测误差协方差 $\bm{R}$。下文分析对使用精确 $\bm{R}$ 与集合表示 $\bm{R}_e$ 均成立；在工程实现中采用 $\bm{R}_e$ 可显著降低高维求逆复杂度（见 第~\ref{sec:practical-svd}~节），且由于观测误差的真实统计通常本身存在较大先验不确定性，加之 $\bm{R}$ 仅参与影响函数权重的计算而不直接决定状态空间影响函数的空间结构，其采样近似误差的影响远小于 $\bm{P}_e^-$ 的采样误差。
+
+据此，对每个预报集合成员 $\bm{x}^{-,(j)}$ 执行如下线性分析更新：
+\begin{equation}\label{eq:ens-member-update}
+\bm{x}^{+,(j)} = \bm{x}^{-,(j)} + \bm{K}_e \bigl(\bm{y}^{(j)} - \bm{H}\bm{x}^{-,(j)}\bigr),\; j = 1, \dots, N,
+\end{equation}
+其中集合增益矩阵定义为
+\begin{equation}\label{eq:ens-gain}
+\bm{K}_e = \bm{P}_e^- \bm{H}^{\mathrm{T}} (\bm{H}\bm{P}_e^- \bm{H}^{\mathrm{T}} + \bm{R}_e)^{-1}.
+\end{equation}
+当观测维数 $m > N$ 时，$\bm{H}\bm{P}_e^- \bm{H}^{\mathrm{T}}$ 与 $\bm{R}_e$ 均为秩亏矩阵，需采用子空间伪逆（详见 第~\ref{sec:practical-svd}~节）。对式~\eqref{eq:ens-member-update} 关于全体成员求样本平均，由于观测扰动满足零均值条件 $\bar{\bm{y}} = \bm{y}$，可得集合均值更新方程：
+\begin{equation}\label{eq:ens-mean-update}
+\bar{\bm{x}}^+ = \bar{\bm{x}}^- + \bm{K}_e (\bm{y} - \bm{H}\bar{\bm{x}}^-),
+\end{equation}
+
+其代数形式与标准最小均方分析式~\eqref{eq:linear-analysis} 完全一致。更为关键的是，观测扰动对分析样本协方差的统计一致性具有决定性作用。
+
+\begin{proposition}\label{prop:perturbed-cov}
+设预报集合异常与观测扰动在样本意义下统计不相关（即 $\sum_{j=1}^N (\bm{x}^{-,(j)} - \bar{\bm{x}}^-)(\bm{\varepsilon}^{(j)})^{\mathrm{T}} = \bm{0}$），且观测扰动满足零均值条件。则按含扰动观测更新式~\eqref{eq:ens-member-update} 所得分析集合的样本协方差严格满足最小均方协方差收缩关系
+\begin{equation}\label{eq:anom-update}
+\bm{P}_e^+ = (\bm{I}_n - \bm{K}_e \bm{H}) \bm{P}_e^-.
+\end{equation}
+
+反之，若遗漏观测扰动（令所有 $\bm{\varepsilon}^{(j)} \equiv \bm{0}$），分析样本协方差将退化为
+\begin{equation*}
+\bm{P}_{e,\mathrm{unp}}^+ = (\bm{I}_n - \bm{K}_e \bm{H}) \bm{P}_e^- (\bm{I}_n - \bm{K}_e \bm{H})^{\mathrm{T}} = (\bm{I}_n - \bm{K}_e \bm{H})\bm{P}_e^- - \bm{K}_e \bm{R}_e \bm{K}_e^{\mathrm{T}},
+\end{equation*}
+从而系统性低估分析误差方差，在多步序贯同化中引发集合过度收缩与滤波发散。
+\end{proposition}
+
+\textbf{证明}。将式~\eqref{eq:ens-member-update} 减去式~\eqref{eq:ens-mean-update}，得各成员分析异常表达式：
+\begin{equation*}
+\bm{x}^{+,(j)} - \bar{\bm{x}}^+ = (\bm{I}_n - \bm{K}_e \bm{H})\bigl(\bm{x}^{-,(j)} - \bar{\bm{x}}^-\bigr) + \bm{K}_e \bm{\varepsilon}^{(j)}.
+\end{equation*}
+
+对式~\eqref{eq:anom-update} 取外积并按 $\frac{1}{N-1}\sum_{j=1}^N$ 求样本协方差，利用预报异常与观测扰动不相关的条件消去交叉项，展开得
+\begin{equation}\label{eq:cov-consistency-proof}
+\begin{aligned}
+&\bm{P}_e^+ = (\bm{I}_n - \bm{K}_e \bm{H})\bm{P}_e^- (\bm{I}_n - \bm{K}_e \bm{H})^{\mathrm{T}} + \bm{K}_e \bm{R}_e \bm{K}_e^{\mathrm{T}} \\
+= &\bm{P}_e^- - \bm{K}_e \bm{H}\bm{P}_e^- - \bm{P}_e^- \bm{H}^{\mathrm{T}}\bm{K}_e^{\mathrm{T}} + \bm{K}_e (\bm{H}\bm{P}_e^- \bm{H}^{\mathrm{T}} + \bm{R}_e)\bm{K}_e^{\mathrm{T}} \\
+= &\bm{P}_e^- - \bm{K}_e \bm{H}\bm{P}_e^- - \bm{P}_e^- \bm{H}^{\mathrm{T}}\bm{K}_e^{\mathrm{T}} + \bm{P}_e^- \bm{H}^{\mathrm{T}}\bm{K}_e^{\mathrm{T}} \\
+= &(\bm{I}_n - \bm{K}_e \bm{H})\bm{P}_e^-,
+\end{aligned}
+\end{equation}
+其中第三行直接代入了增益定义 $\bm{K}_e (\bm{H}\bm{P}_e^- \bm{H}^{\mathrm{T}} + \bm{R}_e) = \bm{P}_e^- \bm{H}^{\mathrm{T}}$。若令 $\bm{\varepsilon}^{(j)} \equiv \bm{0}$，则式~\eqref{eq:cov-consistency-proof} 首行右端的正半定项 $\bm{K}_e \bm{R}_e \bm{K}_e^{\mathrm{T}}$ 缺失，导致 $\bm{P}_{e,\mathrm{unp}}^+ \preceq \bm{P}_e^+$ 严格低估后验方差。证毕。
+
+\subsection{理论小结与大集合等价极限}\label{sec:theory-summary}
+
+综上所述，集合线性滤波构成了一套与标准线性最小均方滤波高度对称的完整方程体系。在预报阶段，设离散模型过程噪声的集合样本协方差为 $\bm{Q}_e = \frac{1}{N-1}\sum_{j=1}^N \bm{N}_{x,k}^{(j)}(\bm{N}_{x,k}^{(j)})^{\mathrm{T}}$（当 $N \to \infty$ 时收敛至 $\bm{Q}$），则集合均值与集合误差协方差隐式满足如下演化规律：
+\begin{equation}\label{eq:summary-prop}
+\begin{aligned}
+&\bar{\bm{x}}_{k+1}^- = \frac{1}{N}\sum_{j=1}^N \bm{f}(\bm{x}_k^{+,(j)}) = \bm{f}(\bar{\bm{x}}_k^+) + \mathrm{n.l.}, \\
+&\bm{P}_{e,k+1}^- = \bm{F}_k \bm{P}_{e,k}^+ \bm{F}_k^{\mathrm{T}} + \bm{Q}_e + \mathrm{n.l.},
+\end{aligned}
+\end{equation}
+其中 $\bm{F}_k$ 为当前时刻求值的切线性算子，$\mathrm{n.l.}$ 代表由非线性算子 $\bm{f}$ 引发的高阶非线性修正项。对于线性动力学模型，当集合规模 $N \to \infty$ 时，$\bm{P}_e^- \to \bm{P}^-$、$\bm{R}_e \to \bm{R}$ 且 $\bm{Q}_e \to \bm{Q}$，集合线性滤波与最优线性最小均方滤波严格等价；而对于非线性动力学模型，一阶线性化滤波丢弃了式~\eqref{eq:summary-prop} 中的全部 $\mathrm{n.l.}$ 项，集合线性滤波则通过独立积分每个集合成员在无须任何切线性算子或伴随算子的前提下完整保留了非线性动力学对均值偏移与误差方差饱和的全部效应。

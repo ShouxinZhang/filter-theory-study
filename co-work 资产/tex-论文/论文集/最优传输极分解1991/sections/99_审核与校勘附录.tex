@@ -1,0 +1,54 @@
+\section{审核与校勘附录}\label{sec:audit}
+
+\subsection{底本核验与结构修订说明}\label{sec:audit-source}
+
+本译校稿依据原刊 43 页 PDF（\emph{Communications on Pure and Applied Mathematics}, Vol. 44, No. 4, pp. 375–417, 1991）逐节、逐定理、逐公式（式 @eq:e1 至式 @eq:e56）及全部 22 篇参考文献（\cite{r1}–\cite{r22}）忠实重写。相较于此前无底本初版，本次修订完成以下结构与内容更正：
+\begin{itemize}
+\item \textbf{恢复原刊三章真实结构}：严格对应原刊第 1 节（引言，含 1.1–1.8 共八个小节）、第 2 节（抽象极分解概念，含 2.1–2.4 共四个小节）与第 3 节（主要结果的证明，含 3.1–3.4 共四个小节），完整补齐此前缺失的抽象群极分解定理（定理 @thm:2.1）、闭有界集最近邻投影唯一性定理（定理 @thm:2.2）及其直接证明、极锥刻画（命题 @prop:2.1）、高维重排内积不等式失效的矩阵反例（第 @sec:comment-proof 节），以及第 3 节中集合 $K_0$ 的先验估计（命题 @prop:3.3）、混合松弛输运问题的唯一性与稳定性（命题 @prop:3.1、命题 @prop:3.2、定理 @thm:3.1）、刻画命题 @prop:3.4 与紧/非紧支集存在性证明（命题 @prop:3.5）。
+\item \textbf{彻底移除原刊不存在的自拟数值实验章与插图}：原刊为纯泛函分析与偏微分方程论文，不含数值仿真章节或图形，故已删除初版自拟的 \texttt{05_数值验证与几何实验.md} 及 \texttt{fig1}–\texttt{fig3} 全部矢量图资产。
+\item \textbf{恢复完整原刊参考文献}：\texttt{refs.bib} 由初版 11 条重构为原刊 Bibliography 全部 22 条文献（\texttt{r1}–\texttt{r22}），正文引用编号与原刊完全一致。
+\end{itemize}
+
+\subsection{原刊印刷笔误校勘表}\label{sec:audit-errata}
+
+对照 43 页原刊扫描图像核验时，发现原刊正文存在四处明显的排版笔误；本译校稿在对应位置依据证明上下文予以修正并显式注明，汇总如下：
+
+\begin{htdtable}{lllX}
+\toprule
+原刊页码与位置 & 原刊印刷文本 & 校勘后文本 & 校勘依据 \\
+\midrule
+p. 380，定理 @thm:1.3 条件 & $\int (1 + \|y\|^2)\,\mathrm{d}\alpha(y) < +\infty$ & $\int (1 + \|y\|^p)\,\mathrm{d}\alpha(y) < +\infty$ & 同定理式 @eq:e14 与紧接下文增长条件均为 $1 + \|y\|^p$，且收敛空间为 $W^{1,p}(\Omega,\beta)/\mathbb{R}$ \\
+p. 384，第 @sec:mkp-intro 节对偶规划 & $I = \inf\{\int f\,\mathrm{d}\mu + \int g\,\mathrm{d}\nu \mid f+g \le c\}$ & $I = \sup\{\int f\,\mathrm{d}\mu + \int g\,\mathrm{d}\nu \mid f+g \le c\}$ & 原始问题为极小化 $\int c\,\mathrm{d}\gamma$ 且约束 $f(x)+g(y) \le c(x,y)$，对偶应取上确界 \\
+p. 397，命题 @prop:3.1 下半部 (iii) & $\mathrm{d}p(y,z) = \delta(y - \nabla\psi^*(y))\,\mathrm{d}\alpha(y)$ & $\mathrm{d}p(y,z) = \delta(z - \nabla\psi^*(y))\,\mathrm{d}\alpha(y)$ & 与 p. 404 证明第 3 步末尾及式 @eq:e49 一致 \\
+p. 397，命题 @prop:3.2 结论 & $\phi_n \to \psi$ uniformly on any compact subset of $\mathbb{R}^d$ & $\phi_n \to \phi$ 在 $\mathbb{R}^d$ 任意紧子集上一致收敛 & 与 p. 406 证明末尾 $\phi_n \to \phi$ 一致 \\
+\bottomrule
+\end{htdtable}
+
+\subsection{符号与术语映射表}\label{sec:audit-notation}
+
+本译校稿遵循仓库《符号习惯》与零学者人名术语规范，核心记号与语义化术语对照如下：
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+记号 / 语义化术语 & 数学含义 & 说明 \\
+\midrule
+$(X,\mu)$、$(\bar{\Omega},\beta)$ & 概率空间与带密度有界区域 & 均假设与单位区间配备体积测度同构，$\beta(\partial\Omega)=0$ \\
+$W^{1,p}(\Omega,\beta)$ & 加权弱导数可积函数空间 & 假定紧嵌入于 $L^p(\Omega,\beta)$ \\
+$K$、$K_0$ & 凸势梯度极锥与零均值规范化凸势集合 & 分别由式 @eq:e8、@eq:e19、@eq:e21 与式 @eq:e34 定义 \\
+$\psi^*$、$\phi^{\#}$ & 凸共轭变换 & 沿用原刊星号表示凸共轭，与线性对偶算子 $\Lambda^{\star}$、对偶空间 $Y^{\star}$ 区分 \\
+$\operatorname{L}(\cdot)$ & 斜率上界常数 & 表示全局斜率有界连续函数的最小斜率上界 \\
+$U^{\mathrm{T}}$ & 实矩阵转置 & 统一采用直立上标 $\mathrm{T}$ \\
+体积测度 / 平均收敛点 & 欧氏空间标准测度与局部均值收敛点 & 替代传统人名测度术语 \\
+无散—梯度正交分解 & 向量场分解为切边界无散场与势梯度之和 & 极分解在恒等映射处的一阶线性化 \\
+二阶凸势行列式方程 & $\beta(\nabla\phi)\det D^2\phi = \alpha$ & 配值域条件 @eq:e12 的广义解由定理 @thm:1.3 给出 \\
+松弛质量输运问题（$\mathrm{MKP}$） & 给定双边缘测度的耦合测度线性规划 & 第 @sec:proofs 节的核心证明工具 \\
+\bottomrule
+\end{htdtable}
+
+\subsection{交付门禁核查}\label{sec:audit-gates}
+
+\begin{itemize}
+\item \textbf{结构门禁}：\texttt{main.md} 无内联目录，具备显式 \texttt{<p class="h2">摘要</p>} 与斜体摘要；正文 3 大节与原刊 1:1 对齐，全部 22 条参考文献与 2 条脚注渲染完整。
+\item \textbf{双形态与纯度门禁}：\texttt{html_tex_doc.py build}、\texttt{export-tex --init-tex --apply -f}、\texttt{import-tex --check}（0 diff）与 \texttt{build.sh}（XeLaTeX 零报错、零缺字）全链路通过；论文目录内 \texttt{.py} 文件数为 0，无自拟插图残留。
+\item \textbf{排版与术语门禁}：段内 \texttt{$$} 前后无多余空行，闭合 \texttt{:::} 前留空行，未使用 \texttt{\quad}/\texttt{\qquad} 及裸 Unicode 数学字符；中文正文全量扫描违禁学者人名术语命中为 0。
+\end{itemize}

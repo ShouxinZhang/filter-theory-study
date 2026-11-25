@@ -41,18 +41,71 @@ html, body, #sh-app {
 }
 .sh-lib-cnt { font-family: var(--font-mono-ui); flex: 0 0 auto; }
 
+.sh-actions {
+  display: flex; align-items: center; gap: 4px; margin: 6px 0 4px; flex: 0 0 auto;
+}
 .sh-new-row {
-  margin: 6px 0 4px; padding: .42rem .58rem; gap: .48rem; flex: 0 0 auto;
+  flex: 1; min-width: 0; padding: .42rem .58rem; gap: .48rem;
   background: var(--ui-active); color: var(--ui-fg); font-weight: 500;
 }
 .sh-new-row:hover { background: var(--ui-hover); }
+.sh-fadd-btn {
+  flex: 0 0 auto; width: var(--shell-btn-sz); height: var(--shell-btn-sz); padding: 0;
+  justify-content: center; border-radius: var(--ui-radius);
+  background: var(--ui-active); border: 1px solid transparent; color: var(--ui-muted);
+}
+.sh-fadd-btn:hover { background: var(--ui-hover); color: var(--ui-fg); }
 .sh-rail-sep { margin: 4px 2px; flex: 0 0 auto; }
 
 .sh-tabs {
   flex: 1; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden;
   display: flex; flex-direction: column; gap: 2px; padding: 2px 0;
 }
-.sh-tab { padding: .4rem .56rem; gap: .46rem; min-width: 0; }
+.sh-folder { display: flex; flex-direction: column; border-radius: var(--ui-radius); }
+.sh-folder.is-drop-over { outline: 1px dashed var(--accent); background: var(--ui-hover); }
+.sh-folder-hd {
+  padding: .34rem .42rem; gap: .32rem; min-width: 0; cursor: pointer;
+  color: var(--ui-muted); font-weight: 500; position: relative;
+}
+.sh-folder-hd:hover { color: var(--ui-fg); }
+.sh-folder.has-current > .sh-folder-hd { color: var(--ui-fg); }
+.sh-chev { display: inline-flex; flex: 0 0 auto; transform: rotate(0deg); }
+.sh-folder.is-open > .sh-folder-hd .sh-chev { transform: rotate(90deg); }
+.sh-folder-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.sh-folder-cnt { font-family: var(--font-mono-ui); flex: 0 0 auto; }
+.sh-folder-acts { display: none; align-items: center; gap: 2px; flex: 0 0 auto; }
+.sh-folder-hd:hover .sh-folder-acts { display: inline-flex; }
+.sh-folder-hd:hover .sh-folder-cnt { display: none; }
+.sh-act-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--ui-radius);
+  background: transparent; color: var(--ui-muted); cursor: pointer;
+}
+.sh-act-btn:hover { background: var(--ui-active); color: var(--ui-fg); }
+.sh-folder-items {
+  display: none; flex-direction: column; gap: 2px;
+  padding: 2px 0 2px 12px; margin-left: 8px; border-left: 1px solid var(--ui-border);
+}
+.sh-folder.is-open > .sh-folder-items { display: flex; }
+.sh-folder-empty { padding: .28rem .4rem; font-size: var(--ui-size-sm); }
+.sh-rename-in { flex: 1; min-width: 0; height: 22px; padding: 0 .32rem; font-size: var(--ui-size); }
+.sh-root-drop {
+  margin-top: 6px; padding: .34rem .4rem; text-align: center;
+  border: 1px dashed transparent; border-radius: var(--ui-radius); opacity: 0.55;
+}
+.sh-root-drop.is-drop-over { border-color: var(--accent); background: var(--ui-hover); opacity: 1; color: var(--ui-fg); }
+
+.sh-tab { padding: .4rem .56rem; gap: .46rem; min-width: 0; cursor: grab; touch-action: none; }
+.sh-tab.is-drop-over { box-shadow: inset 0 2px 0 0 var(--accent); }
+.sh-tab.is-dragging, .sh-folder-hd.is-dragging { opacity: 0.45; }
+body.sh-dragging { cursor: grabbing; }
+body.sh-dragging .sh-stage { pointer-events: none; }
+.sh-drag-ghost {
+  position: fixed; pointer-events: none; z-index: var(--z-shell-pop);
+  padding: .28rem .56rem; max-width: 14rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ui-fg); font-weight: 500;
+}
 .sh-tab-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .sh-dot {
   width: 5px; height: 5px; flex: 0 0 5px; border-radius: var(--r-pill);

@@ -1,0 +1,87 @@
+\section{因子化变分下界与随机梯度学习}\label{sec:bound}
+
+本节严格导出连续正态状态空间模型精确后验的条件独立分解，据此构建匹配该拓扑的结构化变分近似，并证明整体序列相对熵可严格分解为逐时刻条件正态分布之间的解析相对熵之和，从而得到低方差可微的联合学习目标与算法流程 \cite{r01}。
+
+\subsection{真实后验的条件独立分解}\label{sec:bound-posterior}
+
+对于遵循 式~\eqref{eq:joint-factor} 的一阶无记忆连续状态空间模型，虽然任意两个潜状态在观测给定时存在复杂的间接耦合，但其精确联合后验分布仍保有极为精炼的链式条件独立结构：
+
+\begin{proposition}\label{prop:posterior-factor}
+对于由 式~\eqref{eq:joint-factor} 定义的任意线性或非线性一阶无记忆状态空间模型，给定完整观测序列 $\bm{x}_{1:T}$，潜状态轨迹 $\bm{z}_{1:T}$ 的精确后验分布严格按如下链式乘积分解：
+\begin{equation}\label{eq:true-posterior-factor}
+p(\bm{z}_{1:T} \mid \bm{x}_{1:T}; \bm{\theta}) = p(\bm{z}_1 \mid \bm{x}_{1:T}; \bm{\theta}) \prod_{t=2}^{T} p(\bm{z}_t \mid \bm{z}_{t-1}, \bm{x}_{t:T}; \bm{\theta}).
+\end{equation}
+
+\end{proposition}
+
+\textbf{证明}：由概率链式法则与有向图 式~\eqref{eq:joint-factor} 的无记忆分离性质，首先将联合后验依时间正向展开为 $p(\bm{z}_{1:T} \mid \bm{x}_{1:T}; \bm{\theta}) = p(\bm{z}_1 \mid \bm{x}_{1:T}; \bm{\theta}) \prod_{t=2}^{T} p(\bm{z}_t \mid \bm{z}_{1:t-1}, \bm{x}_{1:T}; \bm{\theta})$。在有向概率图中，节点 $\bm{z}_{t-1}$ 唯一地阻断了从历史节点集合 $\{\bm{z}_{1:t-2}, \bm{x}_{1:t-1}\}$ 通往当前潜状态 $\bm{z}_t$ 的全部有向路径（且观测节点均为叶节点，不构成对撞通路），由此立得精确条件独立关系：
+\begin{equation}\label{eq:d-sep}
+\bm{Z}_t \perp\!\!\!\perp (\bm{Z}_{1:t-2}, \bm{X}_{1:t-1}) \mid \bm{Z}_{t-1}.
+\end{equation}
+
+将 式~\eqref{eq:d-sep} 代入链式分解的每一项，即得 $p(\bm{z}_t \mid \bm{z}_{1:t-1}, \bm{x}_{1:T}; \bm{\theta}) = p(\bm{z}_t \mid \bm{z}_{t-1}, \bm{x}_{t:T}; \bm{\theta})$，命题得证。
+
+式~\eqref{eq:true-posterior-factor} 揭示了一项极具指导价值的统计结构：\textbf{在给定上一时刻潜状态 $\bm{z}_{t-1}$ 的条件下，$\bm{z}_{t-1}$ 已经构成了全部历史观测 $\bm{x}_{1:t-1}$ 的充分统计量}；为了精确推断当前潜状态 $\bm{z}_t$，推断网络原则上只需融合上一时刻潜状态 $\bm{z}_{t-1}$ 与当前及未来观测序列 $\bm{x}_{t:T}$，而无需显式回看历史观测 $\bm{x}_{1:t-1}$。
+
+循此结构洞见，本文构造直接模拟 式~\eqref{eq:true-posterior-factor} 因子化拓扑的结构化变分近似分布族：
+\begin{equation}\label{eq:var-factor}
+\begin{aligned}
+& q(\bm{z}_{1:T} \mid \bm{x}_{1:T}; \bm{\phi}) = q(\bm{z}_1 \mid \bm{x}_{1:T}; \bm{\phi}) \prod_{t=2}^{T} q(\bm{z}_t \mid \bm{z}_{t-1}, \bm{x}_{t:T}; \bm{\phi}), \\
+& q(\bm{z}_t \mid \bm{z}_{t-1}, \bm{x}_{t:T}; \bm{\phi}) = \mathcal{N}\!\bigl(\bm{\mu}(\bm{z}_{t-1}, \bm{x}_{t:T}; \bm{\phi}),\; \bm{\Sigma}(\bm{z}_{t-1}, \bm{x}_{t:T}; \bm{\phi})\bigr),
+\end{aligned}
+\end{equation}
+其中条件均值 $\bm{\mu}(\cdot; \bm{\phi})$ 与对角条件协方差 $\bm{\Sigma}(\cdot; \bm{\phi}) = \operatorname{diag}(\bm{\sigma}^2(\cdot; \bm{\phi}))$ 由第 第~\ref{sec:sin}~节 节设计的循环神经网络与组合器参数化。需指出，当生成模型为线性正态动力系统时，精确条件后验本身即为正态分布，故 式~\eqref{eq:var-factor} 原则上具备实现\textbf{零间隙精确编译式平滑推断}的能力；在强非线性多峰后验情形下，单峰正态变分因子虽会引入一定参数化近似误差，但仍可在同一结构化骨干上结合规范化流等更灵活变分族进一步拓宽表达边界 \cite{r01}。
+
+\subsection{逐时刻解析相对熵分解与变分目标}\label{sec:bound-elbo}
+
+若将 式~\eqref{eq:var-factor} 直接套入整体证据下界 式~\eqref{eq:elbo-general}，联合相对熵 $D_{\mathrm{rel}}(q(\bm{z}_{1:T} \mid \bm{x}_{1:T}; \bm{\phi}) \parallel p(\bm{z}_{1:T}; \bm{\theta}))$ 由于非线性转移 $p(\bm{z}_t \mid \bm{z}_{t-1}; \bm{\theta})$ 耦合了整条轨迹，无法整体求得闭式解；若退而采用随机样本直接估计对数密度比，又将遭受严重梯度方差。原论文（正文第 3 节及附录 A–B）通过同步利用先验与变分后验的一阶无记忆链式结构，推导出如下低方差逐时刻解析分解定理 \cite{r01}：
+
+\begin{theorem}\label{thm:factorized-elbo}
+设生成模型联合密度按 式~\eqref{eq:joint-factor} 分解，变分近似分布按 式~\eqref{eq:var-factor} 因子化（简记 $q(\bm{z}_t \mid \bm{x}_{1:T}; \bm{\phi})$ 为边际变分密度），则整条轨迹 $\bm{x}_{1:T}$ 的变分证据下界严格等价于如下逐时刻展开式：
+\begin{equation}\label{eq:factorized-elbo}
+\begin{aligned}
+& \mathcal{L}(\bm{x}_{1:T}; \bm{\theta}, \bm{\phi}) = \sum_{t=1}^{T} \mathbb{E}_{\bm{Z}_t \sim q(\cdot \mid \bm{x}_{1:T}; \bm{\phi})}\!\bigl[\ln p(\bm{x}_t \mid \bm{Z}_t; \bm{\theta})\bigr] \\
+& - D_{\mathrm{rel}}\!\bigl(q(\bm{z}_1 \mid \bm{x}_{1:T}; \bm{\phi}) \parallel p(\bm{z}_1; \bm{\theta})\bigr) \\
+& - \sum_{t=2}^{T} \mathbb{E}_{\bm{Z}_{t-1} \sim q(\cdot \mid \bm{x}_{1:T}; \bm{\phi})}\!\Bigl[D_{\mathrm{rel}}\!\bigl(q(\bm{z}_t \mid \bm{Z}_{t-1}, \bm{x}_{t:T}; \bm{\phi}) \parallel p(\bm{z}_t \mid \bm{Z}_{t-1}; \bm{\theta})\bigr)\Bigr].
+\end{aligned}
+\end{equation}
+
+\end{theorem}
+
+\textbf{推导要点（对应原论文附录 A–B）}：一方面，由于观测条件独立性 $\bm{X}_t \perp\!\!\!\perp \bm{X}_{\neg t} \mid \bm{Z}_t$，数据对数似然项线性拆分为逐时刻边际期望之和 $\sum_{t=1}^{T} \mathbb{E}_{q(\bm{z}_t \mid \bm{x}_{1:T})}[\ln p(\bm{x}_t \mid \bm{z}_t; \bm{\theta})]$；另一方面，将先验乘积 $p(\bm{z}_{1:T}) = p(\bm{z}_1)\prod_{t=2}^T p(\bm{z}_t \mid \bm{z}_{t-1})$ 与结构化变分乘积 $q(\bm{z}_{1:T}) = q(\bm{z}_1)\prod_{t=2}^T q(\bm{z}_t \mid \bm{z}_{t-1})$ 代入联合相对熵，对数之比化为逐项对数比之和，其中第 $t$ 项仅涉及相邻变量对 $(\bm{z}_{t-1}, \bm{z}_t)$，将其余无关变量全部积出后即精确化为 $\mathbb{E}_{q(\bm{z}_{t-1})}[D_{\mathrm{rel}}(q(\bm{z}_t \mid \bm{z}_{t-1}) \parallel p(\bm{z}_t \mid \bm{z}_{t-1}))]$。
+
+式~\eqref{eq:factorized-elbo} 带来决定性的数值稳定性优势：在每一个时间步 $t \ge 2$，给定上一时刻重参数化样本 $\hat{\bm{z}}_{t-1}$，先验转移分布 $p(\bm{z}_t \mid \hat{\bm{z}}_{t-1}; \bm{\theta}) = \mathcal{N}(\bm{\mu}_{p,t}, \bm{\Sigma}_{p,t})$ 与条件变分后验 $q(\bm{z}_t \mid \hat{\bm{z}}_{t-1}, \bm{x}_{t:T}; \bm{\phi}) = \mathcal{N}(\bm{\mu}_{q,t}, \bm{\Sigma}_{q,t})$ \textbf{均为显式已知参数的多元正态分布}，因而两者间的相对熵可严格闭式计算：
+\begin{equation}\label{eq:closed-rel-entropy}
+\begin{aligned}
+& D_{\mathrm{rel}}\!\bigl(\mathcal{N}(\bm{\mu}_{q,t}, \bm{\Sigma}_{q,t}) \parallel \mathcal{N}(\bm{\mu}_{p,t}, \bm{\Sigma}_{p,t})\bigr) \\
+= & \frac{1}{2}\!\left(\ln\frac{\det\bm{\Sigma}_{p,t}}{\det\bm{\Sigma}_{q,t}} - d_z + \operatorname{tr}\!\bigl(\bm{\Sigma}_{p,t}^{-1}\bm{\Sigma}_{q,t}\bigr) + (\bm{\mu}_{p,t} - \bm{\mu}_{q,t})^{\mathrm{T}}\bm{\Sigma}_{p,t}^{-1}(\bm{\mu}_{p,t} - \bm{\mu}_{q,t})\right).
+\end{aligned}
+\end{equation}
+
+特别地，当转移协方差与变分协方差均为对角正定矩阵 $\bm{\Sigma}_{p,t} = \operatorname{diag}(\bm{\sigma}_{p,t}^2)$、$\bm{\Sigma}_{q,t} = \operatorname{diag}(\bm{\sigma}_{q,t}^2)$ 时，式~\eqref{eq:closed-rel-entropy} 退化为逐维 $\mathcal{O}(d_z)$ 代数求和，不仅计算极为轻快，而且对 $(\bm{\theta}, \bm{\phi})$ 提供解析、光滑且低方差的梯度。
+
+\subsection{联合随机梯度学习算法与留出似然评估}\label{sec:bound-alg}
+
+依据 式~\eqref{eq:factorized-elbo} 与重参数化变换 式~\eqref{eq:reparam}，目标泛函关于生成参数 $\bm{\theta}$ 与推断参数 $\bm{\phi}$ 处处可微。若生成模型 $\bm{\theta}$ 已知且固定（纯编译式推断任务），则仅对 $\bm{\phi}$ 执行梯度上升；若需同步开展参数估计或学习深度无记忆状态空间模型，则沿联合梯度 $(\nabla_{\bm{\theta}}\mathcal{L}, \nabla_{\bm{\phi}}\mathcal{L})$ 同步更新。此外，在复杂高维离散发射任务（如复调音乐建模）的训练早期，对 式~\eqref{eq:factorized-elbo} 中的相对熵项施加从 $0$ 线性退火至 $1$ 的退火系数 $\tau \in [0, 1]$（原论文在最初 $5000$ 次参数更新内完成退火）\cite{r23}，可有效防止变分后验过早塌缩至先验并显著改善收敛质量。完整学习流程归纳如下（对应原论文算法 1）：
+
+\begin{remark}\label{alg:dmm-sgd}
+\textbf{基于随机梯度上升的深度无记忆状态空间模型联合学习流程（原论文算法 1）}
+
+\textbf{输入}：观测序列数据集 $\mathcal{D}$；生成模型族 $p(\bm{x}_{1:T} \mid \bm{z}_{1:T}; \bm{\theta}),\, p(\bm{z}_{1:T}; \bm{\theta})$；结构化推断网络族 $q(\bm{z}_{1:T} \mid \bm{x}_{1:T}; \bm{\phi})$。
+
+1. 初始化生成参数 $\bm{\theta}$ 与推断参数 $\bm{\phi}$（若采用门控转移，线性捷径权重初始化为单位阵 $\bm{I}_{d_z}$、偏置置零）。
+2. 当尚未收敛时重复以下迭代：
+   - 从数据集 $\mathcal{D}$ 随机抽取小批量序列 $\{\bm{x}_{1:T}^{(b)}\}_{b=1}^{B}$。
+   - 对每条序列运行推断网络，依次按时间步计算条件均值 $\bm{\mu}_{q,t}$ 与对角方差 $\bm{\sigma}_{q,t}^2$，并经独立标准正态噪声 $\bm{\varepsilon}_t \sim \mathcal{N}(\bm{0}, \bm{I}_{d_z})$ 重参数化逐拍生成整条潜轨迹样本 $\hat{\bm{z}}_t = \bm{\mu}_{q,t}(\hat{\bm{z}}_{t-1}) + \bm{\sigma}_{q,t}(\hat{\bm{z}}_{t-1}) \odot \bm{\varepsilon}_t$。
+   - 依据 式~\eqref{eq:factorized-elbo} 与解析相对熵 式~\eqref{eq:closed-rel-entropy} 评估条件对数似然与逐时刻解析相对熵，汇总得到当前小批量平均变分下界 $\bar{\mathcal{L}}$。
+   - 通过随机反向传播（穿透时间反向传播与重参数化路径）计算无偏梯度估计 $\widehat{\nabla}_{\bm{\theta}}\bar{\mathcal{L}}$ 与 $\widehat{\nabla}_{\bm{\phi}}\bar{\mathcal{L}}$。
+   - 使用自适应一阶与二阶矩随机梯度优化器 \cite{r06} 同步更新 $\bm{\theta}$ 与 $\bm{\phi}$。
+3. 输出联合学得的生成模型参数 $\bm{\theta}^{\text{✫}}$ 与编译式推断网络参数 $\bm{\phi}^{\text{✫}}$。
+
+\end{remark}
+
+在留出测试集评估阶段，除直接报告每步平均负变分下界（即测试负对数似然的严格上界 $-\mathcal{L}/T$）外，原论文附录 A 还采用基于推断网络提议分布的重要性采样估计器，以数值稳定的对数求和指数技巧高精度逼近真实边际对数似然：
+\begin{equation}\label{eq:is-nll}
+\ln p(\bm{x}_{1:T}; \bm{\theta}) \approx \ln\!\left(\frac{1}{S}\sum_{s=1}^{S} \exp\!\left(\ln \frac{p(\bm{x}_{1:T} \mid \bm{z}_{1:T}^{(s)}; \bm{\theta})\,p(\bm{z}_{1:T}^{(s)}; \bm{\theta})}{q(\bm{z}_{1:T}^{(s)} \mid \bm{x}_{1:T}; \bm{\phi})}\right)\right),\; \bm{z}_{1:T}^{(s)} \stackrel{\mathrm{i.i.d.}}{\sim} q(\cdot \mid \bm{x}_{1:T}; \bm{\phi}),
+\end{equation}
+从而能够在不同推断架构及非变分序列基线（如确定性循环神经网络）之间建立严格可比的留出测试负对数似然基准。值得注意的是，整个训练与测试算法的参数存储复杂度既不依赖序列长度 $T$，也不依赖训练集规模 $N$，恒为 $\mathcal{O}(1)$（仅取决于网络隐藏宽度与状态维数），相较传统为每条序列单独维护变分参数的推断算法实现了数量级存储节省。

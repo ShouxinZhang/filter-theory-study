@@ -1,0 +1,88 @@
+\section{重采样技术与通用算法}\label{sec:resampling}
+
+早期针对状态空间模型的序贯随机模拟方案普遍采取每步强制重采样 \cite{r05,r06}。然而，第~\ref{sec:ess}~节 的理论分析与后续算例均表明，每步重采样既非必要亦非高效。本节系统比较三类重采样实现方法，探讨最优插位原则与确定性、动态两类调度准则，最终综合形成面向一般动态系统的通用序贯随机抽样算法 \cite{r01}。
+
+\subsection{三类重采样方法与步内最优插位}\label{sec:resampling-methods}
+
+\subsubsection{简单随机重采样与步内最优插位}\label{sec:srs}
+
+简单随机重采样（多项式重采样）直接以归一化权重 $\tilde{w}_t^{(j)} = w_t^{(j)} / \sum_{\ell=1}^{N} w_t^{(\ell)}$ 为抽样概率，从 $S_t$ 中有放回地独立抽取 $N$ 条样本流并将新权重重置为 $1$ \cite{r03}。
+
+通常重采样步骤插入于两个完整 SIS 步之间。然而，当增量权重 $u_{t+1}$ 不依赖于新状态分量 $x_{t+1}$（即采用最优提议分布 \eqref{eq:6} 时），应当将重采样步骤\textbf{前置插入 SIS 单步内部} \cite{r01}，形成如下最优执行顺序：
+\begin{equation}\label{eq:21}
+\begin{aligned}
+&\text{步骤 B（利用 } u_{t+1}^{\text{✫}} \text{ 更新权重并估值）} \;\longrightarrow\; \text{重采样} \;\longrightarrow\; \text{步骤 A（从 } g_{t+1}^{\text{✫}} \text{ 抽取 } x_{t+1}\text{）}.
+\end{aligned}
+\end{equation}
+
+相较于先完成步骤 A、B 再行重采样的传统次序，步内插位顺序 \eqref{eq:21} 使被复制的多份优势历史轨迹各自独立地抽取全新的未来分量 $x_{t+1}$，从而在同一时刻产生严格更多的互异新状态样本，显著抑制重采样引发的样本坍缩。
+
+\subsubsection{低方差残差重采样}\label{sec:residual}
+
+为消除简单随机重采样中完全无必要的随机计数波动，本文推荐采用如下残差重采样方案 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{确定性整数复制}：对每条样本流 $j = 1, \dots, N$，确定性地保留 $k_j = \lfloor N \tilde{w}_t^{(j)} \rfloor$ 份 $\bm{x}_t^{(j)}$ 的拷贝，记残余待补样本数为 $N_r = N - \sum_{j=1}^{N} k_j$；
+\item \textbf{小数残差随机抽样}：以正比于非负小数残差 $r_j := N \tilde{w}_t^{(j)} - k_j$ 的概率，从 $S_t$ 中独立同分布地有放回抽取 $N_r$ 条样本流并入新集合；
+\item \textbf{权重重置}：将全部 $N$ 条新样本流的权重重置为 $1$。
+\end{itemize}
+
+\begin{proposition}\label{prop:3}
+\textbf{残差重采样的条件无偏性与方差占优性}：设条件于当前样本池 $(S_t, W_t)$，记残差重采样后第 $j$ 条样本流的复制总数为 $M_j^{\mathrm{res}} = k_j + R_j$，简单随机重采样的复制总数为 $M_j^{\mathrm{srs}}$。对任意函数 $h(\bm{x}_t)$，两类重采样估计量均严格无偏，且残差重采样的条件方差严格不超过简单随机重采样：
+\begin{equation}\label{eq:22}
+\begin{aligned}
+&\operatorname{Var}\!\left(\frac{1}{N}\sum_{j=1}^{N} M_j^{\mathrm{res}}\,h(\bm{x}_t^{(j)}) \;\middle|\; S_t, W_t\right) \le \operatorname{Var}\!\left(\frac{1}{N}\sum_{j=1}^{N} M_j^{\mathrm{srs}}\,h(\bm{x}_t^{(j)}) \;\middle|\; S_t, W_t\right).
+\end{aligned}
+\end{equation}
+
+\end{proposition}
+
+\emph{证明}：记 $p_j^{\mathrm{res}} := r_j / N_r$（当 $N_r > 0$ 时）。因为 $\mathbb{E}[M_j^{\mathrm{res}} \mid S_t, W_t] = k_j + N_r (r_j / N_r) = N \tilde{w}_t^{(j)}$，无偏性立得。进一步比较条件方差，令 $\bar{h}_w := \sum_j \tilde{w}_t^{(j)} h_j$ 与 $\bar{h}_r := \sum_j p_j^{\mathrm{res}} h_j$，其中 $h_j := h(\bm{x}_t^{(j)})$。多项式抽样方差满足
+\begin{equation*}
+\begin{aligned}
+&N^2 \operatorname{Var}\!\left(\frac{1}{N}\sum_{j=1}^{N} M_j^{\mathrm{res}} h_j \;\middle|\; S_t, W_t\right) = N_r \sum_{j=1}^{N} p_j^{\mathrm{res}} (h_j - \bar{h}_r)^2 \\
+\le &N_r \sum_{j=1}^{N} p_j^{\mathrm{res}} (h_j - \bar{h}_w)^2 = \sum_{j=1}^{N} r_j (h_j - \bar{h}_w)^2 \\
+\le &\sum_{j=1}^{N} N \tilde{w}_t^{(j)} (h_j - \bar{h}_w)^2 = N^2 \operatorname{Var}\!\left(\frac{1}{N}\sum_{j=1}^{N} M_j^{\mathrm{srs}} h_j \;\middle|\; S_t, W_t\right),
+\end{aligned}
+\end{equation*}
+其中第一个不等式利用了样本均值 $\bar{h}_r$ 极小化加权平方偏差的性质，第二个不等式利用了 $0 \le r_j \le N \tilde{w}_t^{(j)}$。同时，残差重采样仅需生成 $N_r \le N$ 个随机数，在计算耗时上亦占优，且无其他结构性缺陷。$\blacksquare$
+
+\subsubsection{局部随机重采样}\label{sec:local-resampling}
+
+由于第~\ref{sec:local}~节 中的局部拒绝抽样或独立提议转移链（预烧期后）直接输出服从联合分布 \eqref{eq:13} 的样本对 $\{(J^{(k)}, x_{t+1}^{\circ,(k)})\}_{k=1}^{N^{\star}}$，直接令新样本池为 $S_{t+1}^{+} = \{(\bm{x}_t^{(J^{(k)})}, x_{t+1}^{\circ,(k)})\}_{k=1}^{N^{\star}}$ 并赋予等权 $1$，即可自动实现重采样效果而无需显式计算流权重（且样本量 $N^{\star}$ 甚至可动态调整）。不过，将局部随机抽样输出\textbf{解耦}为“估计流权重”与“抽取新状态”两部分的做法具有两项独特优势：其一，显式权重可直接量化相邻分布 $\pi_{t+1}$ 与 $\pi_t$ 的差异程度与有效样本量走势；其二，它为启用低方差残差重采样与延迟动态重采样保留了完整接口 \cite{r01}。
+
+\subsection{重采样调度准则：确定性调度与动态有效样本量调度}\label{sec:schedule}
+
+确定何时触发重采样的调度策略可分为两类：
+
+\begin{itemize}
+\item \textbf{确定性周期调度}：预先设定固定步距 $t_0 \in \mathbb{N}_+$，仅在时刻 $t = t_0, 2t_0, 3t_0, \dots$ 执行重采样。步距 $t_0$ 高度依赖具体系统的信噪比与演化速率，通常需要试算调优；
+\item \textbf{动态有效样本量调度}：预先设定阈值序列 $\{c_t\}$（典型形式如 $c_t = a + b t^{\gamma}$ 或常数阈值）或等价的归一化有效样本量阈值比例 $\alpha \in (0, 1)$，在每一步实时监测权重变异系数平方 $\mathrm{cv}_t^2$ 与有效样本量 $\mathrm{ESS}_t$ \eqref{eq:10}。当且仅当
+\end{itemize}
+
+\begin{equation}\label{eq:23}
+\begin{aligned}
+&\mathrm{cv}_t^2 > c_t \;\Longleftrightarrow\; \mathrm{ESS}_t < \alpha N,\; \alpha = \frac{1}{1 + c_t}
+\end{aligned}
+\end{equation}
+
+成立时才触发重采样。
+
+动态阈值准则 \eqref{eq:23} 实现了完全数据驱动的自适应资源配置：在系统观测平缓、似然信息温和的阶段自动跳过冗余重采样，最大化保存历史谱系多样性与平滑精度；一旦遭遇强信息观测或状态突变引起权重骤然偏斜，立即在单步内果断重采样，防止有效样本量跌入不可逆退化区。
+
+\subsection{动态系统的通用序贯随机抽样算法}\label{sec:generic-algo}
+
+综合上述提议构造、局部解耦、残差重采样与动态调度原则，我们给出面向一般概率动态系统的通用序贯随机抽样算法：
+
+\begin{remark}\label{alg:1}
+\textbf{通用序贯随机抽样算法（SIS/SISR）}：给定初始恰当加权样本池 $(S_0, W_0)$、动态阈值比例 $\alpha \in (0, 1)$（或确定性步距 $t_0$），对 $t = 0, 1, 2, \dots$ 递推执行：
+
+\begin{itemize}
+\item \textbf{步骤一（权重分布诊断）}：在动态模式下计算 $\mathrm{ESS}_t = 1 / \sum_{j=1}^{N} (\tilde{w}_t^{(j)})^2$，若 $\mathrm{ESS}_t \ge \alpha N$（权重未显著偏斜）则转入步骤二，否则转入步骤三；在确定性模式下若 $t$ 不是 $t_0$ 的整数倍则转入步骤二，否则转入步骤三。
+\item \textbf{步骤二（纯 SIS 推进）}：置 $t \leftarrow t + 1$，调用一步 SIS 递推（优先采用最优提议 \eqref{eq:6}；若不可直接抽样，则调用第~\ref{sec:local}~节 的局部随机抽样方法解耦完成增量加权与状态延拓），完成重采样前统计推断后返回步骤一。
+\item \textbf{步骤三（SISR 焕活推进）}：置 $t \leftarrow t + 1$，调用带重采样的 SISR 步——优先在重采样之前（或采用最优提议时的步内插位 \eqref{eq:21} 处）完成状态估计 \eqref{eq:11}，尽可能采用低方差残差重采样（第~\ref{sec:residual}~节）（若需彻底规避显式权重计算则采用第~\ref{sec:local-resampling}~节 的局部随机重采样），权重重置为等权后返回步骤一。
+\end{itemize}
+
+\end{remark}
+
+应当强调，局部随机抽样方法在算法~\ref{alg:1} 中的定位仅仅是逼近最优提议分布 $g_{t+1}^{\text{✫}}$ 的计算手段；凡存在解析结构可显式构造或边缘化消元的情形，均应优先利用下一节的条件解析边缘化技术以获得更高效率。

@@ -1,0 +1,18 @@
+\section{结论}\label{sec:conc}
+
+本文系统阐述并重构了面向视觉目标追踪的改进型粒子滤波器——核粒子滤波器（KPF）\cite{r01}。该方法将非参数核密度估计引入递推条件概率滤波框架，在离散加权粒子集上建立连续可微的后验概率密度近似，并借助经验协方差下三角平方根白化变换与加权均值漂移迭代，沿后验核密度梯度方向主动将稀疏粒子推移至高概率众数区域；同时通过基于提议核密度与先验转移混合密度之比的重要性重加权校正，严格消除粒子主动移位所引起的提议不均匀性偏置，保持多峰后验估计的渐近无偏性。
+
+在四维常速小系统噪声基准、真实视频人脸椭圆追踪实验以及三项纯确定性二维视觉追踪仿真基准上的综合验证表明：相比标准自举粒子滤波器与正则化粒子滤波器，KPF 能够在小过程噪声、弱运动模型、突发高速机动以及短时遮挡等标准方法极易漂移失锁的工况下显著改善追踪精度与稳定性；相较单目标局部均值漂移追踪器，KPF 则通过粒子云并行维护多假设分布成功规避了相似色背景诱饵造成的永久锁死陷阱。在视频外观似然评估占主导开销的实际追踪系统中，KPF 通过大幅压缩所需粒子规模并配合 $O(N)$ 截断核求和，进一步降低了总权重计算次数，兼顾了实时性与鲁棒性。
+
+\subsection{参考文献}\label{sec:refs}
+
+\bibliography{html/src/refs}
+
+\subsection{脚注}\label{sec:footnotes}
+
+\htdfntext{1}{本文为 Cheng Chang 与 Rashid Ansari 发表于 \emph{IEEE Signal Processing Letters}（第 12 卷第 3 期，第 242–245 页，2005 年 3 月，DOI: \texttt{10.1109/LSP.2004.842254}）的经典论文 \emph{Kernel Particle Filter for Visual Tracking} \cite{r01} 的中文学术校订与复现版。正文全部数学与物理名词严格遵循仓库零人名术语与统一符号规范，核验详情见 第~\ref{sec:audit}~节。}
+\htdfntext{2}{原文作者 Cheng Chang（IEEE 学生会员）与 Rashid Ansari（IEEE 会士）均任职于美国伊利诺伊大学芝加哥分校电气与计算机工程系（Department of Electrical and Computer Engineering, University of Illinois at Chicago）。原稿于 2004 年 6 月 22 日收稿，2004 年 8 月 31 日修订，获美国国家科学基金会（NSF）项目 BCS-9980054 资助。}
+\htdfntext{3}{径向对称核函数 $K : \mathbb{R}^{n_x} \to [0, \infty)$ 的\textbf{剖面函数（profile）}定义为映射 $k : [0, \infty) \to \mathbb{R}$，满足 $K(\bm{u}) = c_K\, k(\|\bm{u}\|_2^2)$（对应原论文第 243 页脚注 1 \cite{r01}）。例如标准正态核的剖面函数为 $k(r) = \exp(-r/2)$，最优紧支二次核的剖面函数为 $k^{\text{✫}}(r) = (1 - r)\,\mathbb{I}_{[0,1)}(r)$，后者导数在单位球内为常值均匀核。}
+\htdfntext{4}{对应原论文第 244–245 页脚注 2 与脚注 3 \cite{r01}：原文所用实验室人脸追踪视频序列原托管于作者个人主页（\texttt{http://ece.uic.edu/~cchang}）；此外，原论文明确指出，针对特定目标场景精心训练的高阶运动先验模型可在一定程度上改善标准粒子滤波器的滞后表现，但 KPF 的核心工程价值正体现在缺乏精确运动先验时的稳健自适应能力。}
+
+% <!--FOOTNOTES-->

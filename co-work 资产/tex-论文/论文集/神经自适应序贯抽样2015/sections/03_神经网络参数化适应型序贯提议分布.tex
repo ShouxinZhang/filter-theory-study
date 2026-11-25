@@ -1,0 +1,54 @@
+\section{神经网络参数化适应型序贯提议分布}\label{sec:neural-proposal}
+
+\subsection{长短期记忆循环网络与前向/双向平滑双模式}\label{sec:lstm-modes}
+
+第~\ref{sec:inclusive-re}~节 建立的包含式相对熵梯度框架适用于任意可微参数化提议密度族。为充分释放该框架在强非线性、长程时序依赖与多峰后验推断中的潜能，本文采用深度神经网络构造灵活、可高效向量化且易于端到端求导的自适应序贯提议分布，从而导出\textbf{神经自适应序贯抽样}方法 \cite{r01}。
+
+从函数逼近的视角看，核心任务是构造一个参数高效、梯度稳定的随机条件映射，将截至当前的历史隐状态序列 $x_{1:t-1}$ 与观测上下文映射为当前隐状态 $x_t$ 的条件概率密度参数。在序列建模中，普通循环神经网络常因长程反向传播中的梯度消失或爆炸而难以捕获跨越多步的时间上下文；为此，本文采用具备门控记忆单元的\textbf{长短期记忆循环网络} \cite{r11}，通过输入门、遗忘门、输出门与细胞状态线性通道维持长程时序信息。具体而言，该框架自然支持两种运行模式：
+
+\begin{itemize}
+\item \textbf{因果前向过滤模式}：在严格在线滤波场景下，时刻 $t$ 仅可访问截至当前的观测序列 $y_{1:t}$。此时循环网络以历史隐状态与观测对 $(x_{t-1}, y_t)$ 为输入，维护前向隐记忆向量 $\bm{h}_t^{\mathrm{f}} = \operatorname{LSTM}_{\mathrm{f}}(\bm{h}_{t-1}^{\mathrm{f}}, x_{t-1}, y_t; \bm{\phi}_{\mathrm{f}})$，进而参数化因果提议密度 $q(x_t \mid x_{1:t-1}, y_{1:t}, \bm{\phi}) = q(x_t \mid \bm{h}_t^{\mathrm{f}}, \bm{\phi}_{\mathrm{out}})$；
+\item \textbf{双向平滑模式}：当整条观测序列 $y_{1:T}$ 离线可用（例如批处理后验平滑、离线参数辨识与序列生成模型训练）时，可先沿逆时间方向对观测序列运行一条后向循环网络 $\bm{h}_t^{\mathrm{b}} = \operatorname{LSTM}_{\mathrm{b}}(\bm{h}_{t+1}^{\mathrm{b}}, y_{t+1}; \bm{\phi}_{\mathrm{b}})$，将未来观测 $y_{t+1:T}$ 的前瞻信息压缩至向量 $\bm{h}_t^{\mathrm{b}}$，再与前向状态 $\bm{h}_t^{\mathrm{f}}$ 拼接共同决定双向自适应提议：
+\end{itemize}
+
+\begin{equation}\label{eq:bi-proposal}
+q\bigl(x_t \mid x_{1:t-1}, y_{1:T}, \bm{\phi}\bigr) = q\bigl(x_t \mid \bm{h}_t^{\mathrm{f}}, \bm{h}_t^{\mathrm{b}}, \bm{\phi}_{\mathrm{out}}\bigr).
+\end{equation}
+
+在存在观测对称歧义的非线性模型（如二次观测 $y_t = x_t^2 / 20 + N_{y,t}$）中，单靠当前观测 $y_t$ 往往难以唯一判定 $x_t$ 的正负号；而引入逆向观测上下文 $\bm{h}_t^{\mathrm{b}}$ 后，网络可提前感知一步或多步之后的观测创新，从而在当前时刻 $t$ 即提前为正确符号分支分配更高提议概率，大幅抑制历史谱系回溯时的路径坍缩。
+
+\subsection{混合密度多峰输出层与先验动力学残差注入}\label{sec:mdn-residual}
+
+在单峰正态提议无法准确覆盖多峰、偏斜或重尾条件后验的非线性状态空间模型中，本文将循环隐状态映射至\textbf{混合密度网络}输出层 \cite{r12}，将单步提议分布参数化为 $K$ 个正态分量的加权混合：
+\begin{equation}\label{eq:mdn}
+q\bigl(x_t \mid \bm{u}_t, \bm{\phi}\bigr) = \sum_{c=1}^{K} \pi_c(\bm{u}_t; \bm{\phi}) \, \mathcal{N}\bigl(x_t;\, \bm{\mu}_c(\bm{u}_t; \bm{\phi}),\, \bm{\Sigma}_c(\bm{u}_t; \bm{\phi})\bigr),
+\end{equation}
+其中 $\bm{u}_t$ 汇总前向（及可选后向）循环隐状态与当前特征，混合权重向量 $\bm{\pi}(\bm{u}_t; \bm{\phi}) \in \Delta^{K-1}$ 由归一化指数映射生成，各分量协方差矩阵取对角或正定参数化（如对数标准差输出经指数映射与数值下界钳位以确保正定与防止退化奇点）。
+
+进一步地，当生成模型的状态转移均值 $f(x_{t-1}, t)$ 解析已知时，直接要求神经网络从零重新拟合复杂非平稳漂移函数 $f(x_{t-1}, t)$ 会造成不必要的参数浪费。借鉴深度生成推断中的残差结构思想，本文考察将已知先验动力学注入神经提议分布（即针对过程噪声 $N_{x,t} = x_t - f(x_{t-1}, t)$ 或在先验均值 $\mu_{\mathrm{pr}, t} = f(x_{t-1}, t)$ 基础上叠加门控神经残差来参数化各分量均值与尺度）\cite{r01}：
+\begin{equation}\label{eq:residual-mdn}
+\begin{aligned}
+& \mu_{t, c} = \mu_{\mathrm{pr}, t} + \gamma_{t, c}(\bm{u}_t; \bm{\phi}) \, \delta_{t, c}^{\mathrm{obs}} + \alpha_{\mathrm{s}} \, \Delta \mu_{t, c}(\bm{u}_t; \bm{\phi}), \\
+& \sigma_{t, c} = \sigma_{v} \, \exp\bigl(\ell_{t, c}(\bm{u}_t; \bm{\phi})\bigr), ,\  c = 1, \dots, K.
+\end{aligned}
+\end{equation}
+
+这一残差结构带来两项显著工程红利：其一，当输出层权重初始化在零附近时，神经提议在迭代起点 $k = 0$ 处\textbf{平滑退化为先验自举提议} $\mathcal{N}(\mu_{\mathrm{pr}, t}, \sigma_v^2)$，彻底避免随机初始化神经网导致初期重要性权重全零下溢的冷启动灾难；其二，网络可将全部表达容量聚焦于学习“观测 $y_t$ 引起的后验平移、双峰劈裂与方差收缩”，从而显著加速包含式相对熵的下降收敛。
+
+\subsection{混合密度对数得分精确反向传播}\label{sec:mdn-backprop}
+
+针对一维或对角协方差混合密度提议 \eqref{eq:mdn}，式 \eqref{eq:filter-re-grad} 所需的单粒子对数提议得分梯度 $\nabla_{\bm{\phi}} \ln q(x_t^{(i)} \mid \bm{u}_t^{(i)}, \bm{\phi})$ 存在完全闭式且数值稳定的反向传播规则。记粒子 $x_t^{(i)}$ 归属于第 $c$ 个混合分量的后验责任度为
+\begin{equation}\label{eq:mdn-resp}
+r_{t, c}^{(i)} = \frac{\pi_{t, c}^{(i)} \, \mathcal{N}\bigl(x_t^{(i)};\, \mu_{t, c}^{(i)},\, (\sigma_{t, c}^{(i)})^2\bigr)}{\sum_{k=1}^{K} \pi_{t, k}^{(i)} \, \mathcal{N}\bigl(x_t^{(i)};\, \mu_{t, k}^{(i)},\, (\sigma_{t, k}^{(i)})^2\bigr)}, ,\  \sum_{c=1}^{K} r_{t, c}^{(i)} = 1.
+\end{equation}
+
+于是对数提议密度关于第 $c$ 分量均值 $\mu_{t, c}^{(i)}$、对数标准差 $\ell_{t, c}^{(i)} = \ln (\sigma_{t, c}^{(i)} / \sigma_v)$ 以及归一化指数前混合对数权重 $\eta_{t, c}^{(i)}$ 的精确偏导分别为
+\begin{equation}\label{eq:mdn-grads}
+\begin{aligned}
+& \frac{\partial \ln q\bigl(x_t^{(i)} \mid \bm{u}_t^{(i)}, \bm{\phi}\bigr)}{\partial \mu_{t, c}^{(i)}} = r_{t, c}^{(i)} \, \frac{x_t^{(i)} - \mu_{t, c}^{(i)}}{\bigl(\sigma_{t, c}^{(i)}\bigr)^2}, \\
+& \frac{\partial \ln q\bigl(x_t^{(i)} \mid \bm{u}_t^{(i)}, \bm{\phi}\bigr)}{\partial \ell_{t, c}^{(i)}} = r_{t, c}^{(i)} \left(\frac{\bigl(x_t^{(i)} - \mu_{t, c}^{(i)}\bigr)^2}{\bigl(\sigma_{t, c}^{(i)}\bigr)^2} - 1\right), \\
+& \frac{\partial \ln q\bigl(x_t^{(i)} \mid \bm{u}_t^{(i)}, \bm{\phi}\bigr)}{\partial \eta_{t, c}^{(i)}} = r_{t, c}^{(i)} - \pi_{t, c}^{(i)}.
+\end{aligned}
+\end{equation}
+
+将式 \eqref{eq:mdn-grads} 乘以各粒子的序贯归一化权重 $\tilde{w}_t^{(i)}$ 后沿神经网络隐层执行标准链式法则反传，即可一次性获得式 \eqref{eq:filter-re-grad} 的精确带权随机梯度。由此可见，对于具有 $K$ 个分量的混合密度提议，包含式相对熵优化完全无需计算混合分布自身难解的解析微分熵——这是神经自适应序贯抽样相较于排斥式变分自由能方法最核心的计算优势之一。

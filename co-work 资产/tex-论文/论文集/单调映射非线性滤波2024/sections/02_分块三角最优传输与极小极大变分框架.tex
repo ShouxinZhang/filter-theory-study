@@ -1,0 +1,154 @@
+\section{分块三角最优传输与极小极大变分框架}\label{sec:ot-method}
+
+\subsection{精确递推滤波算子}\label{sec:exact-filter}
+
+在引入输运映射表述之前，首先以测度算子形式刻画式 \eqref{eq:2} 所定义的精确非线性滤波器。对任意状态概率测度 $\pi \in \mathcal{M}^1(\mathbb{R}^n)$（设其相对体积测度 $v$ 具有概率密度 $p(\bm{x}) = \frac{\mathrm{d}\pi}{\mathrm{d}v}(\bm{x})$），引入预测传播算子 $\mathcal{A}$ 与条件化更新算子 $\mathcal{B}_{\bm{y}}$：
+\begin{equation}\label{eq:5}
+\begin{aligned}
+&(\mathcal{A}\pi)(\bm{x}') := \int_{\mathbb{R}^n} a(\bm{x}' \mid \bm{x})\,\mathrm{d}\pi(\bm{x}), \\
+&(\mathcal{B}_{\bm{y}}\pi)(\bm{x}) := \frac{h(\bm{y} \mid \bm{x})\,p(\bm{x})}{\int_{\mathbb{R}^n} h(\bm{y} \mid \bm{x}')\,p(\bm{x}')\,\mathrm{d}v(\bm{x}')}.
+\end{aligned}
+\end{equation}
+其中 $\mathcal{A}$ 按状态转移核 \eqref{eq:1} 向前推移分布（对应测度复合 $\mathcal{A}\pi = a \circ_m \pi$），$\mathcal{B}_{\bm{y}}$ 按条件概率法则与观测模型 \eqref{eq:1} 完成观测条件化更新。于是，精确先验预测分布 $\pi_t^-(\cdot) := \mathbb{P}_{\bm{X}_t \mid \bm{Y}_{1:t-1}}(\cdot \mid \bm{Y}_{1:t-1})$ 与精确后验分布 $\pi_t^+(\cdot) := \mathbb{P}_{\bm{X}_t \mid \bm{Y}_{1:t}}(\cdot \mid \bm{Y}_{1:t})$ 满足递推律：
+\begin{equation}\label{eq:6}
+\pi_t^- = \mathcal{A}\pi_{t-1}^+, \;\; \pi_t^+ = \mathcal{B}_{\bm{Y}_t}(\pi_t^-), \;\; t = 1, 2, \dots
+\end{equation}
+
+\subsection{基于传输映射的条件化与平均场一致性}\label{sec:mean-field}
+
+在等权粒子更新系统 \eqref{eq:4} 中，条件化步骤所用映射 $T_t$ 依赖于粒子经验分布，因而构成相互作用粒子系统。为分析其大样本设计准则，考察粒子数 $N \to \infty$ 的平均场极限：此时各粒子彼此独立同分布于同一平均场预测分布 $\bar{\pi}_t^-$ 与后验分布 $\bar{\pi}_t^+$，其递推演化由测度推前算子 $T_*$ 给出：
+\begin{equation}\label{eq:7}
+\bar{\pi}_t^- = \mathcal{A}\bar{\pi}_{t-1}^+, \;\; \bar{\pi}_t^+ = T_t(\cdot, \bm{Y}_t)_* \bar{\pi}_t^-.
+\end{equation}
+
+对照精确递推式 \eqref{eq:6} 与平均场递推式 \eqref{eq:7}，要使 $\bar{\pi}_t^+ = \pi_t^+$ 对所有时刻 $t \ge 0$ 恒成立，核心问题归结为如下一般性条件输运设计问题：对给定先验分布 $\pi \in \mathcal{M}^1(\mathbb{R}^n)$，构造可测映射 $T : \mathbb{R}^n \times \mathbb{R}^m \to \mathbb{R}^n$ 使其满足一致性推前条件
+\begin{equation}\label{eq:8}
+T(\cdot, \bm{y})_* \pi = \mathcal{B}_{\bm{y}}(\pi), \;\; \forall \bm{y} \in \mathbb{R}^m.
+\end{equation}
+
+以下两个特例直观揭示了条件输运映射的几何结构：
+
+\begin{itemize}
+\item \textbf{无噪可逆观测}：设 $\bm{X} \sim \pi$ 且 $\bm{Y} = h(\bm{X})$，其中 $h$ 为可逆映射。此时条件后验退化为单点质量测度 $\mathcal{B}_{\bm{y}}(\pi) = \delta_{h^{-1}(\bm{y})}$，常值映射 $T(\bm{x}, \bm{y}) = h^{-1}(\bm{y})$ 即可精确满足式 \eqref{eq:8}。
+\item \textbf{线性正态观测模型}：设 $\bm{X} \sim \pi$ 服从多维正态分布，观测 $\bm{Y}$ 由线性观测算子叠加独立加性正态噪声生成，故 $(\bm{X}, \bm{Y})$ 联合正态。此时条件分布 $\mathcal{B}_{\bm{y}}(\pi)$ 仍为正态分布 $\mathcal{N}(\bm{\mu}_{\bm{y}}, \bm{\Sigma})$，其中
+\end{itemize}
+
+\begin{equation*}
+\begin{aligned}
+&\bm{\mu}_{\bm{y}} = \mathbb{E}_{\bm{X}\sim\pi}[\bm{X}] + \bm{K}(\bm{y} - \mathbb{E}_{\bm{Y}}[\bm{Y}]), \;\; \bm{K} = \operatorname{Cov}(\bm{X}, \bm{Y})\operatorname{Cov}(\bm{Y})^{-1}, \\
+&\bm{\Sigma} = \operatorname{Cov}(\bm{X}) - \operatorname{Cov}(\bm{X}, \bm{Y})\operatorname{Cov}(\bm{Y})^{-1}\operatorname{Cov}(\bm{Y}, \bm{X}).
+\end{aligned}
+\end{equation*}
+
+在此情形下，随机仿射扰动映射
+\begin{equation}\label{eq:9}
+\bm{X} \mapsto \bm{X} + \bm{K}(\bm{y} - \bm{Y})
+\end{equation}
+
+（或等价的确定性平方根仿射单调映射 $\bm{x} \mapsto \bm{\mu}_{\bm{y}} + \bm{A}_{\mathrm{lin}}(\bm{x} - \mathbb{E}[\bm{X}])$，满足 $\bm{A}_{\mathrm{lin}} \operatorname{Cov}(\bm{X}) \bm{A}_{\mathrm{lin}}^{\mathrm{T}} = \bm{\Sigma}$）对任意观测 $\bm{y}$ 均精确将 $\pi$ 推前至 $\mathcal{B}_{\bm{y}}(\pi)$。式 \eqref{eq:9} 正是线性集合滤波算法的理论基础 \cite{r08}。
+
+\subsection{条件分块三角最优传输与极小极大变分表述}\label{sec:ot-formulation}
+
+一般而言，仅凭推前一致性条件 \eqref{eq:8} 并不能唯一确定映射 $T$。为此，借助二次代价最优传输理论在所有一致映射中选取具有最小输运能耗的唯一单调映射 \cite{r02,r09,r16}。
+
+设 $\bm{X} \sim \pi$、$\bm{Y} \sim h(\cdot \mid \bm{X})$，令 $\bar{\bm{X}} \sim \pi$ 为与 $(\bm{X}, \bm{Y})$ 相互独立的同分布副本；记 $(\bm{X}, \bm{Y})$ 的联合概率分布为 $\mathbb{P}_{(\bm{X}, \bm{Y})} = \mathbb{P}_{\bm{X}} \otimes_m \mathbb{P}_{\bm{Y} \mid \bm{X}}$，边缘分布分别为 $\mathbb{P}_{\bm{X}} = \pi$ 与 $\mathbb{P}_{\bm{Y}}$，独立乘积测度为 $\mathbb{P}_{\bm{X}} \otimes \mathbb{P}_{\bm{Y}}$。首先注意到，条件推前等式 $T(\cdot, \bm{y})_* \mathbb{P}_{\bm{X}} = \mathbb{P}_{\bm{X} \mid \bm{Y}}(\cdot \mid \bm{y})$（对 $\mathbb{P}_{\bm{Y}}$-几乎处处 $\bm{y}$）与联合分布匹配条件
+\begin{equation}\label{eq:10}
+\bigl(T(\bar{\bm{X}}, \bm{Y}), \bm{Y}\bigr) \sim \mathbb{P}_{(\bm{X}, \bm{Y})}
+\end{equation}
+
+严格等价。事实上，对任意有界可测函数 $f(\bm{x})$ 与 $g(\bm{y})$，式 \eqref{eq:10} 意味着 $\mathbb{E}[f(T(\bar{\bm{X}}, \bm{Y}))\,g(\bm{Y})] = \mathbb{E}[f(\bm{X})\,g(\bm{Y})]$，进而由条件期望定义及 $\bar{\bm{X}}$ 与 $\bm{Y}$ 的独立性即得 $\mathbb{E}_{\bar{\bm{X}}\sim\pi}[f(T(\bar{\bm{X}}, \bm{y}))] = \mathbb{E}[f(\bm{X}) \mid \bm{Y} = \bm{y}]$ 对几乎处处 $\bm{y}$ 成立。
+
+在此基础上，将条件输运问题表述为从独立乘积分布 $\mathbb{P}_{\bm{X}} \otimes \mathbb{P}_{\bm{Y}}$ 到联合分布 $\mathbb{P}_{(\bm{X}, \bm{Y})}$ 的分块三角最优传输问题——即在保持观测分量不变的分块三角映射 $(\bm{x}, \bm{y}) \mapsto (T(\bm{x}, \bm{y}), \bm{y})$ 族中最小化期望二次输运代价：
+\begin{equation}\label{eq:11}
+\min_{T \in \mathcal{M}(\mathbb{P}_{\bm{X}} \otimes \mathbb{P}_{\bm{Y}})} \mathbb{E}_{(\bar{\bm{X}}, \bm{Y}) \sim \mathbb{P}_{\bm{X}} \otimes \mathbb{P}_{\bm{Y}}}\!\bigl[c\bigl(T(\bar{\bm{X}}, \bm{Y}), \bar{\bm{X}}\bigr)\bigr], \;\; \text{满足 } \bigl(T(\bar{\bm{X}}, \bm{Y}), \bm{Y}\bigr) \sim \mathbb{P}_{(\bm{X}, \bm{Y})},
+\end{equation}
+其中二次代价函数取为 $c(\bm{x}, \bm{x}') := \frac{1}{2}\|\bm{x} - \bm{x}'\|_2^2$，$\mathcal{M}(\mathbb{P}_{\bm{X}} \otimes \mathbb{P}_{\bm{Y}})$ 表示全体 $\mathbb{P}_{\bm{X}} \otimes \mathbb{P}_{\bm{Y}}$-可测映射 $\mathbb{R}^n \times \mathbb{R}^m \to \mathbb{R}^n$。
+
+为将带分布约束的原问题 \eqref{eq:11} 转化为便于样本近似的无约束鞍点优化问题，引入关于代价 $c$ 的下确界卷积（inf-$c$ 卷积）与 $c$-凹函数概念：对函数 $f : \mathbb{R}^n \to \mathbb{R} \cup \{\pm\infty\}$，定义 $f^c(\bm{x}') := \inf_{\bm{x} \in \mathbb{R}^n}[c(\bm{x}, \bm{x}') - f(\bm{x})]$；称 $f$ 为 $c$-凹函数，若存在函数 $g$ 使得 $f = g^c$。在二次代价 $c(\bm{x}, \bm{x}') = \frac{1}{2}\|\bm{x} - \bm{x}'\|_2^2$ 下，$c$-凹性与经典凸分析之间存在精确对应：
+\begin{equation*}
+f \text{ 为 } c\text{-凹函数} \iff \varphi(\bm{x}) := \frac{1}{2}\|\bm{x}\|_2^2 - f(\bm{x}) \text{ 为凸函数}, \;\; \frac{1}{2}\|\cdot\|_2^2 - f^c = \varphi^{\star},
+\end{equation*}
+其中 $\varphi^{\star}(\bm{z}) := \sup_{\bm{x} \in \mathbb{R}^n}\bigl(\bm{x}^{\mathrm{T}}\bm{z} - \varphi(\bm{x})\bigr)$ 为 $\varphi$ 的凸共轭对偶函数。利用耦合松弛线性规划的对偶定理并将内层下确界卷积重写为可测映射上的极小化 \cite{r10,r11}，条件最优传输问题 \eqref{eq:11} 等价转化为如下极大极小变分问题：
+\begin{equation}\label{eq:12}
+\sup_{f \in \mathrm{c\text{-}Concave}_{\bm{x}}} \inf_{T \in \mathcal{M}(\mathbb{P}_{\bm{X}} \otimes \mathbb{P}_{\bm{Y}})} J(f, T),
+\end{equation}
+其中变分目标泛函 $J(f, T)$ 定义为
+\begin{equation}\label{eq:13}
+J(f, T) := \mathbb{E}_{(\bm{X}, \bm{Y}) \sim \mathbb{P}_{(\bm{X}, \bm{Y})}}\bigl[f(\bm{X}, \bm{Y})\bigr] + \mathbb{E}_{(\bar{\bm{X}}, \bm{Y}) \sim \mathbb{P}_{\bm{X}} \otimes \mathbb{P}_{\bm{Y}}}\!\left[\frac{1}{2}\|T(\bar{\bm{X}}, \bm{Y}) - \bar{\bm{X}}\|_2^2 - f\bigl(T(\bar{\bm{X}}, \bm{Y}), \bm{Y}\bigr)\right],
+\end{equation}
+
+而 $\mathrm{c\text{-}Concave}_{\bm{x}}$ 表示所有关于第一变元 $\bm{x}$ 处处 $c$-凹的函数 $f : \mathbb{R}^n \times \mathbb{R}^m \to \mathbb{R}$ 所构成的集合（等价地，$\varphi(\bm{x}, \bm{y}) := \frac{1}{2}\|\bm{x}\|_2^2 - f(\bm{x}, \bm{y})$ 关于 $\bm{x}$ 凸）。
+
+\subsection{存在唯一性与次优间隙稳定性理论}\label{sec:theory-consistency-stability}
+
+针对极大极小变分表述 \eqref{eq:12}–\eqref{eq:13}，以下两项核心命题分别确立了条件凸势梯度最优传输映射的理论相合性与有限优化精度下的稳定性误差界 \cite{r01}。
+
+\begin{proposition}\label{prop:existence}
+（条件极小极大问题的存在唯一性与单调映射刻画）设先验分布 $\pi$ 相对体积测度 $v$ 绝对连续（$\pi \ll v$）且其支撑集 $\mathcal{X} \subset \mathbb{R}^n$ 为凸集，对所有 $\bm{y}$ 条件后验 $\mathcal{B}_{\bm{y}}(\pi) \ll v$，且满足有限二阶矩条件 $\mathbb{E}_{\bm{X}\sim\pi}[\|\bm{X}\|_2^2] < \infty$。则极大极小变分问题 \eqref{eq:12} 存在唯一最优解对 $(f^{\text{✫}}, T^{\text{✫}})$（其中 $f^{\text{✫}}(\cdot, \bm{y})$ 在差一加性常数的意义下唯一），且对 $\mathbb{P}_{\bm{Y}}$-几乎处处 $\bm{y}$，映射
+\begin{equation*}
+T^{\text{✫}}(\bm{x}, \bm{y}) = \bm{x} - \nabla_{\bm{x}} (f^{\text{✫}})^c(\bm{x}, \bm{y}) = \nabla_{\bm{x}} (\varphi^{\text{✫}})^{\star}(\bm{x}, \bm{y})
+\end{equation*}
+即为将先验 $\pi$ 推前至精确条件后验 $\mathcal{B}_{\bm{y}}(\pi)$ 的唯一凸势梯度最优传输映射，满足 $T^{\text{✫}}(\cdot, \bm{y})_* \pi = \mathcal{B}_{\bm{y}}(\pi)$。
+\end{proposition}
+
+\begin{proof}
+将目标泛函 \eqref{eq:13} 按观测边缘 $\bm{Y}$ 逐点分解为条件期望 $J(f, T) = \mathbb{E}_{\bm{Y} \sim \mathbb{P}_{\bm{Y}}}[J_{\mathrm{mm}}^{\bm{Y}}(f(\cdot, \bm{Y}), T(\cdot, \bm{Y}))]$，其中对固定观测 $\bm{y}$，
+\begin{equation*}
+J_{\mathrm{mm}}^{\bm{y}}(g, S) := \mathbb{E}_{\bm{X} \sim \mathcal{B}_{\bm{y}}(\pi)}[g(\bm{X})] + \mathbb{E}_{\bar{\bm{X}} \sim \pi}\!\left[\frac{1}{2}\|S(\bar{\bm{X}}) - \bar{\bm{X}}\|_2^2 - g(S(\bar{\bm{X}}))\right].
+\end{equation*}
+
+第一步，针对任意固定 $\bm{y}$ 证明非条件极小极大问题与经典对偶最优传输问题的等价性。由下确界卷积定义 $g^c(\bar{\bm{X}}) \le c(S(\bar{\bm{X}}), \bar{\bm{X}}) - g(S(\bar{\bm{X}}))$，直接得对偶目标下界 $J_{\mathrm{dual}}^{\bm{y}}(g, g^c) \le \inf_{S} J_{\mathrm{mm}}^{\bm{y}}(g, S)$。反之，引入二次近端光滑正则化 $g_{\varepsilon}(\bm{x}) := g(\bm{x}) - \frac{\varepsilon}{2}\|\bm{x}\|_2^2$（$\varepsilon > 0$），令 $\psi_{\varepsilon} := \frac{1}{2}\|\cdot\|_2^2 - g_{\varepsilon}$，因其为 $\varepsilon$-强凸函数，其凸共轭 $\psi_{\varepsilon}^{\star}$ 具备 $\frac{1}{\varepsilon}$-光滑性，故 $g_{\varepsilon}^c = \frac{1}{2}\|\cdot\|_2^2 - \psi_{\varepsilon}^{\star}$ 几乎处处可微，且唯一极小点由 $S_{\varepsilon}(\bm{x}) = \bm{x} - \nabla g_{\varepsilon}^c(\bm{x})$ 给出。由于 $g_{\varepsilon} \le g$，有
+\begin{equation*}
+\begin{aligned}
+&J_{\mathrm{dual}}^{\bm{y}}(g, g_{\varepsilon}^c) \ge J_{\mathrm{mm}}^{\bm{y}}(g, \mathrm{Id} - \nabla g_{\varepsilon}^c) \ge \inf_{S \in \mathcal{M}(\pi)} J_{\mathrm{mm}}^{\bm{y}}(g, S), \\
+&J_{\mathrm{dual}}^{\bm{y}}(g_{\varepsilon}, g_{\varepsilon}^c) + \varepsilon M_{\bm{y}} \ge \inf_{S \in \mathcal{M}(\pi)} J_{\mathrm{mm}}^{\bm{y}}(g, S),
+\end{aligned}
+\end{equation*}
+其中 $M_{\bm{y}} := \mathbb{E}_{\bm{X} \sim \mathcal{B}_{\bm{y}}(\pi)}[\frac{1}{2}\|\bm{X}\|_2^2] < \infty$。对 $g \in \mathrm{c\text{-}Concave}$ 取上确界并令 $\varepsilon \to 0^+$，结合凸势极分解与二次最优传输唯一性定理 \cite{r02}，即知对每个 $\bm{y}$ 存在唯一极值对 $(g^{\bm{y}}, S^{\bm{y}})$ 满足 $S^{\bm{y}} = \mathrm{Id} - \nabla (g^{\bm{y}})^c$ 将 $\pi$ 唯一最优推前至 $\mathcal{B}_{\bm{y}}(\pi)$。第二步，依据向量分位数回归的测度可测拼接定理 \cite{r09}，存在联合可测函数 $f^{\text{✫}}(\bm{x}, \bm{y}) = g^{\bm{y}}(\bm{x})$ 与 $T^{\text{✫}}(\bm{x}, \bm{y}) = \bm{x} - \nabla_{\bm{x}}(g^{\bm{y}})^c(\bm{x})$，它们联合达到 \eqref{eq:12} 的全局极值且在差一加性常数意义下唯一。
+\end{proof}
+
+在实际数值求解中，极大极小问题 \eqref{eq:12} 往往只能求解至有限精度。为此，针对任意可能非最优的候选对 $(f, T)$，定义其总最优性间隙为内层极小化误差与外层极大化误差之和：
+\begin{equation}\label{eq:14}
+\epsilon(f, T) := \underbrace{\Bigl(J(f, T) - \inf_{S} J(f, S)\Bigr)}_{\text{内层映射次优间隙}} + \underbrace{\Bigl(\sup_{g}\inf_{S} J(g, S) - \inf_{S} J(f, S)\Bigr)}_{\text{外层对偶势次优间隙}}.
+\end{equation}
+
+借助强凸函数与其凸共轭光滑性之间的对偶关系，可导出如下严格稳定性上界 \cite{r01,r10,r11}：
+
+\begin{proposition}\label{prop:stability}
+（基于总最优性间隙的输运映射稳定性界）在命题 命题~\ref{prop:existence} 的设定下，记 $(f^{\text{✫}}, T^{\text{✫}})$ 为式 \eqref{eq:12} 的精确最优解对。设 $(f, T)$ 为任意候选解对，其总最优性间隙为 $\epsilon(f, T)$，且势函数 $\varphi(\bm{x}, \bm{y}) := \frac{1}{2}\|\bm{x}\|_2^2 - f(\bm{x}, \bm{y})$ 对所有 $\bm{y}$ 关于第一变元 $\bm{x}$ 均为 $\alpha$-强凸函数（$\alpha > 0$）。则候选映射与真实最优传输映射的均方 $L^2$ 误差满足
+\begin{equation}\label{eq:15}
+\mathbb{E}_{(\bar{\bm{X}}, \bm{Y}) \sim \mathbb{P}_{\bm{X}} \otimes \mathbb{P}_{\bm{Y}}}\!\left[\|T(\bar{\bm{X}}, \bm{Y}) - T^{\text{✫}}(\bar{\bm{X}}, \bm{Y})\|_2^2\right] \le \frac{4}{\alpha}\,\epsilon(f, T).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+作变量代换 $\varphi(\bm{x}, \bm{y}) := \frac{1}{2}\|\bm{x}\|_2^2 - f(\bm{x}, \bm{y})$ 与 $\varphi^{\text{✫}}(\bm{x}, \bm{y}) := \frac{1}{2}\|\bm{x}\|_2^2 - f^{\text{✫}}(\bm{x}, \bm{y})$，则 $J(f, T) = \mathbb{E}_{\bm{X}\sim\pi}[\|\bm{X}\|_2^2] - L(\varphi, T)$，其中
+\begin{equation*}
+L(\varphi, T) := \mathbb{E}_{(\bm{X}, \bm{Y})\sim\mathbb{P}_{(\bm{X}, \bm{Y})}}[\varphi(\bm{X}, \bm{Y})] + \mathbb{E}_{(\bar{\bm{X}}, \bm{Y})\sim\mathbb{P}_{\bm{X}}\otimes\mathbb{P}_{\bm{Y}}}\!\left[\bar{\bm{X}}^{\mathrm{T}}T(\bar{\bm{X}}, \bm{Y}) - \varphi\bigl(T(\bar{\bm{X}}, \bm{Y}), \bm{Y}\bigr)\right].
+\end{equation*}
+令 $\tilde{\delta}(\varphi, T) := \sup_S L(\varphi, S) - L(\varphi, T)$ 与 $\tilde{\epsilon}(\varphi) := \sup_S L(\varphi, S) - L(\varphi^{\text{✫}}, T^{\text{✫}})$，则 $\epsilon(f, T) = \tilde{\delta}(\varphi, T) + \tilde{\epsilon}(\varphi)$。因 $\varphi(\cdot, \bm{y})$ 为 $\alpha$-强凸函数，其凸共轭 $\varphi^{\star}(\cdot, \bm{y})$ 关于第一变元为 $\frac{1}{\alpha}$-光滑函数，即对任意 $\bm{w}, \bm{x} \in \mathbb{R}^n$ 有 $\varphi^{\star}(\bm{w}, \bm{y}) \le \varphi^{\star}(\bm{x}, \bm{y}) + \nabla_{\bm{x}}\varphi^{\star}(\bm{x}, \bm{y})^{\mathrm{T}}(\bm{w} - \bm{x}) + \frac{1}{2\alpha}\|\bm{w} - \bm{x}\|_2^2$。两边取凸共轭反转不等号，得到关键下界：
+\begin{equation}\label{eq:16}
+\varphi(\bm{w}, \bm{y}) \ge -\varphi^{\star}(\bm{x}, \bm{y}) + \bm{w}^{\mathrm{T}}\bm{x} + \frac{\alpha}{2}\bigl\|\bm{w} - \nabla_{\bm{x}}\varphi^{\star}(\bm{x}, \bm{y})\bigr\|_2^2.
+\end{equation}
+
+又因 $\sup_{\bm{z} \in \mathbb{R}^n}\{\bm{z}^{\mathrm{T}}\bm{x} - \varphi(\bm{z}, \bm{y})\} = \varphi^{\star}(\bm{x}, \bm{y})$ 在 $\bm{z} = \nabla_{\bm{x}}\varphi^{\star}(\bm{x}, \bm{y})$ 处达到，故 $\sup_S L(\varphi, S) = L(\varphi, \nabla_{\bm{x}}\varphi^{\star})$。结合式 \eqref{eq:16} 分别估计内层与外层间隙：
+\begin{equation*}
+\begin{aligned}
+&\tilde{\delta}(\varphi, T) = \mathbb{E}_{(\bar{\bm{X}}, \bm{Y})}\!\left[\varphi^{\star}(\bar{\bm{X}}, \bm{Y}) - \bar{\bm{X}}^{\mathrm{T}}T(\bar{\bm{X}}, \bm{Y}) + \varphi\bigl(T(\bar{\bm{X}}, \bm{Y}), \bm{Y}\bigr)\right] \\
+\ge &\frac{\alpha}{2}\,\mathbb{E}_{(\bar{\bm{X}}, \bm{Y})}\!\left[\|T(\bar{\bm{X}}, \bm{Y}) - \nabla_{\bm{x}}\varphi^{\star}(\bar{\bm{X}}, \bm{Y})\|_2^2\right],
+\end{aligned}
+\end{equation*}
+
+而对外层间隙，利用最优映射的一致性推前关系 $(T^{\text{✫}}(\bar{\bm{X}}, \bm{Y}), \bm{Y}) \sim \mathbb{P}_{(\bm{X}, \bm{Y})}$ 与 $\varphi^{\text{✫}}(T^{\text{✫}}(\bar{\bm{X}}, \bm{Y}), \bm{Y}) + (\varphi^{\text{✫}})^{\star}(\bar{\bm{X}}, \bm{Y}) = \bar{\bm{X}}^{\mathrm{T}}T^{\text{✫}}(\bar{\bm{X}}, \bm{Y})$，同样得到
+\begin{equation*}
+\begin{aligned}
+&\tilde{\epsilon}(\varphi) = \mathbb{E}_{(\bar{\bm{X}}, \bm{Y})}\!\left[\varphi\bigl(T^{\text{✫}}(\bar{\bm{X}}, \bm{Y}), \bm{Y}\bigr) + \varphi^{\star}(\bar{\bm{X}}, \bm{Y}) - \bar{\bm{X}}^{\mathrm{T}}T^{\text{✫}}(\bar{\bm{X}}, \bm{Y})\right] \\
+\ge &\frac{\alpha}{2}\,\mathbb{E}_{(\bar{\bm{X}}, \bm{Y})}\!\left[\|T^{\text{✫}}(\bar{\bm{X}}, \bm{Y}) - \nabla_{\bm{x}}\varphi^{\star}(\bar{\bm{X}}, \bm{Y})\|_2^2\right].
+\end{aligned}
+\end{equation*}
+
+最后由三角平方不等式 $\|\bm{a} + \bm{b}\|_2^2 \le 2\|\bm{a}\|_2^2 + 2\|\bm{b}\|_2^2$ 合并上述两项估计，即得
+\begin{equation*}
+\mathbb{E}_{(\bar{\bm{X}}, \bm{Y})}\!\left[\|T(\bar{\bm{X}}, \bm{Y}) - T^{\text{✫}}(\bar{\bm{X}}, \bm{Y})\|_2^2\right] \le \frac{4}{\alpha}\bigl(\tilde{\delta}(\varphi, T) + \tilde{\epsilon}(\varphi)\bigr) = \frac{4}{\alpha}\,\epsilon(f, T).
+\end{equation*}
+\end{proof}

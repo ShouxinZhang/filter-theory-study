@@ -1,0 +1,58 @@
+\section{二阶矩修正与高维空间局部化扩展}\label{sec:extensions}
+
+\subsection{有限样本方差收缩与二阶矩保方差修正}\label{sec:second-order}
+
+命题 命题~\ref{prop:mean-cov} 的式 \eqref{eq:14} 表明，虽然集合变换粒子滤波在 $M \to \infty$ 时渐近精确且在任意有限 $M$ 下严格保持一阶矩 $\bar{x}^+ = \bar{x}_w$，但在中小样本规模下，由于每个后验粒子均为先验粒子的凸组合，其经验协方差必然存在系统性收缩 $\bm{P}^+ \preceq \bm{P}_w^+$。在多周期序贯同化（尤其是过程噪声微弱的确定性动力系统）中，若不加补偿，这种二阶矩收缩会逐周期累积，最终导致集合散布度过低而诱发滤波发散 \cite{r09,r10}。
+
+为在不引入随机抽样噪声的前提下消除有限样本二阶矩收缩，原论文提出了\textbf{二阶精确集合变换}（Second-Order Exact ETPF）\cite{r09}。其核心思想是将先验集合的离差矩阵 $\bm{A}^- := \bm{X}^- (\bm{I}_M - \frac{1}{M}\mathbf{1}_M\mathbf{1}_M^{\mathrm{T}})$ 与最优传输变换矩阵 $\bm{D} = M\bm{\Pi}^{\text{✫}}$ 相结合，构造带有对称扰动项的广义集合变换矩阵：
+\begin{equation}\label{eq:17}
+\bm{D}_{\mathrm{2nd}} := \bm{D} + \bm{\Delta}, \qquad \bm{\Delta}\mathbf{1}_M = \bm{0},\quad \bm{\Delta}^{\mathrm{T}}\mathbf{1}_M = \bm{0}
+\end{equation}
+其中零和修正矩阵 $\bm{\Delta} \in \mathbb{R}^{M \times M}$ 满足对称矩阵平方根方程，使得变换后的等权集合 $\bm{X}_{\mathrm{2nd}}^+ = \bm{X}^- \bm{D}_{\mathrm{2nd}}$ 在严格保持一阶矩 $\bar{x}_{\mathrm{2nd}}^+ = \bar{x}_w$ 的同时，其经验协方差精确匹配重要加权后验协方差 $\bm{P}_w^+$：
+\begin{equation}\label{eq:18}
+\frac{1}{M}\bm{X}^- \bm{D}_{\mathrm{2nd}}\Bigl(\bm{I}_M - \frac{1}{M}\mathbf{1}_M\mathbf{1}_M^{\mathrm{T}}\Bigr)\bm{D}_{\mathrm{2nd}}^{\mathrm{T}} (\bm{X}^-)^{\mathrm{T}} = \bm{P}_w^+
+\end{equation}
+具体地，令 $\bm{B} := \operatorname{diag}(\bm{w}) - \bm{w}\bm{w}^{\mathrm{T}}$ 与 $\bm{G} := \frac{1}{M}\bm{D}(\bm{I}_M - \frac{1}{M}\mathbf{1}_M\mathbf{1}_M^{\mathrm{T}})\bm{D}^{\mathrm{T}}$，由式 \eqref{eq:14} 知 $\bm{B} - \bm{G} \succeq \bm{0}$，取对称半正定矩阵平方根即可构造显式二阶修正项 $\bm{\Delta} = \sqrt{M}\,(\bm{B} - \bm{G})^{1/2}\bm{Q}$（其中 $\bm{Q}$ 为满足 $\bm{Q}\mathbf{1}_M = \bm{0}$ 的正交投影矩阵），或在一维及逐分量局部化更新中直接施加确定性方差匹配缩放：
+\begin{equation}\label{eq:19}
+x_{d,\mathrm{2nd}}^{+,(j)} = \bar{x}_{w,d} + \sqrt{\frac{P_{w,dd}^+}{P_{dd}^+}}\,\bigl(x_{d}^{+,(j)} - \bar{x}_{w,d}\bigr), \qquad j = 1, \dots, M
+\end{equation}
+在混沌动力系统长期序贯同化中，还可进一步叠加标准乘性散布度膨胀因子 $\beta \ge 1$（将离差项乘以 $\beta$）以补偿有限集合截断误差 \cite{r09,r10}。
+
+\subsection{与线性最小均方集合平方根变换的结构统一}\label{sec:unified-view}
+
+将式 \eqref{eq:11} 与经典确定性集合变换平方根滤波 \cite{r03} 并置比较，能够清晰展现两者的代数同构性。在线性最小均方集合滤波中，更新同样写为右乘变换 $\bm{X}_{\mathrm{lin}}^+ = \bm{X}^- \bm{D}_{\mathrm{lin}}$，其中 $\bm{D}_{\mathrm{lin}}$ 仅由样本均值、状态—观测交叉协方差及观测创新唯一决定，因而隐式假定后验分布可由单峰仿射变换充分刻画。集合变换粒子滤波保留了完全相同的线性代数接口 $\bm{X}^+ = \bm{X}^- \bm{D}$，却将变换矩阵 $\bm{D}$ 的生成机制从「二阶矩参数化增益」彻底升级为「非参数最优传输耦合」：
+
+\begin{itemize}
+\item 当先验与似然均为正态且观测算子线性时，连续最优传输映射 $\mathscr{T}^{\text{✫}}$ 退化为精确的仿射线性映射，此时集合变换粒子滤波在大样本极限下与线性最小均方集合平方根滤波趋于一致 \cite{r09,r10}；
+\item 当观测算子强非线性或后验呈双峰、多峰与重尾形态时，线性变换矩阵 $\bm{D}_{\mathrm{lin}}$ 无法分裂单峰先验，而最优传输矩阵 $\bm{D} = M\bm{\Pi}^{\text{✫}}$ 能够依据似然权重在状态空间的不同分支间精确重塑质量分布，忠实复现任意非正态后验几何。
+\end{itemize}
+
+\subsection{空间局部化集合变换粒子滤波：破除高维权重塌缩}\label{sec:localization}
+
+在高维空间分布动力系统（如数值天气预报、海洋环流或 $40$ 维环形混沌系统）中，即便彻底消除了随机重采样方差，\textbf{全局}重要权重仍难以逃脱维数灾难 \cite{r05,r06}：当独立观测分量数 $N_y$ 增大时，全局对数似然的方差按 $O(N_y)$ 增长，导致最大单个权重迅速趋近 $1$，全局有效样本量 $N_{\mathrm{eff}} = (\sum_{i=1}^M w_i^2)^{-1} \to 1$。此时任何仅依赖全局权重向量 $\bm{w}$ 的粒子滤波（包括全局集合变换粒子滤波）都会退化为单粒子主导，进而丧失集合散布度并发生滤波发散。
+
+集合变换粒子滤波最富工程生命力的优势之一，在于其确定性矩阵变换结构能够自然地实施\textbf{空间局部化}（Localization）——而这是传统随机重采样粒子滤波极难在保持空间平滑性前提下做到的 \cite{r09,r10}。设状态向量 $\bm{x} = (x_1, \dots, x_{N_x})^{\mathrm{T}}$ 的各分量对应物理空间中的网格节点 $d \in \{1, \dots, N_x\}$，观测分量 $y_j$ 位于空间位置 $s_j$ 且观测噪声相互独立。对每个网格节点 $d$，引入具有紧支集的空间局地衰减核 $\rho(\cdot; r_{\mathrm{loc}})$（如五阶分段多项式紧支径向核，满足 $\rho(0) = 1$ 且当物理距离 $\operatorname{dist}(d, s_j) \ge 2 r_{\mathrm{loc}}$ 时 $\rho \equiv 0$），构造仅依赖局地邻域观测的\textbf{局部化重要权重} $\bm{w}^{(d)} \in \Delta^{M-1}$：
+\begin{equation}\label{eq:20}
+w_i^{(d)} \propto \exp\Biggl(-\frac{1}{2\sigma_y^2}\sum_{j : \operatorname{dist}(d, s_j) < 2 r_{\mathrm{loc}}} \rho\biggl(\frac{\operatorname{dist}(d, s_j)}{r_{\mathrm{loc}}}\biggr)\,\bigl(y_j - h_j(x^{-,(i)})\bigr)^2\Biggr), \qquad i = 1, \dots, M
+\end{equation}
+随后，对每个网格坐标 $d$ 单独以局部代价 $C_{ij}^{(d)} = (x_d^{-,(i)} - x_d^{-,(j)})^2$（或含局地邻域状态的低维代价）求解精确一维最优传输问题，获得坐标相关的局部集合变换矩阵 $\bm{D}^{(d)} = M\bm{\Pi}^{\text{✫},(d)}$，并按行更新状态集合：
+\begin{equation}\label{eq:21}
+x_d^{+,(j)} = \sum_{i=1}^M D_{ij}^{(d)}\, x_d^{-,(i)}, \qquad d = 1, \dots, N_x,\; j = 1, \dots, M
+\end{equation}
+这一\textbf{局部化集合变换粒子滤波}（Localized ETPF，LETPF）具备三项关键优势 \cite{r09,r10}：
+
+1. \textbf{有效样本量与全局维数解耦}：每个格点仅吸收局地半径 $2 r_{\mathrm{loc}}$ 内的少量观测，故局地有效样本量 $N_{\mathrm{eff}}^{(d)} = (\sum_{i=1}^M (w_i^{(d)})^2)^{-1}$ 仅取决于局部观测密度而非全局状态维数 $N_x$，彻底避免了全局权重塌缩；
+2. \textbf{空间连续平滑性}：由于相邻格点 $d$ 与 $d+1$ 的局部权重向量 $\bm{w}^{(d)}$ 与 $\bm{w}^{(d+1)}$ 高度接近，且最优传输耦合 $\bm{\Pi}^{\text{✫},(d)}$ 关于边缘权重连续依赖、并倾向于保持粒子恒等编号（极小化位移代价），因此相邻格点上的变换矩阵 $\bm{D}^{(d)}$ 与 $\bm{D}^{(d+1)}$ 自动保持空间相干性，不会像逐点独立随机重采样那样撕裂物理场的空间平衡结构；
+3. \textbf{极速可并行计算}：逐格点一维最优传输仅需 $O(M \log M)$ 排序扫描，全系统单步同化的总复杂度仅为 $O(N_x M \log M)$，且 $N_x$ 个格点之间完全可并行执行。
+
+\subsection{集合变换粒子滤波单周期流程}\label{sec:alg-etpf}
+
+综合上述全局与空间局部化机制，集合变换粒子滤波（ETPF）与局部化扩展（LETPF）的完整单周期递推步骤概括如下：
+
+\textbf{输入}：上一周期等权后验集合 $\bm{X}_{k-1}^+ \in \mathbb{R}^{N_x \times M}$，新观测向量 $y_k \in \mathbb{R}^{N_y}$，可选局部化半径 $r_{\mathrm{loc}}$ 与乘性膨胀因子 $\beta \ge 1$。
+
+1. \textbf{预测步（动力学推进）}：对每个粒子 $i = 1, \dots, M$，通过非线性动力学算子推进得到先验集合 $x_k^{-,(i)} = \Psi(x_{k-1}^{+,(i)}, N_{x,k}^{(i)})$。
+2. \textbf{全局模式（低维非正态系统）}：依式 \eqref{eq:4} 计算全局归一化重要权重 $\bm{w}_k \in \Delta^{M-1}$ 与平方距离代价矩阵 $C_{ij} = \|x_k^{-,(i)} - x_k^{-,(j)}\|_2^2$；求解最优传输问题 \eqref{eq:9}（$N_x = 1$ 时采用 $O(M \log M)$ 单调分位扫描，$N_x \ge 2$ 时采用精确输运线性规划），得 $\bm{D}_k = M\bm{\Pi}_k^{\text{✫}}$；更新等权后验集合 $\bm{X}_k^+ = \bm{X}_k^- \bm{D}_k$，按需施加式 \eqref{eq:18}–\eqref{eq:19} 的二阶矩保方差修正。
+3. \textbf{局部化模式（高维空间分布系统）}：对每个网格坐标 $d = 1, \dots, N_x$，按紧支径向衰减核 \eqref{eq:20} 计算局部化权重 $\bm{w}_k^{(d)}$；沿坐标 $d$ 执行 $O(M \log M)$ 精确一维最优传输得到 $\bm{D}_k^{(d)} = M\bm{\Pi}_k^{\text{✫},(d)}$，依式 \eqref{eq:21} 逐行更新 $x_{k,d}^{+,(j)}$；绕后验均值施加乘性膨胀 $x_{k,d}^{+,(j)} \leftarrow \bar{x}_{k,d}^+ + \beta (x_{k,d}^{+,(j)} - \bar{x}_{k,d}^+)$。
+
+\textbf{输出}：等权后验粒子集合 $\bm{X}_k^+ = (x_k^{+,(1)}, \dots, x_k^{+,(M)})$。

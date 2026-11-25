@@ -1,0 +1,85 @@
+\section{通用上下文语言主干滤波方法论}\label{sec:method}
+
+为克服传统学习型滤波器“单系统绑定、跨域失灵”的根本缺陷，原论文提出通用滤波架构 \texttt{LLM-Filter} \cite{r01}。本节完整重构其三阶段流水线——滑动视界多维分段观测嵌入、系统即提示（SaP）上下文推断、冻结主干词元预测与状态空间投影——并进一步从上下文原型岭回归视角补充分析其跨系统零样本泛化误差的理论分解机理。
+
+\subsection{滑动视界与保留维间关联的分段观测嵌入}\label{sec:method-embed}
+
+在实际在线部署中，将长度无限增长的全历史观测序列 $\bm{y}_{1:k}$ 完整输入大语言模型在计算与显存上均不可行。受移动视界状态估计（moving horizon estimation）\cite{r14} 与大语言模型有限上下文窗口的共同启发，框架设定长度为 $T$ 的固定滑动观测窗口：在时刻 $k$，输入观测矩阵定义为 $\bm{Y}_k := (\bm{y}_{k-T+1}, \dots, \bm{y}_k)^{\mathrm{T}} \in \mathbb{R}^{T \times N}$，对应待估计的状态窗口输出记作 $\hat{\bm{X}}_k^+ := (\hat{\bm{x}}_k^+, \dots, \hat{\bm{x}}_{k+T-1}^+)^{\mathrm{T}} \in \mathbb{R}^{T \times M}$，真值状态窗口记作 $\bm{X}_k := (\bm{x}_k, \dots, \bm{x}_{k+T-1})^{\mathrm{T}} \in \mathbb{R}^{T \times M}$ \cite{r01}。
+
+在将连续矩阵 $\bm{Y}_k$ 对齐至语言模型隐空间时，时序预测领域常见的“单通道展平”（channel-independent flattening）策略 \cite{r20} 会逐维拆分变量，从而割裂物理动力系统中至关重要的跨维度耦合关系（例如二维跟踪中的位置与速度耦合，或双摆中两关节角位移与角速度的动力学约束）。为此，\texttt{LLM-Filter} 采用\textbf{保多维结构的时间分段策略}：给定分段长度 $L$，沿时间轴将 $\bm{Y}_k$ 切分为 $N_s = \lfloor T / L \rfloor$ 个多维片段（若 $T$ 不能被 $L$ 整除，则在末尾补齐至统一长度 $L$）：
+\begin{equation}\label{eq:segment}
+\bm{Y}_k = \{\bm{s}_1, \bm{s}_2, \dots, \bm{s}_{N_s}\},\; \bm{s}_i \in \mathbb{R}^{L \times N},\; i = 1, 2, \dots, N_s.
+\end{equation}
+
+为复用预训练语言骨干的内部层间表征与词元转移先验，框架完全冻结语言模型核心 Transformer 层权重，移除原面向自然语言词表的输入词嵌入层与输出词表投影头，代之以可学习的连续观测压缩编码算子 $\mathscr{T}_{\Rightarrow}: \mathbb{R}^{L \times N} \to \mathbb{R}^{D \times N}$（原论文记作 $\operatorname{ObsEmbedding}$，以两层多层感知机实现，其中 $D$ 为冻结语言骨干的隐藏嵌入维度）：
+\begin{equation}\label{eq:obs-embed}
+\bm{e}_i = \mathscr{T}_{\Rightarrow}\bigl(\operatorname{Norm}(\bm{s}_i)\bigr),\; i = 1, 2, \dots, N_s,
+\end{equation}
+其中 $\operatorname{Norm}(\cdot)$ 对每个观测片段执行标准化处理，以消除不同物理系统量纲与幅值范围差异带来的数值尺度偏移。经此操作，连续多维含噪观测流被编码为与语言主干隐空间完全兼容的观测原型嵌入序列 $\{\bm{e}_1, \dots, \bm{e}_{N_s}\}$。
+
+\subsection{系统即提示（SaP）上下文推断机制}\label{sec:method-sap}
+
+仅依靠含噪观测嵌入输入，滤波器难以在不更新权重的前提下辨识当前面对的是哪一类动力系统及其传感几何。受大语言模型上下文学习（in-context learning）能力启发，原论文设计了面向状态估计的结构化提示范式——\textbf{系统即提示（System-as-Prompt，简称 SaP）} \cite{r01}。
+
+一套完整的 SaP 上下文文本 $\mathcal{C}$ 由两类互补要素构成：
+
+\begin{itemize}
+\item \textbf{任务指令（Task Instruction）}：以简洁自然语言界定滤波问题的结构与语义，例如指明“当前任务旨在根据连续时间步上的含噪输入观测序列估计系统下一时刻的真实隐状态”，从而激活冻结语言骨干中与序列推理、去噪推断相关的语义先验；
+\item \textbf{任务示教（Task Examples）}：嵌入少量来自当前目标系统的代表性观测—状态示范对（例如前 $5$ 步输入观测数组与对应真值输出状态数组），在不执行任何反向传播的前提下，直接向冻结主干展示目标系统的局域动力学演化规律、变量耦合方向与观测映射尺度。
+\end{itemize}
+
+在推理阶段，文本形式的 SaP 上下文 $\mathcal{C}$ 经预训练语言模型原生分词器（tokenizer）转化为 $N_c$ 个离散语言上下文词元嵌入：
+\begin{equation}\label{eq:sap-tok}
+\{\bm{c}_1, \dots, \bm{c}_{N_c}\} = \operatorname{LLMTokenizer}(\mathcal{C}).
+\end{equation}
+当应用场景无法获取提示文本或示教样本时，框架亦可退化运行于无上下文引导模式，原论文将该消融变体记作 \texttt{LLM-Filter-O} \cite{r01}。后续实验将定量证实，SaP 提示对跨系统零样本泛化具有决定性增益。
+
+\subsection{冻结主干词元预测、状态投影与端到端训练目标}\label{sec:method-proj}
+
+完成观测分段嵌入与上下文分词后，将上下文词元序列与观测嵌入序列沿序列维直接拼接，送入完全冻结的预训练语言模型核心层 $\operatorname{LLMCoreLayers}(\cdot)$ 执行单次前向因果自注意力推断：
+\begin{equation}\label{eq:core-infer}
+\begin{aligned}
+&\hat{\bm{E}} = \operatorname{LLMCoreLayers}\bigl(\{\bm{c}_1, \dots, \bm{c}_{N_c}, \bm{e}_1, \dots, \bm{e}_{N_s}\}\bigr), \\
+&\{\hat{\bm{e}}_1, \dots, \hat{\bm{e}}_{N_s}\} = \hat{\bm{E}}_{N_c + 1 : N_c + N_s}.
+\end{aligned}
+\end{equation}
+
+借助因果注意力掩码，每个输出词元 $\hat{\bm{e}}_i$ 在聚合历史观测嵌入 $\{\bm{e}_1, \dots, \bm{e}_i\}$ 的同时，全面关注前缀中的 SaP 任务指令与系统示教词元 $\{\bm{c}_1, \dots, \bm{c}_{N_c}\}$。随后，采用轻量级状态还原投影算子 $\mathscr{T}_{\Leftarrow}: \mathbb{R}^{D \times N} \to \mathbb{R}^{T \times M}$（原论文记作 $\operatorname{StateProjection}$，同样以两层多层感知机实现）将预测嵌入映射回物理状态空间：
+\begin{equation}\label{eq:state-proj}
+\hat{\bm{X}}_k^+ = \mathscr{T}_{\Leftarrow}\bigl(\{\hat{\bm{e}}_1, \dots, \hat{\bm{e}}_{N_s}\}\bigr).
+\end{equation}
+令 $\mathcal{F}_{\bm{\theta}}(\bm{Y}_k, \mathcal{C})$ 表示整个通用滤波器前向映射，其中仅包含编码算子 $\mathscr{T}_{\Rightarrow}$ 与投影算子 $\mathscr{T}_{\Leftarrow}$ 的可训练参数 $\bm{\theta} \in \mathcal{S}_{\bm{\Theta}}$（以 $6.61\times 10^9$ 参数的 \texttt{LLaMA-7B} 为主干时，可训练参数仅 $4.22\times 10^6$，占比不足 $0.064\%$ \cite{r01}）。端到端监督损失函数定义为滑动窗口上的均方误差：
+\begin{equation}\label{eq:llm-loss}
+\mathcal{L}(\bm{\theta}) = \frac{1}{T}\|\bm{X}_k - \hat{\bm{X}}_k^+\|_2^2 = \frac{1}{T}\|\bm{X}_k - \mathcal{F}_{\bm{\theta}}(\bm{Y}_k, \mathcal{C})\|_2^2.
+\end{equation}
+
+训练阶段采用带解耦权重衰减的自适应一阶矩梯度优化器仅更新 $\bm{\theta}$，骨干核心层参数全程保持冻结，既保护了大规模预训练语义知识免受小数据集灾难性遗忘，又将显存与训练成本控制在单卡可行范围内。
+
+\subsection{上下文原型岭推断的跨任务泛化误差分解机理}\label{sec:method-theory}
+
+须如实指出，原论文附录 C 与评审清单明确说明其正文侧重实证探索与架构对齐，未给出针对大语言模型滤波器的形式化定理证明 \cite{r01}。为在学术重建中深入阐明“为何冻结共享主干配合 SaP 上下文提示即可跨异构动力系统实现零样本泛化，且误差随上下文窗长 $L_{\mathrm{ctx}}$ 与预训练家族多样性 $M_{\mathrm{fam}}$ 同步收敛”，本小节在\textbf{冻结表征下的上下文原型岭推断（in-context prototype ridge inference）}框架内给出一项补充机理分析，并作为本文第 第~\ref{sec:sim-repro}~节 节确定性仿真的直接理论基础。
+
+设预训练语料覆盖 $M_{\mathrm{fam}}$ 个异构动力学家族，冻结共享编码器将滑动观测窗口映射至 $D_{\mathrm{eff}}$ 维原型表征 $\bm{e}_k = \mathscr{T}_{\Rightarrow}(\bm{Y}_k) \in \mathbb{R}^{D_{\mathrm{eff}}}$，同时在骨干内部沉淀了一组原型滤波基算子 $\{\bm{W}_m\}_{m=1}^{M_{\mathrm{fam}}}$。对于一个未见目标动力系统 $\mathcal{T}$，设其真实条件期望最优滤波器在局部窗口上的目标算子为 $\bm{W}_{\mathcal{T}}^{\text{✫}}$（对应最小不可约滤波风险 $\sigma_{\mathcal{T}}^2$），而冻结原型空间对其所能达到的最佳投影逼近为 $\bar{\bm{W}}_{\mathcal{T}} = \mathscr{P}_{\mathcal{U}(M_{\mathrm{fam}})}(\bm{W}_{\mathcal{T}}^{\text{✫}})$。当测试期输入长度为 $L_{\mathrm{ctx}}$ 的 SaP 上下文示教样本 $\mathcal{C} = \{(\bm{e}_j^{\mathrm{ctx}}, \bm{x}_j^{\mathrm{ctx}})\}_{j=1}^{L_{\mathrm{ctx}}}$ 时，冻结自注意力层的单步前向推理等价于以原型注意力混合先验 $\bm{W}_{\mathrm{proto}}(\mathcal{C})$ 为中心执行收缩岭推断：
+\begin{equation}\label{eq:ic-ridge}
+\hat{\bm{W}}_{\mathrm{ctx}}(\mathcal{C}) = \bm{W}_{\mathrm{proto}}(\mathcal{C}) + \left(\sum_{j=1}^{L_{\mathrm{ctx}}} \bm{r}_j^{\mathrm{ctx}}(\bm{e}_j^{\mathrm{ctx}})^{\mathrm{T}}\right)\left(\lambda \bm{I}_{D_{\mathrm{eff}}} + \sum_{j=1}^{L_{\mathrm{ctx}}} \bm{e}_j^{\mathrm{ctx}}(\bm{e}_j^{\mathrm{ctx}})^{\mathrm{T}}\right)^{-1},
+\end{equation}
+其中 $\bm{r}_j^{\mathrm{ctx}} := \bm{x}_j^{\mathrm{ctx}} - \bm{W}_{\mathrm{proto}}(\mathcal{C})\bm{e}_j^{\mathrm{ctx}}$ 为上下文先验残差，$\lambda > 0$ 为等效收缩正则系数。
+
+\begin{proposition}\label{prop:gen-decomp}
+设未见系统 $\mathcal{T}$ 的观测嵌入具有非退化协方差矩阵 $\bm{\Sigma}_e = \mathbb{E}[\bm{e}_k \bm{e}_k^{\mathrm{T}}] \succ \bm{0}$，上下文示教样本独立同分布或呈指数混合，记经验协方差 $\hat{\bm{\Sigma}}_{\lambda} := \frac{1}{L_{\mathrm{ctx}}}\sum_{j=1}^{L_{\mathrm{ctx}}} \bm{e}_j^{\mathrm{ctx}}(\bm{e}_j^{\mathrm{ctx}})^{\mathrm{T}} + \frac{\lambda}{L_{\mathrm{ctx}}}\bm{I}_{D_{\mathrm{eff}}}$。则零样本上下文滤波器的超额均方估计风险可分解为三项正交贡献之和：
+\begin{equation}\label{eq:gen-bound}
+\begin{aligned}
+&\mathbb{E}\bigl[\|\bm{X}_k - \hat{\bm{W}}_{\mathrm{ctx}}(\mathcal{C})\bm{e}_k\|_2^2\bigr] - \sigma_{\mathcal{T}}^2 \\
+= & \underbrace{\|\mathscr{P}^{\perp}_{\mathcal{U}(M_{\mathrm{fam}})}(\bm{W}_{\mathcal{T}}^{\text{✫}})\,\bm{\Sigma}_e^{1/2}\|_{\mathrm{F}}^2}_{\text{预训练表征截断偏差 } \mathcal{E}_{\mathrm{rep}}(M_{\mathrm{fam}})} + \underbrace{\frac{\lambda^2}{L_{\mathrm{ctx}}^2}\operatorname{tr}\!\bigl(\Delta\bm{W}_{\mathrm{prior}}\,\hat{\bm{\Sigma}}_{\lambda}^{-1}\bm{\Sigma}_e\hat{\bm{\Sigma}}_{\lambda}^{-1}\Delta\bm{W}_{\mathrm{prior}}^{\mathrm{T}}\bigr)}_{\text{上下文收缩先验偏差 } \mathcal{E}_{\mathrm{bias}}(L_{\mathrm{ctx}}, M_{\mathrm{fam}})} + \underbrace{\frac{\sigma_{\mathcal{T}}^2}{L_{\mathrm{ctx}}}\operatorname{tr}\!\bigl(\hat{\bm{\Sigma}}_{\lambda}^{-1}\bm{\Sigma}_e\hat{\bm{\Sigma}}_{\lambda}^{-1}\hat{\bm{\Sigma}}_0\bigr)}_{\text{有限上下文辨识方差 } \mathcal{E}_{\mathrm{var}}(L_{\mathrm{ctx}})},
+\end{aligned}
+\end{equation}
+其中 $\Delta\bm{W}_{\mathrm{prior}} := \bar{\bm{W}}_{\mathcal{T}} - \bm{W}_{\mathrm{proto}}(\mathcal{C})$ 为原型注意力先验偏差，$\hat{\bm{\Sigma}}_0 := \hat{\bm{\Sigma}}_{\lambda} - \frac{\lambda}{L_{\mathrm{ctx}}}\bm{I}_{D_{\mathrm{eff}}}$，$\|\cdot\|_{\mathrm{F}}$ 表示矩阵平方和范数。
+
+\end{proposition}
+
+命题 命题~\ref{prop:gen-decomp} 清晰揭示了通用上下文滤波器的两条核心标度律机制：
+
+\begin{itemize}
+\item \textbf{上下文窗长 $L_{\mathrm{ctx}}$ 的收敛律}：固定冻结表征多样性 $M_{\mathrm{fam}}$ 时，先验收缩偏差项按 $O(L_{\mathrm{ctx}}^{-2})$ 衰减，有限上下文辨识方差项按 $O(d_{\mathrm{eff}}(\lambda) / L_{\mathrm{ctx}})$ 衰减（其中 $d_{\mathrm{eff}}(\lambda)$ 为有效自由度），因而超额均方根误差随 $L_{\mathrm{ctx}}$ 增大呈平滑幂律收敛（典型理论指数约 $0.35\text{–}0.50$）；若移除 SaP 上下文提示（$L_{\mathrm{ctx}} = 0$，即 \texttt{LLM-Filter-O}），第二项退化为巨大的静态跨系统先验失配，导致跨域精度显著恶化。
+\item \textbf{预训练家族多样性 $M_{\mathrm{fam}}$ 的规模律}：当 $M_{\mathrm{fam}}$ 很小时，冻结表征子空间 $\mathcal{U}(M_{\mathrm{fam}})$ 无法张成未见非线性或混沌系统的动力学与观测耦合模态，即便 $L_{\mathrm{ctx}} \to \infty$ 仍受制于不可消除的截断偏差平台 $\mathcal{E}_{\mathrm{rep}}(M_{\mathrm{fam}})$；随着 $M_{\mathrm{fam}}$ 扩大，一方面原型注意力先验偏差 $\|\Delta\bm{W}_{\mathrm{prior}}\|$ 显著降低（改善极短上下文性能），另一方面子空间覆盖半径收缩使截断平台 $\mathcal{E}_{\mathrm{rep}}(M_{\mathrm{fam}})$ 持续下移，进而逼近已知精确方程的理论下界 $\sigma_{\mathcal{T}}$。
+\end{itemize}

@@ -1,0 +1,121 @@
+\section{稳态条件最优传输映射与离线优化}\label{sec:methodology}
+
+\subsection{分块三角条件最优传输映射构造}\label{sec:conditional-ot}
+
+为了从已知且易于采样的静态参考概率测度 $\rho_Z \in \mathcal{M}^1(\mathbb{R}^{d_x})$（通常选取各向同性标准正态测度 $\mathcal{N}(\bm{0}, \bm{I}_{d_x})$）出发，生成任意给定观测窗口 $\bm{y}^{(L)} \in \mathbb{R}^{L d_y}$ 对应的条件后验样本，引入定义于乘积空间 $\mathbb{R}^{d_x} \times \mathbb{R}^{L d_y}$ 上的\textbf{分块三角输运映射} \cite{r08,r10,r11}：
+\begin{equation}\label{eq:8}
+\begin{aligned}
+&\mathcal{T}(\bm{z}, \bm{y}^{(L)}) := \begin{pmatrix} T(\bm{z}, \bm{y}^{(L)}) \\ \bm{y}^{(L)} \end{pmatrix},
+\end{aligned}
+\end{equation}
+其中前向条件分量 $T: \mathbb{R}^{d_x} \times \mathbb{R}^{L d_y} \to \mathbb{R}^{d_x}$ 将参考变量 $\bm{z}$ 依条件窗口 $\bm{y}^{(L)}$ 映射至状态空间，而观测窗口分量保持恒等不变。记源联合测度为独立乘积测度 $\eta^{(L)} := \rho_Z \otimes \nu_{\bm{Y}^{(L)}}$，目标联合测度为式 \eqref{eq:7} 定义的稳态观测-状态联合测度 $\nu^{(L)} = \nu_{\bm{Y}^{(L)}} \ltimes \pi^{(L)}(\cdot \mid \bm{Y}^{(L)})$。
+
+由分块三角结构立即推知：推前条件 $\mathcal{T}_* \eta^{(L)} = \nu^{(L)}$ 成立，当且仅当对 $\nu_{\bm{Y}^{(L)}}$-几乎处处观测窗口 $\bm{y}^{(L)}$，切片映射 $T(\cdot, \bm{y}^{(L)})$ 将参考分布 $\rho_Z$ 精确推前至有限窗口条件后验测度：
+\begin{equation}\label{eq:9}
+\begin{aligned}
+&T(\cdot, \bm{y}^{(L)})_* \rho_Z = \pi^{(L)}(\cdot \mid \bm{y}^{(L)}).
+\end{aligned}
+\end{equation}
+
+在满足条件推前约束 \eqref{eq:9} 的全体可测映射族中，选取使期望平方传输位移最小的\textbf{条件最优传输映射} $T^{\text{✫}}$ \cite{r01,r04,r08}：
+\begin{equation}\label{eq:10}
+\begin{aligned}
+&T^{\text{✫}} \in \arg\min_{T} \left\{ \frac{1}{2} \mathbb{E}_{(\bm{Z}, \bm{Y}^{(L)}) \sim \rho_Z \otimes \nu_{\bm{Y}^{(L)}}}\!\left[ \bigl\| T(\bm{Z}, \bm{Y}^{(L)}) - \bm{Z} \bigr\|_2^2 \right] \,\middle|\, \mathcal{T}_* \eta^{(L)} = \nu^{(L)} \right\}.
+\end{aligned}
+\end{equation}
+
+在测度关于体积绝对连续且具有有限二阶矩的温和条件下，最优传输极分解理论保证了极小化子 $T^{\text{✫}}(\cdot, \bm{y}^{(L)})$ 在 $\rho_Z$-几乎处处意义下唯一存在，且表现为关于第一个自变量 $\bm{z}$ 的凸势函数梯度 $T^{\text{✫}}(\bm{z}, \bm{y}^{(L)}) = \nabla_{\bm{z}} \phi^{\text{✫}}(\bm{z}, \bm{y}^{(L)})$ \cite{r01,r08}。特别地，当状态维数 $d_x = 1$ 时，$T^{\text{✫}}(z, \bm{y}^{(L)})$ 严格单调递增，且解析等价于条件累积分布函数与参考分布累积函数复合而成的条件分位传输映射 $F_{X \mid \bm{Y}^{(L)} = \bm{y}^{(L)}}^{-1} \circ F_Z$。
+
+\subsection{无约束极小极大对偶变分表述}\label{sec:minimax}
+
+式 \eqref{eq:10} 带有分布推前等式约束 $\mathcal{T}_*\eta^{(L)} = \nu^{(L)}$，无法直接利用离散观测轨迹样本进行无约束数值优化。借鉴最优传输对偶势能与极小极大鞍点重构思想 \cite{r04,r09,r11,r13}，引入作用于状态与观测窗口的标量对偶势函数 $f: \mathbb{R}^{d_x} \times \mathbb{R}^{L d_y} \to \mathbb{R}$，其对偶变分泛函定义为
+\begin{equation}\label{eq:11}
+\begin{aligned}
+&\mathcal{J}(f, T) := \mathbb{E}_{(\bm{X}, \bm{Y}^{(L)}) \sim \nu^{(L)}}\!\left[ f\bigl(\bm{X}, \bm{Y}^{(L)}\bigr) \right] \\
+&- \mathbb{E}_{(\bm{Z}, \bm{Y}^{(L)}) \sim \eta^{(L)}}\!\left[ f\bigl(T(\bm{Z}, \bm{Y}^{(L)}), \bm{Y}^{(L)}\bigr) - \frac{1}{2}\bigl\| T(\bm{Z}, \bm{Y}^{(L)}) - \bm{Z} \bigr\|_2^2 \right].
+\end{aligned}
+\end{equation}
+由此得到完全免约束，仅涉及期望求值的稳态条件最优传输极大极小鞍点问题 \cite{r11,r13}：
+\begin{equation}\label{eq:12}
+\begin{aligned}
+&\sup_{f \in \mathcal{F}_{\mathrm{cvx}}} \inf_{T \in \mathcal{T}} \mathcal{J}(f, T),
+\end{aligned}
+\end{equation}
+其中 $\mathcal{F}_{\mathrm{cvx}}$ 为满足势函数 $\bm{x} \mapsto \frac{1}{2}\|\bm{x}\|_2^2 - f(\bm{x}, \bm{y}^{(L)})$ 关于 $\bm{x}$ 凸的连续可测函数类。这一表述的精髓在于：泛函 $\mathcal{J}(f, T)$ 仅依赖于关于联合分布 $\nu^{(L)}$ 与独立乘积分布 $\eta^{(L)}$ 的两项数学期望，完全不涉及转移密度 $p_{\bm{X}_k \mid \bm{X}_{k-1}}$ 或似然密度 $p_{\bm{Y}_k \mid \bm{X}_k}$ 的解析求值。
+
+\subsection{适定性与误差分解理论}\label{sec:theory}
+
+在平稳遍历与有限二阶矩设定下，稳态条件最优传输问题 \eqref{eq:12} 满足如下核心适定性定理 \cite{r08,r11,r13}：
+
+\begin{theorem}\label{thm:wellposed}
+
+\textbf{稳态条件最优传输适定性}：设假设 \ref{assump:stationary} 成立，参考分布 $\rho_Z$ 关于体积测度绝对连续且满足 $\mathbb{E}_{\bm{Z} \sim \rho_Z}[\|\bm{Z}\|_2^2] < \infty$。则极大极小变分问题 \eqref{eq:12} 存在鞍点解 $(f^{\text{✫}}, T^{\text{✫}})$，满足：
+
+1. 内层极小化子 $T^{\text{✫}}(\cdot, \bm{y}^{(L)})$ 在 $\eta^{(L)}$-几乎处处意义下唯一，且严格满足条件推前恒等式 \eqref{eq:9}，即 $T^{\text{✫}}(\cdot, \bm{y}^{(L)})_* \rho_Z = \pi^{(L)}(\cdot \mid \bm{y}^{(L)})$；
+
+2. 对偶势 $f^{\text{✫}}(\cdot, \bm{y}^{(L)})$ 在相差仅依赖于 $\bm{y}^{(L)}$ 的加性常数意义下唯一，且与最优传输映射通过凸共轭梯度关系相联：$T^{\text{✫}}(\bm{z}, \bm{y}^{(L)}) = \nabla_{\bm{z}} \bigl(\frac{1}{2}\|\cdot\|_2^2 - f^{\text{✫}}(\cdot, \bm{y}^{(L)})\bigr)^{\star}(\bm{z})$；
+
+3. 对任意可行映射 $\hat{T}$ 及其对应的条件推前测度 $\hat{\pi}(\cdot \mid \bm{y}^{(L)}) := \hat{T}(\cdot, \bm{y}^{(L)})_* \rho_Z$，若对偶势函数满足强凸正则条件（即存在 $\mu_{\mathrm{sc}} > 0$ 使 $\bm{x} \mapsto \frac{1}{2}\|\bm{x}\|_2^2 - f^{\text{✫}}(\bm{x}, \bm{y}^{(L)})$ 为 $\mu_{\mathrm{sc}}$-强凸），则二阶最优传输距离受对偶最优性间隙控制：
+
+\begin{equation}\label{eq:13}
+\begin{aligned}
+&\mathbb{E}_{\bm{Y}^{(L)}}\!\left[ W_2^2\bigl(\hat{\pi}(\cdot \mid \bm{Y}^{(L)}), \pi^{(L)}(\cdot \mid \bm{Y}^{(L)})\bigr) \right] \le \frac{2}{\mu_{\mathrm{sc}}} \Bigl( \mathcal{J}(f^{\text{✫}}, \hat{T}) - \mathcal{J}(f^{\text{✫}}, T^{\text{✫}}) \Bigr).
+\end{aligned}
+\end{equation}
+
+\end{theorem}
+
+将实际离线学习所得映射 $\hat{T}_{M_{\mathrm{off}}, L}$ 诱导的在线近似后验 $\hat{\pi}_k := \hat{T}_{M_{\mathrm{off}}, L}(\cdot, \bm{Y}_{k-L+1:k})_* \rho_Z$ 与真实无穷历史滤波后验 $\pi_k$ 在二阶最优传输度量下相比较，利用三角不等式与定理 定理~\ref{thm:wellposed} 可得如下误差分解定理 \cite{r13}：
+
+\begin{theorem}\label{thm:error-decomp}
+
+\textbf{稳态数据驱动滤波误差分解}：在假设 \ref{assump:stationary}，假设 \ref{assump:stability} 与定理 定理~\ref{thm:wellposed} 的强凸条件下，对任意在线时刻 $k$，离线学得静态映射 $\hat{T}_{M_{\mathrm{off}}, L}$ 诱导的条件后验与真实无穷历史滤波后验之间的期望均方二阶最优传输误差满足
+\begin{equation}\label{eq:14}
+\begin{aligned}
+&\Bigl(\mathbb{E}\bigl[W_2^2(\hat{\pi}_k, \pi_k)\bigr]\Bigr)^{1/2} \le \underbrace{\varepsilon_{\mathrm{trunc}}(L)}_{\text{有限窗口截断遗忘误差}} + \underbrace{\varepsilon_{\mathrm{approx}}(\mathcal{H}_L)}_{\text{参数函数族逼近误差}} + \underbrace{\varepsilon_{\mathrm{stat}}(M_{\mathrm{off}}, L)}_{\text{离线有限样本统计优化误差}},
+\end{aligned}
+\end{equation}
+其中：
+
+1. \textbf{有限窗口截断遗忘误差} $\varepsilon_{\mathrm{trunc}}(L) = \bigl(\mathbb{E}[W_2^2(\pi_k^{(L)}, \pi_k)]\bigr)^{1/2}$ 随窗口长度 $L$ 增长衰减至零（指数稳定系统下呈 $O(\rho^L)$ 衰减）；
+
+2. \textbf{参数函数族逼近误差} $\varepsilon_{\mathrm{approx}}(\mathcal{H}_L)$ 衡量所选参数化映射族 $\mathcal{H}_L$（如残差神经网络，凸势梯度网络或分段单调条件样条族）对真实最优映射 $T^{\text{✫}}$ 的表达上限；
+
+3. \textbf{离线有限样本统计优化误差} $\varepsilon_{\mathrm{stat}}(M_{\mathrm{off}}, L)$ 源于以 $M_{\mathrm{off}}$ 条经验轨迹窗口替代总体期望 \eqref{eq:11} 以及有限步离线优化的残余间隙，在遍历混合条件与有限维参数类下具有典型参数标度律 $O\bigl(\sqrt{d_{\mathrm{eff}}(L) / M_{\mathrm{off}}}\bigr)$，其中有效参数自由度 $d_{\mathrm{eff}}(L)$ 随窗口长度 $L$ 递增。
+
+\end{theorem}
+
+式 \eqref{eq:14} 清晰揭示了最优窗口长度 $L^{\text{✫}}(M_{\mathrm{off}})$ 的选择机理：对于给定离线轨迹样本规模 $M_{\mathrm{off}}$，过小的 $L$ 会使误差受阻于截断遗忘平台 $\varepsilon_{\mathrm{trunc}}(L)$，而过大的 $L$ 则因条件输入维数 $L d_y$ 膨胀抬升统计方差项 $\varepsilon_{\mathrm{stat}}(M_{\mathrm{off}}, L)$；平衡截断衰减项与统计收敛项即可获得全局最小后验逼近误差。
+
+\subsection{离线学习与在线零优化推理算法}\label{sec:algorithm}
+
+在工程实现中，给定离线历史联合轨迹切片 $\mathcal{D}_{\mathrm{off}} = \{(\bm{x}_m, \bm{y}_m^{(L)})\}_{m=1}^{M_{\mathrm{off}}}$（其中 $\bm{y}_m^{(L)} = \bm{y}_{m-L+1:m}$）及独立参考样本 $\{\bm{z}_m\}_{m=1}^{M_{\mathrm{off}}} \sim \rho_Z$，构造经验极小极大目标函数
+\begin{equation}\label{eq:15}
+\begin{aligned}
+&\hat{\mathcal{J}}_{M_{\mathrm{off}}}(\bm{\theta}_f, \bm{\theta}_T) = \frac{1}{M_{\mathrm{off}}} \sum_{m=1}^{M_{\mathrm{off}}} \Bigl[ f_{\bm{\theta}_f}\bigl(\bm{x}_m, \bm{y}_m^{(L)}\bigr) \\
+&- f_{\bm{\theta}_f}\bigl(T_{\bm{\theta}_T}(\bm{z}_m, \bm{y}_m^{(L)}), \bm{y}_m^{(L)}\bigr) + \frac{1}{2}\bigl\| T_{\bm{\theta}_T}(\bm{z}_m, \bm{y}_m^{(L)}) - \bm{z}_m \bigr\|_2^2 \Bigr],
+\end{aligned}
+\end{equation}
+其中对偶势 $f_{\bm{\theta}_f}$ 与前向条件映射 $T_{\bm{\theta}_T}$ 的参数向量分别记为 $\bm{\theta}_f \in \mathcal{S}_{\bm{\Theta}_f}$ 与 $\bm{\theta}_T \in \mathcal{S}_{\bm{\Theta}_T}$。针对不同复杂度的系统，参数族可选取多种满足单调凸势结构的实现形式：在弱非线性或平滑单峰系统中，可采用特征基二次对偶势配合仿射-特征条件映射 $T_{\bm{\theta}_T}(\bm{z}, \bm{y}^{(L)}) = \bm{W}\bm{\phi}(\bm{y}^{(L)}) + \bm{S}\bm{z}$（约束 $\bm{S} \succ \bm{0}$），此时经验鞍点方程甚至存在高效稳定求解；在强非正态多峰系统（如双势阱与符号模糊观测）中，则可采用深度残差网络，输入凸神经网络梯度或原型核加权单调样条族 $\hat{T}(\bm{z}, \bm{y}^{(L)}) = \sum_{r=1}^C w_r(\bm{y}^{(L)}) \hat{T}_r(\bm{z})$（因为非负归一权重与严格单调映射的凸组合严格保持单调凸势梯度性质，天然适配任意强度的多峰后验分布）。
+
+完整 OT-DDF 算法的离线与在线阶段执行流程归纳如下：
+
+\begin{theorem}\label{alg:otddf}
+
+\textbf{最优传输数据驱动稳态滤波（OT-DDF）两阶段算法}
+
+1. \textbf{离线训练阶段（一次性执行）}：输入离线历史状态-观测轨迹 $\{(\bm{x}_t, \bm{y}_t)\}_{t=1}^{M_{\mathrm{off}}+L-1}$，观测历史窗口长度 $L$，参考分布 $\rho_Z$ 与参数族 $(f_{\bm{\theta}_f}, T_{\bm{\theta}_T})$。构造滑动窗口样本对 $\mathcal{D}_{\mathrm{off}} = \{(\bm{x}_m, \bm{y}_{m-L+1:m})\}_{m=1}^{M_{\mathrm{off}}}$ 并抽取独立参考样本 $\{\bm{z}_m\}_{m=1}^{M_{\mathrm{off}}} \sim \rho_Z$；求解经验极小极大鞍点问题 $\max_{\bm{\theta}_f} \min_{\bm{\theta}_T} \hat{\mathcal{J}}_{M_{\mathrm{off}}}(\bm{\theta}_f, \bm{\theta}_T)$，固化输出静态条件最优传输映射 $\hat{T} := T_{\bm{\theta}_T^{\text{✫}}}$。
+
+2. \textbf{在线零优化推理阶段（每个时刻 $k = 1, 2, \dots$）}：接收实时传感器观测 $\bm{y}_k$ 并更新长度为 $L$ 的滑动历史窗口 $\bm{y}_{k-L+1:k}$；独立采样 $N$ 个参考粒子 $\{\bm{z}_k^{(i)}\}_{i=1}^N \stackrel{\mathrm{i.i.d.}}{\sim} \rho_Z$；直接执行单次前向映射求值
+
+\begin{equation}\label{eq:16}
+\begin{aligned}
+&\bm{x}_k^{+,(i)} = \hat{T}\bigl(\bm{z}_k^{(i)}, \bm{y}_{k-L+1:k}\bigr), \ i = 1, \dots, N,
+\end{aligned}
+\end{equation}
+
+输出等权重后验经验测度 $\hat{\pi}_k^{+,N} = \frac{1}{N} \sum_{i=1}^N \delta_{\bm{x}_k^{+,(i)}}$ 及其后验统计量（均值 $\hat{\bm{m}}_k^+ = \frac{1}{N}\sum_{i=1}^N \bm{x}_k^{+,(i)}$，协方差与分位数）。
+
+\end{theorem}
+
+对比传统在线算法可见，OT-DDF 在线阶段彻底省去了动力学传播，似然密度求值，重要性权重归一化，随机祖先重采样以及逐步鞍点迭代等全部耗时环节，所有粒子 $\bm{x}_k^{+,(i)}$ 保持严格等权重（有效样本量占比恒为 $100\%$）且支持完全并行向量化求值 \cite{r13}。

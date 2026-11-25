@@ -1,0 +1,35 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{潜动力学集合分数滤波：面向稀疏观测的快速高维数据同化\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Pengpeng Xiao, Phillip Si, Peng Chen\htdfnmark{2} · arXiv:2411.19305v2 [stat.ML], 2026 年 3 月}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16,r17,r18,r19,r20}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与稀疏高维数据同化背景}
+
+\input{sections/02_递归条件滤波与集合分数滤波基础}
+
+\input{sections/03_潜动力学集合分数滤波方法}
+
+\input{sections/04_高维稀疏同化基准与确定性数值复现}
+
+\input{sections/05_相关工作与结论展望}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

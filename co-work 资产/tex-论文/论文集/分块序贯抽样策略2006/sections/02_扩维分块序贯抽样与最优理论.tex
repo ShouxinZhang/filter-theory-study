@@ -1,0 +1,180 @@
+\section{扩维分块序贯抽样策略与最优方差理论}\label{sec:block-sisr}
+
+\subsection{固定滞后分块更新的边缘积分障碍}\label{sec:intractable}
+
+设时刻 $n-1$ 已获得逼近 $\pi_{n-1}$ 的加权粒子路径集合 $\{(W_{n-1}^{(i)}, X_{1:n-1}^{(i)})\}_{i=1}^{N}$，其联合抽样分布记为 $\mu_{n-1}(x_{1:n-1})$。在块长为 $L \ge 1$ 的分块序贯更新策略中，当 $n \ge L$ 时，我们希望不仅向前扩展至时刻 $n$，而且依据目标分布 $\pi_n$ 重新生成过去 $L-1$ 步与当前步构成的整段状态块。为此，引入分块提议条件密度 $q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-1})$，对每个粒子执行：
+
+1. 抽取新状态块 $\tilde{X}_{n-L+1:n}^{(i)} \sim q_n(\cdot \mid X_{1:n-1}^{(i)})$；
+2. 拼接构成新路径 $(X_{1:n-L}^{(i)}, \tilde{X}_{n-L+1:n}^{(i)})$，并丢弃旧路径段 $X_{n-L+1:n-1}^{(i)}$。
+
+由全概率法则，增广对 $(X_{1:n-1}^{(i)}, \tilde{X}_{n-L+1:n}^{(i)})$ 的联合抽样密度具有简洁的无积分形式：
+\begin{equation}\label{eq:joint-mu}
+\mu_n(x_{1:n-1}, \tilde{x}_{n-L+1:n}) = \mu_{n-1}(x_{1:n-1}) q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-1}).
+\end{equation}
+
+然而，丢弃旧段 $x_{n-L+1:n-1}$ 之后，新路径 $(X_{1:n-L}^{(i)}, \tilde{X}_{n-L+1:n}^{(i)})$ 所服从的边缘抽样密度必须对所有被替换的历史状态积分：
+\begin{equation}\label{eq:marginal-mu}
+\mu_n(x_{1:n-L}, \tilde{x}_{n-L+1:n}) = \int_{\mathcal{S}_X^{L-1}} \mu_{n-1}(x_{1:n-1}) q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-1})\,\mathrm{d}v(x_{n-L+1:n-1}).
+\end{equation}
+若试图直接在原始 $n$ 维空间 $\mathcal{S}_X^n$ 上用 $\pi_n(x_{1:n-L}, \tilde{x}_{n-L+1:n}) / \mu_n(x_{1:n-L}, \tilde{x}_{n-L+1:n})$ 计算重要性权重，将面临双重死结：其一，多重积分 \eqref{eq:marginal-mu} 通常不存在闭式表达式，即使在相差归一化常数的意义下也无法逐点求值；其二，即便能够近似求积，权重也不再具备类似式 \eqref{eq:std-weight} 的递推乘法更新结构，导致无法在在线序贯框架下高效维护 \cite{r01}。
+
+\subsection{人工逆向核扩维与分块序贯抽样算法}\label{sec:extended-is}
+
+突破积分障碍的核心洞察在于：既然增广随机向量 $(X_{1:n-1}^{(i)}, \tilde{X}_{n-L+1:n}^{(i)})$ 的联合抽样密度 \eqref{eq:joint-mu} 不含任何积分，我们只需在\textbf{扩维空间} $\mathcal{S}_X^{n-1} \times \mathcal{S}_X^{L}$ 上执行重要性抽样即可 \cite{r01}。为此，人为引入一个在给定新路径条件下刻画被丢弃旧路径段的\textbf{人工逆向条件核} $\lambda_n(x_{n-L+1:n-1} \mid x_{1:n-L}, \tilde{x}_{n-L+1:n})$（在一般序贯随机模拟采样器理论 \cite{r13} 中也常记作人工逆向转移核 $L_{n-1}$；本文为避免与块长 $L$ 混淆，遵循原论文记号统一记为 $\lambda_n$），并定义扩维目标密度：
+\begin{equation}\label{eq:ext-target}
+\tilde{\pi}_n^{\mathrm{ext}}(x_{1:n-1}, \tilde{x}_{n-L+1:n}) := \pi_n(x_{1:n-L}, \tilde{x}_{n-L+1:n}) \lambda_n(x_{n-L+1:n-1} \mid x_{1:n-L}, \tilde{x}_{n-L+1:n}).
+\end{equation}
+
+由归一化条件 $\int \lambda_n(x_{n-L+1:n-1} \mid x_{1:n-L}, \tilde{x}_{n-L+1:n})\,\mathrm{d}v(x_{n-L+1:n-1}) = 1$ 立即可知，扩维目标分布 \eqref{eq:ext-target} 关于新路径 $(x_{1:n-L}, \tilde{x}_{n-L+1:n})$ 的边缘分布\textbf{精确等于}真实目标分布 $\pi_n(x_{1:n-L}, \tilde{x}_{n-L+1:n})$。由此，扩维空间上的重要性权重比分解为完全不含积分的乘积形式：
+\begin{equation}\label{eq:ext-weight-ratio}
+\begin{aligned}
+&\frac{\pi_n(x_{1:n-L}, \tilde{x}_{n-L+1:n}) \lambda_n(x_{n-L+1:n-1} \mid x_{1:n-L}, \tilde{x}_{n-L+1:n})}{\mu_n(x_{1:n-1}, \tilde{x}_{n-L+1:n})} \\
+= &\frac{\pi_{n-1}(x_{1:n-1})}{\mu_{n-1}(x_{1:n-1})} \cdot \frac{\pi_n(x_{1:n-L}, \tilde{x}_{n-L+1:n}) \lambda_n(x_{n-L+1:n-1} \mid x_{1:n-L}, \tilde{x}_{n-L+1:n})}{\pi_{n-1}(x_{1:n-1}) q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-1})}.
+\end{aligned}
+\end{equation}
+
+需要细辨的是，因 $n-1$ 步之前同样引入了人工逆向核，上式首项 $\pi_{n-1}(x_{1:n-1}) / \mu_{n-1}(x_{1:n-1})$ 并非单纯的原始空间权重；但只要将截至时刻 $n$ 引入的全部历史人工逆向核一并纳入扩维联合目标序列（严格证明见 第~\ref{sec:weight-proof}~节），即可严格确立如下\textbf{分块序贯重要性抽样重采样算法}的渐近一致性（约定 $\pi_0(x_{1:0}) = 1$ 且 $\lambda_1(x_{1:0} \mid \tilde{x}_1) = 1$）：
+
+\begin{remark}\label{alg:block-sisr}
+\textbf{分块序贯重要性抽样重采样（块长 $L \ge 1$）}
+
+在离散时刻 $n \ge 1$，记当前更新块的起始下标 $s = \max(1, n - L + 1)$：
+
+1. \textbf{分块联合提议抽样}：对每一粒子 $i = 1, \dots, N$，从分块提议密度抽取新状态块 $\tilde{X}_{s:n}^{(i)} \sim q_n(\cdot \mid X_{1:n-1}^{(i)})$；
+2. \textbf{扩维增量权重更新与归一化}：对 $i = 1, \dots, N$ 计算
+
+\begin{equation}\label{eq:block-weight}
+W_n^{(i)} \propto W_{n-1}^{(i)} \cdot \underbrace{\frac{\pi_n(X_{1:s-1}^{(i)}, \tilde{X}_{s:n}^{(i)}) \lambda_n(X_{s:n-1}^{(i)} \mid X_{1:s-1}^{(i)}, \tilde{X}_{s:n}^{(i)})}{\pi_{n-1}(X_{1:n-1}^{(i)}) q_n(\tilde{X}_{s:n}^{(i)} \mid X_{1:n-1}^{(i)})}}_{w_n(X_{1:n-1}^{(i)}, \tilde{X}_{s:n}^{(i)})},
+\end{equation}
+   其中当 $s = n$（即 $L = 1$ 或 $n = 1$）时旧块 $X_{s:n-1}^{(i)}$ 为空，$\lambda_n \equiv 1$，算法精确退化为标准单步序贯抽样式 \eqref{eq:std-weight}；当 $n < L$ 时 $s = 1$，整条历史路径 $X_{1:n-1}^{(i)}$ 均参与刷新；
+3. \textbf{路径段覆盖拼接}：令 $X_{1:n}^{(i)} \leftarrow (X_{1:s-1}^{(i)}, \tilde{X}_{s:n}^{(i)})$；
+4. \textbf{自适应系统重抽样}：按式 \eqref{eq:ess} 计算 $\mathrm{ESS}_n$，若其低于阈值（如 $N/2$），则按权重 $\bm{W}_n$ 重抽样得到 $N$ 条等权路径，并置 $W_n^{(i)} \leftarrow N^{-1}$。
+
+\end{remark}
+
+因为该算法本质上只是在良定义的扩维目标分布序列上运行标准序贯重要性抽样重采样，故相互作用粒子系统的全部经典大数定律、$L^p$ 一致收敛与中心极限定理 \cite{r10,r11} 均可无缝移植至分块算法。
+
+\subsection{最优人工逆向核与最优分块提议的最小方差定理}\label{sec:optimal-theory}
+
+式 \eqref{eq:block-weight} 中增量权重 $w_n(x_{1:n-1}, \tilde{x}_{n-L+1:n})$ 的方差直接主导粒子退化速率与有限样本估计精度。以下两项核心命题（对应原论文命题 1 与命题 2）系统地给出了人工逆向核 $\{\lambda_n\}$ 与分块提议分布 $\{q_n\}$ 的最优设计准则 \cite{r01}。
+
+\begin{proposition}\label{prop:1}
+（最优人工逆向核）给定任意分块提议分布 $q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-1})$，在以 $(X_{1:n-1}, \tilde{X}_{n-L+1:n}) \sim \pi_{n-1} \ltimes q_n$ 为参考分布的条件下，使增量重要性权重 $w_n(X_{1:n-1}, \tilde{X}_{n-L+1:n})$ 的无条件方差达到最小的人工逆向条件核 $\lambda_n^{\text{✫}}$ 为
+\begin{equation}\label{eq:lambda-opt}
+\lambda_n^{\text{✫}}(x_{n-L+1:n-1} \mid x_{1:n-L}, \tilde{x}_{n-L+1:n}) = \frac{\pi_{n-1}(x_{1:n-1}) q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-1})}{\int_{\mathcal{S}_X^{L-1}} \pi_{n-1}(x_{1:n-1}) q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-1})\,\mathrm{d}v(x_{n-L+1:n-1})},
+\end{equation}
+且在此最优核下，增量权重化简为与旧路径段 $x_{n-L+1:n-1}$ 无关的边缘形式：
+\begin{equation}\label{eq:w-lambda-opt}
+w_n^{\text{✫}}(x_{1:n-L}, \tilde{x}_{n-L+1:n}) = \frac{\pi_n(x_{1:n-L}, \tilde{x}_{n-L+1:n})}{\int_{\mathcal{S}_X^{L-1}} \pi_{n-1}(x_{1:n-1}) q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-1})\,\mathrm{d}v(x_{n-L+1:n-1})}.
+\end{equation}
+
+\end{proposition}
+
+\textbf{证明}：由全方差分解公式，对 $(X_{1:n-L}, \tilde{X}_{n-L+1:n})$ 取条件得
+\begin{equation}\label{eq:var-decomp}
+\begin{aligned}
+&\operatorname{Var}\!\bigl(w_n(X_{1:n-1}, \tilde{X}_{n-L+1:n})\bigr) \\
+= &\mathbb{E}\!\Bigl[\operatorname{Var}\!\bigl(w_n(X_{1:n-1}, \tilde{X}_{n-L+1:n}) \mid X_{1:n-L}, \tilde{X}_{n-L+1:n}\bigr)\Bigr] \\
+&+ \operatorname{Var}\!\Bigl(\mathbb{E}\!\bigl[w_n(X_{1:n-1}, \tilde{X}_{n-L+1:n}) \mid X_{1:n-L}, \tilde{X}_{n-L+1:n}\bigr]\Bigr).
+\end{aligned}
+\end{equation}
+
+在参考分布 $\pi_{n-1} \ltimes q_n$ 下，给定 $(X_{1:n-L}, \tilde{X}_{n-L+1:n})$ 时被替换段 $X_{n-L+1:n-1}$ 的真实条件密度恰等于式 \eqref{eq:lambda-opt} 右端。据此直接计算内层条件期望：
+\begin{equation*}
+\begin{aligned}
+&\mathbb{E}\!\bigl[w_n(X_{1:n-1}, \tilde{X}_{n-L+1:n}) \mid x_{1:n-L}, \tilde{x}_{n-L+1:n}\bigr] \\
+= &\int_{\mathcal{S}_X^{L-1}} \frac{\pi_n(x_{1:n-L}, \tilde{x}_{n-L+1:n}) \lambda_n(x_{n-L+1:n-1} \mid x_{1:n-L}, \tilde{x}_{n-L+1:n})}{\pi_{n-1}(x_{1:n-1}) q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-1})} \\
+&\cdot \frac{\pi_{n-1}(x_{1:n-1}) q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-1})}{\int \pi_{n-1}(x_{1:n-1}) q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-1})\,\mathrm{d}v(x_{n-L+1:n-1})}\,\mathrm{d}v(x_{n-L+1:n-1}) \\
+= &w_n^{\text{✫}}(x_{1:n-L}, \tilde{x}_{n-L+1:n}),
+\end{aligned}
+\end{equation*}
+
+该式利用了 $\lambda_n$ 的积分为 $1$，因而不依赖于 $\lambda_n$ 的具体选取。故式 \eqref{eq:var-decomp} 右端第二项为关于 $\lambda_n$ 的常数；而当且仅当 $\lambda_n = \lambda_n^{\text{✫}}$ 时，增量权重 $w_n$ 退化为仅依赖于 $(x_{1:n-L}, \tilde{x}_{n-L+1:n})$ 的确定函数，从而使右端第一项非负条件方差期望精确归零，达到全局方差极小。$\blacksquare$
+
+命题~\ref{prop:1} 的几何与概率直觉十分鲜明：最优人工逆向核正是将扩维空间上的重要性抽样等效还原为“已对旧路径段 $x_{n-L+1:n-1}$ 解析边缘化”的降维抽样。一般情形下，式 \eqref{eq:lambda-opt} 分母中的积分同样难以闭式求解，但存在一个极具实用价值的\textbf{关键特例}：当分块提议分布仅依赖于块锚点之前的保留路径 $x_{1:n-L}$ 而独立于待抛弃旧段 $x_{n-L+1:n-1}$ 时，即
+\begin{equation*}
+q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-1}) = q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-L}),
+\end{equation*}
+
+提议因子可从式 \eqref{eq:lambda-opt} 分母积分中直接提出并与分子消去，积分退化为边缘密度 $\pi_{n-1}(x_{1:n-L})$，从而得到无积分依赖的简洁解析表达式：
+\begin{equation}\label{eq:lambda-opt-indep}
+\lambda_n^{\text{✫}}(x_{n-L+1:n-1} \mid x_{1:n-L}, \tilde{x}_{n-L+1:n}) = \pi_{n-1}(x_{n-L+1:n-1} \mid x_{1:n-L}),
+\end{equation}
+
+\begin{equation}\label{eq:w-opt-indep}
+w_n^{\text{✫}}(x_{1:n-L}, \tilde{x}_{n-L+1:n}) = \frac{\pi_n(x_{1:n-L}, \tilde{x}_{n-L+1:n})}{\pi_{n-1}(x_{1:n-L}) q_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-L})}.
+\end{equation}
+
+在此基础上，进一步对分块提议分布 $\{q_n\}$ 实施方差极小化，便导出如下最优分块提议定理。
+
+\begin{proposition}\label{prop:2}
+（最优分块提议分布）在已按 命题~\ref{prop:1} 选取最优人工逆向核的条件下，使增量权重 $w_n^{\text{✫}}(X_{1:n-L}, \tilde{X}_{n-L+1:n})$ 给定 $X_{1:n-L} = x_{1:n-L}$ 时条件方差达到最小的分块提议密度 $q_n^{\text{✫}}$ 为
+\begin{equation}\label{eq:q-block-opt}
+q_n^{\text{✫}}(\tilde{x}_{n-L+1:n} \mid x_{1:n-1}) = \pi_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-L}),
+\end{equation}
+且该最优分块提议对应的最小方差增量权重为
+\begin{equation}\label{eq:w-block-opt}
+w_n^{\text{✫}}(x_{1:n-L}) = \frac{\pi_n(x_{1:n-L})}{\pi_{n-1}(x_{1:n-L})}.
+\end{equation}
+
+\end{proposition}
+
+\textbf{证明}：将式 \eqref{eq:q-block-opt} 代入式 \eqref{eq:w-opt-indep}，因 $q_n^{\text{✫}}$ 仅依赖于 $x_{1:n-L}$ 且 $\pi_n(x_{1:n-L}, \tilde{x}_{n-L+1:n}) / \pi_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-L}) = \pi_n(x_{1:n-L})$，立即得到式 \eqref{eq:w-block-opt}。此时增量权重完全独立于新抽样的整段状态块 $\tilde{x}_{n-L+1:n}$，其给定 $x_{1:n-L}$ 的条件方差精确为零，故必然全局最优。$\blacksquare$
+
+式 \eqref{eq:q-block-opt} 与式 \eqref{eq:w-block-opt} 是标准单步局部最优结果 \eqref{eq:std-qopt}–\eqref{eq:std-wopt} 向任意块长 $L \ge 1$ 的自然推广。在具体应用中，尽管精确条件分布 $\pi_n(\cdot \mid x_{1:n-L})$ 与 $\pi_{n-1}(\cdot \mid x_{1:n-L})$ 通常无法直接抽样或求值，命题~\ref{prop:1} 与 命题~\ref{prop:2} 却指明了极具操作性的实用构造蓝图：只要能构造一组良好且归一化的条件密度近似 $\tilde{\pi}_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-L}) \approx \pi_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-L})$ 作为分块提议，并配套采用同源近似 $\tilde{\pi}_{n-1}(x_{n-L+1:n-1} \mid x_{1:n-L}) \approx \pi_{n-1}(x_{n-L+1:n-1} \mid x_{1:n-L})$ 作为人工逆向核，此时实际运行的增量权重（当 $n \ge L$）便具有完全可解析计算的闭式比值：
+\begin{equation}\label{eq:practical-weight}
+w_n(x_{1:n-1}, \tilde{x}_{n-L+1:n}) = \frac{\pi_n(x_{1:n-L}, \tilde{x}_{n-L+1:n})\,\tilde{\pi}_{n-1}(x_{n-L+1:n-1} \mid x_{1:n-L})}{\pi_{n-1}(x_{1:n-1})\,\tilde{\pi}_n(\tilde{x}_{n-L+1:n} \mid x_{1:n-L})}.
+\end{equation}
+
+特别值得强调的是，\textbf{无论近似分布 $\tilde{\pi}_n$ 与 $\tilde{\pi}_{n-1}$ 与真值之间存在多大偏差（只要支撑集覆盖目标分布），由式 \eqref{eq:practical-weight} 驱动的分块序贯抽样估计量在大样本极限下均保持严格无偏与渐近一致} \cite{r01}；近似精度越高，增量权重越逼近理想值 \eqref{eq:w-block-opt}，有限样本方差就越低。
+
+\subsection{与重采样—移动策略的扩维统一视角及本质差异}\label{sec:vs-rm}
+
+重采样—移动策略 \cite{r08,r15} 是另一类广受关注的抗退化方法。在本文的扩维视角下，重采样—移动同样可被统一纳入人工扩维分布框架：假定先经标准单步算法（$L=1$）推进至时刻 $n$，再对路径末端块 $x_{n-L+1:n}$ 施加一个以条件后验 $\pi_n(x_{n-L+1:n} \mid x_{1:n-L})$ 为不变分布的平稳转移核 $K_n(\tilde{x}_{n-L+1:n} \mid x_{1:n})$ 而不改动粒子权重。该平稳移动步骤等价于在扩维目标 $\pi_n(x_{1:n-L}, \tilde{x}_{n-L+1:n}) \lambda_n^{\mathrm{RM}}(x_{n-L+1:n} \mid x_{1:n-L}, \tilde{x}_{n-L+1:n})$ 上实施重要性抽样，其隐含的人工逆向核恰为时间反演核：
+\begin{equation*}
+\lambda_n^{\mathrm{RM}}(x_{n-L+1:n} \mid x_{1:n-L}, \tilde{x}_{n-L+1:n}) = \frac{\pi_n(x_{1:n}) K_n(\tilde{x}_{n-L+1:n} \mid x_{1:n})}{\pi_n(x_{1:n-L}, \tilde{x}_{n-L+1:n})}.
+\end{equation*}
+
+尽管两者在扩维测度结构上同源，但在算法效率上存在根本分水岭 \cite{r01}：
+
+\begin{itemize}
+\item \textbf{是否削减增量权重方差与重抽样频率}：重采样—移动先执行标准 $L=1$ 单步提议，其增量权重方差仍受制于相邻单步失配 $\pi_n(x_{1:n-1}) / \pi_{n-1}(x_{1:n-1})$，即便后续施加混合极快的平稳转移核，也无法改变已经发生剧烈退化的重要性权重与高频重抽样需求；因此重采样—移动只能事后在长度 $L$ 的窗口内局部活化已被复制的粒子，无法阻止早于滞后窗 $n - L$ 的历史谱系反复被重抽样消灭。
+\item \textbf{从源头抑制退化的分块联合抽样}：相比之下，本文的分块序贯抽样类似于直接用近似满条件联合抽样步替代单步推进，使最优增量权重由式 \eqref{eq:std-wopt} 的 $\pi_n(x_{1:n-1}) / \pi_{n-1}(x_{1:n-1})$ 转化为式 \eqref{eq:w-block-opt} 的 $\pi_n(x_{1:n-L}) / \pi_{n-1}(x_{1:n-L})$。当状态过程具备指数遗忘特性时，这一滞后 $L$ 步的边缘密度比随 $L$ 迅速趋近于常数，从而\textbf{在重抽样触发之前}就把权重方差压低至极小水平，大幅减少全局重抽样次数并长程保护早期历史谱系。
+\end{itemize}
+
+\subsection{多拷贝扩维空间下的权重一致性证明}\label{sec:weight-proof}
+
+为严格确立 算法~\ref{alg:block-sisr} 中递推权重公式 \eqref{eq:block-weight} 的理论合法性（对应原论文附录），需为被多次重复采样的状态变量显式引入上标以区分采样轮次：记 $X_k^{p}$ 表示状态 $X_k$ 第 $p$ 次被采样生成的副本。于是，截至时刻 $n \ge L$，一条粒子轨迹在增广路径空间上的完整采样链为：
+\begin{equation*}
+\begin{aligned}
+&X_1^{1} \sim q_1(\cdot),\ (X_1^{2}, X_2^{1}) \sim q_2(\cdot \mid X_1^{1}),\ \dots, \\
+&(X_1^{L}, X_2^{L-1}, \dots, X_L^{1}) \sim q_L(\cdot \mid X_1^{L-1}, \dots, X_{L-1}^{1}), \\
+&(X_2^{L}, X_3^{L-1}, \dots, X_{L+1}^{1}) \sim q_{L+1}(\cdot \mid X_1^{L}, X_2^{L-1}, \dots, X_L^{1}),\ \dots, \\
+&(X_{n-L+1}^{L}, X_{n-L+2}^{L-1}, \dots, X_n^{1}) \sim q_n(\cdot \mid X_{1:n-L}^{L}, X_{n-L+1}^{L-1}, \dots, X_{n-1}^{1}),
+\end{aligned}
+\end{equation*}
+其中 $X_{1:n-L}^{L} := (X_1^{L}, \dots, X_{n-L}^{L})$ 表示已定型（被采样满 $L$ 次）的早期路径段。由此，时刻 $n$ 在全部生成副本构成的扩维空间上的联合提议密度可精确写为链式乘积：
+\begin{equation}\label{eq:app-q}
+\begin{aligned}
+&q_n^{\mathrm{ext}}(x_1^{1:L}, \dots, x_{n-L+1}^{1:L}, x_{n-L+2}^{1:L-1}, \dots, x_n^{1}) \\
+= &q_1(x_1^{1}) q_2(x_1^{2}, x_2^{1} \mid x_1^{1}) \cdots q_n(x_{n-L+1}^{L}, \dots, x_n^{1} \mid x_{1:n-L}^{L}, x_{n-L+1}^{L-1}, \dots, x_{n-1}^{1}).
+\end{aligned}
+\end{equation}
+
+相应地，在相同扩维空间上构造联合扩维目标密度 $\tilde{\pi}_n^{\mathrm{ext}}$，令其等于当前活跃路径 $(x_{1:n-L+1}^{L}, x_{n-L+2}^{L-1}, \dots, x_n^{1})$ 上的真实目标 $\pi_n$ 与历史上全部人工逆向核之乘积：
+\begin{equation}\label{eq:app-pi}
+\begin{aligned}
+&\tilde{\pi}_n^{\mathrm{ext}}(x_1^{1:L}, \dots, x_{n-L+1}^{1:L}, x_{n-L+2}^{1:L-1}, \dots, x_n^{1}) \\
+= &\pi_n(x_{1:n-L+1}^{L}, x_{n-L+2}^{L-1}, \dots, x_n^{1}) \lambda_2(x_1^{1} \mid x_1^{2}, x_2^{1}) \cdots \\
+&\cdot \lambda_n(x_{n-L+1}^{L-1}, \dots, x_{n-1}^{1} \mid x_{1:n-L}^{L}, x_{n-L+1}^{L}, \dots, x_n^{1}).
+\end{aligned}
+\end{equation}
+
+易验，对式 \eqref{eq:app-pi} 按逆时间顺序逐一积去全部已丢弃的历史副本（从 $\lambda_n$ 对应的旧块起直至 $\lambda_2$ 对应的 $x_1^{1}$），边缘分布精确还原为活跃路径上的真实目标密度 $\pi_n$。将式 \eqref{eq:app-pi} 除以式 \eqref{eq:app-q}，并将时刻 $n-1$ 的对应扩维权重比抽出，立即得到恒等式：
+\begin{equation*}
+\begin{aligned}
+&\frac{\tilde{\pi}_n^{\mathrm{ext}}(x_1^{1:L}, \dots, x_n^{1})}{q_n^{\mathrm{ext}}(x_1^{1:L}, \dots, x_n^{1})} \\
+= &\frac{\tilde{\pi}_{n-1}^{\mathrm{ext}}(x_1^{1:L}, \dots, x_{n-1}^{1})}{q_{n-1}^{\mathrm{ext}}(x_1^{1:L}, \dots, x_{n-1}^{1})} \cdot \frac{\pi_n(x_{1:n-L+1}^{L}, \dots, x_n^{1}) \lambda_n(x_{n-L+1}^{L-1}, \dots, x_{n-1}^{1} \mid x_{1:n-L}^{L}, x_{n-L+1}^{L}, \dots, x_n^{1})}{\pi_{n-1}(x_{1:n-L}^{L}, x_{n-L+1}^{L-1}, \dots, x_{n-1}^{1}) q_n(x_{n-L+1}^{L}, \dots, x_n^{1} \mid x_{1:n-L}^{L}, x_{n-L+1}^{L-1}, \dots, x_{n-1}^{1})}.
+\end{aligned}
+\end{equation*}
+可见，乘数第二项与 算法~\ref{alg:block-sisr} 式 \eqref{eq:block-weight} 完全一致，而且后续运算不再需要存储已淘汰的旧副本，从而以常数内存与递推形式严格保证了分块序贯抽样在每一时刻 $n$ 的重要性权重一致性。

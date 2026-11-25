@@ -10,6 +10,30 @@ from .texfig import compile_tex
 from .toc import _build_toc_html
 
 
+_ZH_ABS_HEAD = re.compile(r'<p\b[^>]*\bclass="h2"[^>]*>\s*摘要\s*</p>')
+_ABS_PARA = re.compile(r'(\s*)<p\b(?![^>]*\bclass="h2")([^>]*)>(.*?)</p>', flags=re.S)
+
+
+def _mark_zh_abstracts(doc: str) -> str:
+    """为 <p class="h2">摘要</p> 紧随的连续正文段落注入 abstract-zh 类（不触及英文 Abstract）。"""
+    out: list[str] = []
+    pos = 0
+    for m in _ZH_ABS_HEAD.finditer(doc):
+        out.append(doc[pos : m.end()])
+        cur = m.end()
+        while pm := _ABS_PARA.match(doc, cur):
+            ws, attr, inner = pm.group(1), pm.group(2), pm.group(3)
+            if 'class="' in attr:
+                new_attr = re.sub(r'class="([^"]*)"', r'class="\1 abstract-zh"', attr, count=1)
+            else:
+                new_attr = f' class="abstract-zh"{attr}'
+            out.append(f"{ws}<p{new_attr}>{inner}</p>")
+            cur = pm.end()
+        pos = cur
+    out.append(doc[pos:])
+    return "".join(out)
+
+
 def parse_macros(path: Path) -> dict[str, object]:
     if not path.exists():
         return {}
@@ -130,4 +154,4 @@ def render(
         disp = L["text"] if mod is None else (L["num"] if mod == "n" else mod)
         return f'<a class="xref" href="#{L["id"]}">{disp}</a>'
 
-    return REF.sub(ref_fn, doc), n_svg
+    return _mark_zh_abstracts(REF.sub(ref_fn, doc)), n_svg

@@ -1,0 +1,35 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{面向部分已知动力学的神经辅助线性滤波\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Guy Revach, Nir Shlezinger, Xiaoyong Ni, Adrià López Escoriza, Ruud J. G. van Sloun, Yonina C. Eldar\htdfnmark{2} · IEEE Transactions on Signal Processing, Vol. 70, pp. 1532–1547, 2022}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16,r17,r18,r19,r20,r21,r22,r23,r24}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与问题背景}
+
+\input{sections/02_状态空间模型与模型驱动滤波基础}
+
+\input{sections/03_神经辅助线性滤波架构与端到端训练}
+
+\input{sections/04_原论文实验综述与确定性数值复现}
+
+\input{sections/05_讨论、结论与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

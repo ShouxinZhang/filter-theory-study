@@ -1,0 +1,37 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{集合线性最小均方滤波器：理论表述与实用实现\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Geir Evensen\htdfnmark{2} · Ocean Dynamics, Vol. 53, No. 4, pp. 343–367, 2003}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16,r17,r18,r19,r20}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与集合同化发展脉络}
+
+\input{sections/02_序贯同化理论与集合线性滤波表述}
+
+\input{sections/03_实用集合空间表述与非线性扩展}
+
+\input{sections/04_数值实现架构与高效分块算法}
+
+\input{sections/05_一致性检验平滑器与模型误差估计}
+
+\input{sections/06_确定性数值仿真与收敛机理验证}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

@@ -1,0 +1,54 @@
+\section{审核与校勘附录}\label{sec:audit}
+
+本附录汇总本中文校订版在统一符号映射、底本核验边界、确定性数值复现参数与指标以及零人名术语与双形态构建门禁四个维度的完整核查记录。
+
+\subsection{符号对照表}\label{sec:audit-symbols}
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+本文记号 & 仓库《符号习惯》对应规范 & 原论文记号与数学含义 \\
+\midrule
+$\mathcal{S}_X, \mathcal{S}_Y, \bm{x}_k, \bm{y}_k$ & 状态空间、观测空间、$d$ 维状态与 $S$ 维观测向量 & 对应原文 $\mathbb{R}^d, \mathbb{R}^S, \bm{x}_k, \bm{z}_k$ \\
+$\bm{n}_{x,k}, \bm{n}_{y,k}, \bm{Q}, \bm{R}$ & 过程噪声、观测噪声随机变量及协方差矩阵 & 对应原文 $\bm{v}_k, \bm{w}_k, \bm{V}, \bm{R}$ \\
+$\bm{\eta}_\lambda^{(i)}, \bar{\bm{\eta}}_\lambda^{(i)}, \bm{\zeta}(\cdot,\lambda)$ & 伪时间粒子轨迹、确定性辅助轨迹与零扩散速度场 & 对应原文 $\bm{\eta}_\lambda^i, \bar{\bm{\eta}}_\lambda^i, \bm{\zeta}(\bm{\eta}_\lambda^i, \lambda)$ \\
+$\mathcal{T}_k, \mathrm{D}\mathcal{T}_k, \theta^{(i)}$ & 离散可逆粒子流映射、导数矩阵与累乘行列式绝对值 & 对应原文 $T(\bm{\eta}_0^i; \bm{z}_k, \bm{x}_{k-1}^i), |\dot{T}|, \theta^i$ \\
+$\bm{A}^{(i)}(\lambda), \bm{b}^{(i)}(\lambda), \bm{H}^{(i)}(\lambda)$ & 逐粒子局域流矩阵、平移向量与局部观测导数矩阵 & 对应原文 $\bm{A}^i(\lambda), \bm{b}^i(\lambda), \bm{H}^i(\lambda)$ \\
+$\frac{\mathrm{d}\bm{h}(\bm{\eta},\bm{0})}{\mathrm{d}\bm{\eta}^{\mathrm{T}}}, \bm{e}^{(i)}(\lambda)$ & 向量微积分分式导数矩阵与一阶线性化截距残差 & 对应原文 $\partial \bm{h}/\partial \bm{\eta}$ 与 $\bm{e}^i(\lambda)$ \\
+$\bm{A}^{\mathrm{T}}, \operatorname{tr}(\cdot), \det(\cdot), \|\cdot\|_{\mathrm{F}}$ & 正体转置、迹算子、行列式与矩阵平方和范数 & 统一全文矩阵算子与范数表达规范 \\
+$N_\lambda, \epsilon_j, q, w_k^{(i)}, \mathrm{ESS}$ & 伪时间步数、步长、指数公比、归一化权值与有效样本量 & 对应原文 $N_\lambda, \epsilon_j, q, w_k^i, \mathrm{ESS}$ \\
+\bottomrule
+\end{htdtable}
+
+\subsection{底本核验与内容边界}\label{sec:audit-source}
+
+\begin{itemize}
+\item \textbf{书目与全文核验}：本中文校订版严格对照本地归档的原文 PDF 全文（arXiv:1607.08799v5，正式发表于 \emph{IEEE Transactions on Signal Processing}, Vol. 65, No. 15, pp. 4102–4116, 2017）\cite{r01} 完成逐节核校，完整核实了对数密度同伦、零扩散概率密度演化方程、全局与局域线性化精确同伦粒子流参数（式 1–16）、可逆映射提议密度与精确重要性权值公式（式 17–20、36–37）、算法 1 与算法 2 全流程、四步可逆性与行列式正有限性定理引理证明（式 21–35），以及原论文第五节三类基准实验与表 I–IV 的全部核心指标。
+\item \textbf{结构忠实度}：正文按原论文逻辑脉络自然划分为五个编号章（引言与相关工作、问题陈述与确定性粒子流回顾、可逆粒子流粒子滤波理论与可逆性证明、原论文实验基准与性能分析、确定性数值仿真验证与结论），末编号章按规范置放参考文献列表（\texttt{<!--REFS-->}）与实质性脚注（\texttt{<!--FOOTNOTES-->}），文末单列本审核与校勘附录。
+\item \textbf{零人名术语规范映射}：全文严格遵守零人名数学与物理术语规范，除标题副栏作者姓名、原文出处脚注与 \texttt{refs.bib} 书目元数据外，正文全部 Markdown 与三张矢量图均零违禁人名术语与含人名首字母缩写，将相关术语统一译写为全局/局域精确同伦粒子流、可逆局域/全局流粒子滤波、概率密度演化方程、导数矩阵及其行列式、正态分布、后验推断、随机模拟、无后效转移链抽样、流形守恒动力学序贯抽样滤波、显式一阶前向步进格式、行列式列范数乘积不等式、矩阵平方和范数、双侧线性矩阵方程、单位指示符号、二阶修正柱函数与离散计数分布。
+\item \textbf{确定性仿真复现边界说明}：除完整呈现原论文表 I–IV 的实验数据外，第~\ref{sec:sim}~节 借助纯 Python 标准库与固定随机种子独立实现了三项可复现确定性仿真基准，正文、表格与三张真 MathJax 矢量图所引用的全部定量结果均直接取自仿真汇总与轨迹输出文件。
+\end{itemize}
+
+\subsection{确定性仿真复现参数与指标核对表}\label{sec:audit-sim}
+
+全部纯标准库确定性仿真脚本与矢量出图源码均隔离存放于任务产出目录，正式论文目录仅保留受控文档与成品矢量图，严格零 \texttt{.py} 文件。核心参数与复现指标逐项核对如下：
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+实验编号与配置参数 & 核心复现指标 & 对照基准与核验结论 \\
+\midrule
+约简代数恒等式自检（$d = 12, N_s = 16$） & 位置块约简流与全维求逆最大偏差 $2.540 \times 10^{-13}$ & 机器精度零近似严格等价，支撑纯标准库高效精确求解 \\
+基准一（种子 $201701$，$d = 2, N_\lambda = 29, q = 1.2$） & 单次（$N_p = 400$）：可逆流均值误差 $0.0317$，$\mathrm{ESS}/N_p = 0.2989$ & 未校正纯流均值误差 $0.3953$（差 $12.45\times$）；行列式跨度 $[0.1055, 0.2890]$ \\
+基准一：$50$ 次统计验证（$N_p = 250$） & 可逆流均值/协方差误差 $0.1114$ / $0.1221$，$\mathrm{ESS}/N_p = 0.2280$ & 优于未校正纯流（$0.4218$ / $0.2566$）与自举滤波（$0.1796$ / $0.2013$，$\mathrm{ESS}/N_p = 0.0586$） \\
+基准二（种子 $201702$，$d = 12, C = 3, N_s = 16, \sigma_w = 0.12, K = 25, R = 10$） & 可逆局域流（$N_p = 100$）：均值 $\mathrm{RMSE} = 1.4424\text{ m}$，OMAT $0.9134\text{ m}$，$\mathrm{ESS}/N_p = 0.0887$ & 全局精确流 $2.7422\text{ m}$；一阶线性化 $1.9372\text{ m}$（交会段跳变至 $4.60\text{ m}$） \\
+基准二：自举粒子滤波对比（$N_p = 100$ 与 $2000$） & $N_p = 100$：$\mathrm{RMSE} = 6.6155\text{ m}$（末步 $14.53\text{ m}$），$\mathrm{ESS}/N_p = 0.0118$ & 扩至 $N_p = 2000$ 仍达 $1.9930\text{ m}$（OMAT $1.3949\text{ m}$，$\mathrm{ESS}/N_p = 0.00255$） \\
+基准三（种子 $201703$，$d = 8, C = 2, N_s = 16, N_p = 80, R = 10$） & $\sigma_y = 0.06$ 指数步长：$N_\lambda = 12 \to 18$ 达 $\mathrm{ESS}/N_p = 0.1702 \to 0.1791$，$\mathrm{RMSE} = 0.1689\text{ m}$ & 均匀步长 $N_\lambda = 12$ 仅 $0.0853$（误差 $0.2164\text{ m}$），需 $N_\lambda \ge 45$ 追平 \\
+基准三：噪声收窄对比（$\sigma_y = 0.22 \to 0.06$） & 可逆流（$N_\lambda = 18$）误差由 $0.5356\text{ m}$ 骤降 $3.17\times$ 至 $0.1689\text{ m}$ & 自举滤波 $\mathrm{ESS}/N_p$ 由 $0.0285$ 跌至 $0.0134$，误差反由 $1.1364$ 升至 $1.3289\text{ m}$ \\
+\bottomrule
+\end{htdtable}
+
+\subsection{术语合规与构建门禁核查}\label{sec:audit-gates}
+
+\begin{itemize}
+\item \textbf{零人名术语合规核查}：已对正文全部 Markdown 源文件（含本附录，排除标题副栏作者姓名、原文出处脚注与 \texttt{refs.bib} 文献元数据）及 $3$ 张成品矢量 SVG 图执行完整中英文正则扫描，确认违禁人名数学/物理术语与人名缩写命中数为 $0$。
+\item \textbf{双形态构建与视觉门禁核查}：无分页 HTML 站点不含正文行内目录（\texttt{<nav class="toc"} 计数为 $0$），包含显式 \texttt{<p class="h2">摘要</p>}、$20$ 条真实参考文献与 $3$ 条实质性脚注；$3$ 张内联矢量 SVG 图均通过严格数学定界真 MathJax 矢量路径预渲染与 XML 合法性校验，并经无头 Chrome 浅色与深色模式共 $6$ 张实图逐张目视复核确认字形锐利、零重叠零压盖；\texttt{import-tex --check} 验证双向往返 $0$ 差异；父级 XeLaTeX 工程 \texttt{build.sh} 编译输出 \texttt{outputs/main.pdf} 零报错、零缺字；论文目录内 \texttt{.py} 文件数为 $0$，双级 \texttt{.gitignore} 屏蔽全部中间构建缓存。
+\end{itemize}

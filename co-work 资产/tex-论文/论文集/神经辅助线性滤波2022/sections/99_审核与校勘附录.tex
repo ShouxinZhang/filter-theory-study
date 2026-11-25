@@ -1,0 +1,51 @@
+\section{审核与校勘附录}\label{sec:audit}
+
+本附录系统汇总本中文校订版在统一符号映射、底本全文核验边界、纯标准库确定性数值复现参数与指标，以及零人名术语合规与双形态构建门禁四个维度的完整核查记录。
+
+\subsection{符号对照表}\label{sec:audit-symbols}
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+本文记号 & 仓库《符号习惯》对应规范 & 原论文记号与数学含义 \\
+\midrule
+$k \in \{1, \dots, T\}$ & 离散时间步索引与序列总视界 & 对应原论文时间索引 $t \in \mathcal{T} = \{1, \dots, T\}$ \\
+$\bm{x}_k \in \mathcal{S}_X = \mathbb{R}^m,\; \bm{y}_k \in \mathcal{S}_Y = \mathbb{R}^n$ & 隐含状态空间、观测空间及状态与观测列向量 & 对应原论文状态向量 $\bm{x}_t \in \mathbb{R}^m$ 与观测向量 $\bm{y}_t \in \mathbb{R}^n$ \\
+$\bm{n}_{x,k} \sim \mathcal{N}(\bm{0}, \bm{Q}),\; \bm{n}_{y,k} \sim \mathcal{N}(\bm{0}, \bm{R})$ & 过程噪声与观测噪声随机实现及未知协方差矩阵 & 对应原论文噪声向量 $\bm{w}_t, \bm{v}_t$ 及协方差 $\bm{Q}, \bm{R}$ \\
+$\hat{\bm{x}}_k^-, \hat{\bm{x}}_k^+, \hat{\bm{y}}_k^-$ & 上标 $-$ 表先验预测、上标 $+$ 表后验更新一阶矩 & 对应原论文双下标 $\hat{\bm{x}}_{t\mid t-1}, \hat{\bm{x}}_{t\mid t}, \hat{\bm{y}}_{t\mid t-1}$ \\
+$\bm{\Sigma}_k^-, \bm{\Sigma}_k^+, \bm{S}_k^-$ & 先验状态协方差、后验状态协方差与观测新息协方差 & 对应原论文 $\bm{\Sigma}_{t\mid t-1}, \bm{\Sigma}_{t\mid t}, \bm{S}_{t\mid t-1}$ \\
+$\bm{K}_k,\; \mathcal{K}_k(\bm{\Theta})$ & 经典解析最优滤波增益矩阵与神经学习时变增益矩阵 & 对应原论文解析增益与网络参数 $\bm{\Theta} \in \mathcal{S}_{\bm{\Theta}}$ 输出增益 \\
+$\Delta\tilde{\bm{y}}_k, \Delta\bm{y}_k, \Delta\tilde{\bm{x}}_{k-1}, \Delta\hat{\bm{x}}_{k-1}$ & 四类二阶差分特征 $\mathbf{F}_1$–$\mathbf{F}_4$ & 分别对应观测差分、观测新息、前向演化差分与前向更新差分 \\
+$\frac{\mathrm{d}\bm{f}}{\mathrm{d}\bm{x}^{\mathrm{T}}}(\hat{\bm{x}}_{k-1}^+),\; \frac{\mathrm{d}\bm{h}}{\mathrm{d}\bm{x}^{\mathrm{T}}}(\hat{\bm{x}}_k^-)$ & 规范分式向量微积分一阶偏导数矩阵 & 对应原论文式 (9a)–(9b) 局部线性化导数矩阵 $\hat{\bm{F}}_t, \hat{\bm{H}}_t$ \\
+$\bm{A}^{\mathrm{T}}, \operatorname{tr}(\cdot), \mathbb{E}[\cdot], \odot$ & 正体矩阵转置、迹算子、随机期望与逐分量乘积 & 统一全文矩阵代数、期望与门控循环单元运算记号 \\
+\bottomrule
+\end{htdtable}
+
+\subsection{底本核验与内容边界}\label{sec:audit-source}
+
+\begin{itemize}
+\item \textbf{书目与全文核验}：本中文校订版严格对照本地归档原刊全文 PDF（\emph{IEEE Transactions on Signal Processing}, Vol. 70, pp. 1532–1547, 2022；预印本 arXiv:2107.10043v3）\cite{r01} 完成逐节核对与中文重建，完整涵盖第 I 节引言、第 II 节状态空间模型与模型驱动滤波基础（式 (1)–(9) 与图 1）、第 III 节高层架构、四类二阶差分输入特征、两类内部门控循环网络结构（架构一与架构二，图 2–4）、端到端状态误差增益梯度（式 (10)–(14)）及三类时间反向传播策略 $\mathrm{V}_1$–$\mathrm{V}_3$、第 IV 节四类实验体系（表 I–X、图 5–11，式 (15)–(25)）与第 V 节结论。
+\item \textbf{结构忠实度}：正文忠实依照原论文五节自然结构展开（\texttt{01} 引言与问题背景、\texttt{02} 状态空间模型与模型驱动滤波基础、\texttt{03} 神经辅助线性滤波架构与端到端训练、\texttt{04} 原论文实验综述与确定性数值复现、\texttt{05} 讨论结论与参考文献），在末编号章规范挂载 \texttt{<!--REFS-->} 与 \texttt{<!--FOOTNOTES-->}，文末单列固定 文末固定审核与校勘附录。
+\item \textbf{零人名术语规范映射}：正文全部 Markdown 源文件（排除副标题作者栏、标题出处脚注与 \texttt{refs.bib} 原文书目元数据）及三张成品矢量 SVG 图严格执行零人名数学与物理术语红线，统一将学者冠名概念按数学结构与物理机理译写为：神经辅助线性滤波（或神经增益滤波网络）、最优滤波增益矩阵、线性递归滤波、一阶线性化递归滤波、无迹确定性采样滤波、球面容积积分滤波、序贯随机抽样粒子滤波、正态白噪声、条件概率递归推断、一阶偏导数矩阵、三维强非线性对流混沌系统、有限幂级数截断展开、常加速度随机运动模型、经典前向—后向线性平滑器、自适应一阶与二阶矩随机梯度优化器以及直角/球面坐标系。
+\item \textbf{确定性仿真复现边界说明}：第~\ref{sec:sim-repro}~节 采用纯 Python 标准库与固定随机种子独立实现了包含真实门控循环单元与解析时间反向传播的三项端到端对照实验；正文、数据表与三张矢量图的全部定量指标均直接提取自 确定性仿真汇总文件，零编造、零近似手填。
+\end{itemize}
+
+\subsection{确定性仿真复现参数与指标核对表}\label{sec:audit-sim}
+
+全部确定性仿真源码、中间数据与真 MathJax 矢量出图脚本严格隔离存放于任务产出目录，正式论文目录仅保存纯文档与成品矢量图，零 \texttt{.py} 文件。核心复现指标核对如下：
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+基准实验与确定性配置 & 核心复现指标 & 基准对照与核验结论 \\
+\midrule
+基准一：多信噪比线性状态空间未知噪声测试（式 式~\eqref{eq:sim-exp1}，$1/\sigma_r^2 \in [-10, 30]\,\mathrm{dB}$，$\nu = 0\,\mathrm{dB}$，$T_{\mathrm{train}} = 20 \to T_{\mathrm{test}} = 80$，种子 $202201$） & 神经辅助滤波（$316$ 参，未知 $\bm{Q}, \bm{R}$）：全 $9$ 点 $8.012 \to -31.675\,\mathrm{dB}$，平均距最优下界仅 $0.153\,\mathrm{dB}$（最大 $0.339\,\mathrm{dB}$） & 理论最优下界：$7.968 \to -32.015\,\mathrm{dB}$；参数失配滤波（误设 $-20\,\mathrm{dB}$）：$15.415 \to -24.300\,\mathrm{dB}$；纯黑箱（$3360$ 参）：$30.912 \to -6.376\,\mathrm{dB}$ \\
+基准二：动力学旋转角失配鲁棒性（式 式~\eqref{eq:sim-exp2}，$\Delta\theta \in [0^\circ, 25^\circ]$，$1/\sigma_r^2 = 15\,\mathrm{dB}, \nu = -10\,\mathrm{dB}$，$T_{\mathrm{train}} = 20 \to T_{\mathrm{test}} = 80$，种子 $202202$） & 神经辅助滤波（$316$ 参）：$0^\circ$ 处 $-20.974\,\mathrm{dB}$，$5^\circ$–$25^\circ$ 稳居 $[-17.550, -15.190]\,\mathrm{dB}$ & 失配一阶线性化在 $10^\circ$ 溃败至 $-1.983\,\mathrm{dB}$（神经领先 $13.208\,\mathrm{dB}$），$5^\circ$–$25^\circ$ 领先 $4.912\text{–}13.208\,\mathrm{dB}$；较纯黑箱（$3360$ 参）全区间领先 $3.432\text{–}7.132\,\mathrm{dB}$ \\
+基准三：三维强非线性对流混沌系统多采样率与十倍外推（式 式~\eqref{eq:chaotic-ode}–式~\eqref{eq:chaotic-disc}，$\Delta\tau \in \{0.015, 0.025, 0.035\}$，$N_{\mathrm{train}} \in \{10, 20, 40\}$，$T_{\mathrm{train}} = 25 \to T_{\mathrm{test}} = 250$，种子 $202203$） & 神经辅助滤波（$375$ 参，较纯黑箱 $4319$ 参少 $11.52\times$）：$N = 40$ 在三采样率达 $-8.702 / -5.827 / -5.547\,\mathrm{dB}$，十倍外推零发散 & 网格调优一阶线性化：$-7.359 / -4.893 / -3.271\,\mathrm{dB}$；纯黑箱（$4319$ 参，$N = 40$）：$+1.424 / +3.615 / -0.716\,\mathrm{dB}$；全 $3 \times 3$ 矩阵单调提升 \\
+\bottomrule
+\end{htdtable}
+
+\subsection{术语合规与构建门禁核查}\label{sec:audit-gates}
+
+\begin{itemize}
+\item \textbf{零人名术语合规核查}：已对正文全部 Markdown 源文件（排除副标题作者姓名、标题出处脚注与 \texttt{refs.bib} 书目元数据）及 $3$ 张成品矢量 SVG 图执行完整中英文违禁人名数学与物理术语正则扫描，命中计数均为 $0$。
+\item \textbf{双形态构建与视觉门禁核查}：无分页 HTML 站点不含正文行内目录（\texttt{<nav class="toc"} 计数为 $0$），包含显式 \texttt{<p class="h2">摘要</p>}、$24$ 条真实参考文献与 $4$ 条实质性脚注；$3$ 张内联矢量 SVG 图均经严格数学定界真 MathJax 矢量路径预渲染与 XML 合法性校验，并经无头 Chrome 浅色与深色模式共 $6$ 张实图逐张目视复核确认矢量字形锐利、零重叠零压盖；\texttt{import-tex --check} 验证双向往返 $0$ 差异；父级 XeLaTeX 工程 \texttt{build.sh} 编译输出 \texttt{outputs/main.pdf} 零报错、零缺字；正式论文目录内 \texttt{.py} 文件数为 $0$，双级 \texttt{.gitignore} 完整隔离构建缓存与输出目录。
+\end{itemize}

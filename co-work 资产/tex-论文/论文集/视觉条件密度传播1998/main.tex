@@ -1,0 +1,37 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{CONDENSATION：面向视觉追踪的条件密度传播\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Michael Isard, Andrew Blake\htdfnmark{2} · International Journal of Computer Vision, Vol. 29, No. 1, pp. 5–28, August 1998}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_杂波中的曲线追踪与问题引出}
+
+\input{sections/02_离散时间状态密度传播与因子化抽样}
+
+\input{sections/03_条件密度传播算法与随机轮廓动力学}
+
+\input{sections/04_杂波背景多峰观测模型与渐近正确性}
+
+\input{sections/05_视频流应用综述与确定性数值复现}
+
+\input{sections/06_结论、开放问题与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

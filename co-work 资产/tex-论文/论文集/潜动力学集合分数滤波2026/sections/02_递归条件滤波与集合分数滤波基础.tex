@@ -1,0 +1,89 @@
+\section{递归条件滤波与集合分数滤波基础}\label{sec:background}
+
+本章形式化阐述面向高维动力系统与不确定参数的序贯数据同化问题，推导两步递归条件密度演化关系，并系统梳理免训练集合分数滤波器及其潜空间变体的数学机理与稀疏观测局限。
+
+\subsection{状态与参数联合数据同化建模}\label{sec:problem-setup}
+
+考虑离散时刻 $k \in \mathbb{Z}_+$ 上的高维非线性动力系统，记状态向量为 $\bm{x}_k \in \mathcal{S}_{\bm{X}} = \mathbb{R}^{d_x}$，初始状态为 $\bm{x}_0$。在未知或含不确定性的系统物理参数 $\bm{u}_k \in \mathcal{S}_{\bm{U}} = \mathbb{R}^{d_u}$（如流体粘性特征参数，初始扰动位置坐标或外部强迫幅值与展宽参数）驱动下，状态演化与稀疏含噪观测过程由非线性前向算子 $\mathcal{F} : \mathcal{S}_{\bm{X}} \times \mathcal{S}_{\bm{U}} \to \mathcal{S}_{\bm{X}}$ 与观测算子 $\mathcal{H} : \mathcal{S}_{\bm{X}} \to \mathcal{S}_{\bm{Y}}$ 联合刻画 \cite{r01}：
+\begin{equation}\label{eq:ssm}
+\begin{aligned}
+&\bm{x}_k = \mathcal{F}(\bm{x}_{k-1}, \bm{u}_k), \\
+&\bm{y}_k = \mathcal{H}(\bm{x}_k) + \bm{n}_{y,k},
+\end{aligned}
+\end{equation}
+其中 $\bm{y}_k \in \mathcal{S}_{\bm{Y}} = \mathbb{R}^{d_y}$ 为时刻 $k$ 采集的含噪稀疏观测向量（通常满足 $d_y \ll d_x$），$\mathcal{H} : \mathcal{S}_{\bm{X}} \to \mathcal{S}_{\bm{Y}}$ 为观测算子（可为稀疏空间子采样矩阵或非线性传感器映射），$\bm{n}_{y,k}$ 为观测随机噪声变量 $\bm{N}_{y,k}$ 的实现。
+
+受模型结构误差与不确定参数 $\bm{u}_k$ 影响，开环前向积分往往迅速偏离真实物理轨迹。数据同化的核心目标是在给定截至时刻 $k$ 的历史观测序列 $\bm{y}_{1..k} = (\bm{y}_1, \dots, \bm{y}_k)$ 条件下，递归推断状态与参数的联合后验概率密度 $p(\bm{x}_k \mid \bm{y}_{1..k})$（及其联合参数后验），并给出最优状态估计 $\hat{\bm{x}}_k$。在一般非正态递归条件滤波框架下，由时刻 $k-1$ 的后验密度 $p(\bm{x}_{k-1} \mid \bm{y}_{1..k-1})$ 推进至时刻 $k$ 的后验密度 $p(\bm{x}_k \mid \bm{y}_{1..k})$ 分解为预测步与更新步两阶段 \cite{r01,r13}：
+\begin{equation}\label{eq:recursive-filter}
+\begin{aligned}
+&p(\bm{x}_k \mid \bm{y}_{1..k-1}) = \int_{\mathcal{S}_{\bm{X}}} p(\bm{x}_k \mid \bm{x}_{k-1})\, p(\bm{x}_{k-1} \mid \bm{y}_{1..k-1})\, \mathrm{d}v(\bm{x}_{k-1}), \\
+&p(\bm{x}_k \mid \bm{y}_{1..k}) = \frac{p(\bm{y}_k \mid \bm{x}_k)\, p(\bm{x}_k \mid \bm{y}_{1..k-1})}{Z_k},
+\end{aligned}
+\end{equation}
+其中 $v$ 表示状态空间上的体积测度，$p(\bm{x}_k \mid \bm{x}_{k-1})$ 为由动力学模型诱导的转移核密度，$p(\bm{y}_k \mid \bm{x}_k)$ 为由观测方程确定的观测似然密度，归一化常数
+\begin{equation}\label{eq:evidence}
+Z_k = \int_{\mathcal{S}_{\bm{X}}} p(\bm{y}_k \mid \bm{x}_k)\, p(\bm{x}_k \mid \bm{y}_{1..k-1})\, \mathrm{d}v(\bm{x}_k)
+\end{equation}
+
+在高维非正态情形下几乎无法解析求积。当系统动力学存在强非线性，先验分布呈现多峰结构或需同步推断未知物理参数 $\bm{u}_k$ 时，如何高效且无偏地近似后验样本成为决定滤波成败的关键。
+
+\subsection{免训练集合分数滤波器与稀疏观测瓶颈}\label{sec:ensf-background}
+
+为摆脱传统集合线性滤波的正态线性化约束并规避粒子滤波的高维权重塌缩，免训练集合分数滤波器（EnSF）\cite{r02,r03} 借助连续时间扩散随机微分方程 \cite{r06} 对高维条件概率密度进行分数化表示与逆向采样。具体而言，在固定物理同化时刻 $k$，引入伪扩散时间变量 $\tau \in [0, 1]$，构造如下 $d_x$ 维正向线性扩散随机微分方程：
+\begin{equation}\label{eq:forward-sde}
+\mathrm{d}\bm{x}_{k,\tau} = \bm{f}(\bm{x}_{k,\tau}, \tau)\, \mathrm{d}\tau + g(\tau)\, \mathrm{d}\bm{W}_\tau,
+\end{equation}
+其中 $\bm{W}_\tau$ 为 $d_x$ 维标准随机扩散过程，漂移项 $\bm{f}$ 与扩散系数 $g$ 选取为保方差可解析形式 \cite{r01,r02}：
+\begin{equation}\label{eq:sde-coeffs}
+\begin{aligned}
+&\bm{f}(\bm{x}_{k,\tau}, \tau) = \frac{\mathrm{d} \ln \alpha_\tau}{\mathrm{d}\tau}\, \bm{x}_{k,\tau}, \\
+&g^2(\tau) = \frac{\mathrm{d}\beta_\tau^2}{\mathrm{d}\tau} - 2 \frac{\mathrm{d} \ln \alpha_\tau}{\mathrm{d}\tau}\, \beta_\tau^2,
+\end{aligned}
+\end{equation}
+其中调度函数取 $\alpha_\tau = 1 - \tau(1 - \epsilon_\alpha)$ 与 $\beta_\tau^2 = \tau$，小正数 $\epsilon_\alpha > 0$（原论文取 $\epsilon_\alpha = 0.01$）用于避免 $\tau = 1$ 处 $\mathrm{d}\ln\alpha_\tau/\mathrm{d}\tau$ 出现奇异性。该线性漂移—扩散结构诱导精确的条件正态转移核：
+\begin{equation}\label{eq:cond-normal}
+\bm{x}_{k,\tau} \mid \bm{x}_{k,0} \sim \mathcal{N}\bigl(\alpha_\tau \bm{x}_{k,0},\, \beta_\tau^2 \bm{I}_{d_x}\bigr),
+\end{equation}
+从而随着 $\tau$ 从 $0$ 增至 $1$，将任意复杂的目标数据分布 $\bm{x}_{k,0} \sim p(\bm{x}_k \mid \bm{y}_{1..k})$ 连续平滑地转化为近似标准正态分布 $\mathcal{N}(\bm{0}, \bm{I}_{d_x})$。反之，只需从标准正态噪声 $\bm{x}_{k,1} \sim \mathcal{N}(\bm{0}, \bm{I}_{d_x})$ 出发，沿伪扩散时间逆向（从 $\tau = 1$ 积分至 $\tau = 0$）求解对应的逆向随机微分方程 \cite{r06}：
+\begin{equation}\label{eq:reverse-sde}
+\mathrm{d}\bm{x}_{k,\tau} = \Bigl[\bm{f}(\bm{x}_{k,\tau}, \tau) - g^2(\tau)\, \nabla_{\bm{x}} \ln p(\bm{x}_{k,\tau} \mid \bm{y}_{1..k})\Bigr]\mathrm{d}\tau + g(\tau)\, \mathrm{d}\bar{\bm{W}}_\tau,
+\end{equation}
+其中 $\bar{\bm{W}}_\tau$ 为独立于 $\bm{W}_\tau$ 的逆时标准随机扩散过程，即可保证终态 $\bm{x}_{k,0}$ 精确服从目标后验分布 $p(\bm{x}_k \mid \bm{y}_{1..k})$。
+
+在缺乏离线分数网络的条件下，集合分数滤波器提出如下免训练后验分数分解近似 \cite{r01,r02}：
+\begin{equation}\label{eq:ensf-score}
+\nabla_{\bm{x}} \ln p(\bm{x}_{k,\tau} \mid \bm{y}_{1..k}) \approx \nabla_{\bm{x}} \ln p(\bm{x}_{k,\tau} \mid \bm{y}_{1..k-1}) + h(\tau)\, \nabla_{\bm{x}} \ln p(\bm{y}_k \mid \bm{x}_{k,\tau}),
+\end{equation}
+其中第一项为伪时间 $\tau$ 处的预报先验分数，第二项为显式观测似然梯度乘以单调递减阻尼调度函数 $h(\tau) = 1 - \tau$（满足 $h(1) = 0$ 与 $h(0) = 1$）。阻尼调度 $h(\tau)$ 具有明确的数值稳定机理：在 $\tau$ 接近 $1$ 时样本被强噪声主导且扩散系数 $g^2(\tau)$ 急剧放大，令 $h(\tau) \to 0$ 可防止虚假噪声状态处的过大似然梯度引发数值震荡；随着 $\tau \to 0$ 样本逐渐落回流形邻域，$h(\tau)$ 平滑升至 $1$，使式 \eqref{eq:ensf-score} 严格回归精确的对数后验分解。
+
+进一步地，给定由动力学预测步产生的 $N$ 个先验集合样本 $\{\bm{x}_k^{-,(j)}\}_{j=1}^N$，在条件核式 \eqref{eq:cond-normal} 作用下，伪时间 $\tau$ 处的经验边缘先验密度为正态混合分布 $p(\bm{x}_{k,\tau} \mid \bm{y}_{1..k-1}) \approx \frac{1}{N}\sum_{j=1}^N \mathcal{N}(\bm{x}_{k,\tau}; \alpha_\tau \bm{x}_k^{-,(j)}, \beta_\tau^2 \bm{I}_{d_x})$，从而先验分数可直接给出免训练的解析混合表达式：
+\begin{equation}\label{eq:prior-score}
+\begin{aligned}
+&\nabla_{\bm{x}} \ln p(\bm{x}_{k,\tau} \mid \bm{y}_{1..k-1}) \approx \sum_{j=1}^N w_j(\bm{x}_{k,\tau}, \tau)\, \frac{\alpha_\tau \bm{x}_k^{-,(j)} - \bm{x}_{k,\tau}}{\beta_\tau^2}, \\
+&w_j(\bm{x}_{k,\tau}, \tau) = \frac{\exp\!\left(-\frac{1}{2\beta_\tau^2}\|\bm{x}_{k,\tau} - \alpha_\tau \bm{x}_k^{-,(j)}\|_2^2\right)}{\sum_{l=1}^N \exp\!\left(-\frac{1}{2\beta_\tau^2}\|\bm{x}_{k,\tau} - \alpha_\tau \bm{x}_k^{-,(l)}\|_2^2\right)}.
+\end{aligned}
+\end{equation}
+
+借助显式随机时间离散格式对逆向随机微分方程 \eqref{eq:reverse-sde} 逐拍积分，集合分数滤波器能够以关于状态维数 $d_x$ 的线性复杂度生成非正态后验集合 $\{\bm{x}_k^{+,(j)}\}_{j=1}^N$。
+
+\begin{proposition}\label{prop:vanishing-grad}
+\textbf{稀疏观测下原空间集合分数滤波的未观测分量梯度消失机理}：设观测算子仅作用于指标子集 $\mathcal{I}_{\mathrm{obs}} \subset \{1, \dots, d_x\}$（覆盖率 $\rho = |\mathcal{I}_{\mathrm{obs}}|/d_x \ll 1$），记未观测分量集合为 $\mathcal{I}_{\mathrm{unobs}} = \{1, \dots, d_x\} \setminus \mathcal{I}_{\mathrm{obs}}$。则对任意 $i \in \mathcal{I}_{\mathrm{unobs}}$，式 \eqref{eq:ensf-score} 中的观测似然梯度严格满足
+\begin{equation}\label{eq:vanishing-grad}
+\frac{\partial}{\partial x_i} \ln p(\bm{y}_k \mid \bm{x}_{k,\tau}) \equiv 0.
+\end{equation}
+
+因而在逆向扩散更新中，所有未观测分量仅受经验先验混合分数 \eqref{eq:prior-score} 牵引，无法从新观测 $\bm{y}_k$ 中获得直接梯度修正；当先验集合整体偏置或存在多峰误置时，未观测区域误差停滞甚至随时间持续累积。
+
+\end{proposition}
+
+为克服命题 命题~\ref{prop:vanishing-grad} 所揭示的稀疏性瓶颈，潜空间集合分数滤波器（Latent-EnSF）\cite{r04} 通过耦合变分自编码器将高维状态 $\bm{x}_k$ 与稀疏观测 $\bm{y}_k$ 分别投影至共享低维潜空间，使潜观测似然梯度遍及潜空间全部坐标分量。然而，潜空间集合分数滤波器在每个同化周期仍需先将更新后的潜集合解码回高维原空间，再调用昂贵的全空间物理数值求解器完成时间步进，且逐拍独立变分编码所产生的潜状态序列呈现高频振荡与非光滑特性，难以直接构建稳定的潜动力学代理模型 \cite{r01}。下表概括了三类集合分数滤波架构在稀疏观测处理与在线演化效率上的结构差异。
+
+\begin{htdtable}{lllX}
+\toprule
+同化方法 & 稀疏观测全局梯度 & 推进空间与在线演化 & 潜轨迹光滑性与观测适配 \\
+\midrule
+原空间 EnSF \cite{r02} & 否（未观测梯度为零） & 全空间数值演化 & 不适用（仅单拍显式观测） \\
+潜空间 Latent-EnSF \cite{r04} & 是（耦合变分投影） & 逐步解码并全空间演化 & 潜轨迹振荡（仅规则网格单拍） \\
+本文 LD-EnSF \cite{r01} & 是（历史延迟对齐） & 全程低维潜空间演化 & 光滑可插值（支持历史与不规则测点） \\
+\bottomrule
+\end{htdtable}

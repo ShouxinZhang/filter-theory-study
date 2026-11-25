@@ -1,0 +1,60 @@
+\section{背景与相关工作}\label{sec:background}
+
+\subsection{动力系统的概率建模与状态滤波}\label{sec:bg-ssm}
+
+考虑受控制输入（或动作向量）$\bm{u}_t \in \mathcal{S}_{\bm{U}} \subset \mathbb{R}^{n_u}$ 驱动的离散时间非线性动力系统，其观测向量记作 $\bm{x}_t \in \mathcal{S}_{\bm{X}} \subset \mathbb{R}^{n_x}$。观测空间 $\mathcal{S}_{\bm{X}}$ 中的元素可以是高维原始感官数据（例如连续视频帧像素向量），尤其重要的是，原始观测序列本身通常不满足一阶无后效性——单帧观测仅包含系统的瞬时几何构型，而不直接显露速度或动量等高阶时间导数。记长度为 $T$ 的离散观测序列与控制序列分别为 $\bm{x}_{1:T} = (\bm{x}_1, \bm{x}_2, \dots, \bm{x}_T)$ 与 $\bm{u}_{1:T} = (\bm{u}_1, \bm{u}_2, \dots, \bm{u}_T)$。本文关注给定控制序列下的条件概率生成模型 $p(\bm{x}_{1:T} \mid \bm{u}_{1:T})$\htdfnmark{3}，其图模型形式为
+\begin{equation}\label{eq:marginal-ssm}
+p(\bm{x}_{1:T} \mid \bm{u}_{1:T}) = \int p(\bm{x}_{1:T} \mid \bm{z}_{1:T}, \bm{u}_{1:T}) \, p(\bm{z}_{1:T} \mid \bm{u}_{1:T}) \, \mathrm{d}\bm{z}_{1:T},
+\end{equation}
+其中 $\bm{z}_{1:T}$（$\bm{z}_t \in \mathcal{S}_{\bm{Z}} \subset \mathbb{R}^{n_z}$）表示对应的潜状态序列。式 式~\eqref{eq:marginal-ssm} 假设存在一个底层潜动力系统，由发射模型 $p(\bm{x}_{1:T} \mid \bm{z}_{1:T}, \bm{u}_{1:T})$ 与状态转移模型 $p(\bm{z}_{1:T} \mid \bm{u}_{1:T})$ 共同刻画。我们的目标是从原始观测数据中联合学习这两大组件（即执行潜系统辨识），并同时构造高效的后验状态推断分布 $p(\bm{z}_{1:T} \mid \bm{x}_{1:T}, \bm{u}_{1:T})$。依据所条件化的观测窗口长度，后验状态推断自然对应于预测（由 $\bm{x}_{1:t-1}$ 推断 $\bm{z}_t$）、滤波（由 $\bm{x}_{1:t}$ 推断 $\bm{z}_t$）与平滑（由全序列 $\bm{x}_{1:T}$ 推断 $\bm{z}_t$）三类核心任务。
+
+状态转移模型的精度对长时程预测具有决定性影响：微小的单步转移偏差在多步开环迭代中会被非线性动力学持续放大，最终引发潜状态发散。因此，本文对状态转移施加显式的层级先验正则化。允许转移律随时间步变化，并对全部时间步的随机转移参数集合 $\bm{\beta}_{1:T}$ 引入正则先验分布 $p(\bm{\beta}_{1:T})$，则式 式~\eqref{eq:marginal-ssm} 改写为
+\begin{equation}\label{eq:marginal-beta}
+p(\bm{x}_{1:T} \mid \bm{u}_{1:T}) = \iint p(\bm{x}_{1:T} \mid \bm{z}_{1:T}, \bm{u}_{1:T}) \, p(\bm{z}_{1:T} \mid \bm{\beta}_{1:T}, \bm{u}_{1:T}) \, p(\bm{\beta}_{1:T}) \, \mathrm{d}\bm{\beta}_{1:T} \, \mathrm{d}\bm{z}_{1:T}.
+\end{equation}
+
+为确保潜空间构成严格意义下的状态空间模型，对发射模型与状态转移模型施加一阶无后效性条件独立因子分解假设：
+\begin{equation}\label{eq:ssm-factorization}
+\begin{aligned}
+& p(\bm{x}_{1:T} \mid \bm{z}_{1:T}, \bm{u}_{1:T}) = \prod_{t=1}^{T} p(\bm{x}_t \mid \bm{z}_t), \\
+& p(\bm{z}_{1:T} \mid \bm{\beta}_{1:T}, \bm{u}_{1:T}) = \prod_{t=0}^{T-1} p(\bm{z}_{t+1} \mid \bm{z}_t, \bm{u}_t, \bm{\beta}_t).
+\end{aligned}
+\end{equation}
+
+式 式~\eqref{eq:ssm-factorization} 蕴含着一条极其强硬的结构约束：当前潜状态 $\bm{z}_t$ 必须囊括生成当前观测 $\bm{x}_t$ 的全部必要信息，同时也必须囊括在给定当前控制 $\bm{u}_t$ 与转移参数 $\bm{\beta}_t$ 下决定下一潜状态 $\bm{z}_{t+1}$ 的全部动力学信息。换言之，与原始观测 $\bm{x}_t$ 不同，潜状态 $\bm{z}_t$ 必须严格具备一阶无后效性。
+
+满足式 式~\eqref{eq:ssm-factorization} 的最经典特例是线性正态状态空间模型，其状态转移与观测发射均为叠加正态噪声的仿射变换：
+\begin{equation}\label{eq:lgm}
+\begin{aligned}
+& \bm{z}_{t+1} = \bm{F}_t \bm{z}_t + \bm{B}_t \bm{u}_t + \bm{w}_t, \, \bm{w}_t \sim \mathcal{N}(\bm{0}, \bm{Q}_t), \\
+& \bm{x}_t = \bm{H}_t \bm{z}_t + \bm{y}_t, \, \bm{y}_t \sim \mathcal{N}(\bm{0}, \bm{R}_t).
+\end{aligned}
+\end{equation}
+
+在经典线性滤波设定中，转移矩阵 $\bm{F}_t$ 与控制输入矩阵 $\bm{B}_t$ 均假定先验已知，此时随机转移参数退化为单纯的过程噪声 $\bm{\beta}_t = \bm{w}_t$；而在 第~\ref{sec:method-ll}~节 中我们将展示，深度变分状态滤波允许将整个局部动力学矩阵组与过程噪声一并纳入 $\bm{\beta}_t$ 联合推断。尽管在严格线性正态假设 式~\eqref{eq:lgm} 下经典线性最优滤波器可给出精确解析后验 \cite{r02}，且无迹非线性滤波等方法已将其拓展至非线性动力学 \cite{r03}，此类传统滤波器仍面临两大根本局限：一是线性与正态分布假设在复杂感官数据场景下被严重违背；二是必须预先掌握精确的系统参数矩阵 $\bm{F}_t, \bm{B}_t, \bm{H}_t$ 才能执行后验推断。虽然学术界曾尝试借助期望最大化算法 \cite{r13,r16} 或神经网络集成变分学习 \cite{r15} 对系统动力学开展无监督辨识，但这些方法大多依赖后验解析可解或简单平均场近似，难以处理图像序列等高度非线性的复杂后验结构。
+
+\subsection{面向时间序列的随机梯度变分推断与「压缩—预测」陷阱}\label{sec:bg-sgvi}
+
+将确定性自编码器的瓶颈隐层替换为随机潜变量 $\bm{z}$，即构成变分自编码器 \cite{r05,r06}。该模型通过边缘积分 $p(\bm{x} \mid \bm{\theta}) = \int p(\bm{x} \mid \bm{z}, \bm{\theta}) \, p(\bm{z}) \, \mathrm{d}\bm{z}$ 无监督学习复杂数据分布，其中生成发射模型 $p(\bm{x} \mid \bm{z}, \bm{\theta})$ 由参数为 $\bm{\theta}$ 的神经网络实现。由于真实后验 $p(\bm{z} \mid \bm{x}, \bm{\theta})$ 通常不可解，引入以参数 $\bm{\phi}$ 刻画的近似后验识别网络 $q(\bm{z} \mid \bm{x}, \bm{\phi})$，利用对数函数的凹性不等式构造边缘对数似然的变分证据下界：
+\begin{equation}\label{eq:vae-elbo}
+\begin{aligned}
+\ln p(\bm{x} \mid \bm{\theta}) \ge & \, \mathbb{E}_{\bm{Z} \sim q(\cdot \mid \bm{x}, \bm{\phi})}\bigl[\ln p(\bm{x} \mid \bm{Z}, \bm{\theta})\bigr] - D_{\mathrm{rel}}\bigl(q(\bm{z} \mid \bm{x}, \bm{\phi}) \,\|\, p(\bm{z})\bigr) \\
+=: & \, \mathcal{L}_{\mathrm{VI}}(\bm{x}, \bm{\phi}, \bm{\theta}).
+\end{aligned}
+\end{equation}
+
+最大化下界 式~\eqref{eq:vae-elbo} 在数学上严格等价于最小化识别模型 $q(\bm{z} \mid \bm{x}, \bm{\phi})$ 与真实后验 $p(\bm{z} \mid \bm{x}, \bm{\theta})$ 之间的相对熵 $D_{\mathrm{rel}}$。借助重参数化技巧将随机抽样转化为对标准基础噪声的确定性可微映射，即可通过随机梯度上升高效联合训练参数 $\bm{\theta}$ 与 $\bm{\phi}$。
+
+近来多项研究尝试将变分自编码器原理迁移至时间序列分布建模，但在状态空间假设的严格落实上均存在显著缺口：
+
+\begin{itemize}
+\item \textbf{违背无后效转移约束的循环随机模型}：随机循环网络 \cite{r07} 与变分循环神经网络 \cite{r08} 虽然在潜空间引入了非线性状态转移，却在转移过程中直接喂入了历史观测信号 $\bm{x}_t$，从而破坏了式 式~\eqref{eq:ssm-factorization} 的条件独立性。实证表明，此类模型在单步重构与序列压缩指标上表现优异，但潜空间 $\mathcal{S}_{\bm{Z}}$ 并未承载预测未来所需的全部动力学信息，难以执行稳定的长时程开环生成采样 \cite{r12}；
+\item \textbf{无转移反传的直接状态变分滤波}：深度直接状态变分滤波模型 \cite{r09} 在图模型层面上软性编码了式 式~\eqref{eq:ssm-factorization} 的状态空间结构，其识别网络（通常采用双向循环网络）直接从观测序列抽取潜状态 $\bm{z}_t \sim q(\bm{z}_t \mid \bm{x}_{1:T}, \bm{u}_{1:T}, \bm{\phi})$，而转移先验 $p(\bm{z}_{t+1} \mid \bm{z}_t, \bm{u}_t, \bm{\theta})$ 仅出现在目标函数的相对熵正则项中。如本文 第~\ref{sec:exp}~节 与 第~\ref{sec:sim}~节 所示，该架构无法从单帧图像序列中提取角速度等时间导数信息，导致开环多步预测迅速崩溃；
+\item \textbf{依赖图消息传递与帧堆叠的替代路径}：结构化图模型变分推断 \cite{r11} 虽严格遵守式 式~\eqref{eq:ssm-factorization}，但依赖识别网络输出节点势函数并嵌入外层图消息传递子程序，尚未针对实时控制滤波场景提供直接前向神经网络推断；面向控制的局部线性潜动力学嵌入模型 \cite{r10} 虽提出了局部线性潜空间转移的启发式思路，却未构成边缘似然的严格数学下界，且要求人为将多帧原始图像堆叠为单个静态样本（迫使所有时间导数显式暴露在单次输入中），实质上将时间序列辨识退化为了静态自编码器任务。
+\end{itemize}
+
+\begin{remark}\label{rem:compression-paradox}
+纵观上述既有工作，一个发人深省的现象浮现出来：理论上，精准的多步动力学预测理应提升序列压缩率；然而在实证中，既有序贯变分模型往往在压缩（边缘似然下界）上表现极佳，却在开环预测上彻底失效。本文揭示了这一「压缩—预测悖论」的优化根源：既有方法允许识别网络直接生成潜状态 $\bm{z}_t$ 并直接接收单步重构梯度，从而诱使优化器优先拟合一个对单帧重构最有利的静态潜空间（单步重构完全不需要了解整条轨迹的速度信息）。一旦潜状态流形被单步重构锚定在局部最优，事后再去调整转移模型去适应这组静态潜状态极为困难——任何试图在潜状态中腾出自由度编码速度的扰动都会暂时恶化单步重构误差，进而被梯度压回局部陷阱 \cite{r01}。
+\end{remark}
+
+由此引出本文的核心设计哲学：\textbf{逆转适配方向——不再让动力学转移被动迎合重构驱动的潜空间，而是强迫潜空间流形主动适配动力学转移}，从而从结构上确保无后效状态空间假设与全信息潜状态编码。

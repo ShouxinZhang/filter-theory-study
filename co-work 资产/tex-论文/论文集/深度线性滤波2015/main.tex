@@ -1,0 +1,37 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{深度神经状态空间变分滤波与反事实序贯推断\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Rahul G. Krishnan, Uri Shalit, David Sontag\htdfnmark{2} · arXiv:1511.05121v2 [stat.ML], 25 Nov 2015}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16,r17,r18,r19,r20}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与问题动机}
+
+\input{sections/02_背景知识与相关研究}
+
+\input{sections/03_深度神经状态空间生成模型}
+
+\input{sections/04_随机反向传播学习与结构化识别网络}
+
+\input{sections/05_原刊实证与确定性数值仿真验证}
+
+\input{sections/06_讨论与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

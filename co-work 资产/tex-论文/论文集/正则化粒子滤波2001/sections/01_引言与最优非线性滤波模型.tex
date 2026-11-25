@@ -1,0 +1,84 @@
+\section{引言与最优非线性滤波模型}\label{sec:intro}
+
+最优非线性滤波器旨在给定含噪观测序列的条件下，计算动态系统隐状态的实时条件后验概率分布。其核心递推机理在于交替施加两步算子：依据状态动力学方程推进先验分布的预测步骤，以及融入最新观测信息的校正步骤。针对一般高维非线性与非正态动态系统，精确解析递推通常无法闭式求解；由此催生了一类基于随机样本系统（亦称粒子系统）的近似非线性滤波方法 \cite{r01}。这类方法只需独立模拟隐状态动力学的样本轨迹并按观测似然施加交互筛选，即可在无需线性化或正态近似的前提下逼近完整后验分布，在高维工程问题中尤为易于实现。
+
+该领域的奠基性工作将抽样与重要性重采样（SIR）机制 \cite{r03} 引入滤波校正步骤，形成了自举粒子滤波器 \cite{r02}。若省去重采样步骤，算法便退化为无交互加权粒子法：观测值仅用于更新各条独立轨迹的似然权重，权重会随时间演化迅速集中于极少数样本而彻底失效。重采样步骤的积极作用在于自动将有限粒子资源集中到状态空间的高概率区域。然而，早在自举粒子滤波器提出之初即已发现两类根本性困难 \cite{r02}：
+
+\begin{itemize}
+\item \textbf{零过程噪声或极小过程噪声导致的样本贫化}：在每步重采样后，高权重粒子被多次复制而落于状态空间的完全相同位置；当状态转移缺乏足够大的随机扰动时，重复样本无法重新分散，粒子云的多样性随时间步逐拍衰减，最终塌缩至状态空间中的单一点而引发滤波器发散。
+\item \textbf{极小观测噪声方差导致的似然尖峰塌缩}：当传感器精度极高、观测噪声方差极小时，观测似然函数高度集中于状态空间内的极窄带状或点状区域；若预测粒子云未能落入该极窄高似然支集，离散重加权将使几乎全部粒子权重归零，同样诱发严重估计误差乃至发散。
+\end{itemize}
+
+先前文献虽曾提出若干启发式抖动手段以缓解上述困难 \cite{r02}，但缺乏系统的密度估计理论基础。本文围绕这两类核心病态机制展开系统改进 \cite{r01}：第~\ref{sec:rpf}~节 引入基于核密度估计理论 \cite{r04} 的经验测度连续正则化框架，依正则化与校正的先后次序建立后正则化粒子滤波器（post-RPF）与预正则化粒子滤波器（pre-RPF），并系统推导最优紧支二次核、经验协方差白化缩放与最优带宽准则；第~\ref{sec:pc}~节 面向极小观测噪声方差情形，基于校正算子的全变差放大界提出渐进校正（PC）原理，将尖锐似然自适应分解为多步平缓过渡的子校正步骤；第~\ref{sec:l2rpf}~节 提出局部拒绝正则化粒子滤波器（L2RPF），借助自适应控制参数在低开销的 post-RPF 与高精度局部拒绝核滤波器之间连续插值，在受控计算预算内显著提升校正精度；第~\ref{sec:apps}~节 在距离—方位联合追踪、纯方位追踪与多模型切换追踪三类二维问题上系统检验所提算法，并结合三项纯确定性数值基准定量验证正则化防贫化、渐进校正保样本量及核带宽偏差—方差权衡规律。
+
+\subsection{状态空间模型与最优滤波算子}\label{sec:model}
+
+考虑由隐状态序列 $(\bm{X}_t)_{t \ge 0}$ 与观测序列 $(\bm{Y}_t)_{t \ge 0}$ 构成的离散时间随机动态系统，两者分别取值于状态空间 $\mathcal{S}_X = \mathbb{R}^{n_x}$ 与观测空间 $\mathcal{S}_Y = \mathbb{R}^{n_y}$：
+
+\begin{itemize}
+\item \textbf{无后效状态演化}：状态序列 $(\bm{X}_t)_{t \ge 0}$ 定义为具有转移概率核 $Q_t : \mathcal{S}_X \to \mathcal{M}^1(\mathcal{S}_X)$ 的非齐次无后效转移链，即对一切 $t \ge 1$ 满足
+\end{itemize}
+
+\begin{equation}\label{eq:1}
+\begin{aligned}
+&\mathbb{P}(\bm{X}_t \in \mathrm{d}\bm{x}' \mid \bm{X}_{0:t-1} = \bm{x}_{0:t-1}) = \mathbb{P}(\bm{X}_t \in \mathrm{d}\bm{x}' \mid \bm{X}_{t-1} = \bm{x}) = Q_t(\bm{x}, \mathrm{d}\bm{x}'),
+\end{aligned}
+\end{equation}
+且初始状态服从先验分布 $\bm{X}_0 \sim \pi_0 \in \mathcal{M}^1(\mathcal{S}_X)$。具体工程模型中，状态转移常由递推方程 $\bm{X}_t = F_t(\bm{X}_{t-1}, \bm{N}_{x,t})$ 给出，其中过程噪声序列 $(\bm{N}_{x,t})_{t \ge 1}$ 相互独立且独立于初始状态 $\bm{X}_0$，不必假定服从正态分布。
+
+\begin{itemize}
+\item \textbf{加性密度观测模型}：观测序列 $(\bm{Y}_t)_{t \ge 0}$ 通过如下方程与隐状态相联系：
+\end{itemize}
+
+\begin{equation}\label{eq:2}
+\begin{aligned}
+&\bm{Y}_t = H_t(\bm{X}_t) + \bm{N}_{y,t},\; t \ge 0,
+\end{aligned}
+\end{equation}
+其中观测噪声序列 $(\bm{N}_{y,t})_{t \ge 0}$ 相互独立且独立于状态序列 $(\bm{X}_t)_{t \ge 0}$，同样不必假定正态性，但要求每一时刻的观测噪声均具有关于体积测度的概率密度 $\bm{N}_{y,t} \sim g_t(\bm{v})\,\mathrm{d}\bm{v}$。该加性结构保证了显式非负有界似然函数 $\Psi_t(\bm{x}) := g_t\bigl(\bm{y}_t - H_t(\bm{x})\bigr)$ 的良好定义。
+
+非线性滤波的核心任务是在每个时刻 $t$，给定截至时刻 $t$ 的观测实现 $\bm{y}_{0:t} = (\bm{y}_0, \dots, \bm{y}_t)^{\mathrm{T}}$，递推计算状态 $\bm{X}_t$ 的滤波后验概率分布 $\pi_t^+ \in \mathcal{M}^1(\mathcal{S}_X)$。引入给定历史观测 $\bm{y}_{0:t-1}$ 条件下的一步预测分布 $\pi_t^- \in \mathcal{M}^1(\mathcal{S}_X)$，则最优滤波器从 $\pi_{t-1}^+$ 到 $\pi_t^+$ 的单拍演化由预测与校正两步算子复合构成：
+\begin{equation}\label{eq:3}
+\begin{aligned}
+&\pi_{t-1}^+ \xrightarrow[\text{预测}]{\text{(1)}} \pi_t^- = Q_t \circ_m \pi_{t-1}^+ \xrightarrow[\text{校正}]{\text{(2)}} \pi_t^+ = \Psi_t \cdot \pi_t^-.
+\end{aligned}
+\end{equation}
+
+两步算子的精确测度形式定义如下：
+
+\begin{itemize}
+\item \textbf{预测步骤}：将转移概率核 $Q_t$ 与前一拍滤波分布 $\pi_{t-1}^+$ 作测度复合，即对任意可测集或测试函数满足
+\end{itemize}
+
+\begin{equation}\label{eq:4}
+\begin{aligned}
+&\pi_t^-(\mathrm{d}\bm{x}') = (Q_t \circ_m \pi_{t-1}^+)(\mathrm{d}\bm{x}') = \int_{\mathcal{S}_X} Q_t(\bm{x}, \mathrm{d}\bm{x}')\,\pi_{t-1}^+(\mathrm{d}\bm{x}).
+\end{aligned}
+\end{equation}
+
+\begin{itemize}
+\item \textbf{校正步骤}：由条件独立性可知，在给定 $\bm{X}_t$ 的条件下当前观测 $\bm{Y}_t$ 独立于历史观测 $\bm{Y}_{0:t-1}$。应用条件概率更新法则与似然函数 $\Psi_t(\bm{x}) = g_t\bigl(\bm{y}_t - H_t(\bm{x})\bigr)$，校正步骤可表示为归一化射影乘积算子
+\end{itemize}
+
+\begin{equation}\label{eq:5}
+\begin{aligned}
+&\pi_t^+(\mathrm{d}\bm{x}) = (\Psi_t \cdot \pi_t^-)(\mathrm{d}\bm{x}) = \frac{\Psi_t(\bm{x})\,\pi_t^-(\mathrm{d}\bm{x})}{\langle \Psi_t, \pi_t^- \rangle_{\mathcal{S}_X}},
+\end{aligned}
+\end{equation}
+其中函数与测度的对偶配对定义为 $\langle \Psi_t, \pi_t^- \rangle_{\mathcal{S}_X} := \int_{\mathcal{S}_X} \Psi_t(\bm{x})\,\pi_t^-(\mathrm{d}\bm{x})$。
+
+\subsection{经验测度记号与射影加权}\label{sec:empirical}
+
+为统一后续各类粒子滤波算法的算子表达，对任意概率测度 $\pi \in \mathcal{M}^1(\mathcal{S}_X)$，记其 $N$ 样本等权经验测度算子为 $S^N(\pi)$：
+\begin{equation}\label{eq:6}
+\begin{aligned}
+&S^N(\pi) := \frac{1}{N} \sum_{i=1}^{N} \delta_{\bm{x}^{(i)}},\; \bm{x}^{(1)}, \dots, \bm{x}^{(N)} \stackrel{\text{i.i.d.}}{\sim} \pi,
+\end{aligned}
+\end{equation}
+其中 $\delta_{\bm{x}}$ 表示支撑于点 $\bm{x} \in \mathcal{S}_X$ 的单点质量测度。将式 \eqref{eq:5} 的射影乘积校正算子直接作用于经验测度 $S^N(\pi)$，即得归一化加权经验测度
+\begin{equation}\label{eq:7}
+\begin{aligned}
+&\Psi \cdot S^N(\pi) = \sum_{i=1}^{N} w^{(i)} \delta_{\bm{x}^{(i)}},\; w^{(i)} = \frac{\Psi(\bm{x}^{(i)})}{\sum_{j=1}^{N} \Psi(\bm{x}^{(j)})},\; \bm{w} \in \Delta^{N-1},
+\end{aligned}
+\end{equation}
+其中 $\Delta^{N-1}$ 为 $N$ 维概率单纯形。后续章节将在此算子表述下，精确刻画经典交互粒子滤波、预/后正则化粒子滤波、渐进校正以及局部拒绝滤波之间的数学结构差异。

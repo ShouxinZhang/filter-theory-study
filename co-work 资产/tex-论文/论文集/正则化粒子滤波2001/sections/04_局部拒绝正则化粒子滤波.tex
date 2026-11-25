@@ -1,0 +1,147 @@
+\section{局部拒绝正则化粒子滤波}\label{sec:l2rpf}
+
+前两节分别建立了面向连续核平滑的 post-RPF/pre-RPF 与面向尖锐似然的渐进校正机制。本节进一步针对预正则化路线中的拒绝抽样计算瓶颈展开深入改进。经典 pre-RPF（算法~\ref{alg:pre-rpf}）采用整个状态空间上的全局似然上确界 $\sup_{\bm{x} \in \mathbb{R}^{n_x}} \Psi_t(\bm{x})$ 作为拒绝包络常数，导致绝大多数远离高似然区的候选样本被无效拒绝。已有核滤波器方案 \cite{r05} 利用最优紧支二次核 \eqref{eq:14} 的紧支集性质，将全局上界替换为每个预测粒子 $\bm{x}_t^{-,(i)}$ 周围核支集上的局部似然上界 $c_t^{(i)}$，其平均计算开销缩减因子可达 $\sum_{i=1}^{N} c_t^{(i)} / \bigl(N \max_{1 \le i \le N} c_t^{(i)}\bigr)$。然而，当粒子云高度分散或观测噪声方差很小时，局部拒绝核滤波器的计算开销依然偏高。
+
+为此，本节提出\textbf{局部拒绝正则化粒子滤波器（L2RPF）} \cite{r01}。该方法采用在 $L^2$ 意义下最优的紧支二次核 \eqref{eq:14} 与经验协方差白化变换 \eqref{eq:17}，并引入一个随时间自适应调节的计算控制参数 $\alpha_t \in [0, 1]$，通过实时评估拒绝循环的理论接受概率，在固定计算预算约束下实现 post-RPF 与局部拒绝核滤波器之间的连续平滑过渡。
+
+\subsection{算法构造、目标密度与理论接受概率}\label{sec:l2rpf-desc}
+
+给定时刻 $t$ 的预测粒子样本 $(\bm{x}_t^{-,(1)}, \dots, \bm{x}_t^{-,(N)})$，其经验协方差矩阵记为 $\bm{S}_t = \bm{A}_t \bm{A}_t^{\mathrm{T}}$（下三角平方根分解）。引入标量控制参数 $\alpha_t \in [0, 1]$，并为每个粒子定义以 $\bm{x}_t^{-,(i)}$ 为中心、由参数 $\alpha_t$ 缩放的协方差椭球邻域：
+\begin{equation}\label{eq:34}
+\begin{aligned}
+&\Sigma_i(\alpha_t) := \Bigl\{\bm{x} \in \mathbb{R}^{n_x} : \bigl(\bm{x} - \bm{x}_t^{-,(i)}\bigr)^{\mathrm{T}} \bm{S}_t^{-1} \bigl(\bm{x} - \bm{x}_t^{-,(i)}\bigr) \le \alpha_t^2 h^2\Bigr\}.
+\end{aligned}
+\end{equation}
+记 $c_t^{(i)}(\alpha_t)$ 为观测似然函数 $\Psi_t$ 在椭球 $\Sigma_i(\alpha_t)$ 上的局部上界系数，满足
+\begin{equation}\label{eq:35}
+\begin{aligned}
+&c_t^{(i)}(\alpha_t) \ge \sup_{\bm{x} \in \Sigma_i(\alpha_t)} \Psi_t(\bm{x}),\; i = 1, \dots, N.
+\end{aligned}
+\end{equation}
+
+基于上述局部包络系数，L2RPF 的核心校正抽样循环（算法 $\mathrm{AL}$）定义如下：
+
+\begin{remark}\label{alg:l2rpf}
+\textbf{算法 4（局部拒绝正则化校正循环 $\mathrm{AL}$）}：给定预测粒子集、白化因子 $\bm{A}_t$、带宽 $h = h^{\text{✫}}$（由式 \eqref{eq:15} 确定）以及控制参数 $\alpha_t \in [0, 1]$，对每个输出粒子 $i = 1, \dots, N$ 独立重复执行直至返回：
+
+\begin{itemize}
+\item 按概率 $\mathbb{P}(I = j) \propto c_t^{(j)}(\alpha_t)$ 抽取粒子指标 $I \in \{1, \dots, N\}$；
+\item 独立抽取最优紧支二次核扰动 $\bm{\varepsilon} \sim K^{\text{✫}}$ 与均匀变量 $U \sim \mathrm{Unif}[0, 1]$；
+\item 构造候选位置 $\bm{X} = \bm{x}_t^{-,(I)} + h\,\bm{A}_t\,\bm{\varepsilon}$；
+\item 若满足局部接受条件 $\Psi_t(\bm{X}) \ge \alpha_t\,c_t^{(I)}(\alpha_t)\,U$，则接受并输出 $\bm{x}_t^{+,(i)} = \bm{X}$；否则返回第一步重试。
+\end{itemize}
+
+\end{remark}
+
+下面两个命题精确刻画了算法 $\mathrm{AL}$ 所生成样本的真实概率密度及其理论接受概率 \cite{r01}。
+
+\begin{proposition}\label{prop:3}
+\textbf{命题 3（L2RPF 输出样本的精确概率密度）}：由 算法~\ref{alg:l2rpf} 独立生成的后验粒子样本服从关于体积测度绝对连续的概率分布 $\hat{\pi}_t^{+,\alpha_t}$，其未归一化概率密度为
+\begin{equation}\label{eq:36}
+\begin{aligned}
+&\frac{\mathrm{d}\hat{\pi}_t^{+,\alpha_t}}{\mathrm{d}\bm{x}}(\bm{x}) \propto \sum_{i=1}^{N} c_t^{(i)}(\alpha_t) \min\!\left(1,\; \frac{\Psi_t(\bm{x})}{\alpha_t\,c_t^{(i)}(\alpha_t)}\right) K_h\!\bigl(\bm{A}_t^{-1}(\bm{x} - \bm{x}_t^{-,(i)})\bigr).
+\end{aligned}
+\end{equation}
+
+\end{proposition}
+
+\textbf{证明}：对 $\mathbb{R}^{n_x}$ 上任意有界可测测试函数 $\phi$，算法输出随机向量 $\bm{X}$ 的条件期望满足
+\begin{equation}\label{eq:37}
+\begin{aligned}
+&\mathbb{E}_{I, U, \bm{\varepsilon}}\bigl[\phi(\bm{X})\bigr] \propto \mathbb{E}\Bigl[\phi(\bm{x}_t^{-,(I)} + h\bm{A}_t\bm{\varepsilon})\,\mathbb{I}\bigl\{\Psi_t(\bm{x}_t^{-,(I)} + h\bm{A}_t\bm{\varepsilon}) \ge \alpha_t c_t^{(I)}(\alpha_t) U\bigr\}\Bigr] \\
+\propto &\sum_{i=1}^{N} c_t^{(i)}(\alpha_t) \int_{\mathbb{R}^{n_x}} \phi(\bm{x}_t^{-,(i)} + h\bm{A}_t\bm{z}) \min\!\left(1,\; \frac{\Psi_t(\bm{x}_t^{-,(i)} + h\bm{A}_t\bm{z})}{\alpha_t\,c_t^{(i)}(\alpha_t)}\right) K^{\text{✫}}(\bm{z})\,\mathrm{d}\bm{z}.
+\end{aligned}
+\end{equation}
+
+作仿射变量代换 $\bm{x} = \bm{x}_t^{-,(i)} + h\bm{A}_t\bm{z}$（体积元素变换因子为 $h^{n_x}\det \bm{A}_t$），结合式 \eqref{eq:11} 即得
+\begin{equation}\label{eq:38}
+\begin{aligned}
+&\mathbb{E}_{I, U, \bm{\varepsilon}}\bigl[\phi(\bm{X})\bigr] \propto \sum_{i=1}^{N} c_t^{(i)}(\alpha_t) \int_{\mathbb{R}^{n_x}} \phi(\bm{x}) \min\!\left(1,\; \frac{\Psi_t(\bm{x})}{\alpha_t\,c_t^{(i)}(\alpha_t)}\right) K_h\!\bigl(\bm{A}_t^{-1}(\bm{x} - \bm{x}_t^{-,(i)})\bigr)\,\mathrm{d}\bm{x},
+\end{aligned}
+\end{equation}
+由此立得式 \eqref{eq:36}。$\square$
+
+\begin{proposition}\label{prop:4}
+\textbf{命题 4（L2RPF 理论接受概率及其小带宽近似）}：记归一化常数 $C := \bigl[\sum_{i=1}^{N} c_t^{(i)}(\alpha_t)\bigr]^{-1}$，则 算法~\ref{alg:l2rpf} 单次候选循环成功输出样本的理论接受概率 $P_{\mathrm{a}}(\alpha_t)$ 为
+\begin{equation}\label{eq:39}
+\begin{aligned}
+&P_{\mathrm{a}}(\alpha_t) = C \sum_{i=1}^{N} c_t^{(i)}(\alpha_t) \int_{\mathbb{R}^{n_x}} \min\!\left(1,\; \frac{\Psi_t(\bm{x}_t^{-,(i)} + h\bm{A}_t\bm{z})}{\alpha_t\,c_t^{(i)}(\alpha_t)}\right) K^{\text{✫}}(\bm{z})\,\mathrm{d}\bm{z},
+\end{aligned}
+\end{equation}
+且将 $\Psi_t(\bm{x}_t^{-,(i)} + h\bm{A}_t\bm{z})$ 在 $h = 0$ 处作局部零阶展开可得高精度显式近似
+\begin{equation}\label{eq:40}
+\begin{aligned}
+&P_{\mathrm{a}}(\alpha_t) \approx C \sum_{i=1}^{N} c_t^{(i)}(\alpha_t) \min\!\left(1,\; \frac{\Psi_t(\bm{x}_t^{-,(i)})}{\alpha_t\,c_t^{(i)}(\alpha_t)}\right).
+\end{aligned}
+\end{equation}
+
+\end{proposition}
+
+式 \eqref{eq:36} 清晰揭示了参数 $\alpha_t \in [0, 1]$ 在两类经典正则化滤波器之间的连续插值结构：
+
+\begin{itemize}
+\item \textbf{精确局部拒绝极限（$\alpha_t = 1$）}：此时椭球 $\Sigma_i(1)$ 恰好与白化紧支核 $\bm{x} \mapsto K_h(\bm{A}_t^{-1}(\bm{x} - \bm{x}_t^{-,(i)}))$ 的全部支集完全重合，故在支集内恒有 $\Psi_t(\bm{x}) \le c_t^{(i)}(1)$，式 \eqref{eq:36} 严格化简为
+\end{itemize}
+
+\begin{equation}\label{eq:41}
+\begin{aligned}
+&\frac{\mathrm{d}\hat{\pi}_t^{+,\alpha_t = 1}}{\mathrm{d}\bm{x}}(\bm{x}) \propto \sum_{i=1}^{N} \Psi_t(\bm{x})\,K_h\!\bigl(\bm{A}_t^{-1}(\bm{x} - \bm{x}_t^{-,(i)})\bigr),
+\end{aligned}
+\end{equation}
+
+这正是带有白化缩放的精确局部拒绝核滤波器（pre-RPF 加速版）\cite{r05}。此时校正精度最高，但接受概率 $P_{\mathrm{a}}$ 达到极小值、计算开销最大。
+
+\begin{itemize}
+\item \textbf{加权后正则化极限（$\alpha_t = 0$）}：此时椭球 $\Sigma_i(0)$ 退化为单点 $\{\bm{x}_t^{-,(i)}\}$，在式 \eqref{eq:35} 中取等号即得 $c_t^{(i)}(0) = \Psi_t(\bm{x}_t^{-,(i)}) \propto w_t^{(i)}$，且接受判据恒成立（$P_{\mathrm{a}}(0) = 1$），式 \eqref{eq:36} 严格化简为
+\end{itemize}
+
+\begin{equation}\label{eq:42}
+\begin{aligned}
+&\frac{\mathrm{d}\hat{\pi}_t^{+,\alpha_t = 0}}{\mathrm{d}\bm{x}}(\bm{x}) \propto \sum_{i=1}^{N} w_t^{(i)}\,K_h\!\bigl(\bm{A}_t^{-1}(\bm{x} - \bm{x}_t^{-,(i)})\bigr),
+\end{aligned}
+\end{equation}
+
+这正是白化后的后正则化粒子滤波器（post-RPF）密度。此时无任何拒绝开销，计算最快。
+
+\textbf{控制参数 $\alpha_t$ 的在线自适应调度}：随着 $\alpha_t$ 增大，接受概率 $P_{\mathrm{a}}(\alpha_t)$ 单调递减而校正精度单调提升。实际运行时，在 $[0, 1]$ 上选取粗网格离散点，依据可用算力预算设定最小允许接受概率 $P_{\mathrm{a}}^{\min} \in (0, 1)$（例如 $P_{\mathrm{a}}^{\min} = 0.2$），每拍利用闭式近似式 \eqref{eq:40} 选取满足 $P_{\mathrm{a}}(\alpha_t) \ge P_{\mathrm{a}}^{\min}$ 的最大 $\alpha_t$，相应的平均试验样本数为 $N_e = N / P_{\mathrm{a}}(\alpha_t)$。在跟踪初期粒子云尚处于发散状态时，$\alpha_t$ 自动贴近 $0$（退化为高效率的 post-RPF）；一旦粒子云收敛至真实目标附近，$\alpha_t$ 自动攀升至 $1$（无缝切换为高精度局部拒绝核滤波器），从而在近乎不增加额外时间开销的前提下，仅用 $N = 1000$ 个粒子即可达到经典 post-RPF 在 $N = 5000$ 粒子下的追踪精度，且显著压低粒子云方差 \cite{r01}。
+
+\subsection{局部上界系数 $c_t^{(i)}(\alpha_t)$ 的快速解析界定}\label{sec:l2rpf-bound}
+
+为使算法 $\mathrm{AL}$ 在高维非线性观测中保持低耗时，必须快速构造满足式 \eqref{eq:35} 的紧密上界 $c_t^{(i)}(\alpha_t)$，而避免在椭球 $\Sigma_i(\alpha_t)$ 上求解昂贵的数值非线性规划。
+
+考虑以原点为中心的平移椭球约束 $\bm{u}^{\mathrm{T}} \bm{S}_t^{-1} \bm{u} \le \alpha_t^2 h^2$（其中 $\bm{u} = \bm{x} - \bm{x}_t^{-,(i)}$）。为求第 $j$ 个坐标分量 $u_j$ 在该椭球上的极值，对目标函数 $u_j + \mu(\bm{u}^{\mathrm{T}} \bm{S}_t^{-1} \bm{u} - \alpha_t^2 h^2)$ 应用等式约束驻点条件：
+\begin{equation}\label{eq:43}
+\begin{aligned}
+&\bm{e}_j + 2\mu \bm{S}_t^{-1} \bm{u} = \bm{0},\; \bm{u}^{\mathrm{T}} \bm{S}_t^{-1} \bm{u} = \alpha_t^2 h^2,
+\end{aligned}
+\end{equation}
+其中 $\mu$ 为约束乘子，$\bm{e}_j = (0, \dots, 1, \dots, 0)^{\mathrm{T}}$ 为第 $j$ 个标准基向量。直接求解线性方程组 \eqref{eq:43} 可得极值点 $\bm{u} = \pm \alpha_t h\,\bm{s}_{\cdot j} / \sqrt{S_{jj}}$（$\bm{s}_{\cdot j}$ 为 $\bm{S}_t$ 的第 $j$ 列，$S_{jj}$ 为其第 $j$ 个对角元素），进而得出椭球 $\Sigma_i(\alpha_t)$ 内任意点 $\bm{x}$ 的逐分量紧界：
+\begin{equation}\label{eq:44}
+\begin{aligned}
+&x_j^{(i),\min} := x_{j, t}^{-,(i)} - \alpha_t h \sqrt{S_{jj}} \le x_j \le x_{j, t}^{-,(i)} + \alpha_t h \sqrt{S_{jj}} =: x_j^{(i),\max},\; j = 1, \dots, n_x.
+\end{aligned}
+\end{equation}
+由此定义包络椭球 $\Sigma_i(\alpha_t)$ 的轴对齐超立方体 $C_i(\alpha_t) := \{\bm{x} \in \mathbb{R}^{n_x} : x_j^{(i),\min} \le x_j \le x_j^{(i),\max},\; 1 \le j \le n_x\} \supset \Sigma_i(\alpha_t)$（亦可在 $\bm{S}_t$ 的特征向量坐标系下构造更紧的旋转超立方体）。
+
+假定观测映射各分量 $H_k(\bm{x})$（$k = 1, \dots, n_y$）在粒子邻域 $C_i(\alpha_t)$ 内关于每个坐标变量局部单调（例如方位角 $H_k(\bm{x}) = \arctan(x_3 / x_1)$ 在第一象限内关于 $x_3$ 单调递增、关于 $x_1$ 单调递减），则 $H_k$ 在超立方体 $C_i(\alpha_t)$ 上的最小与最大值必然分别在某两个顶角 $\bm{x}_{\min}^{(i)}, \bm{x}_{\max}^{(i)}$ 处取得：
+\begin{equation}\label{eq:45}
+\begin{aligned}
+&H_k^{\min} := H_k(\bm{x}_{\min}^{(i)}) \le H_k(\bm{x}) \le H_k(\bm{x}_{\max}^{(i)}) =: H_k^{\max},\; \forall \bm{x} \in C_i(\alpha_t).
+\end{aligned}
+\end{equation}
+
+进一步假定观测噪声各分量 $(N_{y,1}, \dots, N_{y,n_y})$ 相互独立（否则只需事先对观测向量实施白化），且各边缘密度 $g_k$ 在原点附近单峰对称递减，则观测似然在椭球 $\Sigma_i(\alpha_t)$ 上的上确界满足如下解析界定链：
+\begin{equation}\label{eq:46}
+\begin{aligned}
+&\sup_{\bm{x} \in \Sigma_i(\alpha_t)} \Psi_t(\bm{x}) \le \sup_{\bm{x} \in C_i(\alpha_t)} \prod_{k=1}^{n_y} g_k\bigl(y_{k,t} - H_k(\bm{x})\bigr) \\
+\le &\prod_{k=1}^{n_y} g_k\bigl(y_{k,t} - H_k^{\mathrm{extr}}\bigr) =: c_t^{(i)}(\alpha_t),
+\end{aligned}
+\end{equation}
+其中最接近观测值 $y_{k,t}$ 的区间投影极值 $H_k^{\mathrm{extr}}$ 按如下分段规则直接给出：
+\begin{equation}\label{eq:47}
+\begin{aligned}
+&H_k^{\mathrm{extr}} = \begin{cases} H_k^{\min}, & y_{k,t} \le H_k^{\min}, \\ y_{k,t}, & H_k^{\min} < y_{k,t} < H_k^{\max}, \\ H_k^{\max}, & y_{k,t} \ge H_k^{\max}. \end{cases}
+\end{aligned}
+\end{equation}
+
+借助式 \eqref{eq:44}–\eqref{eq:47}，每个粒子的局部似然上界 $c_t^{(i)}(\alpha_t)$ 仅需极少次初等函数求值即可解析确定，赋予 L2RPF 在线实时运行的工程可行性。

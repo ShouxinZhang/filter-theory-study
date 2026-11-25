@@ -1,18 +1,24 @@
   /* ---------------- 7. 构建双栏 DOM 与快捷键绑定 ---------------- */
-  async function setSplitMode(enable) {
+  async function setSplitMode(enable, opts = {}) {
     window.HTD.skipOffscreen?.();   // 开合双栏会改变正文栏宽：先让屏幕外的块跳过重排
+    const anchor = opts.initial ? loadSavedAnchor() : (captureReadingAnchor() || loadSavedAnchor());
+    anchorLockUntil = Date.now() + 500;
     isSplit = enable;
     store.set("editor.splitOpen", enable ? "1" : "0");
     if (enable) {
       root.setAttribute("data-split", "1");
       splitBtn?.classList.add("is-active");
       if (!filesMeta.length) await refreshFilesList();
+      const canJump = !opts.skipAnchorSync && anchor?.file && filesMeta.some((f) => f.path === anchor.file) && (!isDirty || curFile === anchor.file);
+      if (canJump) await openFile(anchor.file, anchor.line);
       else if (!curFile && filesMeta[0]) await openFile(filesMeta[0].path);
+      if (anchor) restoreReadingAnchor(anchor);
       setTimeout(() => { syncStageHeight(); if (linkSync) updatePeerIndicator(false); }, 30);
     } else {
       root.removeAttribute("data-split");
       splitBtn?.classList.remove("is-active");
       docRoot?.querySelectorAll(".sync-peer").forEach((e) => e.classList.remove("sync-peer"));
+      if (anchor) restoreReadingAnchor(anchor);
     }
   }
 

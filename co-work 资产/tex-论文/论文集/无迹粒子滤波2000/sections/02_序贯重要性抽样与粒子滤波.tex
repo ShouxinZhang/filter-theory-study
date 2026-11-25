@@ -1,0 +1,54 @@
+\section{序贯重要性抽样与粒子滤波}\label{sec:pf}
+
+\subsection{经验加权测度与强数律逼近}\label{sec:pf-measure}
+
+粒子滤波借助一组含 $N$ 个带权随机样本（粒子）的集合 $\{\bm{x}_{0:k}^{(i)}, \tilde{w}_k^{(i)}\}_{i=1}^{N}$（其中归一化权重向量 $\tilde{\bm{w}}_k = (\tilde{w}_k^{(1)}, \dots, \tilde{w}_k^{(N)})^{\mathrm{T}} \in \Delta^{N-1}$）来构造目标后验分布 $p(\bm{x}_{0:k} \mid \bm{y}_{1:k})$ 的离散经验概率测度近似 \cite{r01,r06}：
+\begin{equation}\label{eq:4}
+\hat{\mathbb{P}}_{N}(\mathrm{d}\bm{x}_{0:k} \mid \bm{y}_{1:k}) = \sum_{i=1}^{N} \tilde{w}_k^{(i)}\,\delta_{\bm{x}_{0:k}^{(i)}}(\mathrm{d}\bm{x}_{0:k}) \in \mathcal{M}^1\bigl(\mathcal{S}_X^{k+1}\bigr),
+\end{equation}
+其中 $\delta_{\bm{x}}$ 表示支撑于点 $\bm{x}$ 处的单点质量测度。粒子样本从易于抽样的重要性提议分布 $q(\bm{x}_{0:k} \mid \bm{y}_{1:k})$ 中抽取，并随时间步序贯演化。借此，原本难以解析计算的任意期望与边缘积分均可转化为简单的有限加权求和。对于经过重采样后具有等权重的样本集 $\{\bm{x}_{0:k}^{(i)}, N^{-1}\}_{i=1}^{N}$ 以及任意关注的可积测试函数 $\bm{g}_k: \mathbb{R}^{n_x(k+1)} \to \mathbb{R}^{n_g}$，经验均值依强数律满足几乎必然收敛：
+\begin{equation}\label{eq:5}
+\frac{1}{N} \sum_{i=1}^{N} \bm{g}_k\bigl(\bm{x}_{0:k}^{(i)}\bigr) \xrightarrow[N \to +\infty]{\text{a.s.}} \int \bm{g}_k(\bm{x}_{0:k})\,\mathbb{P}_{\bm{X}_{0:k} \mid \bm{Y}_{1:k}}(\mathrm{d}\bm{x}_{0:k} \mid \bm{y}_{1:k}).
+\end{equation}
+例如，令 $\bm{g}_k(\bm{x}_{0:k}) = \bm{x}_k$ 即得后验条件均值估计 $\hat{\bm{x}}_k = \mathbb{E}_{\bm{X}_k \mid \bm{Y}_{1:k}}[\bm{X}_k]$；令 $\bm{g}_k(\bm{x}_{0:k}) = \bm{x}_k \bm{x}_k^{\mathrm{T}} - \hat{\bm{x}}_k \hat{\bm{x}}_k^{\mathrm{T}}$ 则直接给出后验条件协方差矩阵估计。
+
+\subsection{递推重要性权重与通用粒子滤波算法}\label{sec:pf-alg}
+
+为避免随时间增长而重新生成整条历史轨迹，可将重要性提议分布限定为满足序贯因子分解的形式 \cite{r06}：
+\begin{equation}\label{eq:6}
+q(\bm{x}_{0:k} \mid \bm{y}_{1:k}) = q(\bm{x}_0) \prod_{j=1}^{k} q(\bm{x}_j \mid \bm{x}_{0:j-1}, \bm{y}_{1:j}).
+\end{equation}
+将该因子分解与联合后验递推式 \eqref{eq:2} 代入未归一化重要性权重定义 $w_k^{(i)} \propto p(\bm{x}_{0:k}^{(i)} \mid \bm{y}_{1:k}) / q(\bm{x}_{0:k}^{(i)} \mid \bm{y}_{1:k})$，立即得到在线递推权重更新公式：
+\begin{equation}\label{eq:7}
+w_k^{(i)} \propto w_{k-1}^{(i)}\,\frac{p(\bm{y}_k \mid \bm{x}_k^{(i)})\,p(\bm{x}_k^{(i)} \mid \bm{x}_{k-1}^{(i)})}{q(\bm{x}_k^{(i)} \mid \bm{x}_{0:k-1}^{(i)}, \bm{y}_{1:k})}.
+\end{equation}
+当第 $k-1$ 步末尾已执行重采样（即所有粒子权重被重置为等权 $w_{k-1}^{(i)} = N^{-1}$）时，上式进一步简化为仅依赖当前步的单步增量权重：
+\begin{equation}\label{eq:8}
+w_k^{(i)} \propto \frac{p(\bm{y}_k \mid \bm{x}_k^{(i)})\,p(\bm{x}_k^{(i)} \mid \bm{x}_{k-1}^{(i)})}{q(\bm{x}_k^{(i)} \mid \bm{x}_{0:k-1}^{(i)}, \bm{y}_{1:k})}.
+\end{equation}
+在无后效状态空间模型 \eqref{eq:1} 下，只需令局部提议分布仅依赖于前一时刻粒子状态 $\bm{x}_{k-1}^{(i)}$ 与当前观测 $\bm{y}_k$，即 $q(\bm{x}_k^{(i)} \mid \bm{x}_{k-1}^{(i)}, \bm{y}_k)$，便无需存储完整历史状态轨迹。综合序贯重要性抽样，重采样选择与可选平稳转移核扰动三个环节，通用粒子滤波在时刻 $k$ 的单步迭代流程可归结如下 \cite{r01}：
+
+\begin{remark}\label{alg:1}
+\textbf{通用粒子滤波单步递推流程（Generic PF）}　给定时刻 $k-1$ 近似服从后验分布 $p(\bm{x}_{0:k-1} \mid \bm{y}_{1:k-1})$ 的等权粒子集 $\{\bm{x}_{0:k-1}^{+,(i)}, N^{-1}\}_{i=1}^{N}$ 与新到达观测 $\bm{y}_k$：
+
+1. \textbf{序贯重要性抽样步}：对每个粒子 $i = 1, \dots, N$，从提议分布抽取候选状态 $\tilde{\bm{x}}_k^{(i)} \sim q(\bm{x}_k \mid \bm{x}_{0:k-1}^{+,(i)}, \bm{y}_{1:k})$，拼接轨迹 $\tilde{\bm{x}}_{0:k}^{(i)} = (\bm{x}_{0:k-1}^{+,(i)}, \tilde{\bm{x}}_k^{(i)})$；按式 \eqref{eq:8} 计算未归一化权重
+\begin{equation*}
+w_k^{(i)} = \frac{p(\bm{y}_k \mid \tilde{\bm{x}}_k^{(i)})\,p(\tilde{\bm{x}}_k^{(i)} \mid \bm{x}_{k-1}^{+,(i)})}{q(\tilde{\bm{x}}_k^{(i)} \mid \bm{x}_{0:k-1}^{+,(i)}, \bm{y}_{1:k})},
+\end{equation*}
+并执行归一化 $\tilde{w}_k^{(i)} = w_k^{(i)} \bigl[\sum_{j=1}^{N} w_k^{(j)}\bigr]^{-1}$，构成加权经验测度 $\{\tilde{\bm{x}}_k^{(i)}, \tilde{w}_k^{(i)}\}_{i=1}^{N}$。
+
+2. \textbf{重采样选择步}：按归一化权重 $\tilde{w}_k^{(i)}$ 复制高权粒子并淘汰低权粒子（如低方差系统重采样或残差重采样），将加权测度 $\{\tilde{\bm{x}}_{0:k}^{(i)}, \tilde{w}_k^{(i)}\}$ 映射为等权经验测度 $\{\bar{\bm{x}}_{0:k}^{(i)}, N^{-1}\}_{i=1}^{N}$，其边缘分布仍近似于 $p(\bm{x}_{0:k} \mid \bm{y}_{1:k})$。
+
+3. \textbf{可选平稳转移核扰动步}：对重采样后的每个粒子 $\bar{\bm{x}}_{0:k}^{(i)}$ 施加一个以目标后验 $p(\bm{x}_{0:k} \mid \bm{y}_{1:k})$ 为不变分布的无后效转移核（例如对称随机游走接受拒绝核或逐分量满条件更新核），得到更具多样性的后验粒子集 $\{\bm{x}_{0:k}^{+,(i)}, N^{-1}\}_{i=1}^{N}$。
+
+\end{remark}
+
+\subsection{提议分布选择困境与重采样机理}\label{sec:pf-proposal}
+
+理论上存在无穷多合法的提议分布 $q(\bm{x}_{0:k} \mid \bm{y}_{1:k})$，唯一的基本要求是其支撑集覆盖目标后验 $p(\bm{x}_{0:k} \mid \bm{y}_{1:k})$ 的支撑集。实践中最简便的构造是直接选取状态转移先验 $q(\bm{x}_k \mid \bm{x}_{0:k-1}, \bm{y}_{1:k}) = p(\bm{x}_k \mid \bm{x}_{k-1})$，此时式 \eqref{eq:8} 中的转移项相互抵消，重要性权重简化为似然函数 $w_k^{(i)} \propto p(\bm{y}_k \mid \tilde{\bm{x}}_k^{(i)})$ \cite{r05}。这一策略（标准自举粒子滤波）计算极为廉价，却存在根本性的统计效率瓶颈：在抽样阶段完全未利用最新观测 $\bm{y}_k$。一旦新量测值落在转移先验的低概率尾部，或者传感器噪声方差极小导致似然函数呈极窄尖峰状，几乎全部粒子权重都会趋近于零，有效样本量
+\begin{equation}\label{eq:9}
+\mathrm{ESS}_k = \left[\sum_{i=1}^{N} \bigl(\tilde{w}_k^{(i)}\bigr)^2\right]^{-1} \in [1, N]
+\end{equation}
+急剧塌缩至 $1$ 附近，造成严重的权重退化。
+
+重采样选择步通过复制高权粒子并清除近零权粒子，将计算资源集中回高后验概率区域 \cite{r05}。然而，若重采样前的提议粒子本身绝大多数已偏离真实高似然区，单纯重采样只能反复拷贝极少数“幸存”粒子，导致严重的样本贫化（粒子多样性丧失）。在重采样后附加一步以 $p(\bm{x}_{0:k} \mid \bm{y}_{1:k})$ 为平稳分布的无后效转移核扰动 \cite{r10}，虽然能在不改变目标边缘分布的前提下为重复粒子注入局部多样性，但若提议阶段已发生大尺度偏离，局部随机游走仍难以跨越低概率鸿沟。因此，从源头上构造能够精确融合最新观测 $\bm{y}_k$ 且具备良好尾部覆盖的提议分布，才是根治高信噪比与非平稳场景粒子退化的关键。

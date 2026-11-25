@@ -1,0 +1,39 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{高维空间中的局部预测学习使神经网络能够进行规划\htdfnmark{1}}
+\newcommand{\htdsubtitle}{Christoph Stöckl, Yukun Yang, Wolfgang Maass\htdfnmark{2} · Nature Communications, Vol. 15, Article 2344, 2024}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11,r12,%
+  r13,r14,r15,r16,r17,r18,r19,r20,r21,r22,r23,r24}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_引言与概念定位}
+
+\input{sections/02_认知地图学习器的数学原理与局部可塑性}
+
+\input{sections/03_抽象图上的通用规划与挑战性拓扑}
+
+\input{sections/04_物理环境空间泛化与四足运动控制}
+
+\input{sections/05_神经形态硬件实现与存内计算考量}
+
+\input{sections/06_确定性数值仿真复现与标度律分析}
+
+\input{sections/07_讨论、总结与参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}
