@@ -5,7 +5,7 @@
 本译校稿依据原刊 43 页 PDF（\emph{Communications on Pure and Applied Mathematics}, Vol. 44, No. 4, pp. 375–417, 1991）逐节、逐定理、逐公式（式 @eq:e1 至式 @eq:e56）及全部 22 篇参考文献（\cite{r1}–\cite{r22}）忠实重写。相较于此前无底本初版，本次修订完成以下结构与内容更正：
 \begin{itemize}
 \item \textbf{恢复原刊三章真实结构}：严格对应原刊第 1 节（引言，含 1.1–1.8 共八个小节）、第 2 节（抽象极分解概念，含 2.1–2.4 共四个小节）与第 3 节（主要结果的证明，含 3.1–3.4 共四个小节），完整补齐此前缺失的抽象群极分解定理（定理 @thm:2.1）、闭有界集最近邻投影唯一性定理（定理 @thm:2.2）及其直接证明、极锥刻画（命题 @prop:2.1）、高维重排内积不等式失效的矩阵反例（第 @sec:comment-proof 节），以及第 3 节中集合 $K_0$ 的先验估计（命题 @prop:3.3）、混合松弛输运问题的唯一性与稳定性（命题 @prop:3.1、命题 @prop:3.2、定理 @thm:3.1）、刻画命题 @prop:3.4 与紧/非紧支集存在性证明（命题 @prop:3.5）。
-\item \textbf{彻底移除原刊不存在的自拟数值实验章与插图}：原刊为纯泛函分析与偏微分方程论文，不含数值仿真章节或图形，故已删除初版自拟的 \texttt{05_数值验证与几何实验.md} 及 \texttt{fig1}–\texttt{fig3} 全部矢量图资产。
+\item \textbf{彻底移除原刊不存在的自拟数值实验章与插图}：原刊为纯泛函分析与偏微分方程论文，不含数值仿真章节或图形，故已删除初版自拟的“数值验证与几何实验”章节及 \texttt{fig1}–\texttt{fig3} 全部矢量图资产。
 \item \textbf{恢复完整原刊参考文献}：\texttt{refs.bib} 由初版 11 条重构为原刊 Bibliography 全部 22 条文献（\texttt{r1}–\texttt{r22}），正文引用编号与原刊完全一致。
 \end{itemize}
 
@@ -49,6 +49,6 @@ $U^{\mathrm{T}}$ & 实矩阵转置 & 统一采用直立上标 $\mathrm{T}$ \\
 
 \begin{itemize}
 \item \textbf{结构门禁}：\texttt{main.md} 无内联目录，具备显式 \texttt{<p class="h2">摘要</p>} 与斜体摘要；正文 3 大节与原刊 1:1 对齐，全部 22 条参考文献与 2 条脚注渲染完整。
-\item \textbf{双形态与纯度门禁}：\texttt{html_tex_doc.py build}、\texttt{export-tex --init-tex --apply -f}、\texttt{import-tex --check}（0 diff）与 \texttt{build.sh}（XeLaTeX 零报错、零缺字）全链路通过；论文目录内 \texttt{.py} 文件数为 0，无自拟插图残留。
+\item \textbf{双形态与纯度门禁}：HTML 构建、TeX 导出、\texttt{import-tex --check}（0 diff）与 \texttt{build.sh}（XeLaTeX 零报错、零缺字）全链路通过；论文目录内 \texttt{.py} 文件数为 0，无自拟插图残留。
 \item \textbf{排版与术语门禁}：段内 \texttt{$$} 前后无多余空行，闭合 \texttt{:::} 前留空行，未使用 \texttt{\quad}/\texttt{\qquad} 及裸 Unicode 数学字符；中文正文全量扫描违禁学者人名术语命中为 0。
 \end{itemize}
