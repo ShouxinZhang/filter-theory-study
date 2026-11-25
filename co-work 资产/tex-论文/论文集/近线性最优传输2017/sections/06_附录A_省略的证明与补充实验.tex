@@ -2,7 +2,7 @@
 
 \subsection{引理 3 的证明}\label{sec:app-lem3}
 
-先证第一个不等式，其推导与引理 @lem:2 的证明类似。由于 $\bm{A}^{(0)}$ 与 $\bm{A}^{(1)}$ 均为元素之和为 $1$ 的正矩阵，故
+先证第一个不等式，其推导与引理~\ref{lem:2} 的证明类似。由于 $\bm{A}^{(0)}$ 与 $\bm{A}^{(1)}$ 均为元素之和为 $1$ 的正矩阵，故
 \begin{equation*}
 \begin{aligned}
 & f(\mathbf{0}, \mathbf{0}) - f(\bm{x}^1, \bm{y}^1) = \langle \bm{r}, \bm{x}^1 \rangle + \langle \bm{c}, \bm{y}^1 \rangle \\
@@ -23,7 +23,7 @@ A_{ij}^{(0)} \mathrm{e}^{x_i^{\text{✫}} + y_j^{\text{✫}}} \le \sum_{u,v} A_{
 \begin{equation*}
 \langle \bm{r}, \bm{x}^{\text{✫}} \rangle + \langle \bm{c}, \bm{y}^{\text{✫}} \rangle = \sum_{i,j} r_i c_j (x_i^{\text{✫}} + y_j^{\text{✫}}) \le \ln \frac{s}{\ell},
 \end{equation*}
-引理 @lem:3 证毕。$\blacksquare$
+引理~\ref{lem:3} 证毕。$\blacksquare$
 
 \subsection{引理 5 的证明}\label{sec:app-lem5}
 
@@ -49,7 +49,7 @@ f(\bm{x}', \bm{y}') - f(\bm{x}'', \bm{y}'') = \sum_{i,j} (A_{ij}' - A_{ij}'') + 
 = & s - 1 - (\ln s)\sum_{i=1}^n \alpha_i + K(\bm{\alpha} \| \bar{\bm{\beta}}) = s - 1 - \ln s + K(\bm{\alpha} \| \bar{\bm{\beta}}).
 \end{aligned}
 \end{equation*}
-注意到 $s - 1 - \ln s$ 与 $K(\bm{\alpha} \| \bar{\bm{\beta}})$ 均非负。若 $\rho(\bm{\alpha}, \bm{\beta}) \le 1$，则必有 $s - 1 - \ln s \le 1$，而在该区间内可验证恒有 $s - 1 - \ln s \ge (s - 1)^2 / 5$。再结合引理 @lem:4（相对熵与全变差不等式）可得
+注意到 $s - 1 - \ln s$ 与 $K(\bm{\alpha} \| \bar{\bm{\beta}})$ 均非负。若 $\rho(\bm{\alpha}, \bm{\beta}) \le 1$，则必有 $s - 1 - \ln s \le 1$，而在该区间内可验证恒有 $s - 1 - \ln s \ge (s - 1)^2 / 5$。再结合引理~\ref{lem:4}（相对熵与全变差不等式）可得
 \begin{equation*}
 \rho(\bm{\alpha}, \bm{\beta}) \ge \frac{1}{5}(s - 1)^2 + \frac{1}{2}\|\bm{\alpha} - \bar{\bm{\beta}}\|_1^2.
 \end{equation*}
@@ -74,7 +74,7 @@ f(\bm{x}', \bm{y}') - f(\bm{x}'', \bm{y}'') = \sum_{i,j} (A_{ij}' - A_{ij}'') + 
 \begin{equation}\label{eq:round-delta}
 \Delta = \sum_{i=1}^n \bigl(r_i(\bm{F}) - r_i\bigr)_+ + \sum_{j=1}^n \bigl(c_j(\bm{F}') - c_j\bigr)_+.
 \end{equation}
-分别估计式 @eq:round-delta 右端两项。对于第一项，由恒等式 $u_+ = \frac{1}{2}(|u| + u)$ 直接计算可得
+分别估计式~\eqref{eq:round-delta} 右端两项。对于第一项，由恒等式 $u_+ = \frac{1}{2}(|u| + u)$ 直接计算可得
 \begin{equation*}
 \sum_{i=1}^n \bigl(r_i(\bm{F}) - r_i\bigr)_+ = \frac{1}{2}\bigl(\|\bm{r}(\bm{F}) - \bm{r}\|_1 + \|\bm{F}\|_1 - 1\bigr).
 \end{equation*}
@@ -94,7 +94,7 @@ f(\bm{x}', \bm{y}') - f(\bm{x}'', \bm{y}'') = \sum_{i,j} (A_{ij}' - A_{ij}'') + 
 
 \subsection{舍入算法 2 的随机化变体}\label{sec:app-rand-round}
 
-本小节给出算法 2 的一个简单随机化变体，可获得略优的期望误差保证。回顾引理 @lem:7 证明中的式 @eq:round-bound，算法 2 输出的舍入矩阵 $\bm{G}$ 与原矩阵 $\bm{F}$ 的 $\ell_1$ 偏差满足
+本小节给出算法 2 的一个简单随机化变体，可获得略优的期望误差保证。回顾引理~\ref{lem:7} 证明中的式~\eqref{eq:round-bound}，算法 2 输出的舍入矩阵 $\bm{G}$ 与原矩阵 $\bm{F}$ 的 $\ell_1$ 偏差满足
 \begin{equation*}
 \|\bm{G} - \bm{F}\|_1 \le \|\bm{r}(\bm{F}) - \bm{r}\|_1 + 2\|\bm{c}(\bm{F}) - \bm{c}\|_1.
 \end{equation*}
@@ -109,7 +109,7 @@ f(\bm{x}', \bm{y}') - f(\bm{x}'', \bm{y}'') = \sum_{i,j} (A_{ij}' - A_{ij}'') + 
 
 \subsection{与随机平均梯度缩放算法的对比}\label{sec:app-sag}
 
-原刊附录还报告了贪婪行列缩放与文献\cite{r13}所提随机优化算法（基于随机平均梯度 SAG \cite{r40} 求解熵惩罚规划式 @eq:entropic-ot 的半对偶问题）的经验对比。两者均可视为在对偶问题上执行坐标下降，但随机平均梯度方法随机采样坐标并沿平均梯度步进，而贪婪行列缩放贪婪选取最大增益坐标并利用显式闭式解执行精确线搜索。
+原刊附录还报告了贪婪行列缩放与文献\cite{r13}所提随机优化算法（基于随机平均梯度 SAG \cite{r40} 求解熵惩罚规划式~\eqref{eq:entropic-ot} 的半对偶问题）的经验对比。两者均可视为在对偶问题上执行坐标下降，但随机平均梯度方法随机采样坐标并沿平均梯度步进，而贪婪行列缩放贪婪选取最大增益坐标并利用显式闭式解执行精确线搜索。
 
 两算法的一个差异在于初始点：贪婪行列缩放从 $\bm{A} / \|\bm{A}\|_1$ 出发，而随机平均梯度算法对应的原始初始矩阵等价于先将 $\bm{A}$ 的各列乘以 $\bm{c}$ 的对应分量，再对所得矩阵做一次完整的行归一化（即对 $\bm{A}D(\bm{c})$ 执行一步完整的交替行缩放）。为实现公平对比，原刊将两种算法均初始化于同一原始解，并在 $20\%$ 前景随机图像上使用算法 2 将各步迭代舍入至可行多面体 $\mathcal{U}_{\bm{r},\bm{c}}$。在步长选取 $C \in \{1/(Ln), 3/(Ln), 5/(Ln)\}$\htdfnmark{4}（$L$ 为半对偶问题光滑常数的上界）与两组不同 $\eta$ 取值下，原刊图 4 表明贪婪行列缩放在收敛速度与稳定性上均显著优于随机平均梯度缩放算法。
 
@@ -123,5 +123,5 @@ f(\bm{x}', \bm{y}') - f(\bm{x}'', \bm{y}'') = \sum_{i,j} (A_{ij}' - A_{ij}'') + 
 
 \htdfntext{1}{本文忠实译校并复现自 J. Altschuler, J. Weed, and P. Rigollet, \emph{Near-linear time approximation algorithms for optimal transport via Sinkhorn iteration}, Advances in Neural Information Processing Systems (NeurIPS), Vol. 30, pp. 1964–1974, 2017（完整 18 页预印本底本为 \texttt{arXiv:1705.09634v2 [cs.DS]}, 7 Feb 2018；原刊题献给 Michael B. Cohen）。中文正文依据仓库 \texttt{习惯.md} 统一采用数学结构命名，原刊经典人名术语仅保留于副标题、本脚注与参考文献表。}
 \htdfntext{2}{原作者单位为美国麻省理工学院（Massachusetts Institute of Technology）；前两位作者受 NSF Graduate Research Fellowship DGE-1122374 资助，第三位作者受 NSF CAREER DMS-1541099、NSF DMS-1541100、DARPA W911NF-16-1-0551、ONR N00014-17-1-2147 及 MIT NEC Corporation 资助。}
-\htdfntext{3}{若将算法 1 中的 $\mathrm{Proj}$ 步骤替换为文献\cite{r10}提出的矩阵缩放算法，可在理论上将定理 @thm:main 的运行时间再改进一个 $\varepsilon$ 因子。本文方法的优势在于极其易于实现，而文献\cite{r10}的矩阵缩放算法高度依赖近线性时间图算子线性求解器子程序，在实践中难以落地实现。}
+\htdfntext{3}{若将算法 1 中的 $\mathrm{Proj}$ 步骤替换为文献\cite{r10}提出的矩阵缩放算法，可在理论上将定理~\ref{thm:main} 的运行时间再改进一个 $\varepsilon$ 因子。本文方法的优势在于极其易于实现，而文献\cite{r10}的矩阵缩放算法高度依赖近线性时间图算子线性求解器子程序，在实践中难以落地实现。}
 \htdfntext{4}{文献\cite{r13}正文建议步长为 $C = 1/L, 3/L, 5/L$，但其公开仿真代码中实际带有额外因子 $1/n$；原刊实验表明若去掉该因子 $1/n$，随机平均梯度缩放算法会变得相当不稳定，故原刊对比实验保留了该因子。}

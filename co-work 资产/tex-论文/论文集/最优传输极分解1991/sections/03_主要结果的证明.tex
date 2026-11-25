@@ -40,12 +40,12 @@ K_0 = \Bigl\{\psi \in W^{1,1}(\Omega,\beta) \cap C(\Omega);\; &\int \psi\,\mathr
 \end{aligned}
 \end{equation}
 
-第 @sec:existence-mkp 节将给出混合 $\mathrm{MKP}$ 解的存在性证明。由此存在性证明出发，结合如下两条“先验”结果，第 @sec:proof-main 节将推导出引言中列出的全部主要结果。
+第 \ref{sec:existence-mkp} 节将给出混合 $\mathrm{MKP}$ 解的存在性证明。由此存在性证明出发，结合如下两条“先验”结果，第 \ref{sec:proof-main} 节将推导出引言中列出的全部主要结果。
 
-\begin{proposition}[3.1 {\#prop:3.1}]
+\begin{proposition}\label{prop:3.1}
 假设混合 $\mathrm{MKP}$ 存在解 $(\psi, \phi, p)$。则：
 \begin{itemize}
-\item (i) $\psi$ 属于 @eq:e34 所定义的 $K_0$，且 $\|\nabla\psi\|_{L^1(\Omega,\beta)} = \int \|y\|\,\mathrm{d}\alpha(y)$；
+\item (i) $\psi$ 属于 式~\eqref{eq:e34} 所定义的 $K_0$，且 $\|\nabla\psi\|_{L^1(\Omega,\beta)} = \int \|y\|\,\mathrm{d}\alpha(y)$；
 \item (ii) 在 $\mathbb{R}^d$ 上 $\alpha$-几乎处处有 $\phi = \psi^*$，其中 $\psi^*$ 为 $\psi$ 的凸共轭变换：
 \begin{equation*}
 \psi^*(y) = \sup_{z \in \Omega}\{y \cdot z - \psi(z)\},\;\forall y \in \mathbb{R}^d;
@@ -59,28 +59,28 @@ K_0 = \Bigl\{\psi \in W^{1,1}(\Omega,\beta) \cap C(\Omega);\; &\int \psi\,\mathr
 \begin{itemize}
 \item (i) 在 $\mathbb{R}^d \times \bar{\Omega}$ 上 $p$-几乎处处有 $z = \nabla\psi^*(y)$ 与 $y = \nabla\psi(z)$；
 \item (ii) 在 $\bar{\Omega}$ 上 $\beta$-几乎处处有 $\nabla\psi^*(\nabla\psi(z)) = z$，且在 $\mathbb{R}^d$ 上 $\alpha$-几乎处处有 $\nabla\psi(\nabla\psi^*(y)) = y$；
-\item (iii) $\mathrm{d}p(y,z) = \delta(z - \nabla\psi^*(y))\,\mathrm{d}\alpha(y)$。（注：原刊命题陈述此处误印为 $\delta(y - \nabla\psi^*(y))$，其证明第 3 步即为 $\delta(z - \nabla\psi^*(y))$，详见附录 @sec:audit。）
+\item (iii) $\mathrm{d}p(y,z) = \delta(z - \nabla\psi^*(y))\,\mathrm{d}\alpha(y)$。（注：原刊命题陈述此处误印为 $\delta(y - \nabla\psi^*(y))$，其证明第 3 步即为 $\delta(z - \nabla\psi^*(y))$，详见附录 \ref{sec:audit}。）
 \end{itemize}
 
 \end{proposition}
 
-\begin{proposition}[3.2 {\#prop:3.2}]
-设 $(\alpha_n)$ 为 $\mathbb{R}^d$ 上的一列概率测度，对任意满足 $|f(y)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d)$ 均有 $\int f\,\mathrm{d}\alpha_n \to \int f\,\mathrm{d}\alpha$。若 $(\psi_n, \phi_n, p_n)$ 是对应于 $\alpha_n$ 的混合 $\mathrm{MKP}$ 的解，则对应于 $\alpha$ 的混合 $\mathrm{MKP}$ 存在唯一解 $(\psi, \phi, p)$，且 $\phi_n \to \phi$ 在 $\mathbb{R}^d$ 的任意紧子集上一致收敛（原刊此处误印为 $\phi_n \to \psi$，详见附录 @sec:audit），$\psi_n \to \psi$ 在 $W^{1,1}(\Omega,\beta)$ 中强收敛，并且对每个满足 $|f(y,z)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d \times \bar{\Omega})$ 均有 $\int f\,\mathrm{d}p_n \to \int f\,\mathrm{d}p$。
+\begin{proposition}\label{prop:3.2}
+设 $(\alpha_n)$ 为 $\mathbb{R}^d$ 上的一列概率测度，对任意满足 $|f(y)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d)$ 均有 $\int f\,\mathrm{d}\alpha_n \to \int f\,\mathrm{d}\alpha$。若 $(\psi_n, \phi_n, p_n)$ 是对应于 $\alpha_n$ 的混合 $\mathrm{MKP}$ 的解，则对应于 $\alpha$ 的混合 $\mathrm{MKP}$ 存在唯一解 $(\psi, \phi, p)$，且 $\phi_n \to \phi$ 在 $\mathbb{R}^d$ 的任意紧子集上一致收敛（原刊此处误印为 $\phi_n \to \psi$，详见附录 \ref{sec:audit}），$\psi_n \to \psi$ 在 $W^{1,1}(\Omega,\beta)$ 中强收敛，并且对每个满足 $|f(y,z)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d \times \bar{\Omega})$ 均有 $\int f\,\mathrm{d}p_n \to \int f\,\mathrm{d}p$。
 
 \end{proposition}
 
-综合第 @sec:existence-mkp 节的存在性结果与命题 @prop:3.1、命题 @prop:3.2，最终得到：
+综合第 \ref{sec:existence-mkp} 节的存在性结果与命题~\ref{prop:3.1}、命题~\ref{prop:3.2}，最终得到：
 
-\begin{theorem}[3.1（$\mathrm{MKP}$ 的解） {\#thm:3.1}]
-混合 $\mathrm{MKP}$ 存在唯一解 $(\psi, \phi, p)$，$(\psi, \phi)$ 是原始 $\mathrm{MKP}$ 的唯一解，$p$ 是对偶 $\mathrm{MKP}$ 的唯一解，并且命题 @prop:3.1 与命题 @prop:3.2 所列全部性质均成立。
+\begin{theorem}[$\mathrm{MKP}$ 的解]\label{thm:3.1}
+混合 $\mathrm{MKP}$ 存在唯一解 $(\psi, \phi, p)$，$(\psi, \phi)$ 是原始 $\mathrm{MKP}$ 的唯一解，$p$ 是对偶 $\mathrm{MKP}$ 的唯一解，并且命题~\ref{prop:3.1} 与命题~\ref{prop:3.2} 所列全部性质均成立。
 
 \end{theorem}
 
 \subsection{命题 3.1 与命题 3.2 的证明}\label{sec:proof-prop31-32}
 
-注意到由于 $\Omega$ 有界，存在 $r > 0$ 使得 $\bar{\Omega}$ 包含于球 $B(0,r)$ 中。为证明命题 @prop:3.1 与命题 @prop:3.2，先建立关于 @eq:e34 所定义集合 $K_0$ 的一条预备命题。
+注意到由于 $\Omega$ 有界，存在 $r > 0$ 使得 $\bar{\Omega}$ 包含于球 $B(0,r)$ 中。为证明命题~\ref{prop:3.1} 与命题~\ref{prop:3.2}，先建立关于 式~\eqref{eq:e34} 所定义集合 $K_0$ 的一条预备命题。
 
-\begin{proposition}[3.3（集合 $K_0$ 的主要性质） {\#prop:3.3}]
+\begin{proposition}[集合 $K_0$ 的主要性质]\label{prop:3.3}
 \textbf{(a)} 对 $K_0$ 中的每个 $\psi$，记 $M = \int \|\nabla\psi\|\,\mathrm{d}\beta$，则以下性质成立：
 \begin{itemize}
 \item (i) 对所有 $z \in \Omega$ 有 $-2rM \le \psi(z)$；
@@ -131,11 +131,11 @@ $\psi_n \to \psi$ 在 $L^1(\Omega,\beta)$ 中收敛且在 $\Omega$ 的任意紧�
 \end{equation*}
 这说明存在仅依赖于 $\delta$ 的常数 $C(\delta)$，使得对所有 $z \in \Omega$ 有 $\psi(z) \le C(\delta)rM$，其中 $\delta = \operatorname{dist}(z, \partial\Omega)$。
 
-\textbf{第二步。} 由定义 @eq:e35 可知 $\psi^*$ 良定，且满足 $\psi^*(y) \ge z_0 \cdot y - \psi(z_0) = z_0 \cdot y \ge -r\|y\|$（由 $z_0$ 的定义），同时
+\textbf{第二步。} 由式~\eqref{eq:e35} 可知 $\psi^*$ 良定，且满足 $\psi^*(y) \ge z_0 \cdot y - \psi(z_0) = z_0 \cdot y \ge -r\|y\|$（由 $z_0$ 的定义），同时
 \begin{equation*}
 \psi^*(y) \le r\|y\| - \inf_{\Omega} \psi \le r(\|y\| + 2M).
 \end{equation*}
-此外，$\psi^*$ 在 $\mathbb{R}^d$ 上斜率有界连续（因为 @eq:e35 中的上确界在 $\Omega \subset B(0,r)$ 上取），且斜率上界常数满足 $\operatorname{L}(\psi^*) \le r$。又因在 $\Omega$ 上 $\psi = \tilde{\psi}$，其中 $\tilde{\psi} : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$ 为凸下半连续函数，由凸分析经典结论（参见 \cite{r13}），在 $\Omega$ 上有 $\psi^{**} = \psi$。
+此外，$\psi^*$ 在 $\mathbb{R}^d$ 上斜率有界连续（因为 式~\eqref{eq:e35} 中的上确界在 $\Omega \subset B(0,r)$ 上取），且斜率上界常数满足 $\operatorname{L}(\psi^*) \le r$。又因在 $\Omega$ 上 $\psi = \tilde{\psi}$，其中 $\tilde{\psi} : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$ 为凸下半连续函数，由凸分析经典结论（参见 \cite{r13}），在 $\Omega$ 上有 $\psi^{**} = \psi$。
 
 \textbf{第三步。} 设 $(\psi_n)$ 为 $K_0$ 中满足 $\int \|\nabla\psi_n\|\,\mathrm{d}\beta \le M$ 的序列。由前述估计可得：
 \begin{itemize}
@@ -143,11 +143,11 @@ $\psi_n \to \psi$ 在 $L^1(\Omega,\beta)$ 中收敛且在 $\Omega$ 的任意紧�
 \item (ii) $(\psi_n^*)$ 在 $\mathbb{R}^d$ 上一致斜率有界连续，且满足 $|\psi_n^*(y)| \le r(2M + \|y\|)$（$\forall y \in \mathbb{R}^d$）。
 \end{itemize}
 
-因此存在子列（仍以 $n$ 标记）及函数对 $\phi \in C(\mathbb{R}^d)$、$\psi \in C(\Omega) \cap L^1(\Omega,\beta)$，使得 $\psi_n^* \to \phi$ 在 $\mathbb{R}^d$ 的任意紧子集上一致收敛，$\psi_n \to \psi$ 在 $L^1(\Omega,\beta)$ 中收敛且在 $\Omega$ 的任意紧子集上一致收敛。进一步地，$\phi$ 满足 $|\phi(y)| \le r(2M + \|y\|)$，而由 $\psi_n^*$ 的定义与收敛性质立即得到 $\phi(y) + \psi(z) \ge y \cdot z$（$\forall z \in \Omega, y \in \mathbb{R}^d$）。命题 @prop:3.3 证毕。
+因此存在子列（仍以 $n$ 标记）及函数对 $\phi \in C(\mathbb{R}^d)$、$\psi \in C(\Omega) \cap L^1(\Omega,\beta)$，使得 $\psi_n^* \to \phi$ 在 $\mathbb{R}^d$ 的任意紧子集上一致收敛，$\psi_n \to \psi$ 在 $L^1(\Omega,\beta)$ 中收敛且在 $\Omega$ 的任意紧子集上一致收敛。进一步地，$\phi$ 满足 $|\phi(y)| \le r(2M + \|y\|)$，而由 $\psi_n^*$ 的定义与收敛性质立即得到 $\phi(y) + \psi(z) \ge y \cdot z$（$\forall z \in \Omega, y \in \mathbb{R}^d$）。命题~\ref{prop:3.3} 证毕。
 
 \end{proof}
 
-下面证明命题 @prop:3.1。在我们看来，命题 @prop:3.1 是全文最重要的中间结果，它依赖于共轭凸函数 $\psi, \psi^*$ 的熟知性质：$\psi(z) + \psi^*(y) = y \cdot z$ 当且仅当 $z \in \partial\psi^*(y)$ 且 $y \in \partial\psi(z)$。混合 $\mathrm{MKP}$ 解的唯一性与精确刻画（一旦解存在）均由这一初等性质推出。
+下面证明命题~\ref{prop:3.1}。在我们看来，命题~\ref{prop:3.1} 是全文最重要的中间结果，它依赖于共轭凸函数 $\psi, \psi^*$ 的熟知性质：$\psi(z) + \psi^*(y) = y \cdot z$ 当且仅当 $z \in \partial\psi^*(y)$ 且 $y \in \partial\psi(z)$。混合 $\mathrm{MKP}$ 解的唯一性与精确刻画（一旦解存在）均由这一初等性质推出。
 
 \begin{proof}[命题 3.1的证明]
 \textbf{第一步。} 设 $(\phi, \psi, p)$ 为混合 $\mathrm{MKP}$ 的任意解。先证 $\psi \in K_0$ 且 $(\phi, \psi, p)$ 满足关系
@@ -158,13 +158,13 @@ $\psi_n \to \psi$ 在 $L^1(\Omega,\beta)$ 中收敛且在 $\Omega$ 的任意紧�
 \begin{equation}\label{eq:e36}
 \tilde{\phi}(y) = \sup_{z \in \Omega}\{y \cdot z - \psi(z)\},\;\forall y \in \mathbb{R}^d.
 \end{equation}
-由于 $(\phi, \psi, p)$ 是混合 $\mathrm{MKP}$ 的解，对任意 $z \in \Omega, y \in \mathbb{R}^d$ 有 $\phi(y) + \psi(z) \ge y \cdot z$，从而 $\tilde{\phi}(y) \le \phi(y)$（$\forall y \in \mathbb{R}^d$）。固定某 $z_0 \in \Omega$，又有 $\tilde{\phi}(y) \ge y \cdot z_0 - \psi(z_0)$（$\forall y \in \mathbb{R}^d$）。故 $\tilde{\phi}$ 处处有限，且因 $\Omega \subset B(0,r)$，由 @eq:e36 可知 $\tilde{\phi}$ 在 $\mathbb{R}^d$ 上凸且斜率有界连续，$\operatorname{L}(\tilde{\phi}) \le r$。
+由于 $(\phi, \psi, p)$ 是混合 $\mathrm{MKP}$ 的解，对任意 $z \in \Omega, y \in \mathbb{R}^d$ 有 $\phi(y) + \psi(z) \ge y \cdot z$，从而 $\tilde{\phi}(y) \le \phi(y)$（$\forall y \in \mathbb{R}^d$）。固定某 $z_0 \in \Omega$，又有 $\tilde{\phi}(y) \ge y \cdot z_0 - \psi(z_0)$（$\forall y \in \mathbb{R}^d$）。故 $\tilde{\phi}$ 处处有限，且因 $\Omega \subset B(0,r)$，由 式~\eqref{eq:e36} 可知 $\tilde{\phi}$ 在 $\mathbb{R}^d$ 上凸且斜率有界连续，$\operatorname{L}(\tilde{\phi}) \le r$。
 
 接着引入
 \begin{equation}\label{eq:e37}
 \tilde{\psi}(z) = \sup_{y \in \mathbb{R}^d}\{y \cdot z - \tilde{\phi}(y)\},\;\forall z \in \mathbb{R}^d.
 \end{equation}
-则 $\tilde{\psi} : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$ 是良定的凸下半连续函数，且 $\tilde{\phi}$ 与 $\tilde{\psi}$ 互为凸共轭（参见 \cite{r13}）：$\tilde{\psi} = \tilde{\phi}^*$，$\tilde{\phi} = \tilde{\psi}^*$。由 @eq:e36 与 @eq:e37 还得
+则 $\tilde{\psi} : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$ 是良定的凸下半连续函数，且 $\tilde{\phi}$ 与 $\tilde{\psi}$ 互为凸共轭（参见 \cite{r13}）：$\tilde{\psi} = \tilde{\phi}^*$，$\tilde{\phi} = \tilde{\psi}^*$。由 式~\eqref{eq:e36} 与 式~\eqref{eq:e37} 还得
 \begin{equation*}
 \tilde{\psi}(z) \le \psi(z),\;\tilde{\psi}(z) \ge -\tilde{\phi}(0) > -\infty,\;\forall z \in \Omega.
 \end{equation*}
@@ -191,7 +191,7 @@ $\psi_n \to \psi$ 在 $L^1(\Omega,\beta)$ 中收敛且在 $\Omega$ 的任意紧�
 
 按混合 $\mathrm{MKP}$ 的定义，$\psi \in C(\Omega)$。因凸函数 $\tilde{\psi}$ 在 $\Omega$ 上 $\beta$-几乎处处等于连续函数 $\psi$，且 $\beta$ 与体积测度零测集相同，故 $\tilde{\psi}$ 在 $\Omega$ 上局部斜率有界连续（参见 \cite{r13}），从而在 $\Omega$ 上处处等于 $\psi$。进一步地，$\nabla\psi$（在相差一个零体积测度集意义下）是良定的从 $\Omega$ 到 $\mathbb{R}^d$ 的可测映射，且在 $\Omega$ 上几乎处处有 $\partial\psi(z) = \{\nabla\psi(z)\}$（此处 $\partial$ 表示凸函数的次微分，参见 \cite{r13}）。
 
-由凸分析熟知结果（参见 \cite{r13}）与性质 @eq:e38 可得：在 $\mathbb{R}^d \times \bar{\Omega}$ 上 $p$-几乎处处有 $z \in \partial\tilde{\phi}(y)$ 与 $y \in \partial\psi(z)$。由于 $\alpha$ 与 $\beta$ 是 $p$ 在 $\mathbb{R}^d$ 与 $\bar{\Omega}$ 上的边缘测度，且 $\beta$ 与体积测度零测集相同（并注意到 $p(\mathbb{R}^d \times \partial\Omega) = \beta(\partial\Omega) = 0$），我们推出
+由凸分析熟知结果（参见 \cite{r13}）与性质 式~\eqref{eq:e38} 可得：在 $\mathbb{R}^d \times \bar{\Omega}$ 上 $p$-几乎处处有 $z \in \partial\tilde{\phi}(y)$ 与 $y \in \partial\psi(z)$。由于 $\alpha$ 与 $\beta$ 是 $p$ 在 $\mathbb{R}^d$ 与 $\bar{\Omega}$ 上的边缘测度，且 $\beta$ 与体积测度零测集相同（并注意到 $p(\mathbb{R}^d \times \partial\Omega) = \beta(\partial\Omega) = 0$），我们推出
 \begin{equation*}
 p\bigl(\{(y,z) \in \mathbb{R}^d \times \bar{\Omega};\; \partial\psi(z) \neq \{\nabla\psi(z)\}\}\bigr) = 0.
 \end{equation*}
@@ -199,7 +199,7 @@ p\bigl(\{(y,z) \in \mathbb{R}^d \times \bar{\Omega};\; \partial\psi(z) \neq \{\n
 \begin{equation}\label{eq:e39}
 y = \nabla\psi(z),\;\text{对 }p\text{-几乎处处 }(y,z) \in \mathbb{R}^d \times \bar{\Omega}.
 \end{equation}
-现任取 $f \in C(\mathbb{R}^d \times \bar{\Omega})$ 满足 $|f(y,z)| \le \mathrm{cst}(1 + \|y\|)$（$\forall (y,z) \in \mathbb{R}^d \times \bar{\Omega}$）。因 $(\phi,\psi,p)$ 解混合 $\mathrm{MKP}$，$\int (1 + \|y\|)\,\mathrm{d}p(y,z) < +\infty$，故 $f$ 是 $p$-可积的。由 @eq:e39 得
+现任取 $f \in C(\mathbb{R}^d \times \bar{\Omega})$ 满足 $|f(y,z)| \le \mathrm{cst}(1 + \|y\|)$（$\forall (y,z) \in \mathbb{R}^d \times \bar{\Omega}$）。因 $(\phi,\psi,p)$ 解混合 $\mathrm{MKP}$，$\int (1 + \|y\|)\,\mathrm{d}p(y,z) < +\infty$，故 $f$ 是 $p$-可积的。由 式~\eqref{eq:e39} 得
 \begin{equation*}
 \int f(y,z)\,\mathrm{d}p(y,z) = \int f(\nabla\psi(z), z)\,\mathrm{d}p(y,z),
 \end{equation*}
@@ -207,9 +207,9 @@ y = \nabla\psi(z),\;\text{对 }p\text{-几乎处处 }(y,z) \in \mathbb{R}^d \tim
 \begin{equation*}
 \int \|\nabla\psi(z)\|\beta(z)\,\mathrm{d}z = \int \|y\|\,\mathrm{d}\alpha(y) < +\infty,
 \end{equation*}
-表明 $\psi \in W^{1,1}(\Omega,\beta)$（已知 $\psi \in C(\Omega) \cap L^1(\Omega,\beta)$）。最后，由于在 $\Omega$ 上 $\psi = \tilde{\psi}$，可见 $\psi \in K_0$ 且 $\|\nabla\psi\|_{L^1(\Omega,\beta)} = \int \|y\|\,\mathrm{d}\alpha(y)$。至此命题 @prop:3.1 的前四条断言证毕。
+表明 $\psi \in W^{1,1}(\Omega,\beta)$（已知 $\psi \in C(\Omega) \cap L^1(\Omega,\beta)$）。最后，由于在 $\Omega$ 上 $\psi = \tilde{\psi}$，可见 $\psi \in K_0$ 且 $\|\nabla\psi\|_{L^1(\Omega,\beta)} = \int \|y\|\,\mathrm{d}\alpha(y)$。至此命题~\ref{prop:3.1} 的前四条断言证毕。
 
-\textbf{第二步。} 证明命题 @prop:3.1 的第五条断言：对混合 $\mathrm{MKP}$ 的任意解 $(\phi, \psi, p)$，$(\phi, \psi)$ 是原始 $\mathrm{MKP}$ 的唯一解，$p$ 是对偶 $\mathrm{MKP}$ 的唯一解。
+\textbf{第二步。} 证明命题~\ref{prop:3.1} 的第五条断言：对混合 $\mathrm{MKP}$ 的任意解 $(\phi, \psi, p)$，$(\phi, \psi)$ 是原始 $\mathrm{MKP}$ 的唯一解，$p$ 是对偶 $\mathrm{MKP}$ 的唯一解。
 
 任取原始 $\mathrm{MKP}$ 的解 $(\phi_1, \psi_1)$ 与对偶 $\mathrm{MKP}$ 的解 $p_1$。依次利用 $p_1$ 解对偶 $\mathrm{MKP}$、$\phi_1(y) + \psi_1(z) \ge y \cdot z$ 与 $p_1(\mathbb{R}^d \times \partial\Omega) = \beta(\partial\Omega) = 0$、$\alpha$ 与 $\beta$ 为 $p_1$ 的边缘测度、$(\phi_1, \psi_1)$ 解原始 $\mathrm{MKP}$ 以及第一步已证等式，得到
 \begin{equation*}
@@ -222,14 +222,14 @@ y = \nabla\psi(z),\;\text{对 }p\text{-几乎处处 }(y,z) \in \mathbb{R}^d \tim
 \end{equation*}
 故上述全部不等号均取等号，从而 $(\phi_1, \psi_1, p)$ 与 $(\phi, \psi, p_1)$ 也均为混合 $\mathrm{MKP}$ 的解。应用第一步结论得：$\psi_1 \in K_0$，$\phi_1 = \psi_1^*$（$\alpha$-几乎处处），$\mathrm{d}p_1(y,z) = \delta(y - \nabla\psi(z))\beta(z)\,\mathrm{d}z = \mathrm{d}p(y,z)$，且在 $\mathbb{R}^d \times \bar{\Omega}$ 上 $p$-几乎处处有 $y = \nabla\psi_1(z)$ 与 $y = \nabla\psi(z)$。于是 $p_1 = p$，且在 $\bar{\Omega}$ 上几乎处处有 $\nabla\psi_1 = \nabla\psi$（因 $\beta$ 是 $p$ 在 $\bar{\Omega}$ 上的边缘测度且与体积测度零测集相同）。因为 $\psi_1, \psi \in K_0$ 且 $\Omega$ 连通，故 $\psi_1 = \psi$，且 $\phi_1 = \psi_1^* = \psi^* = \phi$（$\alpha$-几乎处处）。这证明了 $(\phi, \psi)$ 是原始 $\mathrm{MKP}$ 的唯一解（注意 $\phi$ 在相差一个 $\alpha$-零测集的意义下唯一确定），而 $p$ 是对偶 $\mathrm{MKP}$ 的唯一解。
 
-\textbf{第三步。} 考察 $\alpha$ 关于体积测度绝对连续的特殊情形。已知 $\psi^*$ 是 $\mathbb{R}^d$ 上的斜率有界连续凸函数，因此 $\nabla\psi^*$（在相差一个零体积测度集意义下）是良定的从 $\mathbb{R}^d$ 到自身的可测映射。因 $\alpha$ 关于体积测度绝对连续，集合 $\{y \in \mathbb{R}^d;\; \partial\psi^*(y) \neq \{\nabla\psi^*(y)\}\}$ 为 $\alpha$-零测集。由于 $\alpha$ 是 $p$ 在 $\mathbb{R}^d$ 上的边缘测度，故在 $\mathbb{R}^d \times \bar{\Omega}$ 上 $p$-几乎处处有 $\partial\psi^*(y) = \{\nabla\psi^*(y)\}$。又已知对 $p$-几乎处处 $(y,z)$ 有 $z \in \partial\psi^*(y)$ 与 $y = \nabla\psi(z)$，因此对 $p$-几乎处处 $(y,z)$ 有 $z = \nabla\psi^*(y)$ 与 $y = \nabla\psi(z)$。再利用 $\alpha$ 与 $\beta$ 为 $p$ 的边缘测度，即得对 $\beta$-几乎处处 $z \in \bar{\Omega}$ 有 $z = \nabla\psi^*(\nabla\psi(z))$，且对 $\alpha$-几乎处处 $y \in \mathbb{R}^d$ 有 $y = \nabla\psi(\nabla\psi^*(y))$。于是 $\nabla\psi$ 与 $\nabla\psi^*$ 互为逆映射，且立即可得 $\mathrm{d}p(y,z) = \delta(z - \nabla\psi^*(y))\,\mathrm{d}\alpha(y)$。命题 @prop:3.1 证毕。
+\textbf{第三步。} 考察 $\alpha$ 关于体积测度绝对连续的特殊情形。已知 $\psi^*$ 是 $\mathbb{R}^d$ 上的斜率有界连续凸函数，因此 $\nabla\psi^*$（在相差一个零体积测度集意义下）是良定的从 $\mathbb{R}^d$ 到自身的可测映射。因 $\alpha$ 关于体积测度绝对连续，集合 $\{y \in \mathbb{R}^d;\; \partial\psi^*(y) \neq \{\nabla\psi^*(y)\}\}$ 为 $\alpha$-零测集。由于 $\alpha$ 是 $p$ 在 $\mathbb{R}^d$ 上的边缘测度，故在 $\mathbb{R}^d \times \bar{\Omega}$ 上 $p$-几乎处处有 $\partial\psi^*(y) = \{\nabla\psi^*(y)\}$。又已知对 $p$-几乎处处 $(y,z)$ 有 $z \in \partial\psi^*(y)$ 与 $y = \nabla\psi(z)$，因此对 $p$-几乎处处 $(y,z)$ 有 $z = \nabla\psi^*(y)$ 与 $y = \nabla\psi(z)$。再利用 $\alpha$ 与 $\beta$ 为 $p$ 的边缘测度，即得对 $\beta$-几乎处处 $z \in \bar{\Omega}$ 有 $z = \nabla\psi^*(\nabla\psi(z))$，且对 $\alpha$-几乎处处 $y \in \mathbb{R}^d$ 有 $y = \nabla\psi(\nabla\psi^*(y))$。于是 $\nabla\psi$ 与 $\nabla\psi^*$ 互为逆映射，且立即可得 $\mathrm{d}p(y,z) = \delta(z - \nabla\psi^*(y))\,\mathrm{d}\alpha(y)$。命题~\ref{prop:3.1} 证毕。
 
 \end{proof}
 
-下面证明命题 @prop:3.2。
+下面证明命题~\ref{prop:3.2}。
 
 \begin{proof}[命题 3.2的证明]
-设 $(\alpha_n)$ 为 $\mathbb{R}^d$ 上的一列概率测度，使得对任意满足 $|f(y)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d)$ 有 $\int f\,\mathrm{d}\alpha_n \to \int f\,\mathrm{d}\alpha$。设 $(\phi_n, \psi_n, p_n)$ 为对应于 $\alpha_n$ 的混合 $\mathrm{MKP}$ 的解。由命题 @prop:3.1 可知：
+设 $(\alpha_n)$ 为 $\mathbb{R}^d$ 上的一列概率测度，使得对任意满足 $|f(y)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d)$ 有 $\int f\,\mathrm{d}\alpha_n \to \int f\,\mathrm{d}\alpha$。设 $(\phi_n, \psi_n, p_n)$ 为对应于 $\alpha_n$ 的混合 $\mathrm{MKP}$ 的解。由命题~\ref{prop:3.1} 可知：
 \begin{equation}\label{eq:e40}
 \begin{aligned}
 &\psi_n \in K_0,\;\phi_n = \psi_n^*\;(\alpha_n\text{-几乎处处}),\\
@@ -237,7 +237,7 @@ y = \nabla\psi(z),\;\text{对 }p\text{-几乎处处 }(y,z) \in \mathbb{R}^d \tim
 &\int \|\nabla\psi_n\|\,\mathrm{d}\beta = \int \|y\|\,\mathrm{d}\alpha_n(y) \to \int \|y\|\,\mathrm{d}\alpha(y).
 \end{aligned}
 \end{equation}
-由命题 @prop:3.3 可推出，存在子列（以 $m$ 标记）以及函数对 $(\phi, \psi)$，满足 $\psi \in C(\Omega) \cap L^1(\Omega,\beta)$、$\phi \in C(\mathbb{R}^d)$、$\phi(y) + \psi(z) \ge y \cdot z$（$\forall (y,z) \in \mathbb{R}^d \times \Omega$），$\psi_m \to \psi$ 在 $L^1(\Omega,\beta)$ 中收敛且在 $\Omega$ 的任意紧子集上一致收敛，$\phi_m \to \phi$ 在 $\mathbb{R}^d$ 的任意紧子集上一致收敛，并且 $|\phi_m(y)| \le \mathrm{cst}(1 + \|y\|)$。
+由命题~\ref{prop:3.3} 可推出，存在子列（以 $m$ 标记）以及函数对 $(\phi, \psi)$，满足 $\psi \in C(\Omega) \cap L^1(\Omega,\beta)$、$\phi \in C(\mathbb{R}^d)$、$\phi(y) + \psi(z) \ge y \cdot z$（$\forall (y,z) \in \mathbb{R}^d \times \Omega$），$\psi_m \to \psi$ 在 $L^1(\Omega,\beta)$ 中收敛且在 $\Omega$ 的任意紧子集上一致收敛，$\phi_m \to \phi$ 在 $\mathbb{R}^d$ 的任意紧子集上一致收敛，并且 $|\phi_m(y)| \le \mathrm{cst}(1 + \|y\|)$。
 
 因 $(\phi_m, \psi_m, p_m)$ 解混合 $\mathrm{MKP}$，有
 \begin{equation*}
@@ -253,7 +253,7 @@ y = \nabla\psi(z),\;\text{对 }p\text{-几乎处处 }(y,z) \in \mathbb{R}^d \tim
 \begin{equation}\label{eq:e41}
 \int f(y,z)\,\mathrm{d}p_m(y,z) \to \int f(y,z)\,\mathrm{d}p(y,z),
 \end{equation}
-且 $\int (1 + \|y\|)\,\mathrm{d}p_m(y,z) \to \int (1 + \|y\|)\,\mathrm{d}\alpha(y)$。由此推出：(i) $p$ 是 $\mathbb{R}^d \times \bar{\Omega}$ 上边缘测度为 $\alpha, \beta$ 的（紧致）概率测度；(ii) 极限 @eq:e41 对 $\mathbb{R}^d \times \bar{\Omega}$ 上任意满足
+且 $\int (1 + \|y\|)\,\mathrm{d}p_m(y,z) \to \int (1 + \|y\|)\,\mathrm{d}\alpha(y)$。由此推出：(i) $p$ 是 $\mathbb{R}^d \times \bar{\Omega}$ 上边缘测度为 $\alpha, \beta$ 的（紧致）概率测度；(ii) 极限 式~\eqref{eq:e41} 对 $\mathbb{R}^d \times \bar{\Omega}$ 上任意满足
 \begin{equation}\label{eq:e42}
 |f(y,z)| \le \mathrm{cst}(1 + \|y\|),\;\forall (y,z) \in \mathbb{R}^d \times \bar{\Omega}
 \end{equation}
@@ -261,24 +261,24 @@ y = \nabla\psi(z),\;\text{对 }p\text{-几乎处处 }(y,z) \in \mathbb{R}^d \tim
 \begin{equation*}
 \int y \cdot z\,\mathrm{d}p_m(y,z) \to \int y \cdot z\,\mathrm{d}p(y,z).
 \end{equation*}
-因此 $\int y \cdot z\,\mathrm{d}p(y,z) \ge \int \phi\,\mathrm{d}\alpha$ 且 $\int \psi\,\mathrm{d}\beta = 0$，从而 $(\phi, \psi, p)$ 满足混合 $\mathrm{MKP}$ 的全部条件。由命题 @prop:3.1，$(\phi = \psi^*, \psi)$ 是原始 $\mathrm{MKP}$ 的唯一解，$p$ 是对偶 $\mathrm{MKP}$ 的唯一解，且
+因此 $\int y \cdot z\,\mathrm{d}p(y,z) \ge \int \phi\,\mathrm{d}\alpha$ 且 $\int \psi\,\mathrm{d}\beta = 0$，从而 $(\phi, \psi, p)$ 满足混合 $\mathrm{MKP}$ 的全部条件。由命题~\ref{prop:3.1}，$(\phi = \psi^*, \psi)$ 是原始 $\mathrm{MKP}$ 的唯一解，$p$ 是对偶 $\mathrm{MKP}$ 的唯一解，且
 \begin{equation}\label{eq:e45}
 \mathrm{d}p(y,z) = \delta(y - \nabla\psi(z))\beta(z)\,\mathrm{d}z.
 \end{equation}
 
-现在容易推出 $(\psi_m)$ 在 $W^{1,1}(\Omega,\beta)$ 中强收敛于 $\psi$（而不只是此前已得的 $L^1(\Omega,\beta)$ 收敛）。事实上，由 @eq:e41、@eq:e40 与 @eq:e43 可得，对任意满足 @eq:e42 的连续函数 $f$，
+现在容易推出 $(\psi_m)$ 在 $W^{1,1}(\Omega,\beta)$ 中强收敛于 $\psi$（而不只是此前已得的 $L^1(\Omega,\beta)$ 收敛）。事实上，由 式~\eqref{eq:e41}、式~\eqref{eq:e40} 与 式~\eqref{eq:e43} 可得，对任意满足 式~\eqref{eq:e42} 的连续函数 $f$，
 \begin{equation*}
 \int f(\nabla\psi_m(z), z)\beta(z)\,\mathrm{d}z \to \int f(\nabla\psi(z), z)\beta(z)\,\mathrm{d}z,
 \end{equation*}
-这只有在 $\psi_m$ 于 $W^{1,1}(\Omega,\beta)$ 中强收敛于 $\psi$ 时才可能成立。最后，由 $\mathrm{MKP}$ 解 $(\phi, \psi, p)$ 的唯一性，整个序列 $(\psi_n)$ 在 $W^{1,1}(\Omega,\beta)$ 中收敛于 $\psi$；同样地，$\phi_n \to \phi$ 在 $\mathbb{R}^d$ 的任意紧子集上一致收敛，且 $p_n$ 按 @eq:e41 与 @eq:e42 的意义收敛于 $p$。命题 @prop:3.2 证毕。
+这只有在 $\psi_m$ 于 $W^{1,1}(\Omega,\beta)$ 中强收敛于 $\psi$ 时才可能成立。最后，由 $\mathrm{MKP}$ 解 $(\phi, \psi, p)$ 的唯一性，整个序列 $(\psi_n)$ 在 $W^{1,1}(\Omega,\beta)$ 中收敛于 $\psi$；同样地，$\phi_n \to \phi$ 在 $\mathbb{R}^d$ 的任意紧子集上一致收敛，且 $p_n$ 按 式~\eqref{eq:e41} 与 式~\eqref{eq:e42} 的意义收敛于 $p$。命题~\ref{prop:3.2} 证毕。
 
 \end{proof}
 
 \subsection{主要定理的证明}\label{sec:proof-main}
 
-回顾重排定理 @thm:1.1 是定理 @thm:1.3 的直接推论。下面借助定理 @thm:3.1 以及如下刻画结果证明定理 @thm:1.3。
+回顾重排定理~\ref{thm:1.1} 是定理~\ref{thm:1.3} 的直接推论。下面借助定理~\ref{thm:3.1} 以及如下刻画结果证明定理~\ref{thm:1.3}。
 
-\begin{proposition}[3.4（$\nabla\psi$ 的刻画） {\#prop:3.4}]
+\begin{proposition}[$\nabla\psi$ 的刻画]\label{prop:3.4}
 设 $\psi \in K_0$ 对每个满足 $|f(y)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d)$ 满足
 \begin{equation}\label{eq:e44}
 \int_{\Omega} f(\nabla\psi(z))\beta(z)\,\mathrm{d}z = \int f(y)\,\mathrm{d}\alpha(y).
@@ -290,18 +290,18 @@ y = \nabla\psi(z),\;\text{对 }p\text{-几乎处处 }(y,z) \in \mathbb{R}^d \tim
 
 \end{proposition}
 
-先由定理 @thm:3.1 与命题 @prop:3.4 推出定理 @thm:1.3。定理 @thm:1.3 的第一部分直接由上述两结果给出。至于第二部分：设一列概率测度 $(\alpha_n)$ 对任意满足 $|f(y)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d)$ 满足 $\int f\,\mathrm{d}\alpha_n \to \int f\,\mathrm{d}\alpha$。由 $\mathrm{MKP}$ 的稳定性结果（命题 @prop:3.2），对应于 $\alpha_n$ 的 $\mathrm{MKP}$ 有唯一解 $(\phi_n = \psi_n^*, \psi_n, p_n)$，收敛于对应于 $\alpha$ 的 $\mathrm{MKP}$ 唯一解 $(\phi = \psi^*, \psi, p)$；特别地，$\psi_n \to \psi$ 于 $W^{1,1}(\Omega,\beta)$，这就完成了定理 @thm:1.3（从而定理 @thm:1.1）的证明。
+先由定理~\ref{thm:3.1} 与命题~\ref{prop:3.4} 推出定理~\ref{thm:1.3}。定理~\ref{thm:1.3} 的第一部分直接由上述两结果给出。至于第二部分：设一列概率测度 $(\alpha_n)$ 对任意满足 $|f(y)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d)$ 满足 $\int f\,\mathrm{d}\alpha_n \to \int f\,\mathrm{d}\alpha$。由 $\mathrm{MKP}$ 的稳定性结果（命题~\ref{prop:3.2}），对应于 $\alpha_n$ 的 $\mathrm{MKP}$ 有唯一解 $(\phi_n = \psi_n^*, \psi_n, p_n)$，收敛于对应于 $\alpha$ 的 $\mathrm{MKP}$ 唯一解 $(\phi = \psi^*, \psi, p)$；特别地，$\psi_n \to \psi$ 于 $W^{1,1}(\Omega,\beta)$，这就完成了定理~\ref{thm:1.3}（从而定理~\ref{thm:1.1}）的证明。
 
 \begin{proof}[命题 3.4的证明]
-由假设 $\psi \in K_0$，故 $\nabla\psi \in L^1(\Omega,\beta;\mathbb{R}^d)$，且（在相差一个零体积测度集意义下）可视为从 $\bar{\Omega}$ 到 $\mathbb{R}^d$ 的可测映射（回顾 $\beta$ 与体积测度零测集相同且 $\beta(\partial\Omega)=0$）。于是方程 @eq:e45 良定地给出了 $\mathbb{R}^d \times \bar{\Omega}$ 上的（紧致）概率测度 $p$，并对所有满足 $|f(y,z)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d \times \bar{\Omega})$ 满足
+由假设 $\psi \in K_0$，故 $\nabla\psi \in L^1(\Omega,\beta;\mathbb{R}^d)$，且（在相差一个零体积测度集意义下）可视为从 $\bar{\Omega}$ 到 $\mathbb{R}^d$ 的可测映射（回顾 $\beta$ 与体积测度零测集相同且 $\beta(\partial\Omega)=0$）。于是方程 式~\eqref{eq:e45} 良定地给出了 $\mathbb{R}^d \times \bar{\Omega}$ 上的（紧致）概率测度 $p$，并对所有满足 $|f(y,z)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d \times \bar{\Omega})$ 满足
 \begin{equation*}
 \int f(y,z)\,\mathrm{d}p(y,z) = \int f(\nabla\psi(z), z)\,\mathrm{d}\beta(z).
 \end{equation*}
-确实，因 $\psi \in K_0$，有 $\int (1 + \|y\|)\,\mathrm{d}p(y,z) = \int (1 + \|\nabla\psi(z)\|)\beta(z)\,\mathrm{d}z < +\infty$。由假设 @eq:e44 与定义 @eq:e45，$p$ 在 $\mathbb{R}^d$ 与 $\bar{\Omega}$ 上的边缘测度恰好是 $\alpha$ 与 $\beta$。又因 $\psi \in K_0$，$\psi$ 在 $\Omega$ 上凸且局部斜率有界连续，从而存在 $\Omega$ 的零体积测度子集 $E$，使得对任意 $\tilde{z} \in \Omega$ 与任意 $z \in \Omega \setminus E$ 有
+确实，因 $\psi \in K_0$，有 $\int (1 + \|y\|)\,\mathrm{d}p(y,z) = \int (1 + \|\nabla\psi(z)\|)\beta(z)\,\mathrm{d}z < +\infty$。由假设 式~\eqref{eq:e44} 与式~\eqref{eq:e45}，$p$ 在 $\mathbb{R}^d$ 与 $\bar{\Omega}$ 上的边缘测度恰好是 $\alpha$ 与 $\beta$。又因 $\psi \in K_0$，$\psi$ 在 $\Omega$ 上凸且局部斜率有界连续，从而存在 $\Omega$ 的零体积测度子集 $E$，使得对任意 $\tilde{z} \in \Omega$ 与任意 $z \in \Omega \setminus E$ 有
 \begin{equation}\label{eq:e46}
 \psi(z) + \nabla\psi(z)\cdot(\tilde{z} - z) \le \psi(\tilde{z}).
 \end{equation}
-由 $p$ 的定义，存在 $\mathbb{R}^d \times \bar{\Omega}$ 的 $p$-零测子集 $F$，使得对任意 $(y,z) \in (\mathbb{R}^d \times \bar{\Omega}) \setminus F$ 有 $y = \nabla\psi(z)$。于是由凸性不等式 @eq:e46 推出
+由 $p$ 的定义，存在 $\mathbb{R}^d \times \bar{\Omega}$ 的 $p$-零测子集 $F$，使得对任意 $(y,z) \in (\mathbb{R}^d \times \bar{\Omega}) \setminus F$ 有 $y = \nabla\psi(z)$。于是由凸性不等式 \eqref{eq:e46} 推出
 \begin{equation}\label{eq:e47}
 \psi(z) + y \cdot (\tilde{z} - z) \le \psi(\tilde{z}),\;\forall \tilde{z} \in \Omega,\;\forall (y,z) \in A,
 \end{equation}
@@ -313,18 +313,18 @@ y = \nabla\psi(z),\;\text{对 }p\text{-几乎处处 }(y,z) \in \mathbb{R}^d \tim
 \begin{equation*}
 \int \phi\,\mathrm{d}\alpha + \int \psi\,\mathrm{d}\beta \le \int y \cdot z\,\mathrm{d}p(y,z).
 \end{equation*}
-另一方面，由定义对所有 $(y,z) \in \mathbb{R}^d \times \Omega$ 有 $\phi(y) + \psi(z) \ge y \cdot z$。因此 $(\phi = \psi^*, \psi, p)$ 是对应于 $\alpha$ 的混合 $\mathrm{MKP}$ 的解，由命题 @prop:3.1 知其为唯一解。命题 @prop:3.4 证毕，定理 @thm:1.3 与推论定理 @thm:1.1 亦随之证毕。
+另一方面，由定义对所有 $(y,z) \in \mathbb{R}^d \times \Omega$ 有 $\phi(y) + \psi(z) \ge y \cdot z$。因此 $(\phi = \psi^*, \psi, p)$ 是对应于 $\alpha$ 的混合 $\mathrm{MKP}$ 的解，由命题~\ref{prop:3.1} 知其为唯一解。命题~\ref{prop:3.4} 证毕，定理~\ref{thm:1.3} 与推论定理~\ref{thm:1.1} 亦随之证毕。
 
 \end{proof}
 
-下面证明极分解定理（定理 @thm:1.2）。
+下面证明极分解定理（定理~\ref{thm:1.2}）。
 
 \begin{proof}[定理 1.2的证明]
-\textbf{第一步（极分解的存在性）。} 设 $u \in L^1(X,\mu;\mathbb{R}^d)$。$u$ 满足非退化条件 @eq:e9 恰好等价于由
+\textbf{第一步（极分解的存在性）。} 设 $u \in L^1(X,\mu;\mathbb{R}^d)$。$u$ 满足非退化条件 式~\eqref{eq:e9} 恰好等价于由
 \begin{equation*}
 \int f(y)\,\mathrm{d}\alpha(y) = \int_X f(u(x))\,\mathrm{d}\mu(x),\;\forall f \in C_c(\mathbb{R}^d)
 \end{equation*}
-所定义的概率测度 $\alpha$ 关于体积测度绝对连续，即 $\mathrm{d}\alpha(y) = \alpha(y)\,\mathrm{d}y$，其中 $\alpha$ 为 $\mathbb{R}^d$ 上的非负体积可积函数。由关于 $\mathrm{MKP}$ 的结果（特别是命题 @prop:3.1）可知，存在 $\psi \in K_0$、斜率有界连续凸函数 $\phi(y) = \psi^*(y) = \sup_{z\in\Omega}\{y\cdot z - \psi(z)\}$（$\forall y \in \mathbb{R}^d$），使得
+所定义的概率测度 $\alpha$ 关于体积测度绝对连续，即 $\mathrm{d}\alpha(y) = \alpha(y)\,\mathrm{d}y$，其中 $\alpha$ 为 $\mathbb{R}^d$ 上的非负体积可积函数。由关于 $\mathrm{MKP}$ 的结果（特别是命题~\ref{prop:3.1}）可知，存在 $\psi \in K_0$、斜率有界连续凸函数 $\phi(y) = \psi^*(y) = \sup_{z\in\Omega}\{y\cdot z - \psi(z)\}$（$\forall y \in \mathbb{R}^d$），使得
 \begin{equation}\label{eq:e48}
 z = \nabla\phi(\nabla\psi(z))\;(\beta\text{-几乎处处 }z \in \bar{\Omega}),\;y = \nabla\psi(\nabla\phi(y))\;(\alpha\text{-几乎处处 }y \in \mathbb{R}^d),
 \end{equation}
@@ -336,7 +336,7 @@ z = \nabla\phi(\nabla\psi(z))\;(\beta\text{-几乎处处 }z \in \bar{\Omega}),\;
 \begin{equation*}
 s(x) = \nabla\phi(u(x)),\;x \in X
 \end{equation*}
-定义了从 $(X,\mu)$ 到 $\mathbb{R}^d$ 的可测映射。该映射是从 $(X,\mu)$ 映入 $(\bar{\Omega},\beta)$ 的保测映射：事实上，对任意 $f \in C_c(\mathbb{R}^d)$，依次利用 $s$ 的定义、$\alpha$ 的定义、$p$ 的表示 @eq:e49 以及 $\beta$ 是 $p$ 在 $\bar{\Omega}$ 上的边缘测度，有
+定义了从 $(X,\mu)$ 到 $\mathbb{R}^d$ 的可测映射。该映射是从 $(X,\mu)$ 映入 $(\bar{\Omega},\beta)$ 的保测映射：事实上，对任意 $f \in C_c(\mathbb{R}^d)$，依次利用 $s$ 的定义、$\alpha$ 的定义、$p$ 的表示 式~\eqref{eq:e49} 以及 $\beta$ 是 $p$ 在 $\bar{\Omega}$ 上的边缘测度，有
 \begin{equation*}
 \begin{aligned}
 \int f(s(x))\,\mathrm{d}\mu(x) &= \int f(\nabla\phi(u(x)))\,\mathrm{d}\mu(x)\\
@@ -348,20 +348,20 @@ s(x) = \nabla\phi(u(x)),\;x \in X
 \begin{equation}\label{eq:e50}
 u(x) = \nabla\psi(s(x)),\;\mu\text{-几乎处处 }x \in X.
 \end{equation}
-考察集合 $M = \{x \in X;\; u(x) \neq \nabla\psi(s(x))\} = \{x \in X;\; u(x) \neq \nabla\psi(\nabla\phi(u(x)))\}$。依次利用 $\alpha$ 的定义、$\alpha$ 是 $p$ 的边缘测度及性质 @eq:e48，得
+考察集合 $M = \{x \in X;\; u(x) \neq \nabla\psi(s(x))\} = \{x \in X;\; u(x) \neq \nabla\psi(\nabla\phi(u(x)))\}$。依次利用 $\alpha$ 的定义、$\alpha$ 是 $p$ 的边缘测度及性质 式~\eqref{eq:e48}，得
 \begin{equation*}
 \begin{aligned}
 \mu(M) &= \alpha\bigl(\{y \in \mathbb{R}^d;\; y \neq \nabla\psi(\nabla\phi(y))\}\bigr)\\
 &= p\bigl(\{(y,z) \in \mathbb{R}^d \times \bar{\Omega};\; y \neq \nabla\psi(\nabla\phi(y))\}\bigr) = 0,
 \end{aligned}
 \end{equation*}
-这正是 @eq:e50。存在性证毕。
+这正是 式~\eqref{eq:e50}。存在性证毕。
 
 \textbf{第二步（极分解的唯一性）。} 假设 $u \in L^1(X,\mu;\mathbb{R}^d) \setminus N$ 另有分解 $u = \nabla\psi' \circ s'$，其中 $s' \in S$，$\psi' \in K_0$。下面证明 $\psi' = \psi$ 且在 $X$ 上 $\mu$-几乎处处有 $s' = s = \nabla\phi \circ u$。对任意满足 $|f(y)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d)$，利用 $\alpha$ 的定义、假设 $u = \nabla\psi' \circ s'$ 及 $s'$ 保测，有
 \begin{equation*}
 \int f(y)\alpha(y)\,\mathrm{d}y = \int f(u(x))\,\mathrm{d}\mu(x) = \int f(\nabla\psi'(s'(x)))\,\mathrm{d}\mu(x) = \int f(\nabla\psi'(z))\beta(z)\,\mathrm{d}z.
 \end{equation*}
-由命题 @prop:3.4 立即推出 $\psi' = \psi$。再证 $s' = \nabla\phi \circ u = s$（$\mu$-几乎处处）。因 $\nabla\psi \circ s' = u$，只需证明 $s' = \nabla\phi \circ \nabla\psi \circ s'$（$\mu$-几乎处处）。利用 $s'$ 保测、$\beta$ 为 $p$ 的边缘测度以及性质 @eq:e48，有
+由命题~\ref{prop:3.4} 立即推出 $\psi' = \psi$。再证 $s' = \nabla\phi \circ u = s$（$\mu$-几乎处处）。因 $\nabla\psi \circ s' = u$，只需证明 $s' = \nabla\phi \circ \nabla\psi \circ s'$（$\mu$-几乎处处）。利用 $s'$ 保测、$\beta$ 为 $p$ 的边缘测度以及性质 式~\eqref{eq:e48}，有
 \begin{equation*}
 \begin{aligned}
 \mu\bigl(\{x \in X;\; s'(x) \neq \nabla\phi(\nabla\psi(s'(x)))\}\bigr) &= \beta\bigl(\{z \in \bar{\Omega};\; z \neq \nabla\phi(\nabla\psi(z))\}\bigr)\\
@@ -370,7 +370,7 @@ u(x) = \nabla\psi(s(x)),\;\mu\text{-几乎处处 }x \in X.
 \end{equation*}
 唯一性证毕。
 
-\textbf{第三步（极分解的连续性）。} 由重排定理已知 $u \mapsto \psi$ 从 $L^1(X,\mu;\mathbb{R}^d)$ 到 $W^{1,1}(\Omega,\beta)$ 连续。下面证明 $u \mapsto s$ 从 $L^1(X,\mu;\mathbb{R}^d)\setminus N$ 到 $L^q(X,\mu;\mathbb{R}^d)$（$1 \le q < +\infty$）连续。设序列 $(u_n = \nabla\psi_n \circ s_n)$ 在 $L^1(X,\mu;\mathbb{R}^d)\setminus N$ 中依 $L^1$ 范数收敛于 $u = \nabla\psi \circ s \in L^1(X,\mu;\mathbb{R}^d)\setminus N$。由命题 @prop:3.4，$(\psi_n^*, \psi_n, p_n)$ 是对应于 $u_n$ 关联概率测度 $\alpha_n$ 的 $\mathrm{MKP}$ 唯一解；由命题 @prop:3.2，对 $\mathbb{R}^d \times \bar{\Omega}$ 上任意紧支集连续函数 $f$ 有
+\textbf{第三步（极分解的连续性）。} 由重排定理已知 $u \mapsto \psi$ 从 $L^1(X,\mu;\mathbb{R}^d)$ 到 $W^{1,1}(\Omega,\beta)$ 连续。下面证明 $u \mapsto s$ 从 $L^1(X,\mu;\mathbb{R}^d)\setminus N$ 到 $L^q(X,\mu;\mathbb{R}^d)$（$1 \le q < +\infty$）连续。设序列 $(u_n = \nabla\psi_n \circ s_n)$ 在 $L^1(X,\mu;\mathbb{R}^d)\setminus N$ 中依 $L^1$ 范数收敛于 $u = \nabla\psi \circ s \in L^1(X,\mu;\mathbb{R}^d)\setminus N$。由命题~\ref{prop:3.4}，$(\psi_n^*, \psi_n, p_n)$ 是对应于 $u_n$ 关联概率测度 $\alpha_n$ 的 $\mathrm{MKP}$ 唯一解；由命题~\ref{prop:3.2}，对 $\mathbb{R}^d \times \bar{\Omega}$ 上任意紧支集连续函数 $f$ 有
 \begin{equation*}
 \int f(\nabla\psi_n(z), z)\beta(z)\,\mathrm{d}z \to \int f(\nabla\psi(z), z)\beta(z)\,\mathrm{d}z.
 \end{equation*}
@@ -436,7 +436,7 @@ u(x) = \nabla\psi(s(x)),\;\mu\text{-几乎处处 }x \in X.
 \begin{equation*}
 \int \nabla\phi(u(x))\cdot s'(x)\,\mathrm{d}\mu(x) = \int \nabla\phi(u(x))\cdot s(x)\,\mathrm{d}\mu(x),
 \end{equation*}
-由于 $s = \nabla\phi \circ u$，这给出 $\int s(x)\cdot s'(x)\,\mathrm{d}\mu(x) = \int s(x)\cdot s(x)\,\mathrm{d}\mu(x)$。再结合 $s$ 与 $s'$ 保测所给的 $\int \|s'(x)\|^2\,\mathrm{d}\mu(x) = \int \|s(x)\|^2\,\mathrm{d}\mu(x)$，最终推出 $\int \|s(x) - s'(x)\|^2\,\mathrm{d}\mu(x) = 0$，即 $s' = s$（$\mu$-几乎处处）。定理 @thm:1.2 证毕。
+由于 $s = \nabla\phi \circ u$，这给出 $\int s(x)\cdot s'(x)\,\mathrm{d}\mu(x) = \int s(x)\cdot s(x)\,\mathrm{d}\mu(x)$。再结合 $s$ 与 $s'$ 保测所给的 $\int \|s'(x)\|^2\,\mathrm{d}\mu(x) = \int \|s(x)\|^2\,\mathrm{d}\mu(x)$，最终推出 $\int \|s(x) - s'(x)\|^2\,\mathrm{d}\mu(x) = 0$，即 $s' = s$（$\mu$-几乎处处）。定理~\ref{thm:1.2} 证毕。
 
 \end{proof}
 
@@ -446,7 +446,7 @@ u(x) = \nabla\psi(s(x)),\;\mu\text{-几乎处处 }x \in X.
 
 \textbf{紧支集情形。} 由文献 \cite{r19} 或凸分析经典结论（参见 \cite{r13}）可得如下强对偶原理。
 
-\begin{proposition}[3.5（强对偶原理） {\#prop:3.5}]
+\begin{proposition}[强对偶原理]\label{prop:3.5}
 存在 $B(0,R) \times \bar{\Omega}$ 上以 $\alpha$ 与 $\beta$ 为边缘测度的概率测度 $p$，满足 $\int y \cdot z\,\mathrm{d}p(y,z) = I$，其中
 \begin{equation*}
 \begin{aligned}
@@ -474,11 +474,11 @@ V = C(B(0,R)) \times C(\bar{\Omega}),\;Y = C(B(0,R) \times \bar{\Omega}),
 \begin{equation*}
 \inf_{(\phi,\psi) \in V}\bigl[F(\phi,\psi) + G(\Lambda(\phi,\psi))\bigr] = \max_{p \in Y^{\star}}\bigl[-F^*(\Lambda^{\star} p) - G^*(-p)\bigr].
 \end{equation*}
-这恰好就是命题 @prop:3.5，因为 $Y^{\star} = C(B(0,R) \times \bar{\Omega})^{\star}$，且
+这恰好就是命题~\ref{prop:3.5}，因为 $Y^{\star} = C(B(0,R) \times \bar{\Omega})^{\star}$，且
 \begin{equation*}
 G^*(-p) = \begin{cases} -\int y \cdot z\,\mathrm{d}p(y,z), & p \ge 0, \\ +\infty, & \text{其他}, \end{cases}
 \end{equation*}
-而 $F^*(\Lambda^{\star} p) = 0$ 当且仅当 $\alpha$ 与 $\beta$ 为 $p$ 的边缘测度，否则为 $+\infty$。命题 @prop:3.5 证毕。
+而 $F^*(\Lambda^{\star} p) = 0$ 当且仅当 $\alpha$ 与 $\beta$ 为 $p$ 的边缘测度，否则为 $+\infty$。命题~\ref{prop:3.5} 证毕。
 
 \end{proof}
 
@@ -493,7 +493,7 @@ G^*(-p) = \begin{cases} -\int y \cdot z\,\mathrm{d}p(y,z), & p \ge 0, \\ +\infty
 \begin{equation}\label{eq:e53}
 \min_{B(0,R)} \phi_n = 0
 \end{equation}
-（因为给 $\phi_n$ 加上一个常数同时从 $\psi_n$ 减去同一常数不改变条件 @eq:e51 与 @eq:e52）。
+（因为给 $\phi_n$ 加上一个常数同时从 $\psi_n$ 减去同一常数不改变条件 式~\eqref{eq:e51} 与 式~\eqref{eq:e52}）。
 
 对这类极小化序列的自然正则化（常用于一般 $\mathrm{MKP}$，参见 \cite{r19}）由下式给出：
 \begin{equation}\label{eq:e54}
@@ -504,11 +504,11 @@ G^*(-p) = \begin{cases} -\int y \cdot z\,\mathrm{d}p(y,z), & p \ge 0, \\ +\infty
 \end{equation}
 新序列 $(\tilde{\phi}_n, \tilde{\psi}_n)$ 将同时具备两项性质：(i) 仍为极小化序列；(ii) 在 $B(0,R) \times \bar{\Omega}$ 的一致收敛拓扑下相对紧。
 
-首先证明 $\tilde{\phi}_n, \tilde{\psi}_n$ 在 $\mathbb{R}^d$ 上一致斜率有界连续。由性质 @eq:e53 与定义 @eq:e54 得
+首先证明 $\tilde{\phi}_n, \tilde{\psi}_n$ 在 $\mathbb{R}^d$ 上一致斜率有界连续。由性质 式~\eqref{eq:e53} 与式~\eqref{eq:e54} 得
 \begin{equation}\label{eq:e56}
 \tilde{\psi}_n(0) = 0,\;\operatorname{L}(\tilde{\psi}_n) \le R
 \end{equation}
-（因为在 @eq:e54 中上确界是在球 $B(0,R)$ 上取的）。再由定义 @eq:e55 推出（利用 $\Omega \subset B(0,r)$ 与性质 @eq:e56）
+（因为在 式~\eqref{eq:e54} 中上确界是在球 $B(0,R)$ 上取的）。再由式~\eqref{eq:e55} 推出（利用 $\Omega \subset B(0,r)$ 与性质 式~\eqref{eq:e56}）
 \begin{equation*}
 0 = -\tilde{\psi}_n(0) \le \tilde{\phi}_n(y) \le r\|y\| - \inf_{\bar{\Omega}} \tilde{\psi}_n \le r\|y\| + Rr,
 \end{equation*}
@@ -516,7 +516,7 @@ G^*(-p) = \begin{cases} -\int y \cdot z\,\mathrm{d}p(y,z), & p \ge 0, \\ +\infty
 \begin{equation*}
 \psi \in C(\Omega) \cap L^1(\Omega,\beta),\;\phi \in C(\mathbb{R}^d) \cap L^1(\mathbb{R}^d,\alpha).
 \end{equation*}
-由定义 @eq:e55 易得 $\phi(y) + \psi(z) \ge y \cdot z$（$\forall (y,z) \in \mathbb{R}^d \times \bar{\Omega}$）。又由定义 @eq:e54 与 @eq:e55 推出
+由式~\eqref{eq:e55} 易得 $\phi(y) + \psi(z) \ge y \cdot z$（$\forall (y,z) \in \mathbb{R}^d \times \bar{\Omega}$）。又由式~\eqref{eq:e54} 与 式~\eqref{eq:e55} 推出
 \begin{equation*}
 \tilde{\phi}_n(y) \le \phi_n(y)\;(\forall y \in B(0,R)),\;\tilde{\psi}_n(z) \le \psi_n(z)\;(\forall z \in \bar{\Omega}).
 \end{equation*}
@@ -526,11 +526,11 @@ G^*(-p) = \begin{cases} -\int y \cdot z\,\mathrm{d}p(y,z), & p \ge 0, \\ +\infty
 \end{equation*}
 通过给 $\phi$ 加上恰当常数同时从 $\psi$ 减去同一常数，不妨令 $\int \psi\,\mathrm{d}\beta = 0$。最终，$(\phi, \psi, p)$ 求解了混合 $\mathrm{MKP}$，紧支集情形的存在性证明完成。
 
-\textbf{非紧情形。} 混合 $\mathrm{MKP}$ 解的存在性直接由命题 @prop:3.2 推出。事实上，对足够大的 $n$，可用一列紧支集概率测度 $(\alpha_n)$（对它们我们刚刚证明了混合 $\mathrm{MKP}$ 解的存在性）来逼近 $\alpha$，定义为
+\textbf{非紧情形。} 混合 $\mathrm{MKP}$ 解的存在性直接由命题~\ref{prop:3.2} 推出。事实上，对足够大的 $n$，可用一列紧支集概率测度 $(\alpha_n)$（对它们我们刚刚证明了混合 $\mathrm{MKP}$ 解的存在性）来逼近 $\alpha$，定义为
 \begin{equation*}
 \int f\,\mathrm{d}\alpha_n = C_n \int_{\|y\| \le n} f(y)\,\mathrm{d}\alpha,\;\forall f \in C_c(\mathbb{R}^d),
 \end{equation*}
-其中 $C_n = \alpha(B(0,n))^{-1}$。容易验证，对所有满足 $|f(y)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d)$，均有 $\int f\,\mathrm{d}\alpha_n \to \int f\,\mathrm{d}\alpha$。由此即可应用命题 @prop:3.2，断言对应于 $\alpha$ 的混合 $\mathrm{MKP}$ 存在解。至此，本文全部主要结果的证明完毕。
+其中 $C_n = \alpha(B(0,n))^{-1}$。容易验证，对所有满足 $|f(y)| \le \mathrm{cst}(1 + \|y\|)$ 的 $f \in C(\mathbb{R}^d)$，均有 $\int f\,\mathrm{d}\alpha_n \to \int f\,\mathrm{d}\alpha$。由此即可应用命题~\ref{prop:3.2}，断言对应于 $\alpha$ 的混合 $\mathrm{MKP}$ 存在解。至此，本文全部主要结果的证明完毕。
 
 \textbf{致谢。} 本研究部分完成于作者 1989 年 3 月访问加州大学洛杉矶分校数学系期间。（原刊收稿日期：1990 年 1 月。）
 
