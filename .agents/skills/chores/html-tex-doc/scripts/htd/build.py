@@ -9,6 +9,7 @@ import shutil
 from pathlib import Path
 
 from .assets import write_site_assets
+from .lint import format_issues, run_lint
 from .mdconv import compile_markdown_dir
 from .numbering import auto_label_sections, number, write_labels_tex
 from .paths import _resolve_asset
@@ -47,7 +48,13 @@ def build_project(
     doc_path = src_dir / "doc.html"
 
     errors: list[str] = []
+    lint_warnings = []
     if meta.entry in ("main.md", "*.md"):
+        lint_issues = run_lint(src_dir, lang=meta.lang or "zh")
+        lint_errors = [it for it in lint_issues if it.severity == "error"]
+        lint_warnings = [it for it in lint_issues if it.severity == "warning"]
+        if lint_errors:
+            return 1, "Lint 错误（已阻断构建）：\n" + format_issues(lint_errors), ""
         raw, md_errs = compile_markdown_dir(src_dir)
         errors.extend(md_errs)
     elif meta.entry == "doc.html":
@@ -149,5 +156,6 @@ try {{ const t = localStorage.getItem("reader.theme"), m = localStorage.getItem(
     kinds: dict[str, int] = {}
     for v in labels.values():
         kinds[v["kind"]] = kinds.get(v["kind"], 0) + 1
-    summary = f"OK  {out_dir / 'index.html'}\n    标签 {len(labels)} 个 {kinds}；内联 SVG {n_svg} 个{math_note}"
+    warn_note = f"\n    Lint 告警：{len(lint_warnings)} 条（运行 lint 子命令查看详情）" if lint_warnings else ""
+    summary = f"OK  {out_dir / 'index.html'}\n    标签 {len(labels)} 个 {kinds}；内联 SVG {n_svg} 个{math_note}{warn_note}"
     return 0, summary, body

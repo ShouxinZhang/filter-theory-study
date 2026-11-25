@@ -52,7 +52,8 @@
 S=.agents/skills/chores/html-tex-doc/scripts/html_tex_doc.py
 D="co-work 资产/tex-论文/论文集/<论文目录>"
 
-python3 $S build "$D/html"                        # 1. 构建无分页 HTML 站点（公式预渲染 + 内联 SVG）
+python3 $S lint "$D/html"                         # 0. 模块化静态检查（可选 --fix --apply 幂等修复）
+python3 $S build "$D/html"                        # 1. 构建无分页 HTML 站点（自动执行 lint 阻断 + 公式预渲染 + 内联 SVG）
 python3 $S export-tex "$D/html" --init-tex --apply -f   # 2. 生成/同步父级 XeLaTeX 工程与 texsync.json
 python3 $S import-tex "$D" --check                # 3. 校验双向往返 0 diff
 bash "$D/build.sh"                                # 4. 编译 XeLaTeX 输出 outputs/main.pdf

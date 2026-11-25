@@ -1,4 +1,4 @@
-"""命令行入口：init / build / serve / import-tex / export-tex。"""
+"""命令行入口：init / build / serve / lint / import-tex / export-tex。"""
 from __future__ import annotations
 
 import argparse
@@ -116,6 +116,67 @@ def cmd_export_tex(args: argparse.Namespace) -> int:
     )
 
 
+def cmd_lint(args: argparse.Namespace) -> int:
+    from .lint import fix_project, format_issues, list_rules, run_lint
+    from .workspace import discover_papers
+
+    if getattr(args, "list_rules", False):
+        for sp in list_rules():
+            fix = "fixable" if sp.fixable else "check-only"
+            print(f"{sp.rule_id:22s} [{sp.severity:7s}] ({fix:10s}) {sp.summary}")
+        return 0
+
+    only = [r.strip() for r in args.rules.split(",") if r.strip()] if getattr(args, "rules", None) else None
+    ignore = [r.strip() for r in args.ignore.split(",") if r.strip()] if getattr(args, "ignore", None) else None
+    targets: list[tuple[str, Path]] = []
+    lib = getattr(args, "library", None)
+    if lib is not None:
+        lib_root = Path(lib).resolve()
+        for p in discover_papers(lib_root):
+            pid = p["id"]
+            targets.append((f"{pid}/", lib_root / pid / "src"))
+    else:
+        raw = Path(args.dir).resolve()
+        if (raw / "src").is_dir():
+            src = raw / "src"
+        elif (raw / "html" / "src").is_dir():
+            src = raw / "html" / "src"
+        else:
+            src = raw
+        targets.append(("", src))
+
+    if getattr(args, "fix", False):
+        rule_set = set(only) if only else None
+        total_changed = 0
+        for pref, src in targets:
+            n, diff = fix_project(src, apply=bool(getattr(args, "apply", False)), rules=rule_set)
+            total_changed += n
+            if diff:
+                print(diff, end="" if diff.endswith("\n") else "\n")
+        mode = "已写回" if getattr(args, "apply", False) else "预览（加 --apply 落盘）"
+        print(f"Lint 修复{mode}：涉及 {total_changed} 个文件。")
+        return 0
+
+    all_issues = []
+    for pref, src in targets:
+        for it in run_lint(src, only=only, ignore=ignore, strict=bool(getattr(args, "strict", False))):
+            all_issues.append((pref, it))
+    errs = sum(1 for _, it in all_issues if it.severity == "error")
+    warns = sum(1 for _, it in all_issues if it.severity == "warning")
+    if getattr(args, "json", False):
+        payload = {
+            "errors": errs,
+            "warnings": warns,
+            "issues": [{"paper": pref.rstrip("/"), **it.as_dict()} for pref, it in all_issues],
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        for pref, it in all_issues:
+            print(format_issues([it], prefix=pref))
+        print(f"Lint 完成：检查 {len(targets)} 个项目，{errs} error，{warns} warning。")
+    return 1 if errs else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="无分页 HTML / Markdown 正文 + TeX 出图混合文档构建与实时编辑工具")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -167,6 +228,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_exp.add_argument("-f", "--force", action="store_true", help="配合 --init-tex 允许覆盖已存在的 main.tex")
     p_exp.add_argument("--apply", action="store_true", help="校验通过后原子写盘（默认仅预览 diff 或文件清单）")
     p_exp.set_defaults(func=cmd_export_tex)
+
+    p_lint = sub.add_parser("lint", help="模块化静态检查与幂等机械修复")
+    p_lint.add_argument("dir", nargs="?", default=".", help="项目目录（支持论文目录、html 目录或 src 目录）")
+    p_lint.add_argument("--library", nargs="?", const="co-work 资产/tex-论文/论文集", default=None, help="批量扫描整个论文库")
+    p_lint.add_argument("--fix", action="store_true", help="运行幂等机械修复（默认仅输出 diff 预览）")
+    p_lint.add_argument("--apply", action="store_true", help="配合 --fix 将修复结果原子写回磁盘")
+    p_lint.add_argument("--strict", action="store_true", help="将 warning 升级为 error（返回非 0）")
+    p_lint.add_argument("--rules", help="仅启用指定规则（逗号分隔）")
+    p_lint.add_argument("--ignore", help="忽略指定规则（逗号分隔）")
+    p_lint.add_argument("--list-rules", action="store_true", help="列出全部已注册 lint 规则")
+    p_lint.add_argument("--json", action="store_true", help="以 JSON 格式输出检查结果")
+    p_lint.set_defaults(func=cmd_lint)
 
     args = parser.parse_args(list(argv) if argv is not None else None)
     return args.func(args)
