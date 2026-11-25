@@ -116,7 +116,7 @@ class MarkdownCompiler(MarkdownInline):
                         label = f"thm:auto-{self.auto}"
                     num_val = raw_num.strip("\"'") if raw_num else ""
                     n_attr = f' data-num="{html.escape(num_val, quote=True)}"' if num_val else ""
-                    t_attr = f' data-title="{html.escape(title, quote=True)}"' if title else ""
+                    t_attr = f' data-title="{html.escape(self.inline(title), quote=True)}"' if title else ""
                     head_prefix = (
                         f'<div class="{cls}" data-kind="{html.escape(disp_kind, quote=True)}"'
                         f' data-label="{html.escape(label, quote=True)}"{n_attr}{t_attr}'

@@ -130,6 +130,46 @@ class Markdown(unittest.TestCase):
         self.assertNotIn("（1）", html_)
         self.assertIn("<strong>BPF</strong>", html_)
 
+    def test_inline_vs_superscript_citations_and_texsync_roundtrip(self):
+        from htd.texsync.inline import md_inline_to_tex, tex_inline_to_md
+
+        bib = {
+            "r1": {"title": "One", "author": "A", "year": "2001"},
+            "r2": {"title": "Two", "author": "B", "year": "2002"},
+            "r3": {"title": "Three", "author": "C", "year": "2003"},
+        }
+        md = "角标引用[@r1]，行内引用参见 [@r1|i]、[@r1,r2,r3|inline]。\n"
+        c = MarkdownCompiler(bib, bib_order="file")
+        html_, errors = c.convert(md, "t.md"), c.errors
+        self.assertEqual(errors, [])
+        self.assertIn('<sup class="cites">[<a class="cite" href="#ref-r1">1</a>]</sup>', html_)
+        self.assertIn('<span class="cites-inline">[<a class="cite" href="#ref-r1">1</a>]</span>', html_)
+        self.assertIn('<span class="cites-inline">[<a class="cite" href="#ref-r1">1</a>–<a class="cite" href="#ref-r3">3</a>]</span>', html_)
+
+        src_md = "参见 [@r1|i] 与 [@r2,r3|i]，另见背景[@r1]。"
+        tex = md_inline_to_tex(src_md)
+        self.assertEqual(tex, r"参见 \onlinecite{r1} 与 \onlinecite{r2,r3}，另见背景\cite{r1}。")
+        self.assertEqual(tex_inline_to_md(tex), src_md)
+        self.assertEqual(tex_inline_to_md(r"见 \inlinecite{r2}"), "见 [@r2|i]")
+
+    def test_theorem_title_renders_inline_math_and_citations(self):
+        from htd.numbering import number
+        from htd.render import render
+
+        bib = {"r1": {"title": "One", "author": "A", "year": "2001"}}
+        c = MarkdownCompiler(bib, bib_order="file")
+        md = "::: 命题 {#prop:k} 极锥 $K$ 的刻画 [@r1|i]\n内容。\n\n:::\n"
+        doc = c.convert(md, "t.md")
+        self.assertEqual(c.errors, [])
+        errs: list[str] = []
+        labels = number(doc, errs, lang="zh")
+        with tempfile.TemporaryDirectory() as d:
+            body, _ = render(doc, labels, Path(d), Path(d), False, errs, lang="zh")
+        self.assertEqual(errs, [])
+        self.assertIn(r"\(K\)", body)
+        self.assertNotIn("$K$", body)
+        self.assertIn('<span class="cites-inline">[<a class="cite" href="#ref-r1">1</a>]</span>', body)
+
 
 class Assets(unittest.TestCase):
     LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|border-radius:[^;]*\dpx|z-index:\s*\d|\"[A-Z][^\"]* (?:CJK|Mono|Sans|Serif)[^\"]*\"")

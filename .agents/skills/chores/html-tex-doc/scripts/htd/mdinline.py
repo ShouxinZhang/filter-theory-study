@@ -23,8 +23,14 @@ class MarkdownInline:
         self.sub: dict[str, tuple[str, str]] = {}
 
     def _cite(self, m: re.Match[str]) -> str:
+        raw = m.group(1).strip()
+        is_inline = False
+        if "|" in raw:
+            keys_part, mod = raw.rsplit("|", 1)
+            if mod.strip().lower() in ("i", "inline"):
+                raw, is_inline = keys_part.strip(), True
         items: list[tuple[int, str]] = []
-        for k in re.split(r"\s*[,;]\s*@?", m.group(1).strip()):
+        for k in re.split(r"\s*[,;]\s*@?", raw):
             if not k:
                 continue
             if k not in self.bib:
@@ -39,8 +45,13 @@ class MarkdownInline:
         def _link(idx: int, key: str) -> str:
             return f'<a class="cite" href="#ref-{key}">{idx}</a>'
 
+        def _wrap(inner: str) -> str:
+            if is_inline:
+                return f'<span class="cites-inline">[{inner}]</span>'
+            return f'<sup class="cites">[{inner}]</sup>'
+
         if self.bib_order != "file":
-            return '<sup class="cites">[' + ",".join(_link(idx, k) for idx, k in items) + "]</sup>"
+            return _wrap(",".join(_link(idx, k) for idx, k in items))
         runs: list[list[tuple[int, str]]] = [[items[0]]]
         for idx, k in items[1:]:
             if idx == runs[-1][-1][0] + 1:
@@ -53,7 +64,7 @@ class MarkdownInline:
                 parts.append(f"{_link(*r[0])}–{_link(*r[-1])}")
             else:
                 parts.extend(_link(idx, k) for idx, k in r)
-        return '<sup class="cites">[' + ",".join(parts) + "]</sup>"
+        return _wrap(",".join(parts))
 
     def _fn_ref(self, m: re.Match[str]) -> str:
         fid = m.group(1)

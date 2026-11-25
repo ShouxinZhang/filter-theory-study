@@ -41,6 +41,7 @@ p.thm-lead { margin: .25rem 0 .35rem; text-indent: 0; }
 div.proof { margin-bottom: 1.4rem; }
 p.qed { text-align: right; margin: -.6rem 0 0; }
 sup.cites, sup.fnref { font-size: .72em; line-height: 0; }
+span.cites-inline { font-size: 1em; }
 ol.refs { font-size: .92rem; padding-left: 2.4em; }
 ol.refs li { margin: .25rem 0; }
 section.footnotes { margin-top: 2.2rem; padding-top: .8rem; border-top: 1px solid var(--rule); font-size: .9rem; color: var(--muted); }

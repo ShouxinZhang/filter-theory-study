@@ -52,8 +52,8 @@ _PLACEHOLDER_RE = re.compile(r"\x00S(\d+)\x00")
 _MD_XREF_RE = re.compile(r"\{@([\w:.-]+)(?:\|([^}\n]+))?\}")
 _MD_URL_RE = re.compile(r'<a\s+href="([^"\n]+)">\1</a>')
 _CLOSERS = frozenset("”’）)】』》\"'")
-_TEX_CMDS = ((r"\eqref{", "({{@{0}|n}})", False), (r"\ref{", "{{@{0}|n}}", False), (r"\cite{", "[@{0}]", False), (r"\htdfnmark{", "[^{0}]", False), (r"\textbf{", "**{0}**", True), (r"\emph{", "*{0}*", True))
-_MD_PATS = ((re.compile(r"\(\{@((?:[\w.-]+:)?eq:[\w:.-]+)\|n\}\)"), r"\eqref{{{0}}}", False), (re.compile(r"\[@([^\]]+)\]"), r"\cite{{{0}}}", False), (re.compile(r"\[\^([\w-]+)\](?!:)"), r"\htdfnmark{{{0}}}", False), (re.compile(r"\*\*(.+?)\*\*", re.S), r"\textbf{{{0}}}", True))
+_TEX_CMDS = ((r"\eqref{", "({{@{0}|n}})", False), (r"\ref{", "{{@{0}|n}}", False), (r"\onlinecite{", "[@{0}|i]", False), (r"\inlinecite{", "[@{0}|i]", False), (r"\cite{", "[@{0}]", False), (r"\htdfnmark{", "[^{0}]", False), (r"\textbf{", "**{0}**", True), (r"\emph{", "*{0}*", True))
+_MD_PATS = ((re.compile(r"\(\{@((?:[\w.-]+:)?eq:[\w:.-]+)\|n\}\)"), r"\eqref{{{0}}}", False), (re.compile(r"\[@([^\]|]+)\|(?:i|inline)\]"), r"\onlinecite{{{0}}}", False), (re.compile(r"\[@([^\]]+)\]"), r"\cite{{{0}}}", False), (re.compile(r"\[\^([\w-]+)\](?!:)"), r"\htdfnmark{{{0}}}", False), (re.compile(r"\*\*(.+?)\*\*", re.S), r"\textbf{{{0}}}", True))
 _pf_ok = lambda key, pf: key.startswith(pf) or f":{pf}" in key
 
 def grab_braced(s: str, pos: int) -> tuple[str, int] | None:

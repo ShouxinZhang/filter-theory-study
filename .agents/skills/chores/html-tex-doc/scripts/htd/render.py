@@ -1,6 +1,7 @@
 """把编号、图、目录、交叉引用落到正文 HTML。"""
 from __future__ import annotations
 
+import html
 from pathlib import Path
 import re
 
@@ -100,7 +101,8 @@ def render(
         if "data-label" not in a:
             return m.group(0)
         L = labels[a["data-label"]]
-        title = (f" ({a['data-title']})" if is_en else f"（{a['data-title']}）") if a.get("data-title") else ""
+        raw_title = html.unescape(a["data-title"]) if a.get("data-title") else ""
+        title = (f" ({raw_title})" if is_en else f"（{raw_title}）") if raw_title else ""
         loc = _keep_loc(a)
         if p_open:
             sep = "&emsp;" if is_en else "　"
