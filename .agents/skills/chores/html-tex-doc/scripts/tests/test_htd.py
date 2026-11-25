@@ -59,6 +59,13 @@ class Bib(unittest.TestCase):
         self.assertIn("<em>J. Basic Eng.</em>", ref)
         self.assertIn("李天成", fmt_ref(bib["k2"]))
 
+    def test_bib_preserves_and_converts_inline_math(self):
+        bib = parse_bib(r'@article{r1, author={J. V. Ryff}, title={Orbits of {$L^1$} and $\tilde{O}(\sqrt{\mathrm{rank}})$}, year={1965}}')
+        ref = fmt_ref(bib["r1"])
+        self.assertIn(r"\(L^1\)", ref)
+        self.assertIn(r"\(\tilde{O}(\sqrt{\mathrm{rank}})\)", ref)
+        self.assertNotIn("$L^1$", ref)
+
 
 class Markdown(unittest.TestCase):
     def compile(self, text: str) -> tuple[str, list[str]]:

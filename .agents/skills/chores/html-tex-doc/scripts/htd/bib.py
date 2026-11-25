@@ -5,7 +5,17 @@ import html
 import re
 import unicodedata
 
+_BIB_MATH = re.compile(r"(?<![\\$])\$(?!\$)(.+?)(?<![\\$])\$", re.S)
+
+
 def _clean_bib_val(v: str) -> str:
+    stash: list[str] = []
+
+    def _keep_math(m: re.Match[str]) -> str:
+        stash.append(r"\(" + html.escape(m.group(1), quote=False) + r"\)")
+        return f"\x00BM{len(stash) - 1}\x00"
+
+    v = _BIB_MATH.sub(_keep_math, v)
     v = re.sub(
         r"""\\(["'`^~])\{?(\w)\}?""",
         lambda m: unicodedata.normalize(
@@ -15,7 +25,8 @@ def _clean_bib_val(v: str) -> str:
         v,
     )
     v = v.replace(r"\&", "&").replace("--", "–").replace("{", "").replace("}", "").replace("~", " ")
-    return html.escape(" ".join(v.split()), quote=False)
+    out = html.escape(" ".join(v.split()), quote=False)
+    return re.sub(r"\x00BM(\d+)\x00", lambda m: stash[int(m.group(1))], out)
 
 
 def parse_bib(text: str) -> dict[str, dict[str, str]]:
