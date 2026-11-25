@@ -80,7 +80,7 @@ K = \left\{u \in L^2(\Omega;\mathbb{R}^d);\; \int_{\Omega} u(x)\cdot(x - s(x))\,
 
 注意到 $J$ 正是 $S$ 的示性函数 $I_S$（当 $u \in S$ 时 $I_S(u)=0$，否则 $I_S(u)=+\infty$）的凸共轭变换。
 
-证明实质性地依赖于群性质（仅具半群性质是不够的）以及如下关于闭有界集最近邻投影唯一性的经典定理（参见 \cite{r4}）。
+证明实质性地依赖于群性质（仅具半群性质是不够的）以及如下关于闭有界集最近邻投影唯一性的经典定理（参见 \onlinecite{r4}）。
 
 \begin{theorem}[闭有界集最近邻投影唯一性定理]\label{thm:2.2}
 设 $S$ 为实完备内积空间 $H$ 中的闭有界子集。则使 $u$ 在 $S$ 上存在唯一最近邻投影 $\pi(u)$ 的全体 $u \in H$ 之集合包含一列稠密开集的可数交 $H \setminus N$，定义为
@@ -94,7 +94,7 @@ H \setminus N = \{u \in H;\; &\forall \epsilon > 0,\;\exists \delta > 0,\;\text{
 
 \end{theorem}
 
-文献 \cite{r4} 中的证明由局部近似可微性定理导出；下面给出一个更为直接的证明概要。
+文献 \onlinecite{r4} 中的证明由局部近似可微性定理导出；下面给出一个更为直接的证明概要。
 
 \begin{proof}[定理 2.2的证明]
 只需证明对每个固定的 $\epsilon > 0$，集合
@@ -220,11 +220,11 @@ a_i = 2 J(u) - 2((s_i, u)) = 2((\pi(u), u)) - 2((s_i, u)) = \|u - s_i\|^2 - \|u 
 
 将命题~\ref{prop:2.1} 的证明分为三步。
 
-\textbf{第一步（每个 $u \in K$ 均为 $W^{1,2}(\Omega)$ 中某函数的梯度）。} 构造从 $\bar{\Omega}$ 映入自身的保体积测度映射族的一种简便方法，是对 $\Omega$ 中紧支集光滑无散向量场 $w$ 进行积分（参见 \cite{r1}）。相应的流映射 $t \in \mathbb{R} \mapsto g(t) = \exp(tw)$ 对每个固定 $t$ 给出光滑保体积测度映射 $g(t) \in S$（事实上 $g(t)$ 是 $\bar{\Omega}$ 到自身的微分同胚，且其微分行列式 $\det(D_x g(t,x)) \equiv 1$）。进一步有 $g(t) = e + t w + O(t^2)$（$t \to 0$），其中 $e$ 为恒等映射。由 $K$ 的式~\eqref{eq:e21}，对每个 $u \in K$ 与 $s \in S$ 有 $\int_{\Omega} u(x)\cdot(x - s(x))\,\mathrm{d}x \ge 0$。取 $s = g(t)$ 即得
+\textbf{第一步（每个 $u \in K$ 均为 $W^{1,2}(\Omega)$ 中某函数的梯度）。} 构造从 $\bar{\Omega}$ 映入自身的保体积测度映射族的一种简便方法，是对 $\Omega$ 中紧支集光滑无散向量场 $w$ 进行积分（参见 \onlinecite{r1}）。相应的流映射 $t \in \mathbb{R} \mapsto g(t) = \exp(tw)$ 对每个固定 $t$ 给出光滑保体积测度映射 $g(t) \in S$（事实上 $g(t)$ 是 $\bar{\Omega}$ 到自身的微分同胚，且其微分行列式 $\det(D_x g(t,x)) \equiv 1$）。进一步有 $g(t) = e + t w + O(t^2)$（$t \to 0$），其中 $e$ 为恒等映射。由 $K$ 的式~\eqref{eq:e21}，对每个 $u \in K$ 与 $s \in S$ 有 $\int_{\Omega} u(x)\cdot(x - s(x))\,\mathrm{d}x \ge 0$。取 $s = g(t)$ 即得
 \begin{equation*}
 \int_{\Omega} u(x)\cdot\bigl(-t w(x) + O(t^2)\bigr)\,\mathrm{d}x \ge 0,
 \end{equation*}
-因此对 $\Omega$ 上任意光滑紧支集无散向量场 $w$ 必有 $\int_{\Omega} u(x)\cdot w(x)\,\mathrm{d}x = 0$。由此可知（参见 \cite{r12} 第 9A 章），存在广义函数 $\psi$ 使得在广义函数意义下 $u = \nabla\psi$；又因 $u \in L^2(\Omega;\mathbb{R}^d)$，故 $\psi$ 属于弱导数可积函数空间 $W^{1,2}(\Omega)$。
+因此对 $\Omega$ 上任意光滑紧支集无散向量场 $w$ 必有 $\int_{\Omega} u(x)\cdot w(x)\,\mathrm{d}x = 0$。由此可知（参见 \onlinecite{r12} 第 9A 章），存在广义函数 $\psi$ 使得在广义函数意义下 $u = \nabla\psi$；又因 $u \in L^2(\Omega;\mathbb{R}^d)$，故 $\psi$ 属于弱导数可积函数空间 $W^{1,2}(\Omega)$。
 
 \textbf{第二步（$u$ 单调且 $\psi$ 为凸函数）。} 为证明势函数 $\psi$ 是凸函数，只需证明
 \begin{equation}\label{eq:e27}
@@ -248,7 +248,7 @@ x, & \text{其他}.
 \end{equation*}
 令 $\epsilon \to 0$ 并利用 式~\eqref{eq:e28} 立即导出 式~\eqref{eq:e27}，从而 $u = \nabla\psi$ 单调，故 $\psi$ 为凸函数。
 
-需要指出，上述结果其实可以通过单步论证直接获得，只需利用文献 \cite{r8} 中关于凸函数 $\psi$ 次微分的循环单调性刻画：对 $\Omega$ 中（几乎）所有有限点列 $x_1, \dots, x_n = x_0$，
+需要指出，上述结果其实可以通过单步论证直接获得，只需利用文献 \onlinecite{r8} 中关于凸函数 $\psi$ 次微分的循环单调性刻画：对 $\Omega$ 中（几乎）所有有限点列 $x_1, \dots, x_n = x_0$，
 \begin{equation*}
 \sum_{i=1}^n u(x_i)\cdot(x_i - x_{i-1}) \ge 0.
 \end{equation*}

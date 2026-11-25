@@ -2,7 +2,7 @@
 
 \subsection{松弛质量输运问题}\label{sec:mkp-setup}
 
-主要结果的证明基于对一类特殊松弛质量输运问题（$\mathrm{MKP}$，一般综述参见 \cite{r19}）的研究。给定 $\mathbb{R}^d$ 上满足 $\int (1 + \|y\|)\,\mathrm{d}\alpha(y) < +\infty$ 的概率测度 $\alpha$，考虑如下三个问题。
+主要结果的证明基于对一类特殊松弛质量输运问题（$\mathrm{MKP}$，一般综述参见 \onlinecite{r19}）的研究。给定 $\mathbb{R}^d$ 上满足 $\int (1 + \|y\|)\,\mathrm{d}\alpha(y) < +\infty$ 的概率测度 $\alpha$，考虑如下三个问题。
 
 \textbf{原始 $\mathrm{MKP}$。} 求 $\phi \in C(\mathbb{R}^d) \cap L^1(\mathbb{R}^d,\alpha)$ 与 $\psi \in C(\Omega) \cap L^1(\Omega,\beta)$，使其极小化 $\int \phi\,\mathrm{d}\alpha$ 并满足条件
 \begin{equation*}
@@ -135,11 +135,11 @@ $\psi_n \to \psi$ 在 $L^1(\Omega,\beta)$ 中收敛且在 $\Omega$ 的任意紧�
 \begin{equation*}
 \psi^*(y) \le r\|y\| - \inf_{\Omega} \psi \le r(\|y\| + 2M).
 \end{equation*}
-此外，$\psi^*$ 在 $\mathbb{R}^d$ 上斜率有界连续（因为 式~\eqref{eq:e35} 中的上确界在 $\Omega \subset B(0,r)$ 上取），且斜率上界常数满足 $\operatorname{L}(\psi^*) \le r$。又因在 $\Omega$ 上 $\psi = \tilde{\psi}$，其中 $\tilde{\psi} : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$ 为凸下半连续函数，由凸分析经典结论（参见 \cite{r13}），在 $\Omega$ 上有 $\psi^{**} = \psi$。
+此外，$\psi^*$ 在 $\mathbb{R}^d$ 上斜率有界连续（因为 式~\eqref{eq:e35} 中的上确界在 $\Omega \subset B(0,r)$ 上取），且斜率上界常数满足 $\operatorname{L}(\psi^*) \le r$。又因在 $\Omega$ 上 $\psi = \tilde{\psi}$，其中 $\tilde{\psi} : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$ 为凸下半连续函数，由凸分析经典结论（参见 \onlinecite{r13}），在 $\Omega$ 上有 $\psi^{**} = \psi$。
 
 \textbf{第三步。} 设 $(\psi_n)$ 为 $K_0$ 中满足 $\int \|\nabla\psi_n\|\,\mathrm{d}\beta \le M$ 的序列。由前述估计可得：
 \begin{itemize}
-\item (i) $(\psi_n)$ 在 $W^{1,1}(\Omega,\beta)$ 中有界，由引言中的紧嵌入假设，$(\psi_n)$ 存在子列（仍以 $n$ 标记）在 $L^1(\Omega,\beta)$ 中收敛；且因对任意 $z \in \Omega$ 有 $-2rM \le \psi_n(z) \le C(\delta)rM$（$\delta = \operatorname{dist}(z,\partial\Omega)$），故 $(\psi_n)$ 在 $\Omega$ 的任意紧子集上一致有界，从而一致斜率有界连续（参见 \cite{r13}）；
+\item (i) $(\psi_n)$ 在 $W^{1,1}(\Omega,\beta)$ 中有界，由引言中的紧嵌入假设，$(\psi_n)$ 存在子列（仍以 $n$ 标记）在 $L^1(\Omega,\beta)$ 中收敛；且因对任意 $z \in \Omega$ 有 $-2rM \le \psi_n(z) \le C(\delta)rM$（$\delta = \operatorname{dist}(z,\partial\Omega)$），故 $(\psi_n)$ 在 $\Omega$ 的任意紧子集上一致有界，从而一致斜率有界连续（参见 \onlinecite{r13}）；
 \item (ii) $(\psi_n^*)$ 在 $\mathbb{R}^d$ 上一致斜率有界连续，且满足 $|\psi_n^*(y)| \le r(2M + \|y\|)$（$\forall y \in \mathbb{R}^d$）。
 \end{itemize}
 
@@ -164,7 +164,7 @@ $\psi_n \to \psi$ 在 $L^1(\Omega,\beta)$ 中收敛且在 $\Omega$ 的任意紧�
 \begin{equation}\label{eq:e37}
 \tilde{\psi}(z) = \sup_{y \in \mathbb{R}^d}\{y \cdot z - \tilde{\phi}(y)\},\;\forall z \in \mathbb{R}^d.
 \end{equation}
-则 $\tilde{\psi} : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$ 是良定的凸下半连续函数，且 $\tilde{\phi}$ 与 $\tilde{\psi}$ 互为凸共轭（参见 \cite{r13}）：$\tilde{\psi} = \tilde{\phi}^*$，$\tilde{\phi} = \tilde{\psi}^*$。由 式~\eqref{eq:e36} 与 式~\eqref{eq:e37} 还得
+则 $\tilde{\psi} : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$ 是良定的凸下半连续函数，且 $\tilde{\phi}$ 与 $\tilde{\psi}$ 互为凸共轭（参见 \onlinecite{r13}）：$\tilde{\psi} = \tilde{\phi}^*$，$\tilde{\phi} = \tilde{\psi}^*$。由 式~\eqref{eq:e36} 与 式~\eqref{eq:e37} 还得
 \begin{equation*}
 \tilde{\psi}(z) \le \psi(z),\;\tilde{\psi}(z) \ge -\tilde{\phi}(0) > -\infty,\;\forall z \in \Omega.
 \end{equation*}
@@ -189,9 +189,9 @@ $\psi_n \to \psi$ 在 $L^1(\Omega,\beta)$ 中收敛且在 $\Omega$ 的任意紧�
 \end{aligned}
 \end{equation}
 
-按混合 $\mathrm{MKP}$ 的定义，$\psi \in C(\Omega)$。因凸函数 $\tilde{\psi}$ 在 $\Omega$ 上 $\beta$-几乎处处等于连续函数 $\psi$，且 $\beta$ 与体积测度零测集相同，故 $\tilde{\psi}$ 在 $\Omega$ 上局部斜率有界连续（参见 \cite{r13}），从而在 $\Omega$ 上处处等于 $\psi$。进一步地，$\nabla\psi$（在相差一个零体积测度集意义下）是良定的从 $\Omega$ 到 $\mathbb{R}^d$ 的可测映射，且在 $\Omega$ 上几乎处处有 $\partial\psi(z) = \{\nabla\psi(z)\}$（此处 $\partial$ 表示凸函数的次微分，参见 \cite{r13}）。
+按混合 $\mathrm{MKP}$ 的定义，$\psi \in C(\Omega)$。因凸函数 $\tilde{\psi}$ 在 $\Omega$ 上 $\beta$-几乎处处等于连续函数 $\psi$，且 $\beta$ 与体积测度零测集相同，故 $\tilde{\psi}$ 在 $\Omega$ 上局部斜率有界连续（参见 \onlinecite{r13}），从而在 $\Omega$ 上处处等于 $\psi$。进一步地，$\nabla\psi$（在相差一个零体积测度集意义下）是良定的从 $\Omega$ 到 $\mathbb{R}^d$ 的可测映射，且在 $\Omega$ 上几乎处处有 $\partial\psi(z) = \{\nabla\psi(z)\}$（此处 $\partial$ 表示凸函数的次微分，参见 \onlinecite{r13}）。
 
-由凸分析熟知结果（参见 \cite{r13}）与性质 式~\eqref{eq:e38} 可得：在 $\mathbb{R}^d \times \bar{\Omega}$ 上 $p$-几乎处处有 $z \in \partial\tilde{\phi}(y)$ 与 $y \in \partial\psi(z)$。由于 $\alpha$ 与 $\beta$ 是 $p$ 在 $\mathbb{R}^d$ 与 $\bar{\Omega}$ 上的边缘测度，且 $\beta$ 与体积测度零测集相同（并注意到 $p(\mathbb{R}^d \times \partial\Omega) = \beta(\partial\Omega) = 0$），我们推出
+由凸分析熟知结果（参见 \onlinecite{r13}）与性质 式~\eqref{eq:e38} 可得：在 $\mathbb{R}^d \times \bar{\Omega}$ 上 $p$-几乎处处有 $z \in \partial\tilde{\phi}(y)$ 与 $y \in \partial\psi(z)$。由于 $\alpha$ 与 $\beta$ 是 $p$ 在 $\mathbb{R}^d$ 与 $\bar{\Omega}$ 上的边缘测度，且 $\beta$ 与体积测度零测集相同（并注意到 $p(\mathbb{R}^d \times \partial\Omega) = \beta(\partial\Omega) = 0$），我们推出
 \begin{equation*}
 p\bigl(\{(y,z) \in \mathbb{R}^d \times \bar{\Omega};\; \partial\psi(z) \neq \{\nabla\psi(z)\}\}\bigr) = 0.
 \end{equation*}
@@ -444,7 +444,7 @@ u(x) = \nabla\psi(s(x)),\;\mu\text{-几乎处处 }x \in X.
 
 为证明混合 $\mathrm{MKP}$ 至少存在一个解 $(\phi, \psi, p)$，分两步进行：(i) $\alpha$ 具有紧支集（包含于某球 $B(0,R)$）的情形；(ii) 一般情形。
 
-\textbf{紧支集情形。} 由文献 \cite{r19} 或凸分析经典结论（参见 \cite{r13}）可得如下强对偶原理。
+\textbf{紧支集情形。} 由文献 \onlinecite{r19} 或凸分析经典结论（参见 \onlinecite{r13}）可得如下强对偶原理。
 
 \begin{proposition}[强对偶原理]\label{prop:3.5}
 存在 $B(0,R) \times \bar{\Omega}$ 上以 $\alpha$ 与 $\beta$ 为边缘测度的概率测度 $p$，满足 $\int y \cdot z\,\mathrm{d}p(y,z) = I$，其中
@@ -458,7 +458,7 @@ I = \inf\Bigl\{&\int \phi\,\mathrm{d}\alpha + \int \psi\,\mathrm{d}\beta;\; \phi
 \end{proposition}
 
 \begin{proof}[命题 3.5，概要的证明]
-利用文献 \cite{r13} 中的定理 4.1 与注记 4.2 简述证明。令
+利用文献 \onlinecite{r13} 中的定理 4.1 与注记 4.2 简述证明。令
 \begin{equation*}
 V = C(B(0,R)) \times C(\bar{\Omega}),\;Y = C(B(0,R) \times \bar{\Omega}),
 \end{equation*}
@@ -470,7 +470,7 @@ V = C(B(0,R)) \times C(\bar{\Omega}),\;Y = C(B(0,R) \times \bar{\Omega}),
 &G(\theta) = \begin{cases} 0, & \theta(y,z) \ge y \cdot z,\;\forall (y,z), \\ +\infty, & \text{其他}. \end{cases}
 \end{aligned}
 \end{equation*}
-验证文献 \cite{r13} 定理 4.1 的条件满足后，得到
+验证文献 \onlinecite{r13} 定理 4.1 的条件满足后，得到
 \begin{equation*}
 \inf_{(\phi,\psi) \in V}\bigl[F(\phi,\psi) + G(\Lambda(\phi,\psi))\bigr] = \max_{p \in Y^{\star}}\bigl[-F^*(\Lambda^{\star} p) - G^*(-p)\bigr].
 \end{equation*}
@@ -495,7 +495,7 @@ G^*(-p) = \begin{cases} -\int y \cdot z\,\mathrm{d}p(y,z), & p \ge 0, \\ +\infty
 \end{equation}
 （因为给 $\phi_n$ 加上一个常数同时从 $\psi_n$ 减去同一常数不改变条件 式~\eqref{eq:e51} 与 式~\eqref{eq:e52}）。
 
-对这类极小化序列的自然正则化（常用于一般 $\mathrm{MKP}$，参见 \cite{r19}）由下式给出：
+对这类极小化序列的自然正则化（常用于一般 $\mathrm{MKP}$，参见 \onlinecite{r19}）由下式给出：
 \begin{equation}\label{eq:e54}
 \tilde{\psi}_n(z) = \sup_{y \in B(0,R)}\{y \cdot z - \phi_n(y)\},\;\forall z \in \mathbb{R}^d,
 \end{equation}
