@@ -1,0 +1,102 @@
+\section{问题表述}\label{sec:formulation}
+
+\subsection{数学设定}\label{sec:math-setup}
+
+本文考虑由如下更新方程给出的离散时间随机动力系统：
+\begin{equation}\label{eq:3}
+\begin{aligned}
+X_t &\sim a_t(\cdot \mid X_{t-1}),\ X_0 \sim \pi_0, \\
+Y_t &\sim h_t(\cdot \mid X_t),
+\end{aligned}
+\end{equation}
+对 $t = 1, 2, \dots$ 成立，其中 $X_t \in \mathbb{R}^n$ 为系统的隐状态，$Y_t \in \mathbb{R}^m$ 为观测值，$\pi_0$ 为初始状态 $X_0$ 的概率分布，$a_t(x' \mid x)$ 为从 $X_{t-1} = x$ 转移到 $X_t = x'$ 的转移核，$h_t(y \mid x)$ 为给定 $X_t = x$ 观测到 $Y_t = y$ 的条件似然。
+
+利用动力学与观测模型，对任意概率分布 $\pi$ 引入如下传播算子与条件化算子：
+\begin{equation}\label{eq:4}
+\begin{aligned}
+(\text{传播})\ \pi &\mapsto \mathcal{A}_t(\pi) := \int_{\mathbb{R}^n} a_t(\cdot \mid x)\pi(x)\,\mathrm{d}v(x), \\
+(\text{条件化})\ \pi &\mapsto \mathcal{B}_t(y)(\pi) := \frac{h_t(y \mid \cdot)\pi(\cdot)}{\int_{\mathbb{R}^n} h_t(y \mid x)\pi(x)\,\mathrm{d}v(x)},
+\end{aligned}
+\end{equation}
+其中 $v$ 表示 $\mathbb{R}^n$ 上的体积测度。传播算子 $\mathcal{A}_t$ 表示依据动力学模型 \eqref{eq:3} 对状态分布的更新，条件化算子 $\mathcal{B}_t(y)$ 表示依据观测模型 \eqref{eq:3} 执行后验条件化律的更新。两者的复合记为
+\begin{equation}\label{eq:4c}
+F_t(y) := \mathcal{B}_t(y) \circ \mathcal{A}_t,
+\end{equation}
+而 $F_t$ 的连续复合记为
+\begin{equation}\label{eq:4d}
+F_{t,s}(y_t, \dots, y_{s+1}) := F_t(y_t) \circ F_{t-1}(y_{t-1}) \circ \dots \circ F_{s+1}(y_{s+1}),
+\end{equation}
+对 $t > s$ 成立。为行文简洁，下文对 $t > s \ge 0$ 引入紧凑记号 $y_{t,s} := \{y_t, \dots, y_{s+1}\}$。
+
+本文关注如下两类条件概率分布：
+
+\begin{itemize}
+\item \textbf{精确后验}：精确后验 $\pi_t$ 定义为给定 $Y_{t,0} := \{Y_t, \dots, Y_1\}$ 时 $X_t$ 的条件分布，即
+\begin{equation}\label{eq:5}
+\pi_t(\cdot) := \mathbb{P}(X_t \in \cdot \mid Y_{t,0}).
+\end{equation}
+用前述复合算子记号可表示为
+\begin{equation}\label{eq:6}
+\pi_t = F_{t,0}(Y_{t,0})(\pi_0).
+\end{equation}
+\end{itemize}
+
+\begin{itemize}
+\item \textbf{截断后验}：截断后验记为 $\pi_{t,s}^\mu$，定义为在先验分布 $X_s \sim \mu$ 下、给定截断观测历史 $Y_{t,s} := \{Y_{s+1}, \dots, Y_t\}$ 时 $X_t$ 的条件分布，即
+\begin{equation}\label{eq:7}
+\pi_{t,s}^\mu(\cdot) := \mathbb{P}_{X_s \sim \mu}(X_t \in \cdot \mid Y_{t,s}).
+\end{equation}
+它由复合算子方程给出：
+\begin{equation}\label{eq:8}
+\pi_{t,s}^\mu = F_{t,s}(Y_{t,s})(\mu).
+\end{equation}
+\end{itemize}
+
+\subsection{建模假设}\label{sec:assumptions}
+
+为确保所提方法的适用性，我们施加如下两项关键假设。
+
+\begin{assumption}\label{assump:1}
+随机过程 $(X_t, Y_t)$ 是平稳的。具体而言，模型 \eqref{eq:3} 是时不变的，即对所有 $t = 1, 2, \dots$ 有 $a_t = a$ 且 $h_t = h$，并且 $\pi_0$ 等于传播算子 $\mathcal{A}$ 的唯一平稳分布，即 $\mathcal{A}\pi_0 = \pi_0$。该平稳分布具有有限二阶矩，且关于体积测度 $v$ 存在概率密度。
+
+\end{assumption}
+
+该假设直接蕴含时不变复合关系：
+\begin{equation}\label{eq:9}
+F_{t,s} = F_{t-s,0},\ \forall\, t > s \ge 0.
+\end{equation}
+
+\begin{remark}\label{rem:1}
+假设 $\pi_0$ 等于平稳分布主要是为了便于 第~\ref{sec:error-analysis}~节 中的误差分析。该假设可以替换为无记忆转移过程 $X_t$ 的几何遍历性，代价是在误差界 \eqref{eq:21} 中引入一个额外项。在数值仿真中，我们通过让真实模型运行一段预热期（burn-in period）以确保 $X_t$ 的概率分布充分接近平稳分布。
+
+\end{remark}
+
+第二项假设关乎滤波动力学 \eqref{eq:6} 的稳定性。在（可能随机的）概率测度 $\mu, \nu \in \mathcal{M}^1(\mathbb{R}^n)$ 上考虑如下度量：
+\begin{equation}\label{eq:10}
+d(\mu, \nu) := \sup_{g \in \mathcal{G}} \sqrt{\mathbb{E}\!\left[\left|\int_{\mathbb{R}^n} g\,\mathrm{d}\mu - \int_{\mathbb{R}^n} g\,\mathrm{d}\nu\right|^2\right]},
+\end{equation}
+其中期望对概率测度 $\mu$ 与 $\nu$ 可能含有的随机性求取，测试函数空间定义为 $\mathcal{G} := \{g : \mathbb{R}^n \to \mathbb{R} \mid |g(x)| \le 1,\ |g(x) - g(x')| \le \|x - x'\|,\ \forall\, x, x'\}$，即一致以 $1$ 为界且一致斜率常数不超过 $1$ 的函数类（该度量亦称为对偶有界斜率距离 \cite{r34}）。
+
+\begin{assumption}\label{assump:2}
+滤波器是一致几何稳定的，即存在 $\lambda \in (0, 1)$ 与正常数 $C > 0$，使得对任意概率分布 $\mu, \nu$ 与任意 $t > s \ge 0$ 均有
+\begin{equation}\label{eq:11}
+d\!\left(F_{t,s}(Y_{t,s})(\mu),\ F_{t,s}(Y_{t,s})(\nu)\right) \le C\lambda^{t-s} d(\mu, \nu).
+\end{equation}
+
+\end{assumption}
+
+\begin{remark}\label{rem:2}
+滤波稳定性是确保数值滤波算法适用性的自然假设；类似的稳定性假设亦出现于粒子滤波误差分析文献 \cite{r13,r34} 中。然而，寻找保证滤波稳定性的充要条件颇具挑战性；保证滤波稳定性的充分条件示例可参见 \cite{r01} 的注 1 以及文献 \cite{r33,r10,r23}。
+
+\end{remark}
+
+\subsection{研究目标}\label{sec:objective}
+
+在常规滤波设定中，动力学模型 $a$ 与观测模型 $h$ 均为已知。然而本文假设这两个模型未知；取而代之，我们仅拥有 $J$ 条长度为 $t_f$ 的独立状态-观测记录轨迹 $\{X_0^j, (X_1^j, Y_1^j), \dots, (X_{t_f}^j, Y_{t_f}^j)\}_{j=1}^J$。因此，本文的研究目标可表述为：
+\begin{equation}\label{eq:obj}
+\begin{aligned}
+\text{给定：}\ &\bigl\{X_0^j, (X_1^j, Y_1^j), \dots, (X_{t_f}^j, Y_{t_f}^j)\bigr\}_{j=1}^J, \\
+\text{逼近：}\ &\pi_t = \mathbb{P}(X_t \in \cdot \mid Y_t, \dots, Y_1),\ \forall\, t \ge 0,
+\end{aligned}
+\end{equation}
+针对一组全新的在线观测序列 $\{Y_t, \dots, Y_1\}$。

@@ -1,0 +1,107 @@
+\section{数值算例与通用性验证}\label{sec:experiments}
+
+本章通过确定性数值实验系统验证第 3 章四项算法改进的计算效率、稀疏压缩与误差控制能力，检验第 4 章推导的 $O(1/\varepsilon)$ 理论迭代标度，并展示完整稳定化稀疏多尺度框架（算法 5）在非平衡相对熵保真度传输、最优传输重心以及测度空间梯度流中的通用性。
+
+\subsection{实验设置}\label{sec:exp-setup}
+
+参照原刊第 5.1 节，考虑单位区间 $[0, 1]^d$（$d \in \{1, 2, 3\}$）上的均匀离散网格，相邻网格点间距记为 $h$。对于平方距离代价函数 $c(x, y) = \|x - y\|^2$，核矩阵 $\bm{K}$ 对应近似宽度为 $\sqrt{\varepsilon}$ 的钟形核，因此以 $h^2$ 为单位度量正则化参数 $\varepsilon$ 具有清晰的几何含义：当 $\varepsilon = h^2$ 时，熵平滑引入的扩散模糊恰好处于单个网格单元尺度；当 $\varepsilon = 0.1 h^2$ 时，耦合模糊极小，能够高精度逼近无正则化最优传输解。
+
+在本文的确定性复现基准中，取一维 $[0, 1]$ 均匀网格 $|X| = |Y| = 64$（$h = 1/64$，$h^2 = 2.441 \times 10^{-4}$），测试边缘 $\mu, \nu \in \mathcal{P}(X)$ 为双峰混合正态密度离散化结果（精确无正则化最优传输总代价为 $0.073086$）。标准最优传输实验取乘积参考测度 $\rho = \mu \otimes \nu$，以耦合与目标边缘的 $L_{\infty}$ 误差 $\le 10^{-5}$ 作为停止准则（非平衡传输以原对偶间隙 $\le 10^{-8}$ 为准则）；吸收阈值取 $\tau = 10^2$，截断阈值取 $\theta \in \{10^{-12}, 10^{-16}\}$（原刊大规模二维/三维算例取 $\theta = 10^{-20}$ 使截断界低至 $10^{-16}\rho(X \times Y)$）。多尺度分层剖分为深度 $I = 3$ 的满二叉树（层级 $i = 3, 2, 1, 0$ 对应网格点数 $8, 16, 32, 64$），配合几何 $\varepsilon$-缩放（衰减因子 $\lambda = 0.5$），在各粗层 $i > 0$ 上将 $\varepsilon_i$ 降至 $\varepsilon_i / h_i^2 \approx 1$ 后细化至下一层，在最细层 $i = 0$ 降至目标终值 $\varepsilon$。
+
+\subsection{增强算法的效率验证}\label{sec:exp-efficiency}
+
+为定量剖析第 3 章四项改进的逐层贡献（对应原刊图 2），在 $\varepsilon / h^2 \in [0.1, 100]$ 的 $11$ 个对数等距点上，依次对比：（0）朴素矩阵缩放（算法 1）；（i）对数域吸收稳定化（算法 2）；（ii）稳定化 $+\,\varepsilon$-缩放（算法 3）；（iii）稳定化 $+\,\varepsilon$-缩放 $+$ 自适应稀疏核截断（$\theta = 10^{-16}$）；（iv）完整粗到细多尺度稀疏算法（算法 5）。表 1 汇总了代表性 $\varepsilon / h^2$ 下的迭代步数与运行时间，图 1 给出了全区间运行时间对比。
+
+\begin{htdtable}{llllllX}
+\toprule
+$\varepsilon / h^2$ & 朴素缩放（算法 1） & (i) 稳定化（算法 2） & (ii) $+\,\varepsilon$-缩放（算法 3） & (iii) $+$ 稀疏截断 & (iv) 完整算法（算法 5） & 相对 (i) 加速比 \\
+\midrule
+$100.00$ & $35$ 步 & $35$ 步 / $9.0\,\mathrm{ms}$ & $65$ 步 / $17.3\,\mathrm{ms}$ & $65$ 步 / $37.3\,\mathrm{ms}$ & $85$ 步 / $7.8\,\mathrm{ms}$ & $1.15\times$ \\
+$12.59$ & $255$ 步 & $255$ 步 / $62.0\,\mathrm{ms}$ & $195$ 步 / $47.4\,\mathrm{ms}$ & $195$ 步 / $62.4\,\mathrm{ms}$ & $385$ 步 / $21.0\,\mathrm{ms}$ & $2.95\times$ \\
+$1.58$ & $1805$ 步 & $1805$ 步 / $434.6\,\mathrm{ms}$ & $525$ 步 / $121.7\,\mathrm{ms}$ & $525$ 步 / $84.5\,\mathrm{ms}$ & $1050$ 步 / $52.4\,\mathrm{ms}$ & $8.29\times$ \\
+$0.79$ & 浮点崩溃 & $3545$ 步 / $876.0\,\mathrm{ms}$ & $870$ 步 / $202.0\,\mathrm{ms}$ & $870$ 步 / $98.9\,\mathrm{ms}$ & $1365$ 步 / $62.8\,\mathrm{ms}$ & $13.95\times$ \\
+$0.20$ & 浮点崩溃 & $13655$ 步 / $3167.5\,\mathrm{ms}$ & $3125$ 步 / $691.5\,\mathrm{ms}$ & $3125$ 步 / $159.5\,\mathrm{ms}$ & $2510$ 步 / $90.7\,\mathrm{ms}$ & $34.92\times$ \\
+$0.10$ & 浮点崩溃 & $20000^{\dagger}$ 步 / $4703.3\,\mathrm{ms}$ & $4395$ 步 / $958.7\,\mathrm{ms}$ & $4395$ 步 / $180.4\,\mathrm{ms}$ & $3415$ 步 / $110.4\,\mathrm{ms}$ & $42.59\times$ \\
+\bottomrule
+\end{htdtable}
+
+表 1：$|X| = 64$ 均匀网格基准上四级递进改进算法随 $\varepsilon / h^2$ 的迭代步数与运行时间对比（$^{\dagger}$ 表示达到 $20000$ 步预算上限；$\varepsilon / h^2 \le 0.79$ 时朴素算法发生浮点下溢崩溃）。
+
+\htdfig{figs/fig1.svg}{fig:efficiency}{图 1：四级递进改进算法运行时间随无量纲正则化参数 $\varepsilon/h^2$ 的变化规律，标示了朴素缩放失效边界 $\varepsilon/h^2 \approx 1.58$ 与 $O(h^2/\varepsilon)$ 理论斜率。}
+
+实验结果与原刊第 5.2 节（图 2）及第 4 章理论高度吻合：
+\begin{itemize}
+\item 朴素矩阵缩放仅在 $\varepsilon / h^2 \ge 1.58$ 时维持有效收敛，一旦降至 $\varepsilon / h^2 \le 0.79$ 立即因核矩阵下溢与缩放因子发散而崩溃；对数域吸收稳定化（i）在全区间稳健求解，其迭代步数与运行时间严格贴合第 4.2 节命题 18 预测的 $O(h^2/\varepsilon)$ 斜率。
+\item 在第 4.2 节非对称缩放算法（算法 7，$q_{\mathrm{target}} = 0.98$）的专项验证中，当 $\varepsilon / h^2$ 依次取 $100, 30, 10, 5, 2$ 时，实际迭代步数分别为 $66, 202, 612, 1219, 3034$（乘积 $\text{步数} \times (\varepsilon/h^2)$ 稳定维持在 $6068$ 至 $6600$ 之间），精准印证了 $O(1/\varepsilon)$ 标度且远低于命题 18 的最坏理论上界。
+\item 引入 $\varepsilon$-缩放（ii）后，在 $\varepsilon = 0.1 h^2$ 时总迭代步数由超 $20000$ 步骤降至 $4395$ 步；进一步叠加自适应稀疏核截断（iii）时，全区间每一个 $\varepsilon / h^2$ 上的总迭代步数均与（ii）\textbf{完全一致}，但得益于稀疏矩阵乘法，在 $\varepsilon = 0.1 h^2$ 下耗时由 $958.7\,\mathrm{ms}$ 再降至 $180.4\,\mathrm{ms}$。
+\item 叠加粗到细多尺度分层（iv，算法 5）后，早期大 $\varepsilon$ 阶段在粗网格上完成，最终在 $\varepsilon = 0.1 h^2$ 仅耗时 $110.4\,\mathrm{ms}$，较单纯稳定化（i）实现 $42.59$ 倍端到端加速。在原刊二维 $512 \times 512$ 与三维 $64^3$ 大规模网格基准（原刊图 3）上，算法 5 的运行时间随问题规模 $|X|$ 近似线性增长，在大规模实例上超越了自适应稀疏线性规划求解器\cite{r20}。
+\end{itemize}
+
+\htdfig{figs/fig2.svg}{fig:sparsity}{图 2：单尺度自适应稀疏核截断（$\theta = 10^{-16}, 10^{-12}$）与粗到细多尺度分层轨迹（算法 5，$i = 3 \to 0$）折合最细层的每点活跃条目数 $|N|/|X|$ 对比。}
+
+图 2（对应原刊图 1 与图 4 左）揭示了稀疏核截断与多尺度分层之间的关键协同机制。在最细层单尺度下，当正则化参数压低至 $\varepsilon = 0.1 h^2$ 时，截断阈值 $\theta = 10^{-16}$ 仅保留 $221 / 4096$（占比 $5.40\%$，平均每点 $3.45$ 个活跃条目），$\theta = 10^{-12}$ 仅保留 $198 / 4096$（占比 $4.83\%$，平均每点 $3.09$ 个）。然而在 $\varepsilon$-缩放早期的大参数阶段（如 $\varepsilon = 100 h^2$），单尺度稀疏核每点仍需 $62.44$ 个条目（几乎等同于稠密上限 $64$）。多尺度分层方案将大 $\varepsilon$ 阶段置于粗网格 $i = 3$（$|X_3| = 8$）求解，折合至最细层每点仅需 $0.94$ 个活跃条目，较单尺度缩减超过一个数量级，从而使大规模问题在内存受限时依然可行。
+
+\htdfig{figs/fig3.svg}{fig:subopt}{图 3：无正则化对偶次优性随 $\varepsilon / h^2$ 的收敛曲线，以及命题 10 精确截断对偶间隙增量与命题 11 吸收后理论上界的定量对比。}
+
+图 3（对应原刊图 4 右）检验了正则化逼近精度与核截断误差界。按原刊方法将正则化最优对偶变量投影为无正则化可行对偶解 $\tilde{\alpha}(x) := \min_{y \in Y}[c(x, y) - \beta(y)]$，所得无正则化对偶次优性从 $\varepsilon = 100 h^2$ 时的 $3.48 \times 10^{-3}$ 单调收敛至 $\varepsilon = 0.1 h^2$ 时的 $3.75 \times 10^{-6}$（仅占精确最优传输代价 $0.073086$ 的 $0.0051\%$）。与此同时，由命题 10 精确评估的稀疏核截断额外对偶间隙在全区间均极度微小：$\theta = 10^{-12}$ 时峰值仅为 $4.79 \times 10^{-17}$，$\theta = 10^{-16}$ 时峰值低至 $2.98 \times 10^{-21}$，不仅严格位于命题 11 吸收后理论上界 $\varepsilon\theta\rho(X\times Y)$ 之下，更比无正则化对偶次优性低十余个数量级。
+
+\begin{remark}\label{rem:interplay}
+\textbf{注 10（四项改进的逐层依存关系）} 图 1 至图 3 清晰表明，第 3 章的四项改进并非彼此孤立，而是层层相依：对数域吸收稳定化是在小 $\varepsilon$ 下运行算法的必要前提；然而小 $\varepsilon$ 导致收敛按 $O(1/\varepsilon)$ 急剧变慢，必须依靠 $\varepsilon$-缩放削减迭代步数；小 $\varepsilon$ 下自适应核截断极大压缩了活跃条目数与单步开销，但 $\varepsilon$-缩放必须途经的大 $\varepsilon$ 阶段核矩阵依然稠密；最终由粗到细多尺度分层在大 $\varepsilon$ 阶段同步降低空间分辨率，方使完整算法得以在极低正则化与大规模网格上同时达成高效与低内存占用。
+
+\end{remark}
+
+\subsection{通用性推广}\label{sec:versatility}
+
+因为第 2 章的对角缩放框架适用于广义传输型泛函\cite{r08}，第 3 章的稳定化稀疏多尺度改进同样无需改动整体架构即可推广至以下典型变分模型，并显著突破既有稠密或非稳定化方法所能达到的分辨率与最小正则化极限。
+
+\subsubsection{相对熵保真度与非平衡球面传输距离}\label{sec:exp-unbalanced}
+
+对于定义 6 中的软边缘泛函 $F_X(\sigma) = \lambda D_{\mathrm{KL}, X}(\sigma \mid \mu)$（权重 $\lambda > 0$），文献\cite{r08}证明其标准与稳定化近端商算子具有显式闭式解：
+\begin{equation*}
+\operatorname{proxdiv}_{\varepsilon} F_X(\sigma) = (\mu \oslash \sigma)^{\frac{\lambda}{\lambda + \varepsilon}}, \;\; \operatorname{proxdiv}_{\varepsilon} F_X(\sigma, \bm{\alpha}) = \exp\left(-\frac{\bm{\alpha}}{\lambda + \varepsilon}\right) \odot (\mu \oslash \sigma)^{\frac{\lambda}{\lambda + \varepsilon}}. \tag{5.1}
+\end{equation*}
+与标准矩阵缩放 \texttt{(2.20a)} 相比，唯一差别在于逐点幂指数 $\lambda/(\lambda+\varepsilon)$（当 $\lambda \to \infty$ 时精确退化为标准硬边缘缩放）；且稳定化算子中仅需计算 $\exp(-\bm{\alpha}/(\lambda+\varepsilon))$，当 $\varepsilon \to 0$ 时该指数项收敛至有限值 $\exp(-\bm{\alpha}/\lambda)$，彻底避免数值爆炸。由于核截断适用于任意代价函数，算法 5 可直接求解带奇异余弦对数代价 \texttt{(2.3)} 的非平衡球面传输距离及其测地线（原刊图 5 表明，在非平衡球面测地线中，输运距离越远的质量块在途中会被自动衰减以节省代价）。
+
+在我们的 $|X| = 64$ 非平衡基准测试中（源总质量 $1.00$，目标总质量 $1.35$，固定 $\varepsilon = h^2$），式 \texttt{(5.1)} 的稳定化吸收迭代对平方距离代价（非平衡二次传输）与余弦对数代价（非平衡球面传输）均表现稳健，结果见表 2。随着保真度权重 $\lambda$ 从 $0.05$ 增至 $1.00$，耦合总质量单调上升以更紧密贴合非平衡边缘；且在相同 $\lambda$ 下，余弦对数代价因对长程输运惩罚更陡峭，耦合总质量始终低于平方距离代价，定量复现了原刊图 5 的质量调制机理。
+
+\begin{htdtable}{p{0.24\textwidth}p{0.19\textwidth}X}
+\toprule
+边缘权重 $\lambda$ & 平方距离代价：总质量 / 间隙 & 余弦对数代价 \texttt{(2.3)}：总质量 / 间隙 \\
+\midrule
+$0.05$ & $0.9261$ / $7.46 \times 10^{-9}$ & $0.8852$ / $9.01 \times 10^{-9}$ \\
+$0.25$ & $1.0679$ / $9.34 \times 10^{-9}$ & $1.0440$ / $9.29 \times 10^{-9}$ \\
+$1.00$ & $1.1413$ / $3.77 \times 10^{-4}$ & $1.1291$ / $3.68 \times 10^{-4}$ \\
+\bottomrule
+\end{htdtable}
+
+表 2：稳定化非平衡相对熵保真度缩放式 \texttt{(5.1)} 在非平衡边缘（源质量 $1.00$、目标质量 $1.35$、$\varepsilon = h^2$）下的耦合总质量与原对偶间隙对比。
+
+\subsubsection{最优传输重心与非平衡重心}\label{sec:exp-barycenters}
+
+最优传输重心作为流形质心在测度空间的自然推广\cite{r01}，其熵正则化版本可利用对角缩放求解\cite{r03, r12, r08}。给定同一赋距空间 $(X, d)$ 上的测度元组 $(\mu_1, \dots, \mu_n) \in \mathbb{R}^{X \times n}$ 与归一化非负权重 $(\lambda_1, \dots, \lambda_n)$（$\sum_{i=1}^n \lambda_i = 1$），定义多耦合原泛函：
+\begin{equation*}
+E\bigl((\bm{\Pi}_i)_i\bigr) = F_1\bigl((\bm{P}_X\bm{\Pi}_i)_i\bigr) + F_2\bigl((\bm{P}_Y\bm{\Pi}_i)_i\bigr) + \varepsilon \sum_{i=1}^n \lambda_i D_{\mathrm{KL}}(\bm{\Pi}_i \mid \bm{K}), \tag{5.2}
+\end{equation*}
+其中 $\bm{K}$ 为代价 $c = d^2$ 的核矩阵，且
+\begin{equation*}
+F_1\bigl((\nu_i)_i\bigr) = \sum_{i=1}^n \iota_{\{\mu_i\}}(\nu_i), \;\; F_2\bigl((\nu_i)_i\bigr) = \begin{cases} 0, & \exists\,\sigma \in \mathbb{R}^X\ \text{使}\ \sigma = \nu_i\ (\forall i), \\ +\infty, & \text{其他}. \end{cases}
+\end{equation*}
+最优耦合组 $(\bm{\Pi}_i^{\text{✫}})_i$ 的公共第二边缘即为所求最优传输重心。交替对偶优化中，$F_1$ 对应的更新解耦为各测度独立的标准矩阵缩放步，$F_2$ 对应的更新将各分支耦合在一起\cite{r03, r08}，第 3 章全部改进均可直接嵌入。原刊图 6 在 $256 \times 256$ 网格上将重心正则化压低至 $\varepsilon = 0.1 h^2$（远小于文献\cite{r03}报告的 $\varepsilon = 2 h^2$），彻底消除边缘模糊并清晰呈现离散网格几何特征。
+
+同理，若将 \texttt{(5.2)} 中的边缘泛函替换为带全局权重 $\Lambda > 0$ 的相对熵保真度：
+\begin{equation*}
+F_1\bigl((\nu_i)_i\bigr) = \Lambda \sum_{i=1}^n \lambda_i D_{\mathrm{KL}}(\nu_i \mid \mu_i), \;\; F_2\bigl((\nu_i)_i\bigr) = \inf_{\sigma \in \mathbb{R}^X} \Lambda \sum_{i=1}^n \lambda_i D_{\mathrm{KL}}(\nu_i \mid \sigma),
+\end{equation*}
+即得非平衡二次传输重心与非平衡球面传输重心（取极小化的 $\sigma$ 即为重心）。其 $F_1$ 更新分解为各分支独立的式 \texttt{(5.1)}，原刊图 7 对比表明，非平衡球面重心既无需跨孤立区域强行搬运质量，又借助对数域稳定化避免了传统卷积法在 $\varepsilon = 6.55 h^2$ 下的严重扩散模糊。
+
+\subsubsection{测度空间梯度流}\label{sec:exp-gradflow}
+
+文献\cite{r18}将对角缩放算法推广至求解测度空间梯度流的熵正则化近端步，并随后纳入文献\cite{r08}的统一框架。以多孔介质方程为例，考虑能量泛函
+\begin{equation*}
+F : \mathcal{P}(X) \to \mathbb{R}, \;\; \mu \mapsto \sum_{x \in X} u\left(\frac{\mu(x)}{L(x)}\right)L(x) + \sum_{x \in X} v(x)\mu(x), \tag{5.3}
+\end{equation*}
+其中 $u(s) = s^2$，$L$ 为 $X \subset \mathbb{R}^d$ 上的离散体积测度，$v : X \to \mathbb{R}$ 为外势函数。从初值 $\mu^{(0)} \in \mathcal{P}(X)$ 出发，给定时间步长 $\tau > 0$，每一步通过定义 7 的熵正则化近端步构造 $\mu^{(\ell+1)}$：
+\begin{equation*}
+\bm{\Pi}^{(\ell+1)} := \operatorname*{arg\,min}_{\bm{\Pi} \in \mathcal{P}(X^2)} \Bigl[\iota_{\{\mu^{(\ell)}\}}(\bm{P}_X\bm{\Pi}) + 2\tau F(\bm{P}_Y\bm{\Pi}) + \varepsilon D_{\mathrm{KL}}(\bm{\Pi} \mid \bm{K})\Bigr], \;\; \mu^{(\ell+1)} := \bm{P}_Y\bm{\Pi}^{(\ell+1)}, \tag{5.4}
+\end{equation*}
+其中 $\bm{K}$ 对应平方距离代价。文献\cite{r06}证明，当 $(\tau, \varepsilon) \to 0$ 且满足 $\varepsilon|\log\varepsilon| \le \tau^2$ 时，分段常值时间插值在空间离散极限下收敛至多孔介质偏微分方程 $\partial_t \mu = \Delta(\mu^2) + \operatorname{div}(\mu\nabla v)$ 的解。原刊图 8 在 $256 \times 256$ 带障碍物网格上以算法 5 求解至 $\varepsilon = 10^{-5} \approx 0.66 h^2$，精确保持了多孔介质方程标志性的紧支集自由边界特征；而缺乏对数域稳定化时被迫采用的 $\varepsilon = 10^{-4}$ 则会因熵模糊迅速破坏紧支集边界。

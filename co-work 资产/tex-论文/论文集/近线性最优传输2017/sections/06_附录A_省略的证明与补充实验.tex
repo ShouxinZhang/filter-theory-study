@@ -72,7 +72,7 @@ f(\bm{x}', \bm{y}') - f(\bm{x}'', \bm{y}'') = \sum_{i,j} (A_{ij}' - A_{ij}'') + 
 
 接下来证明 $\bm{F}$ 与 $\bm{G}$ 之间的 $\ell_1$ 距离上界。记 $\Delta = \|\bm{F}\|_1 - \|\bm{F}''\|_1$ 为经行缩减与列缩减从 $\bm{F}$ 中移除的总质量。第一步仅对满足 $r_i(\bm{F}) \ge r_i$ 的行移除超额质量，第二步仅对满足 $c_j(\bm{F}') \ge c_j$ 的列移除超额质量，故有
 \begin{equation}\label{eq:round-delta}
-\Delta = \sum_{i=1}^n \bigl(r_i(\bm{F}) - r_i\bigr)_+ + \sum_{j=1}^n \bigl(c_j(\bm{F}') - c_j\bigr)_+. \tag{5}
+\Delta = \sum_{i=1}^n \bigl(r_i(\bm{F}) - r_i\bigr)_+ + \sum_{j=1}^n \bigl(c_j(\bm{F}') - c_j\bigr)_+.
 \end{equation}
 分别估计式 @eq:round-delta 右端两项。对于第一项，由恒等式 $u_+ = \frac{1}{2}(|u| + u)$ 直接计算可得
 \begin{equation*}
@@ -88,7 +88,7 @@ f(\bm{x}', \bm{y}') - f(\bm{x}'', \bm{y}'') = \sum_{i,j} (A_{ij}' - A_{ij}'') + 
 & \|\bm{G} - \bm{F}\|_1 \le \Delta + \|\bm{\mathrm{err}}_r \bm{\mathrm{err}}_c^{\mathrm{T}}\|_1 / \|\bm{\mathrm{err}}_r\|_1 = \Delta + 1 - \|\bm{F}''\|_1 \\
 = & 2\Delta + 1 - \|\bm{F}\|_1 \le \|\bm{r}(\bm{F}) - \bm{r}\|_1 + 2\|\bm{c}(\bm{F}) - \bm{c}\|_1 \\
 \le & 2\bigl(\|\bm{r}(\bm{F}) - \bm{r}\|_1 + \|\bm{c}(\bm{F}) - \bm{c}\|_1\bigr).
-\end{aligned} \tag{6}
+\end{aligned}
 \end{equation}
 最后，每次行或列缩放以及构造秩一补全矩阵 $\bm{\mathrm{err}}_r \bm{\mathrm{err}}_c^{\mathrm{T}} / \|\bm{\mathrm{err}}_r\|_1$ 至多耗费 $O(n^2)$ 时间，故总运行时间为 $O(n^2)$。$\blacksquare$
 

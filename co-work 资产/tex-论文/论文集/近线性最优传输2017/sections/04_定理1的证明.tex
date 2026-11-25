@@ -2,7 +2,7 @@
 
 首先，我们给出关于可行化舍入过程（算法 2）的一个简洁理论保证。如下引理表明，输入矩阵 $\bm{F}$ 与舍入后矩阵 $\bm{G} = \mathrm{round}(\bm{F}, \mathcal{U}_{\bm{r},\bm{c}})$ 之间的 $\ell_1$ 距离受控于输入矩阵边缘 $\bm{r}(\bm{F}), \bm{c}(\bm{F})$ 与目标边缘 $\bm{r}, \bm{c}$ 之间的全变差距离之和。
 
-\begin{lemma}[7 {\#lem:7}]
+\begin{lemma}\label{lem:7}
 若 $\bm{r}, \bm{c} \in \Delta^{n-1}$ 且 $\bm{F} \in \mathbb{R}_+^{n \times n}$，则算法 2 在 $O(n^2)$ 时间内输出满足 $\bm{G} \in \mathcal{U}_{\bm{r},\bm{c}}$ 的矩阵，且有
 \begin{equation*}
 \|\bm{G} - \bm{F}\|_1 \le 2\Bigl(\|\bm{r}(\bm{F}) - \bm{r}\|_1 + \|\bm{c}(\bm{F}) - \bm{c}\|_1\Bigr).
@@ -16,7 +16,7 @@
 
 我们首先证明 $\langle \bm{B}, \bm{C} \rangle$ 不会显著大于 $\langle \bm{P}^{\text{✫}}, \bm{C} \rangle$。为此，记 $\bm{r}' := \bm{r}(\bm{B})$ 与 $\bm{c}' := \bm{c}(\bm{B})$。由于 $\bm{B} = \bm{X}\bm{A}\bm{Y}$ 中 $\bm{X}, \bm{Y}$ 均为正对角矩阵，由引理 @lem:1 可知，$\bm{B}$ 恰为如下熵惩罚规划的唯一最优解：
 \begin{equation}\label{eq:proj-opt}
-\min_{\bm{P} \in \mathcal{U}_{\bm{r}',\bm{c}'}} \bigl\{\langle \bm{P}, \bm{C} \rangle - \eta^{-1} H(\bm{P})\bigr\}. \tag{3}
+\min_{\bm{P} \in \mathcal{U}_{\bm{r}',\bm{c}'}} \bigl\{\langle \bm{P}, \bm{C} \rangle - \eta^{-1} H(\bm{P})\bigr\}.
 \end{equation}
 对最优输运矩阵 $\bm{P}^{\text{✫}}$ 应用引理 @lem:7（将目标多面体取为 $\mathcal{U}_{\bm{r}',\bm{c}'}$），可知存在矩阵 $\bm{P}' \in \mathcal{U}_{\bm{r}',\bm{c}'}$ 满足
 \begin{equation*}
@@ -32,7 +32,7 @@
 & \langle \bm{B}, \bm{C} \rangle - \langle \bm{P}^{\text{✫}}, \bm{C} \rangle = \langle \bm{B}, \bm{C} \rangle - \langle \bm{P}', \bm{C} \rangle + \langle \bm{P}', \bm{C} \rangle - \langle \bm{P}^{\text{✫}}, \bm{C} \rangle \\
 \le & \eta^{-1}\bigl(H(\bm{B}) - H(\bm{P}')\bigr) + 2\bigl(\|\bm{r}' - \bm{r}\|_1 + \|\bm{c}' - \bm{c}\|_1\bigr)\|\bm{C}\|_\infty \\
 \le & 2\eta^{-1} \ln n + 2\bigl(\|\bm{r}' - \bm{r}\|_1 + \|\bm{c}' - \bm{c}\|_1\bigr)\|\bm{C}\|_\infty,
-\end{aligned} \tag{4}
+\end{aligned}
 \end{equation}
 其中用到了任意 $n \times n$ 概率矩阵的信息熵均满足 $0 \le H(\bm{B}), H(\bm{P}') \le 2\ln n$ 这一基本事实。
 

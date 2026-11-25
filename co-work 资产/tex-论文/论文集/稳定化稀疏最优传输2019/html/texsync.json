@@ -48,11 +48,6 @@
         "sec:",
         "第~\\ref{",
         "~节"
-      ],
-      [
-        "prop:",
-        "命题~\\ref{",
-        ""
       ]
     ],
     "auto_envs": [
@@ -71,6 +66,18 @@
       [
         "proposition",
         "命题"
+      ],
+      [
+        "lemma",
+        "引理"
+      ],
+      [
+        "definition",
+        "定义"
+      ],
+      [
+        "remark",
+        "注"
       ]
     ],
     "num_envs": [
@@ -110,32 +117,28 @@
   },
   "pairs": [
     {
-      "tex": "sections/01_引言与计算瓶颈.tex",
-      "md": "src/01_引言与计算瓶颈.md"
+      "tex": "sections/01_引言与预备知识.tex",
+      "md": "src/01_引言与预备知识.md"
     },
     {
-      "tex": "sections/02_熵正则化原对偶与矩阵缩放.tex",
-      "md": "src/02_熵正则化原对偶与矩阵缩放.md"
+      "tex": "sections/02_熵正则化传输型问题与对角缩放算法.tex",
+      "md": "src/02_熵正则化传输型问题与对角缩放算法.md"
     },
     {
-      "tex": "sections/03_对数域稳定化与势函数吸收.tex",
-      "md": "src/03_对数域稳定化与势函数吸收.md"
+      "tex": "sections/03_稳定化稀疏多尺度算法.tex",
+      "md": "src/03_稳定化稀疏多尺度算法.md"
     },
     {
-      "tex": "sections/04_温度退火缩放与稀疏核截断.tex",
-      "md": "src/04_温度退火缩放与稀疏核截断.md"
+      "tex": "sections/04_矩阵缩放与拍卖算法的类比及收敛分析.tex",
+      "md": "src/04_矩阵缩放与拍卖算法的类比及收敛分析.md"
     },
     {
-      "tex": "sections/05_多尺度粗到细与非平衡传输推广.tex",
-      "md": "src/05_多尺度粗到细与非平衡传输推广.md"
+      "tex": "sections/05_数值算例与通用性验证.tex",
+      "md": "src/05_数值算例与通用性验证.md"
     },
     {
-      "tex": "sections/06_数值仿真与性能验证.tex",
-      "md": "src/06_数值仿真与性能验证.md"
-    },
-    {
-      "tex": "sections/07_结论与参考文献.tex",
-      "md": "src/07_结论与参考文献.md"
+      "tex": "sections/06_结论与参考文献.tex",
+      "md": "src/06_结论与参考文献.md"
     },
     {
       "tex": "sections/99_审核与校勘附录.tex",

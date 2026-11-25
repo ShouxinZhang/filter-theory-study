@@ -1,0 +1,110 @@
+\section{光滑可扩展局地粒子滤波}\label{sec:sletpf}
+
+为同时克服逐点局地集合变换粒子滤波的 $\tilde{O}(MP^3)$ 计算瓶颈与硬分块方案的边界不连续缺陷，本节提出将空间域 $S$ 软划分为有限个具有重叠支集的片区（patch），仅对每个片区计算单个最优传输映射，并借助单位分解（partition of unity, PoU）在重叠区域内对相邻片区的输运映射执行光滑空间插值。
+
+\subsection{单位分解与软分块构造}\label{sec:pou}
+
+设 $\hat{S}_{1..B}$ 为空间域 $S$ 的一组有限覆盖，满足 $\bigcup_{b=1}^B \hat{S}_b = S$，称每个子域 $\hat{S}_b$ 为一个空间片区。为每个片区 $b \in 1:B$ 配备一个非负鼓包函数（bump function）$\varphi_b : S \to [0, 1]$，使其支集包含于 $\hat{S}_b$（即对一切 $s \notin \hat{S}_b$ 有 $\varphi_b(s) = 0$），且在空间域任意点处满足归一化条件：
+\begin{equation*}
+\sum_{b=1}^B \varphi_b(s) = 1\ (\forall s \in S).
+\end{equation*}
+满足上述条件的函数族 $\varphi_{1..B}$ 称为空间域 $S$ 上的一个单位分解。若每个鼓包函数至少属于 $C^1$ 类（具有连续导数），则称其为光滑单位分解；若覆盖 $\hat{S}_{1..B}$ 两两互不相交，则鼓包函数退化为片区示性函数 $\varphi_b(s) = \mathbb{I}_{\hat{S}_b}(s)$，称为硬单位分解。
+
+在任意空间域上构造具有指定光滑度的单位分解，最直接且通用的方法是平滑核卷积：先将空间域 $S$ 划分为互不相交的 $B$ 个基础区域 $S_{1..B}$，再选取满足归一化条件 $\int_S \phi \circ d(s, s')\,\mathrm{d}s' = 1$（$\forall s \in S$）的非负磨光核函数 $\phi : [0, \infty) \to [0, \infty)$，将磨光核与各区域示性函数做卷积即可定义鼓包函数：
+\begin{equation*}
+\varphi_b(s) = \int_S \mathbb{I}_{S_b}(s')\,\phi \circ d(s, s')\,\mathrm{d}s'\ (\forall b \in 1:B,\ s \in S).
+\end{equation*}
+由此构造的鼓包函数自然继承磨光核 $\phi$ 的全部光滑阶次与紧支集特性。实际离散网格上可用节点加权归一化离散卷积实现，且覆盖重叠范围由磨光核宽参数 $w$ 精确控制。
+
+\subsection{基于单位分解的光滑局地线性集合变换滤波}\label{sec:smooth-letf}
+
+借助单位分解 $\varphi_{1..B}$，我们可以由仅对应 $B$ 个片区的变换系数矩阵 $\hat{\bm{A}}_{t,1..B} = (\hat{a}_{t,b}^{p,q})$ 通过空间插值定义全部 $M$ 个网格节点处的局地变换系数：
+\begin{equation*}
+a_{t,m}^{p,q} = \sum_{b=1}^B \hat{a}_{t,b}^{p,q}\,\varphi_b(s_m)\ (\forall p, q \in 1:P,\ m \in 1:M).
+\end{equation*}
+若每个片区的变换系数均构成行随机矩阵（原刊记为左随机系数），即满足非负性与行和为 $1$：
+\begin{equation*}
+\hat{a}_{t,b}^{p,q} \in [0, 1],\ \sum_{q=1}^P \hat{a}_{t,b}^{p,q} = 1\ (\forall p, q \in 1:P,\ b \in 1:B),
+\end{equation*}
+则由单位分解的非负性与 $\sum_{b=1}^B \varphi_b(s_m) = 1$ 立即推出，插值所得的每个网格节点变换系数同样满足 $a_{t,m}^{p,q} \in [0, 1]$ 且保持行和归一化：
+\begin{equation*}
+\sum_{q=1}^P a_{t,m}^{p,q} = \sum_{b=1}^B \sum_{q=1}^P \hat{a}_{t,b}^{p,q}\,\varphi_b(s_m) = \sum_{b=1}^B \varphi_b(s_m) = 1\ (\forall p \in 1:P,\ m \in 1:M).
+\end{equation*}
+将插值系数代入逐点局地更新式，即得基于预测空间场 $z_t^{-,(1..P)}$ 生成后验滤波空间场 $z_t^{+,(1..P)}$ 的同化公式：
+\begin{equation*}
+z_t^{+,(p)}(s_m) = \sum_{q=1}^P \sum_{b=1}^B \hat{a}_{t,b}^{p,q}\,\varphi_b(s_m)\,z_t^{-,(q)}(s_m)\ (\forall p \in 1:P,\ m \in 1:M).
+\end{equation*}
+
+\begin{proposition}\label{prop:smoothness}
+若单位分解 $\varphi_{1..B}$ 为光滑单位分解（每个 $\varphi_b \in C^k(S)$），且预测状态场粒子 $z_t^{-,(1..P)}$ 均具有 $C^k(S)$ 光滑性，则任意满足行随机条件的片区变换系数 $\hat{\bm{A}}_{t,1..B}$ 经上式插值更新所得的全部后验状态场粒子 $z_t^{+,(1..P)}$ 必然严格保持 $C^k(S)$ 光滑性。
+
+\emph{说明}：由点态乘积的正则性，全部 $P \times B$ 个紧支集局部场 $\varphi_b(s) z_t^{-,(q)}(s)$ 均为空间坐标 $s$ 的 $C^k$ 光滑函数；每个后验场 $z_t^{+,(p)}(s)$ 是这组光滑局部场的常系数凸组合，因此无条件继承与预测场及单位分解相同的光滑阶次，彻底杜绝硬分块边界跳变与逐点线性规划极点切换锯齿。
+
+\end{proposition}
+
+\subsection{光滑可扩展局地集合变换粒子滤波算法}\label{sec:sletpf-algo}
+
+将上述单位分解插值框架应用于最优传输粒子滤波，即得到光滑可扩展局地集合变换粒子滤波（SLETPF）。首先定义空间子集 $S' \subseteq S$ 到空间点 $s \in S$ 的集合距离：
+\begin{equation*}
+d(S', s) := \inf_{s' \in S'} d(s', s)\ (\forall s \in S,\ S' \subseteq S).
+\end{equation*}
+类比逐点局地权重，为每个片区 $b \in 1:B$ 定义未归一化片区对数权重与归一化权重 $w_{t,b}^{(1..P)}$：
+\begin{equation*}
+\log \tilde{w}_{t,b}^{(p)} = \sum_{l=1}^L \log g_{t,l}\bigl(y_{t,l} \mid z_t^{-,(p)}(s^o_l)\bigr)\,\ell_r\bigl(d(\hat{S}_b, s^o_l)\bigr),\ w_{t,b}^{(p)} = \frac{\tilde{w}_{t,b}^{(p)}}{\sum_{q=1}^P \tilde{w}_{t,b}^{(q)}}.
+\end{equation*}
+由于当观测点落入片区内部（$s^o_l \in \hat{S}_b$）时有 $d(\hat{S}_b, s^o_l) = 0$ 且 $\ell_r(0) = 1$，片区内的所有观测均赋予全权重 $1$；片区外距离小于 $r$ 的邻近观测赋予 $(0, 1)$ 之间的平滑衰减权重；距离超过 $r$ 的远距观测权重严格为零。
+
+为避免对密集网格执行全节点积分，考虑光滑状态场在相邻网格节点处取值高度相似，选取空间降采样节点索引子集 $\mathcal{M} \subseteq 1:M$（例如在每个空间维度每隔 $K$ 个节点采样一次，使 $|\mathcal{M}| \approx M / K^D$），定义每个片区的局部输运代价矩阵：
+\begin{equation*}
+c_{t,b}^{p,q} = \sum_{m \in \mathcal{M}} \bigl\|x_{t,m}^{-,(p)} - x_{t,m}^{-,(q)}\bigr\|_2^2\,\mathbb{I}_{\hat{S}_b}(s_m)\ (\forall b \in 1:B,\ p, q \in 1:P).
+\end{equation*}
+此处输运代价直接采用片区支集上的示性窗（等价于 $r' = 0$ 的均匀截断），原刊数值测试表明改变输运代价窗函数对滤波精度几乎无显著影响。随后，仅需对 $B$ 个片区独立求解如下离散最优传输线性规划问题：
+\begin{equation*}
+\hat{\bm{A}}_{t,b} = \arg\min_{\bm{\rho} \in \mathcal{R}(w_{t,b}^{(1..P)})} \sum_{p=1}^P \sum_{q=1}^P \rho^{p,q}\,c_{t,b}^{p,q}\ (\forall b \in 1:B),
+\end{equation*}
+并将所得 $B$ 个片区最优传输矩阵代入单位分解插值更新式，即可一次性完成全部 $M$ 个网格节点的后验粒子更新。
+
+为量化各片区面临的局部观测维度与权重退化风险，定义片区 $b$ 处的有效局部观测数：
+\begin{equation*}
+n_b := \sum_{l=1}^L \ell_r\bigl(d(\hat{S}_b, s^o_l)\bigr)\ (\forall b \in 1:B).
+\end{equation*}
+依据局地粒子滤波收敛理论 \cite{rebeschini2015}，为避免片区权重塌缩，应通过调节片区数 $B$、光滑核宽 $w$ 与局地化半径 $r$ 将 $n_{1..B}$ 控制在约与 $\log P$ 同阶的水平。为在给定片区数 $B$ 下近似最小化 $\max(n_{1..B})$，基础划分应使每个片区包含大致相等的观测点数：对于规则观测网格可直接按观测阵对齐划分矩形块；对于不规则观测分布，则可先对观测位置聚类，再以最近邻胞腔剖分合并同类胞腔形成近似等观测数片区，最后卷积磨光核生成光滑单位分解（原刊附录 D）。片区数 $B$ 的选择体现了计算代价、权重退化与局地化偏差之间的权衡：减少 $B$ 可大幅削减最优传输求解数，但在硬单位分解下会放大相邻片区权重差异并在块边界制造断裂；引入光滑单位分解后，重叠区的连续插值有效平抑了片区过渡差异，使得在 $B \ll M$ 时仍能维持高精度与优异的场光滑度。特别地，当 $B = M$ 且退化为硬单位分解时，本框架精确还原为逐点局地集合变换粒子滤波 \cite{cheng2015}。
+
+\subsection{计算复杂度分析}\label{sec:complexity}
+
+逐点局地集合变换粒子滤波 \cite{cheng2015} 必须在全部 $M$ 个节点求解最优传输，主导复杂度为 $\tilde{O}(MP^3)$。而在 SLETPF 中，最优传输求解数仅由片区数 $B$ 决定，求解开销降至 $\tilde{O}(BP^3)$。当 $B \ll M$ 时，其余运算的相对占比变得不可忽略。为刻画整体标度律，引入原刊的两项温和结构假设：
+
+\begin{assumption}\label{assump:1}
+覆盖任意单个网格节点的最大片区数与总片区数 $B$ 无关且远小于 $B$，从而各片区包含的网格节点总数及降采样节点总数均按网格规模线性标度：
+\begin{equation*}
+\sum_{b=1}^B \sum_{m=1}^M \mathbb{I}_{\hat{S}_b}(s_m) = O(M),\ \sum_{b=1}^B \sum_{m \in \mathcal{M}} \mathbb{I}_{\hat{S}_b}(s_m) = O(|\mathcal{M}|).
+\end{equation*}
+
+\end{assumption}
+
+\begin{assumption}\label{assump:2}
+全部片区在局地化半径 $r$ 内的有效关联观测总数小于网格节点数 $M$（典型情形下观测点数 $L < M$ 且每个片区仅关联少量邻近观测）：
+\begin{equation*}
+\sum_{b=1}^B \sum_{l=1}^L \mathbb{I}_{[0, r]}\bigl(d(\hat{S}_b, s^o_l)\bigr) < M.
+\end{equation*}
+
+\end{assumption}
+
+在假设 \@ref(assump:1) 与假设 \@ref(assump:2) 下，SLETPF 单步同化更新的四大环节复杂度可逐项精确界定。其一，片区权重计算：评估全部观测对数似然需 $O(LP) < O(MP)$，由假设 \@ref(assump:2) 对每个粒子求和的非零项数小于 $M$，故计算全部 $BP$ 个片区权重总代价小于 $O(MP)$。其二，片区输运代价计算：对 $P(P-1)/2$ 个粒子对在降采样节点集 $\mathcal{M}$ 上求平方差并按片区累加，由假设 \@ref(assump:1) 每节点仅属常数个片区，总代价为 $O(|\mathcal{M}|P^2)$。其三，片区最优传输求解：对 $B$ 个片区独立执行网络单纯形法，总代价为 $\tilde{O}(BP^3)$，且天然支持跨片区并行。其四，单位分解空间插值更新：一般线性变换更新需 $O(MP^2)$，但离散最优传输线性规划的基本可行解具有极强稀疏性——每个片区的 $P \times P$ 输运矩阵 $\hat{\bm{A}}_{t,b}$ 至多包含 $2P - 1$ 个非零元素 \cite{reich2013}，结合假设 \@ref(assump:1)（每节点仅由常数个片区覆盖），利用稀疏乘法执行插值更新仅需 $O(MP)$ 代价。
+
+综合上述四项，SLETPF 单步同化更新的总计算复杂度为
+\begin{equation*}
+\tilde{O}\bigl(BP^3 + |\mathcal{M}|P^2 + MP\bigr).
+\end{equation*}
+\begin{htdtable}{llllX}
+\toprule
+滤波方法 & 最优传输 / 分解求解数 & 单步同化总复杂度 & 网格加密（$M \to \infty$，固定 $B, |\mathcal{M}|$）标度 & 空间场光滑性 \\
+\midrule
+局地集合变换线性滤波（LETKF） & $M$ 次 $P \times P$ 特征分解 & $O(MP^3)$ & $O(MP^3)$ & 光滑（但限于近似正态） \\
+逐点局地集合变换粒子滤波（LETPF） & $M$ 次 $P \times P$ 精确 OT & $\tilde{O}(MP^3)$ & $\tilde{O}(MP^3)$ & 存在极点切换锯齿 \\
+硬分块局地最优传输滤波 & $B$ 次 $P \times P$ 精确 OT & $\tilde{O}(BP^3 + |\mathcal{M}|P^2 + MP)$ & $\tilde{O}(MP)$ & 块边界剧烈阶跃断裂 \\
+光滑可扩展局地集合变换粒子滤波（SLETPF） & $B$ 次 $P \times P$ 精确 OT & $\tilde{O}(BP^3 + |\mathcal{M}|P^2 + MP)$ & $\tilde{O}(MP)$ & 严格保持 $C^k$ 光滑 \\
+\bottomrule
+\end{htdtable}
+
+如上表所示，当不断加密空间网格（增大 $M$）而保持片区数 $B$ 与降采样节点数 $|\mathcal{M}|$ 固定时，SLETPF 的计算开销仅按 $\tilde{O}(MP)$ 线性增长——这已触及更新 $P$ 个 $O(M)$ 维状态向量的信息论下界，从而彻底摆脱了逐点方案随网格分辨率急剧恶化的计算瓶颈。

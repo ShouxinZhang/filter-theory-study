@@ -1,0 +1,24 @@
+\section{结论与参考文献}\label{sec:conclusion}
+
+熵正则化传输型问题的对角矩阵缩放算法已成为计算最优传输、非平衡传输、最优传输重心与测度空间梯度流的重要数值工具。然而，朴素实现在面对小正则化参数与大规模离散问题时，会同时遭遇缩放因子发散引发的浮点崩溃、迭代收敛急剧恶化以及稠密核矩阵存储与乘法瓶颈。
+
+针对上述问题，本文在统一的对角缩放框架下系统提出并整合了四项层层递进的改进措施：
+\begin{itemize}
+\item 以对数域势函数吸收稳定化消除小 $\varepsilon$ 下的数值上溢与下溢，同时保留线性域矩阵乘法的简洁结构；
+\item 以几何 $\varepsilon$-缩放启发式大幅削减收敛所需的总迭代步数；
+\item 以基于吸收势函数的自适应稀疏核截断降低内存与计算复杂度，并首次给出了截断引入全局原对偶间隙的精确分解（命题 10）与易于实时评估的显式上界（命题 11）；
+\item 以粗到细多尺度分层树搜索加速稀疏核构造，并在大 $\varepsilon$ 早期阶段以粗分辨率求解显著压缩活跃变量规模。
+\end{itemize}
+
+在理论层面，本文通过构造与组合拍卖算法高度平行的单调非对称矩阵缩放算法，绕开射影度量收缩因子的指数退化，建立了与实测高度一致的 $O(1/\varepsilon)$ 迭代步数上界（命题 18），证明了离散原子测度下最优对偶变量关于正则化参数变化的代价无关稳定性定理（定理 20），并导出单步 $\varepsilon$-缩放的迭代上界（命题 24）。数值实验验证了四项改进协同带来的显著效率提升、$O(1/\varepsilon)$ 理论标度、稀疏核截断误差的极低上界，以及完整算法在非平衡相对熵保真度传输、最优传输重心与多孔介质梯度流中的广泛适用性。
+
+后续值得深入研究的方向包括：进一步补齐 $\varepsilon$-缩放中近似热启动误差传播的严格收敛复杂度证明，对对数域吸收稳定化的数值鲁棒性建立更系统的误差分析，以及将稳定化稀疏多尺度框架推广至高维多边缘传输问题。
+
+\subsection{参考文献}\label{sec:refs}
+
+\bibliography{html/src/refs}
+
+\htdfntext{1}{本文译校自 Bernhard Schmitzer, \emph{Stabilized Sparse Scaling Algorithms for Entropy Regularized Transport Problems}, SIAM Journal on Scientific Computing, Vol. 41, No. 3, pp. A1443–A1481, 2019（预印本 \texttt{arXiv:1610.06519v2}）。}
+\htdfntext{2}{Bernhard Schmitzer，哥廷根大学（原工作完成于巴黎第九大学 CEREMADE，获欧洲研究理事会 SIGMA-Vision 项目资助）。作者致谢 L. Chizat、L. Nenna 与 G. Peyré 的有益讨论。}
+
+% <!--FOOTNOTES-->

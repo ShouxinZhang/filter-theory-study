@@ -1,6 +1,23 @@
-@article{r01,
-  author  = {N. J. Gordon and D. J. Salmond and A. F. M. Smith},
-  title   = {Novel approach to nonlinear/non-{Gaussian} {Bayesian} state estimation},
+@article{graham2019,
+  author  = {Graham, M. M. and Thi{\'e}ry, A. H.},
+  title   = {A scalable optimal-transport based local particle filter},
+  journal = {arXiv preprint arXiv:1906.00507v1},
+  year    = {2019}
+}
+
+@article{kalman1960,
+  author  = {Kalman, R. E.},
+  title   = {A new approach to linear filtering and prediction problems},
+  journal = {Journal of Basic Engineering},
+  volume  = {82},
+  number  = {1},
+  pages   = {35--45},
+  year    = {1960}
+}
+
+@article{gordon1993,
+  author  = {Gordon, N. J. and Salmond, D. J. and Smith, A. F. M.},
+  title   = {Novel approach to nonlinear/non-Gaussian Bayesian state estimation},
   journal = {IEE Proceedings F (Radar and Signal Processing)},
   volume  = {140},
   number  = {2},
@@ -8,18 +25,28 @@
   year    = {1993}
 }
 
-@inproceedings{r02,
-  author    = {E. N. Lorenz},
-  title     = {Predictability: A problem partly solved},
-  booktitle = {Proceedings of the Seminar on Predictability},
-  volume    = {1},
-  publisher = {ECMWF},
-  pages     = {1--18},
-  year      = {1996}
+@article{evensen1994,
+  author  = {Evensen, G.},
+  title   = {Sequential data assimilation with a nonlinear quasi-geostrophic model using Monte Carlo methods to forecast error statistics},
+  journal = {Journal of Geophysical Research: Oceans},
+  volume  = {99},
+  number  = {C5},
+  pages   = {10143--10162},
+  year    = {1994}
 }
 
-@article{r03,
-  author  = {G. Gaspari and S. E. Cohn},
+@article{houtekamer1998,
+  author  = {Houtekamer, P. L. and Mitchell, H. L.},
+  title   = {Data assimilation using an ensemble Kalman filter technique},
+  journal = {Monthly Weather Review},
+  volume  = {126},
+  number  = {3},
+  pages   = {796--811},
+  year    = {1998}
+}
+
+@article{gaspari1999,
+  author  = {Gaspari, G. and Cohn, S. E.},
   title   = {Construction of correlation functions in two and three dimensions},
   journal = {Quarterly Journal of the Royal Meteorological Society},
   volume  = {125},
@@ -28,8 +55,28 @@
   year    = {1999}
 }
 
-@article{r04,
-  author  = {C. Snyder and T. Bengtsson and P. Bickel and J. Anderson},
+@article{bishop2001,
+  author  = {Bishop, C. H. and Etherton, B. J. and Majumdar, S. J.},
+  title   = {Adaptive sampling with the ensemble transform Kalman filter. Part I: Theoretical aspects},
+  journal = {Monthly Weather Review},
+  volume  = {129},
+  number  = {3},
+  pages   = {420--436},
+  year    = {2001}
+}
+
+@article{hunt2007,
+  author  = {Hunt, B. R. and Kostelich, E. J. and Szunyogh, I.},
+  title   = {Efficient data assimilation for spatiotemporal chaos: A local ensemble transform Kalman filter},
+  journal = {Physica D: Nonlinear Phenomena},
+  volume  = {230},
+  number  = {1--2},
+  pages   = {112--126},
+  year    = {2007}
+}
+
+@article{snyder2008,
+  author  = {Snyder, C. and Bengtsson, T. and Bickel, P. and Anderson, J.},
   title   = {Obstacles to high-dimensional particle filtering},
   journal = {Monthly Weather Review},
   volume  = {136},
@@ -38,9 +85,16 @@
   year    = {2008}
 }
 
-@article{r05,
-  author  = {S. Reich},
-  title   = {A nonparametric ensemble transform method for {Bayesian} inference},
+@book{majda2012,
+  author    = {Majda, A. J. and Harlim, J.},
+  title     = {Filtering Complex Turbulent Systems},
+  publisher = {Cambridge University Press},
+  year      = {2012}
+}
+
+@article{reich2013,
+  author  = {Reich, S.},
+  title   = {A nonparametric ensemble transform method for Bayesian inference},
   journal = {SIAM Journal on Scientific Computing},
   volume  = {35},
   number  = {4},
@@ -48,17 +102,26 @@
   year    = {2013}
 }
 
-@inproceedings{r06,
-  author    = {M. Cuturi},
-  title     = {Sinkhorn distances: Lightspeed computation of optimal transport},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  volume    = {26},
-  pages     = {2292--2300},
-  year      = {2013}
+@incollection{cheng2015,
+  author    = {Cheng, Y. and Reich, S.},
+  title     = {Assimilating data into scientific models: An optimal coupling perspective},
+  booktitle = {Nonlinear Data Assimilation},
+  pages     = {75--118},
+  publisher = {Springer},
+  year      = {2015}
 }
 
-@article{r07,
-  author  = {P. Rebeschini and R. van Handel},
+@article{penny2015,
+  author  = {Penny, S. G. and Miyoshi, T.},
+  title   = {A local particle filter for high dimensional geophysical systems},
+  journal = {Nonlinear Processes in Geophysics Discussions},
+  volume  = {2},
+  pages   = {1631--1658},
+  year    = {2015}
+}
+
+@article{rebeschini2015,
+  author  = {Rebeschini, P. and van Handel, R.},
   title   = {Can local particle filters beat the curse of dimensionality?},
   journal = {The Annals of Applied Probability},
   volume  = {25},
@@ -67,39 +130,55 @@
   year    = {2015}
 }
 
-@article{r08,
-  author  = {J. Poterjoy},
-  title   = {A localized particle filter for high-dimensional nonlinear systems},
-  journal = {Monthly Weather Review},
-  volume  = {144},
-  number  = {1},
-  pages   = {59--76},
-  year    = {2016}
+@article{bauer2015,
+  author  = {Bauer, P. and Thorpe, A. and Brunet, G.},
+  title   = {The quiet revolution of numerical weather prediction},
+  journal = {Nature},
+  volume  = {525},
+  pages   = {47--55},
+  year    = {2015}
 }
 
-@article{r09,
-  author  = {A. Farchi and M. Bocquet},
-  title   = {Review article: Comparison of local particle filters and new implementations},
+@article{acevedo2017,
+  author  = {Acevedo, W. and de Wiljes, J. and Reich, S.},
+  title   = {Second-order accurate ensemble transform particle filters},
+  journal = {SIAM Journal on Scientific Computing},
+  volume  = {39},
+  number  = {5},
+  pages   = {A1834--A1850},
+  year    = {2017}
+}
+
+@article{farchi2018,
+  author  = {Farchi, A. and Bocquet, M.},
+  title   = {Comparison of local particle filters and new implementations},
   journal = {Nonlinear Processes in Geophysics},
   volume  = {25},
-  number  = {4},
   pages   = {765--807},
   year    = {2018}
 }
 
-@article{r10,
-  author  = {P. J. van Leeuwen and H. R. K{\"u}nsch and L. Nerger and R. Potthast and S. Reich},
-  title   = {Particle filters for high-dimensional geoscience applications: A review},
-  journal = {Quarterly Journal of the Royal Meteorological Society},
-  volume  = {145},
-  number  = {723},
-  pages   = {2335--2365},
-  year    = {2019}
+@book{peyre2019,
+  author    = {Peyr{\'e}, G. and Cuturi, M.},
+  title     = {Computational Optimal Transport},
+  publisher = {Now Publishers},
+  year      = {2019}
 }
 
-@article{r11,
-  author  = {M. M. Graham and A. H. Thi{\'e}ry},
-  title   = {A scalable optimal-transport-based local particle filter},
-  journal = {arXiv preprint arXiv:1906.00507},
-  year    = {2019}
+@article{orlin1997,
+  author  = {Orlin, J. B.},
+  title   = {A polynomial time primal network simplex algorithm for minimum cost flows},
+  journal = {Mathematical Programming},
+  volume  = {78},
+  pages   = {109--129},
+  year    = {1997}
+}
+
+@article{hyman1986,
+  author  = {Hyman, J. M. and Nicolaenko, B.},
+  title   = {The Kuramoto--Sivashinsky equation: A bridge between PDEs and dynamical systems},
+  journal = {Physica D: Nonlinear Phenomena},
+  volume  = {18},
+  pages   = {113--126},
+  year    = {1986}
 }

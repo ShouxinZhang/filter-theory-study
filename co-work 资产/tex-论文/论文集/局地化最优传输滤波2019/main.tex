@@ -1,8 +1,8 @@
 \documentclass[UTF8,11pt,a4paper]{ctexart}
 \input{preamble}
 
-\newcommand{\htdtitle}{可扩展的局地化最优传输粒子滤波\htdfnmark{1}}
-\newcommand{\htdsubtitle}{M. M. Graham, A. H. Thiéry\htdfnmark{2} · arXiv:1906.00507, June 2019}
+\newcommand{\htdtitle}{可扩展的最优传输局地粒子滤波\htdfnmark{1}}
+\newcommand{\htdsubtitle}{M. M. Graham, A. H. Thiéry\htdfnmark{2} · arXiv:1906.00507v1, June 2019}
 
 \title{\textbf{\htdtitle}}
 \author{\normalsize \htdsubtitle}
@@ -10,7 +10,8 @@
 
 \bibliographystyle{unsrt}
 \AtBeginDocument{%
-  \nocite{r01,r02,r03,r04,r05,r06,r07,r08,r09,r10,r11}%
+  \nocite{graham2019,kalman1960,gordon1993,evensen1994,houtekamer1998,gaspari1999,bishop2001,hunt2007,snyder2008,majda2012,reich2013,cheng2015,%
+  penny2015,rebeschini2015,bauer2015,acevedo2017,farchi2018,peyre2019,orlin1997,hyman1986}%
 }
 
 \begin{document}
@@ -19,15 +20,17 @@
 
 \tableofcontents
 
-\input{sections/01_引言与高维粒子滤波的维数诅咒}
+\input{sections/01_引言}
 
-\input{sections/02_局地化似然与空间相关性衰减机制}
+\input{sections/02_集合滤波方法基础}
 
-\input{sections/03_熵正则化最优传输与可扩展局地粒子更新}
+\input{sections/03_空间模型与局地集合滤波}
 
-\input{sections/04_数值复现实验与标度规律分析}
+\input{sections/04_光滑可扩展局地粒子滤波}
 
-\input{sections/05_讨论与参考文献}
+\input{sections/05_数值实验与复现分析}
+
+\input{sections/06_讨论与参考文献}
 
 \input{sections/99_审核与校勘附录}
 

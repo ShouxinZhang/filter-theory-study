@@ -1,0 +1,83 @@
+\section{引言}\label{sec:intro}
+
+\subsection{动机与相关工作}\label{sec:motivation}
+
+最优传输是一类经典的变分优化问题，其理论源头可追溯至原始映射传输与线性规划松弛耦合框架\cite{r25, r19}。由最优传输诱导的测度传输距离能够将底空间 $(X, d)$ 上的度量自然提升至 $X$ 上的概率测度空间。这一几何结构不仅为将偏微分方程刻画为测度空间上的梯度流提供了强有力的分析工具，随着计算资源的提升，也在图像处理、计算机视觉与机器学习领域发展为广泛使用的数值方法。近年来，大量研究进一步将最优传输距离推广至一般非负测度之间的非平衡传输，包括动态插值度量与软边缘松弛框架\cite{r07, r17, r09}。
+
+尽管理论体系日趋完善，求解最优传输问题的计算开销在诸多应用中仍是主要瓶颈，尤其在大规模离散实例与多边缘问题上，运行时间与内存消耗均面临严峻挑战。针对线性指派与离散传输问题，基于有限维线性规划的组合求解器（如组合指派算法、拍卖算法\cite{r04}与网络单纯形法）可适用于几乎任意代价函数，但在大规模稠密实例上扩展性有限；基于极分解与偏微分方程的几何求解器在平方距离等特定代价下更为高效，却缺乏代价函数通用性。作为效率与灵活性之间的折中，多尺度自适应稀疏子问题求解策略\cite{r21, r20}受到广泛关注。
+
+将熵正则化引入线性指派与离散最优传输问题，使得平滑优化与对角矩阵缩放算法\cite{r23}得以直接应用\cite{r15, r11}。在中等正则化强度下，对角矩阵缩放算法结构极简、易于并行化，并赋予最优耦合唯一性与最优目标关于边缘分布的可微性，从而催生了最优传输重心的实用数值求解方法\cite{r12}。随后，该迭代框架经由散度投影与近端算子推广至多边缘问题、直接重心计算\cite{r03}、测度空间梯度流\cite{r18}以及非平衡最优传输\cite{r08}，形成了一族统一的对角缩放算法。离散熵正则化问题向无正则化极限的收敛性由指数罚轨迹渐近分析给出\cite{r10}，连续情形则与熵桥接问题及惰性气体极限相联系\cite{r16}，而平方距离与熵正则化梯度流的收敛性亦得到直接证明\cite{r06}。
+
+关于对角矩阵缩放算法的收敛速率，经典的射影度量分析\cite{r13}对严格正核矩阵给出了边缘分布的全局线性收敛界，然而应用于熵正则化最优传输时，其收缩因子随正则化参数 $\varepsilon \to 0$ 呈指数速率趋近于 $1$，在实践尺度下几乎不可用。近解处的局部线性化收敛率分析\cite{r14}虽更紧致，但难以适用于小 $\varepsilon$ 下远离最优解的初始阶段。早期研究\cite{r15}指出了矩阵缩放算法与拍卖算法之间的深刻类比：熵正则化参数在机制上对应于拍卖算法中的松弛参数 $\varepsilon$，两者收敛速度均随 $\varepsilon \to 0$ 而恶化，而拍卖算法可通过逐步减小 $\varepsilon$ 的 $\varepsilon$-缩放策略显著加速，因此启发了对矩阵缩放算法实施同样的逐步降 $\varepsilon$ 退火策略。后续的变形迭代分析\cite{r22}虽证明了缓慢降低 $\varepsilon$ 时原迭代收敛至无正则化最优解，但所需迭代次数随 $\varepsilon$ 减小呈指数增长，主要停留在理论层面。
+
+总体而言，朴素熵正则化矩阵缩放存在三项根本局限。其一，熵正则化会在最优耦合中引入扩散模糊，在梯度流等保形应用中往往不可接受，迫使算法必须运行在极小 $\varepsilon$ 机制下；但随着 $\varepsilon \to 0$，对角缩放因子迅速发散并触发浮点溢出与下溢。其二，小 $\varepsilon$ 下迭代收敛极度缓慢，虽然 $\varepsilon$-缩放启发式在实践中极为有效，但其理论机理尚未明晰。其三，显式存储稠密核矩阵并执行稠密矩阵向量乘法的内存与时间复杂度均为二次级；尽管针对特定几何网格可借助卷积或热核分解进行近似\cite{r24}，但这类特化技巧既无法处理非标准代价函数（如非平衡球面传输代价），也与对数域稳定化不兼容，因而无法根除正则化模糊。
+
+\subsection{主要贡献与全文结构}\label{sec:outline}
+
+本文第 2 章回顾文献\cite{r08}提出的广义传输型问题及其熵正则化对角缩放统一框架。全文的核心贡献包含相互独立又彼此印证的两大部分：
+
+\begin{itemize}
+\item \textbf{第 3 章（稳定化稀疏多尺度算法）}：依次整合四项层层递进的改进，系统克服数值不稳定、收敛缓慢与稠密核矩阵瓶颈。第 3.1 节引入对数域吸收稳定化\cite{r08}，在极小 $\varepsilon$ 下消除数值溢出并保留矩阵乘法结构；第 3.2 节结合 $\varepsilon$-缩放启发式以大幅削减迭代次数；第 3.3 节提出自适应稀疏核截断，首次给出截断引入的全局原对偶间隙精确分解与易于评估的显式误差上界；第 3.4 节引入粗到细多尺度分层树\cite{r21, r20}，既用于高效树搜索构造截断稀疏核，又与 $\varepsilon$-缩放协同，在大 $\varepsilon$ 早期阶段大幅压缩变量规模。四项改进环环相扣，完整组合后可直接推广至各类广义传输型问题\cite{r08}。
+\item \textbf{第 4 章（基于拍卖算法类比的新收敛分析）}：跳出射影度量框架\cite{r13}，通过类比第 4.1 节回顾的拍卖算法，在第 4.2 节构造单调非对称矩阵缩放算法，并导出固定 $\varepsilon$ 下达到给定质量分配精度所需的 $O(1/\varepsilon)$ 迭代步数上界，与数值实测高度吻合；第 4.3 节证明离散原子测度下最优对偶解关于正则化参数变化的稳定性定理（上界不依赖代价矩阵 $c$），补充了文献\cite{r10}的结果；第 4.4 节将该稳定性定理应用于单步 $\varepsilon$-缩放迭代上界分析，并探讨迈向完整 $\varepsilon$-缩放复杂度证明的关键缺口。
+\item \textbf{第 5 章与第 6 章}：第 5 章通过系统数值实验定量验证四项改进的递进加速、稀疏压缩、对偶次优性收敛以及在非平衡传输、最优传输重心与测度空间梯度流中的通用性；第 6 章总结全文并展望后续研究方向。
+\end{itemize}
+
+\subsection{记号与预备知识}\label{sec:notation}
+
+本文默认读者熟悉凸共轭、凸共轭对偶与原对偶间隙等基本凸优化概念\cite{r02}。全文讨论两个有限离散空间 $X$ 与 $Y$ 之间的传输问题。对任意有限离散空间 $Z$（通常取 $X$、$Y$ 或 $X \times Y$），将 $Z$ 上的实函数与测度等同于向量空间 $\mathbb{R}^{|Z|}$，简记为 $\mathbb{R}^Z$；对向量 $v \in \mathbb{R}^Z$ 与 $z \in Z$，记 $v(z)$ 为 $v$ 在 $z$ 处的分量（下标留作层级或迭代标记）。标准内积记作 $\langle \cdot, \cdot \rangle$，非负与严格正分量向量集分别记作 $\mathbb{R}_+^Z$ 与 $\mathbb{R}_{++}^Z$，概率单纯形记作 $\mathcal{P}(Z)$，广义实轴记作 $\overline{\mathbb{R}} := \mathbb{R} \cup \{-\infty, +\infty\}$。
+
+对 $a, b \in \mathbb{R}^Z$，记 $\odot$ 与 $\oslash$ 分别为逐点乘法与逐点除法，即 $(a \odot b)(z) := a(z) b(z)$，$(a \oslash b)(z) := a(z)/b(z)$；指数 $\exp$ 与对数 $\log$ 按分量逐点作用。不等号 $a \ge b$ 表示对所有 $z \in Z$ 均有 $a(z) \ge b(z)$；对标量 $a \in \mathbb{R}$，记 $a_Z \in \mathbb{R}^Z$ 为全 $a$ 向量，$\max a$ 与 $\min a$ 分别为最大与最小分量。对测度 $\mu \in \mathbb{R}^Z$ 与子集 $A \subset Z$，记 $\mu(A) := \sum_{z \in A} \mu(z)$。若对 $\nu \in \mathbb{R}_+^Z$ 满足 $[\nu(z) = 0] \Rightarrow [\mu(z) = 0]$，称 $\mu$ 关于 $\nu$ 绝对连续，记作 $\mu \ll \nu$；支集记为 $\operatorname{spt}\mu := \{z \in Z : \mu(z) \ne 0\}$。对集合 $C \subset \mathbb{R}^Z$，定义指示函数 $\iota_C(v) = 0$（若 $v \in C$）及 $+\infty$（否则），并简记 $\iota_+ := \iota_{\mathbb{R}_+^Z}$，以及 $\iota_{\le v}(w) = 0$（若 $w \le v$）及 $+\infty$（否则）。
+
+定义边缘投影矩阵 $\bm{P}_X \in \mathbb{R}^{X \times (X \times Y)}$ 与 $\bm{P}_Y \in \mathbb{R}^{Y \times (X \times Y)}$ 为
+\begin{equation*}
+\bm{P}_X(x, (x', y')) := \begin{cases} 1, & x = x', \\ 0, & \text{其他}, \end{cases}
+\;\;
+\bm{P}_Y(y, (x', y')) := \begin{cases} 1, & y = y', \\ 0, & \text{其他}. \end{cases}
+\end{equation*}
+它们作用于耦合 $\bm{\Pi} \in \mathbb{R}^{X \times Y}$ 分别给出 $X$ 与 $Y$ 边缘分布：
+\begin{equation*}
+(\bm{P}_X \bm{\Pi})(x) = \sum_{y \in Y} \bm{\Pi}(x, y) = \bm{\Pi}(\{x\} \times Y), \;\; (\bm{P}_Y \bm{\Pi})(y) = \sum_{x \in X} \bm{\Pi}(x, y) = \bm{\Pi}(X \times \{y\}).
+\end{equation*}
+反之，对 $v \in \mathbb{R}^X$ 与 $w \in \mathbb{R}^Y$，其转置作用满足 $(\bm{P}_X^{\mathrm{T}} v)(x, y) = v(x)$ 与 $(\bm{P}_Y^{\mathrm{T}} w)(x, y) = w(y)$。
+
+\begin{definition}\label{def:kl}
+\textbf{定义 1（相对熵散度）} 对 $\mu, \nu \in \mathbb{R}^Z$，定义 $\mu$ 关于 $\nu$ 的相对熵散度为
+\begin{equation*}
+D_{\mathrm{KL}}(\mu \mid \nu) := \begin{cases}
+\displaystyle\sum_{z \in Z:\,\mu(z) > 0} \mu(z)\log\frac{\mu(z)}{\nu(z)} - \mu(Z) + \nu(Z), & \mu, \nu \ge 0,\; \mu \ll \nu, \\
++\infty, & \text{其他}.
+\end{cases} \tag{1.1}
+\end{equation*}
+其关于第一变元的凸共轭为 $D_{\mathrm{KL}}^{\star}(\alpha \mid \nu) = \sum_{z \in Z} (\exp(\alpha(z)) - 1)\nu(z)$。当需要明确底空间 $Z$ 时，附加下标写作 $D_{\mathrm{KL}, Z}$。
+
+\end{definition}
+
+\begin{definition}\label{def:prox}
+\textbf{定义 2（相对熵近端步）} 对真凸下半连续函数 $f : \mathbb{R}^Z \to \overline{\mathbb{R}}$ 与步长 $\tau > 0$，相对熵近端算子定义为
+\begin{equation*}
+\operatorname{prox}_{1/\tau} f : \mathbb{R}^Z \to \mathbb{R}^Z, \;\; \mu \mapsto \operatorname*{arg\,min}_{\nu \in \mathbb{R}^Z} \left[ \frac{1}{\tau} D_{\mathrm{KL}}(\nu \mid \mu) + f(\nu) \right]. \tag{1.2}
+\end{equation*}
+只要存在 $\nu \in \mathbb{R}^Z$ 满足 $\nu \ll \mu$ 且 $f(\nu) \ne \pm\infty$，该极小化问题即存在唯一解。全文默认该条件恒成立。
+
+\end{definition}
+
+第 4 章的稳定性与收敛分析需要如下软最大与软最小算子的基本界。
+
+\begin{lemma}\label{lem:softmax}
+\textbf{引理 3（软最大与软最小）} 对参数 $\varepsilon > 0$ 与 $a \in \mathbb{R}^Z$，定义
+\begin{equation*}
+\operatorname{softmax}(a, \varepsilon) := \varepsilon \log\left(\sum_{z \in Z} \exp(a(z)/\varepsilon)\right), \;\; \operatorname{softmin}(a, \varepsilon) := -\varepsilon \log\left(\sum_{z \in Z} \exp(-a(z)/\varepsilon)\right).
+\end{equation*}
+则对任意 $\varepsilon, \lambda > 0$ 与 $a, b \in \mathbb{R}^Z$，成立以下不等式：
+\begin{equation*}
+\begin{aligned}
+&\max(a) \le \operatorname{softmax}(a, \varepsilon) \le \max(a) + \varepsilon \log |Z|, \\
+&\min(a) - \varepsilon \log |Z| \le \operatorname{softmin}(a, \varepsilon) \le \min(a), \\
+&\min(a - b) - \lambda \log |Z| \le \operatorname{softmax}(a, \varepsilon) - \operatorname{softmax}(b, \lambda) \le \max(a - b) + \varepsilon \log |Z|, \\
+&\min(a - b) - \varepsilon \log |Z| \le \operatorname{softmin}(a, \varepsilon) - \operatorname{softmin}(b, \lambda) \le \max(a - b) + \lambda \log |Z|.
+\end{aligned} \tag{1.3a–1.3d}
+\end{equation*}
+
+\end{lemma}
+
+\textbf{证明} 式 \texttt{(1.3a)} 直接由 $0 \le \exp(a(z)/\varepsilon) \le \exp(\max a / \varepsilon)$ 及求和项数为 $|Z|$ 得出；式 \texttt{(1.3c)} 由 $\min(a - b) \le \max(a) - \max(b) \le \max(a - b)$ 结合 \texttt{(1.3a)} 即得；式 \texttt{(1.3b)} 与 \texttt{(1.3d)} 由对称关系 $\operatorname{softmin}(a, \varepsilon) = -\operatorname{softmax}(-a, \varepsilon)$ 立即推出。$\square$

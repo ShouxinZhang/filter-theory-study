@@ -48,6 +48,16 @@
         "sec:",
         "第~\\ref{",
         "~节"
+      ],
+      [
+        "prop:",
+        "命题~\\ref{",
+        ""
+      ],
+      [
+        "lem:",
+        "引理~\\ref{",
+        ""
       ]
     ],
     "auto_envs": [
@@ -64,8 +74,20 @@
         "算例"
       ],
       [
+        "proposition",
+        "命题"
+      ],
+      [
+        "lemma",
+        "引理"
+      ],
+      [
         "assumption",
         "假设"
+      ],
+      [
+        "remark",
+        "注"
       ]
     ],
     "num_envs": [
@@ -105,24 +127,24 @@
   },
   "pairs": [
     {
-      "tex": "sections/01_引言与稳态数据驱动滤波问题.tex",
-      "md": "src/01_引言与稳态数据驱动滤波问题.md"
+      "tex": "sections/01_引言.tex",
+      "md": "src/01_引言.md"
     },
     {
-      "tex": "sections/02_平稳状态空间模型与有限窗口滤波.tex",
-      "md": "src/02_平稳状态空间模型与有限窗口滤波.md"
+      "tex": "sections/02_问题表述.tex",
+      "md": "src/02_问题表述.md"
     },
     {
-      "tex": "sections/03_稳态条件最优传输映射与离线优化.tex",
-      "md": "src/03_稳态条件最优传输映射与离线优化.md"
+      "tex": "sections/03_最优传输数据驱动滤波.tex",
+      "md": "src/03_最优传输数据驱动滤波.md"
     },
     {
-      "tex": "sections/04_数值复现实验与性能对比.tex",
-      "md": "src/04_数值复现实验与性能对比.md"
+      "tex": "sections/04_数值实验.tex",
+      "md": "src/04_数值实验.md"
     },
     {
-      "tex": "sections/05_讨论展望与参考文献.tex",
-      "md": "src/05_讨论展望与参考文献.md"
+      "tex": "sections/05_讨论与参考文献.tex",
+      "md": "src/05_讨论与参考文献.md"
     },
     {
       "tex": "sections/99_审核与校勘附录.tex",
