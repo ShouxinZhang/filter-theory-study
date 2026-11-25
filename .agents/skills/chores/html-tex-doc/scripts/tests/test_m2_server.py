@@ -118,6 +118,7 @@ class MultiPaperServer(unittest.TestCase):
             f'window.__HTD_PAPER__ = "非线性滤波/html";</script>'
         )
         self.assertIn(expected_boot, page_html)
+        self.assertIn("editor.splitOpen", page_html)
         self.assertIn(f'<script defer src="/p/{slug_a}/__editor.js"></script>\n</head>', page_html)
         self.assertLess(page_html.index(expected_boot), page_html.index('src="reader.js"'))
 
@@ -125,6 +126,7 @@ class MultiPaperServer(unittest.TestCase):
         self.assertNotIn("__HTML_TEX_LIVE__", disk_html)
         self.assertNotIn("__HTD_BASE__", disk_html)
         self.assertNotIn("__editor.js", disk_html)
+        self.assertNotIn("editor.splitOpen", disk_html)
 
         # 未访问的 paper-b 仍保持 alive == False
         _, data_after = self._json("GET", "/__api/papers")
@@ -216,7 +218,11 @@ class MultiPaperServer(unittest.TestCase):
         _, live_a1 = self._json("GET", f"/p/{slug_a}/__live?v={va0}")
         _, live_b1 = self._json("GET", f"/p/{slug_b}/__live?v={vb0}")
         self.assertTrue(str(live_a1["err"]), "A 应报告未闭合块错误")
+        self.assertFalse(live_a1["ok"])
         self.assertEqual(live_b1["err"], "", "B 不受 A 报错影响")
+        self.assertTrue(live_b1["ok"])
+        self.assertEqual(live_b1["source"], "web")
+        self.assertIn("01_正文.md", live_b1["mtimes"])  # type: ignore[operator]
 
         _, _, raw_b = self._req("GET", f"/p/{slug_b}/__raw")
         self.assertIn("BetaEditToken", raw_b.decode("utf-8"))

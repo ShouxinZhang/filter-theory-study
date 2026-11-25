@@ -9,12 +9,19 @@ from .numbering import REF
 
 
 class MarkdownInline:
-    def __init__(self, bib: dict[str, dict[str, str]] | None = None, bib_order: str | None = None, lang: str | None = None):
+    def __init__(
+        self,
+        bib: dict[str, dict[str, str]] | None = None,
+        bib_order: str | None = None,
+        lang: str | None = None,
+        bib_rel: str | None = None,
+    ):
         self.bib = bib or {}
         self.bib_order = bib_order
+        self.bib_rel = bib_rel
         self.lang = "en" if (lang or "").lower().startswith("en") else "zh"
         self.cites: list[str] = list(self.bib.keys()) if bib_order == "file" else []
-        self.footnotes: dict[str, str] = {}
+        self.footnotes: dict[str, str | tuple[str, str, int, int]] = {}
         self.fn_refs: list[str] = []
         self._fn_seen: set[str] = set()
         self.errors: list[str] = []
@@ -80,7 +87,8 @@ class MarkdownInline:
 
         def keep_math(m: re.Match[str]) -> str:
             nl = "\n" * m.group(0).count("\n")
-            stash.append(r"\(" + esc(m.group(1)) + r"\)")
+            body = re.sub(r"\s*\n\s*", " ", m.group(1))
+            stash.append(r"\(" + esc(body) + r"\)")
             return f"\x00M{len(stash) - 1}\x00{nl}"
 
         def keep_code(m: re.Match[str]) -> str:
@@ -107,6 +115,8 @@ class MarkdownInline:
         ef = html.escape(fname, quote=True)
         joined = "\n".join(t for _, t in pairs)
         rendered = self.inline(joined).split("\n")
+        if len(rendered) > len(pairs):
+            rendered = rendered[: len(pairs) - 1] + [" ".join(rendered[len(pairs) - 1 :])]
         spans: list[str] = []
         used_prefix = False
         for (ln, _), seg in zip(pairs, rendered):
@@ -187,6 +197,12 @@ class MarkdownInline:
     def refs_html(self) -> str:
         if not self.cites:
             return ""
-        return '<ol class="refs">' + "".join(
-            f'<li id="ref-{html.escape(k, quote=True)}">{fmt_ref(self.bib[k])}</li>' for k in self.cites
-        ) + "</ol>"
+        eb = html.escape(self.bib_rel, quote=True) if self.bib_rel else ""
+        parts: list[str] = []
+        for k in self.cites:
+            entry = self.bib[k]
+            loc = ""
+            if eb and "_l1" in entry and "_l2" in entry:
+                loc = f' data-file="{eb}" data-l1="{entry["_l1"]}" data-l2="{entry["_l2"]}"'
+            parts.append(f'<li id="ref-{html.escape(k, quote=True)}"{loc}>{fmt_ref(entry)}</li>')
+        return '<ol class="refs">' + "".join(parts) + "</ol>"

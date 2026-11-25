@@ -91,9 +91,9 @@ class KalmanEnvAndSyntaxTest(unittest.TestCase):
         self.assertEqual(labels["ex:1"]["text"], "算例 1")
         self.assertIn('<div class="thm thm--remark" id="rem-c"', body)
         self.assertIn('<div class="thm thm--example" id="ex-1"', body)
-        self.assertIn('<p class="thm-lead"><span class="thmhead">问题 I</span><span class="thmtitle"></span></p>', body)
-        self.assertIn('<p class="thm-lead"><span class="thmhead">算例 1</span><span class="thmtitle"></span></p>', body)
-        self.assertIn('<span class="thmhead">定理 2</span><span class="thmtitle">（正交投影刻画）</span>', body)
+        self.assertIn('<p class="thm-lead" data-file="01.md" data-l="19"><span class="thmhead" data-file="01.md" data-l="19">问题 I</span><span class="thmtitle" data-file="01.md" data-l="19"></span></p>', body)
+        self.assertIn('<p class="thm-lead" data-file="01.md" data-l="33"><span class="thmhead" data-file="01.md" data-l="33">算例 1</span><span class="thmtitle" data-file="01.md" data-l="33"></span></p>', body)
+        self.assertIn('<span class="thmhead" data-file="01.md" data-l="13">定理 2</span><span class="thmtitle" data-file="01.md" data-l="13">（正交投影刻画）</span>', body)
 
     def test_xref_custom_text_and_undefined_error(self):
         md = (
@@ -150,7 +150,7 @@ class KalmanEnvAndSyntaxTest(unittest.TestCase):
         body, _, errors = _compile_and_render(files)
         self.assertEqual(errors, [])
         self.assertIn('<sup class="fnref"><a class="xref" href="#fn-1" id="fnref-1">[1]</a></sup>', body)
-        self.assertIn('<li id="fn-1">资助说明 <em>AFOSR</em>. <a class="fn-back" href="#fnref-1" aria-label="返回正文">↩</a></li>'.replace("</em>.", "</em>。"), body)
+        self.assertIn('<li id="fn-1" data-file="04.md" data-l1="1" data-l2="1">资助说明 <em>AFOSR</em>。 <a class="fn-back" href="#fnref-1" aria-label="返回正文">↩</a></li>', body)
         self.assertLess(body.index('<section class="footnotes">'), body.index('id="sec-err"'))
 
         auto_body, _, auto_err = _compile_and_render({"01.md": "正文[^a]。\n\n[^a]: 自动追加文末。\n"})

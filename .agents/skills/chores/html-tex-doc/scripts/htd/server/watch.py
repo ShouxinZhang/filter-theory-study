@@ -1,4 +1,4 @@
-"""监听源目录并重建，维护实时状态。"""
+"""监听源目录并重建，维护实时状态（含 50ms 合批与来源追踪）。"""
 from __future__ import annotations
 
 import threading
@@ -6,6 +6,8 @@ import time
 from pathlib import Path
 
 from ..build import build_project
+
+_BATCH_WINDOW_SEC = 0.05
 
 
 class LiveState:
@@ -20,6 +22,13 @@ class LiveState:
         self.err = ""
         self.body_html = ""
         self.changed: list[str] = []
+        self.source: str = "disk"
+        self.mtimes: dict[str, str] = {}
+        self._web_mtimes: dict[str, int] = {}
+
+    def mark_web_write(self, rel: str, mtime_ns: int) -> None:
+        with self.cond:
+            self._web_mtimes[rel] = mtime_ns
 
     def snapshot_mtimes(self) -> dict[str, int]:
         out: dict[str, int] = {}
@@ -46,7 +55,21 @@ def _watch_loop(
         state.wakeup.clear()
         cur = state.snapshot_mtimes()
         if prev is None or cur != prev:
-            changed = [] if prev is None else sorted(k for k, v in cur.items() if prev.get(k) != v)
+            if prev is not None:
+                # 50ms 短窗口合批，防止连续保存/写入引发构建风暴
+                if stop_event is not None:
+                    if stop_event.wait(timeout=_BATCH_WINDOW_SEC):
+                        break
+                else:
+                    time.sleep(_BATCH_WINDOW_SEC)
+                if state.stopped:
+                    break
+                state.wakeup.clear()
+                cur = state.snapshot_mtimes()
+            changed = [] if prev is None else sorted(k for k in set(cur) | set(prev) if prev.get(k) != cur.get(k))
+            with state.cond:
+                wm = dict(state._web_mtimes)
+            src = "web" if (changed and all(wm.get(k) == cur.get(k) for k in changed)) else "disk"
             prev = cur
             t0 = time.time()
             try:
@@ -66,6 +89,8 @@ def _watch_loop(
                 if rc == 0:
                     state.body_html = body
                 state.changed = changed
+                state.source = src
+                state.mtimes = {k: str(v) for k, v in cur.items()}
                 state.cond.notify_all()
             dt = (time.time() - t0) * 1000
             stamp = time.strftime("%H:%M:%S")

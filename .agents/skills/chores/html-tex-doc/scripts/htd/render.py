@@ -104,11 +104,14 @@ def render(
         raw_title = html.unescape(a["data-title"]) if a.get("data-title") else ""
         title = (f" ({raw_title})" if is_en else f"（{raw_title}）") if raw_title else ""
         loc = _keep_loc(a)
+        h_loc = ""
+        if "data-file" in a and "data-l1" in a:
+            h_loc = f' data-file="{html.escape(a["data-file"], quote=True)}" data-l="{html.escape(a["data-l1"], quote=True)}"'
         if p_open:
             sep = "&emsp;" if is_en else "　"
-            head = f'<span class="thmhead">{L["text"]}</span><span class="thmtitle">{title}</span>{sep}'
+            head = f'<span class="thmhead"{h_loc}>{L["text"]}</span><span class="thmtitle"{h_loc}>{title}</span>{sep}'
             return f'<div class="thm{extra_cls}" id="{L["id"]}"{loc}>{gap}{p_open}{head}'
-        lead = f'<p class="thm-lead"><span class="thmhead">{L["text"]}</span><span class="thmtitle">{title}</span></p>'
+        lead = f'<p class="thm-lead"{h_loc}><span class="thmhead"{h_loc}>{L["text"]}</span><span class="thmtitle"{h_loc}>{title}</span></p>'
         return f'<div class="thm{extra_cls}" id="{L["id"]}"{loc}>{gap or chr(10)}{lead}{gap}'
 
     doc = re.sub(r'<div\b([^>]*?)\bclass="thm([^"]*)"([^>]*)>(\s*)(<p\b[^>]*>)?', thm_open_fn, doc, flags=re.S)

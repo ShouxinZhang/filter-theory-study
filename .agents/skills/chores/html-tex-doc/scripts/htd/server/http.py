@@ -25,21 +25,27 @@ _MIME_MAP = {
 }
 
 
+_SPLIT_BOOT = (
+    "<script>try{const ns=window.__HTD_PAPER__||('p:'+((location&&location.pathname)||'/'));"
+    "const g=k=>localStorage.getItem('htd:'+ns+':'+k)??localStorage.getItem(k);"
+    "if(g('editor.splitOpen')==='1'){document.documentElement.setAttribute('data-split','1');"
+    "const w=g('editor.splitWidth');if(w)document.documentElement.style.setProperty('--split-left',w);}}catch(e){}</script>"
+)
+
+
 def _render_live_index(project: Project) -> str:
-    base = project.base_url
+    base, eb = project.base_url, html.escape(project.base_url, quote=True)
     base_json = json.dumps(base, ensure_ascii=False)
     paper_json = json.dumps(project.paper_id, ensure_ascii=False).replace("</", "<\\/")
-    head_boot = f"<script>window.__HTML_TEX_LIVE__ = true; window.__HTD_BASE__ = {base_json}; window.__HTD_PAPER__ = {paper_json};</script>"
-    editor_tag = f'<script defer src="{html.escape(base, quote=True)}__editor.js"></script>'
+    head_boot = f"<script>window.__HTML_TEX_LIVE__ = true; window.__HTD_BASE__ = {base_json}; window.__HTD_PAPER__ = {paper_json};</script>\n{_SPLIT_BOOT}"
+    editor_tag = f'<script defer src="{eb}__editor.js"></script>'
     idx = project.out_dir / "index.html"
     if idx.exists():
         page = idx.read_text(encoding="utf-8")
-        m = re.search(r"<head\b[^>]*>", page, flags=re.I)
-        if m:
+        if m := re.search(r"<head\b[^>]*>", page, flags=re.I):
             page = page[: m.end()] + "\n" + head_boot + page[m.end() :]
         return page.replace("</head>", f"{editor_tag}\n</head>", 1) if "</head>" in page else page
     err_txt = html.escape((project.state.err if project.state else "") or "正在执行首次构建…")
-    eb = html.escape(base, quote=True)
     return (
         f"<!DOCTYPE html><html lang='zh-CN'><head>\n{head_boot}\n<meta charset='utf-8'>"
         f"<link rel='stylesheet' href='{eb}style.css'><script defer src='{eb}reader.js'></script>"
@@ -117,7 +123,8 @@ class _HTDHandler(BaseHTTPRequestHandler):
         self._send_bytes(fp.read_bytes(), ctype)
 
     def _handle_project_get(self, project: Project, sub_path: str, qs: dict[str, list[str]]) -> None:
-        state = project.ensure_started(wait_first=True, timeout=15.0)
+        wait_first = sub_path in ("/", "/index.html", "/__raw")
+        state = project.ensure_started(wait_first=wait_first, timeout=15.0)
         assert project.wal is not None
         if sub_path == "/__live":
             try:
@@ -125,8 +132,11 @@ class _HTDHandler(BaseHTTPRequestHandler):
             except ValueError:
                 client_v = -1
             with state.cond:
-                state.cond.wait_for(lambda: state.v != client_v or state.stopped, timeout=20.0)
-                payload = {"v": state.v, "err": state.err, "changed": state.changed}
+                state.cond.wait_for(lambda: (state.v != client_v and state.v >= 1) or state.stopped, timeout=20.0)
+                payload = {
+                    "v": state.v, "ok": not state.err, "err": state.err,
+                    "changed": state.changed, "source": state.source, "mtimes": state.mtimes,
+                }
             return self._send_json(payload)
         if sub_path == "/__raw":
             with state.cond:
@@ -249,9 +259,7 @@ class _HTDHandler(BaseHTTPRequestHandler):
         self._handle_project_post(proj, sub)
 
 
-def make_single_server(
-    src_dir: Path, build_dir: Path, out_dir: Path, host: str = "127.0.0.1", port: int = 18767, force_first: bool = False,
-) -> _HTDServer:
+def make_single_server(src_dir: Path, build_dir: Path, out_dir: Path, host: str = "127.0.0.1", port: int = 18767, force_first: bool = False) -> _HTDServer:
     proj = Project(src_dir, build_dir, out_dir, paper_id="", base_url="/", force_first=force_first)
     proj.ensure_started(wait_first=True, timeout=15.0)
     return _HTDServer((host, port), _HTDHandler, project=proj, on_close=proj.close)
@@ -272,9 +280,7 @@ def _serve_forever(srv: _HTDServer) -> int:
     return 0
 
 
-def run_server(
-    src_dir: Path, build_dir: Path, out_dir: Path, host: str = "127.0.0.1", port: int = 18767, force_first: bool = False,
-) -> int:
+def run_server(src_dir: Path, build_dir: Path, out_dir: Path, host: str = "127.0.0.1", port: int = 18767, force_first: bool = False) -> int:
     srv = make_single_server(src_dir, build_dir, out_dir, host=host, port=port, force_first=force_first)
     print(f"实时工作台已就绪：http://{host}:{srv.server_address[1]}/", flush=True)
     print(f"源码目录：{src_dir.resolve()}  （Ctrl+\\ 切换双栏，Ctrl+单击 正反向高亮对齐；Ctrl+C 退出）", flush=True)

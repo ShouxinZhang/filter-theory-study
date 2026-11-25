@@ -57,6 +57,8 @@ def parse_bib(text: str) -> dict[str, dict[str, str]]:
             fields[fm.group(1).lower()] = val
             pos = e
         out[m.group(2)] = fields
+        fields["_l1"] = str(text.count("\n", 0, m.start()) + 1)
+        fields["_l2"] = str(text.count("\n", 0, max(m.start(), j - 1)) + 1)
     return out
 
 

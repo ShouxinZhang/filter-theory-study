@@ -102,10 +102,11 @@ def render_list_block(conv: MarkdownInline, pairs: list[tuple[int, str]], fname:
         if not m:
             i += 1
             continue
-        segs: list[tuple[str, list[tuple[int, str]]]] = [("text", [(ln, m.group(3))])]
+        first_body = m.group(3)
+        segs: list[tuple[str, list[tuple[int, str]]]] = [("text", [(ln, first_body)])]
         end_ln = ln
         i += 1
-        in_eq = False
+        in_eq = bool(_FENCE_RE.match(first_body))
         while i < n:
             cln, craw = pairs[i]
             if _FENCE_RE.match(craw):
@@ -126,9 +127,17 @@ def render_list_block(conv: MarkdownInline, pairs: list[tuple[int, str]], fname:
                     sln, sraw = pairs[i]
                     if _FENCE_RE.match(sraw):
                         sub_eq = not sub_eq
-                    elif not sub_eq and (sm := _NESTED_ITEM_RE.match(sraw)):
-                        if len(sm.group(1).expandtabs(4)) <= base:
-                            break
+                    elif not sub_eq:
+                        sm = _NESTED_ITEM_RE.match(sraw)
+                        if sm:
+                            if len(sm.group(1).expandtabs(4)) <= base:
+                                break
+                            if _FENCE_RE.match(sm.group(3)):
+                                sub_eq = True
+                        elif sraw.strip():
+                            sind = len(sraw[: len(sraw) - len(sraw.lstrip(" \t"))].expandtabs(4))
+                            if sind <= base:
+                                break
                     sub.append((sln, sraw))
                     end_ln = sln
                     i += 1
@@ -150,16 +159,23 @@ def render_list_block(conv: MarkdownInline, pairs: list[tuple[int, str]], fname:
     return f'<{tag} data-file="{ef}" data-l1="{l1}" data-l2="{l2}">{"".join(li_parts)}</{tag}>'
 
 
-def footnotes_html(footnotes: dict[str, str]) -> str:
+def footnotes_html(footnotes: dict[str, str | tuple[str, str, int, int]]) -> str:
     """将收集到的脚注字典渲染为文末 <section class="footnotes">。"""
     if not footnotes:
         return ""
-    items = "".join(
-        f'<li id="fn-{html.escape(fid, quote=True)}">{body} '
-        f'<a class="fn-back" href="#fnref-{html.escape(fid, quote=True)}" aria-label="返回正文">↩</a></li>'
-        for fid, body in footnotes.items()
-    )
-    return f'<section class="footnotes"><ol class="fn-list">{items}</ol></section>'
+    items: list[str] = []
+    for fid, val in footnotes.items():
+        efid = html.escape(fid, quote=True)
+        if isinstance(val, tuple):
+            body, fname, l1, l2 = val
+            loc = f' data-file="{html.escape(fname, quote=True)}" data-l1="{l1}" data-l2="{l2}"'
+        else:
+            body, loc = val, ""
+        items.append(
+            f'<li id="fn-{efid}"{loc}>{body} '
+            f'<a class="fn-back" href="#fnref-{efid}" aria-label="返回正文">↩</a></li>'
+        )
+    return f'<section class="footnotes"><ol class="fn-list">{"".join(items)}</ol></section>'
 
 
 def apply_footnotes(conv: MarkdownInline, doc: str) -> str:

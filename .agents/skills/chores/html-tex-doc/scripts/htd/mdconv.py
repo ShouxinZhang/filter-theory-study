@@ -30,7 +30,7 @@ class MarkdownCompiler(MarkdownInline):
         out: list[str] = []
         para: list[tuple[int, str]] = []
         stack: list[tuple[str, int, int, str]] = []
-        prefix = ""
+        prefix, prefix_ln = "", 0
         next_cont = False
         lines = text.split("\n")
         i = 0
@@ -41,7 +41,7 @@ class MarkdownCompiler(MarkdownInline):
                 return False
             return not any(p.match(s) for p in (FENCE_OPEN, HEAD, BOX_OPEN, MD_FIG, ITEM, RAW, PIPE_ROW, FOOTNOTE_DEF))
 
-        def flush() -> None:
+        def flush(emit_lead: bool = False) -> None:
             nonlocal prefix, next_cont
             if para:
                 l1, l2 = para[0][0], para[-1][0]
@@ -51,13 +51,16 @@ class MarkdownCompiler(MarkdownInline):
                 prefix = ""
                 next_cont = False
                 para.clear()
+            elif emit_lead and prefix:
+                out.append(f'<p class="proof-lead" data-file="{ef}" data-l="{prefix_ln}">{prefix}</p>')
+                prefix = ""
 
         while i < len(lines):
             ln = off + i + 1
             line = lines[i].rstrip()
             if m := FENCE_OPEN.match(line):
                 tight_top = bool(para)
-                flush()
+                flush(emit_lead=True)
                 j = i + 1
                 close_lab = None
                 while j < len(lines):
@@ -83,34 +86,31 @@ class MarkdownCompiler(MarkdownInline):
                 flush()
                 next_cont = False
             elif line.strip() == "---" and not para:
+                flush(emit_lead=True)
                 out.append(f'<hr data-file="{ef}" data-l="{ln}" data-l1="{ln}" data-l2="{ln}">')
             elif line.strip() == ":::":
-                flush()
+                flush(emit_lead=True)
                 if not stack:
                     self.errors.append(f"{fname}:{ln} 多余的 :::")
                 else:
                     ktype, open_ln, idx, tag_head = stack.pop()
                     out[idx] = f'{tag_head} data-file="{ef}" data-l1="{open_ln}" data-l2="{ln}">'
                     if ktype == "proof":
-                        out.append('<p class="qed">∎</p>')
+                        out.append(f'<p class="qed" data-file="{ef}" data-l="{ln}">∎</p>')
                 out.append("</div>")
             elif m := BOX_OPEN.match(line):
-                flush()
+                flush(emit_lead=True)
                 kind, label, raw_num, title = m.group(1), m.group(2), m.group(3), m.group(4).strip()
                 idx = len(out)
                 if kind in ("证明", "proof", "Proof"):
                     stack.append(("proof", ln, idx, '<div class="proof"'))
                     out.append('<div class="proof">')
                     def_prf = "Proof" if self.lang == "en" else "证明"
-                    prefix = f"<em>{self.inline(title) if title else def_prf}.</em> "
+                    prefix, prefix_ln = f"<em>{self.inline(title) if title else def_prf}.</em> ", ln
                 else:
                     kl = kind.lower()
                     disp_kind = kind.capitalize() if (self.lang == "en" and kl in _THM_MAP) else _THM_MAP.get(kl, kind)
-                    cls = "thm"
-                    if kl in ("评注", "remark"):
-                        cls = "thm thm--remark"
-                    elif kl in ("算例", "例", "example"):
-                        cls = "thm thm--example"
+                    cls = "thm thm--remark" if kl in ("评注", "remark") else ("thm thm--example" if kl in ("算例", "例", "example") else "thm")
                     if not label:
                         self.auto += 1
                         label = f"thm:auto-{self.auto}"
@@ -125,13 +125,13 @@ class MarkdownCompiler(MarkdownInline):
                     out.append(head_prefix + ">")
             elif m := FOOTNOTE_DEF.match(line.strip()):
                 flush()
-                fid, fbody = m.group(1), [m.group(2).strip()]
+                fid, fbody, fn_l1 = m.group(1), [m.group(2).strip()], ln
                 while i + 1 < len(lines) and lines[i + 1].startswith(("  ", "\t")) and not FOOTNOTE_DEF.match(lines[i + 1].strip()):
                     i += 1
                     fbody.append(lines[i].strip())
-                self.footnotes[fid] = self.inline(" ".join(fbody))
+                self.footnotes[fid] = (self.inline(" ".join(fbody)), fname, fn_l1, off + i + 1)
             elif is_pipe_table_start(lines, i):
-                flush()
+                flush(emit_lead=True)
                 j = i + 2
                 while j < len(lines) and PIPE_ROW.match(lines[j]):
                     j += 1
@@ -140,6 +140,7 @@ class MarkdownCompiler(MarkdownInline):
                 i = j
                 continue
             elif (m := HEAD.match(line)) and not para:
+                flush(emit_lead=True)
                 lv = len(m.group(1))
                 self.sec = self.sec[: lv - 1] + [self.sec[lv - 1] + 1] + [0] * (3 - lv)
                 loc = f'data-file="{ef}" data-l="{ln}" data-l1="{ln}" data-l2="{ln}"'
@@ -153,10 +154,12 @@ class MarkdownCompiler(MarkdownInline):
                     lab = f' data-label="{html.escape(m.group(3), quote=True)}"' if m.group(3) else ""
                     out.append(f"<h{lv + 1}{lab} {loc}>{self.inline(m.group(2))}</h{lv + 1}>")
             elif (m := MD_FIG.match(line)) and not para:
+                flush(emit_lead=True)
                 out.append(self._md_figure(m, fname, ln))
             elif (not para and RAW.match(line)) or ITEM.match(line):
-                flush()
-                if line.lstrip().startswith("<!--") and "-->" not in line:
+                is_comment = line.lstrip().startswith("<!--")
+                flush(emit_lead=not is_comment)
+                if is_comment and "-->" not in line:
                     j = i + 1
                     while j < len(lines) and "-->" not in lines[j]:
                         j += 1
@@ -165,13 +168,18 @@ class MarkdownCompiler(MarkdownInline):
                     i = j
                     continue
 
-                j = i
-                while j < len(lines) and lines[j].strip():
+                is_raw = bool(RAW.match(line))
+                j, in_eq = i, False
+                while j < len(lines) and (in_eq or lines[j].strip()):
+                    if not is_raw:
+                        st = lines[j].strip()
+                        if FENCE_OPEN.match(st) or (not in_eq and ITEM.match(st) and FENCE_OPEN.match(ITEM.sub("", st, count=1))):
+                            in_eq = not in_eq
                     j += 1
                 block_pairs = [(off + k + 1, lines[k].rstrip()) for k in range(i, j)]
                 l1, l2 = block_pairs[0][0], block_pairs[-1][0]
 
-                if RAW.match(line):
+                if is_raw:
                     rendered_raw: list[str] = []
                     for idx_b, (bln, bline) in enumerate(block_pairs):
                         rline = self.inline(bline)
@@ -189,7 +197,7 @@ class MarkdownCompiler(MarkdownInline):
                 para.append((ln, line))
             i += 1
 
-        flush()
+        flush(emit_lead=True)
         if stack:
             self.errors.append(f"{fname} 末尾有未闭合的 ::: 块")
             for _, open_ln, idx, tag_head in reversed(stack):
@@ -222,7 +230,7 @@ def compile_markdown_dir(src_dir: Path) -> tuple[str, list[str]]:
         md_files = sorted(src_dir.glob("*.md"))
         bib_path = src_dir / "refs.bib"
         bib = parse_bib(bib_path.read_text(encoding="utf-8")) if bib_path.exists() else {}
-        conv = MarkdownCompiler(bib)
+        conv = MarkdownCompiler(bib, bib_rel="refs.bib" if bib_path.exists() else None)
         parts = [conv.convert(f.read_text(encoding="utf-8"), f.name) for f in md_files]
         return _finalize_doc(conv, parts), conv.errors
 
@@ -233,15 +241,16 @@ def compile_markdown_dir(src_dir: Path) -> tuple[str, list[str]]:
     if bib_order not in (None, "file", "cite"):
         pre_errors.append(f"main.md: 未知 bib_order：{bib_order}")
     bib_res = resolve_in_src(root, bib_rel)
-    bib = {}
+    bib, bib_rel_resolved = {}, None
     if bib_res is None:
         pre_errors.append(f"main.md: bib 路径越界：{bib_rel}")
     elif bib_res[0].is_file():
         bib = parse_bib(bib_res[0].read_text(encoding="utf-8"))
+        bib_rel_resolved = bib_res[1]
     elif fm.get("bib") and bib_rel != "refs.bib":
         pre_errors.append(f"main.md: bib 文件不存在：{bib_rel}")
 
-    conv = MarkdownCompiler(bib, bib_order=bib_order, lang=fm.get("lang"))
+    conv = MarkdownCompiler(bib, bib_order=bib_order, lang=fm.get("lang"), bib_rel=bib_rel_resolved)
     conv.errors.extend(pre_errors)
     parts: list[str] = []
     chunk: list[str] = []

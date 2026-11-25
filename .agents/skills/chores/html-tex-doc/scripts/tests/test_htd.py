@@ -177,6 +177,30 @@ class Markdown(unittest.TestCase):
         self.assertNotIn("$K$", body)
         self.assertIn('<span class="cites-inline">[<a class="cite" href="#ref-r1">1</a>]</span>', body)
 
+    def test_multiline_inline_math_no_line_doubling_or_truncation(self):
+        md = "首行 $a +\nb$ 接续\n第三行尾部文字。\n"
+        html_, errors = self.compile(md)
+        self.assertEqual(errors, [])
+        self.assertIn(r"\(a + b\)", html_)
+        self.assertIn('data-l="1"', html_)
+        self.assertIn('data-l="3">第三行尾部文字。</span>', html_)
+
+    def test_proof_non_para_lead_qed_anchor_and_list_blank_eq(self):
+        md = (
+            "::: 证明\n\n$$\nx = 1\n$$\n\n正文段落。\n\n:::\n\n"
+            "- 首项含空行公式\n  $$\n  a = 1\n\n  b = 2\n  $$\n"
+            "- $$\n  c = 3\n  $$\n"
+            "  - 子项一\n"
+            "外层续行文本\n"
+        )
+        html_, errors = self.compile(md)
+        self.assertEqual(errors, [])
+        self.assertIn('<p class="proof-lead" data-file="t.md" data-l="1"><em>证明.</em> </p>', html_)
+        self.assertIn('<p class="qed" data-file="t.md" data-l="9">∎</p>', html_)
+        self.assertEqual(html_.count("<ul "), 2)
+        self.assertIn("a = 1\n\nb = 2", html_)
+        self.assertIn('</ul><span class="sl" data-file="t.md" data-l="21">外层续行文本</span>', html_)
+
 
 class Assets(unittest.TestCase):
     LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|border-radius:[^;]*\dpx|z-index:\s*\d|\"[A-Z][^\"]* (?:CJK|Mono|Sans|Serif)[^\"]*\"")
@@ -272,6 +296,9 @@ class MathPrerender(unittest.TestCase):
             self.assertEqual(st1["errors"], 0)
             out3, _, st3 = mathpre.prerender(self.BODY, {"R": "\\mathbb{R}"}, b, o)   # 宏变了，全部失效
             self.assertEqual(st3["miss"], 2)
+            shutil.rmtree(b / "mathcache")                                             # 删磁盘缓存后内存缓存随之失效
+            _, _, st4 = mathpre.prerender(self.BODY, {}, b, o)
+            self.assertEqual(st4["miss"], 2)
 
 
 @unittest.skipUnless(HAS_TEX, "需要 xelatex 与 dvisvgm")

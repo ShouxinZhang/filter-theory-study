@@ -5,6 +5,7 @@ import html
 import os
 import re
 import shutil
+import tempfile
 import threading
 from http import HTTPStatus
 from pathlib import Path
@@ -38,12 +39,23 @@ def decode_paper_id(slug: str) -> str | None:
 
 
 def _write_text_monotonic(fp: Path, content: str, prev_mtime_ns: int) -> int:
-    fp.write_text(content, encoding="utf-8")
-    st = fp.stat()
-    if st.st_mtime_ns <= prev_mtime_ns:
-        os.utime(fp, ns=(st.st_atime_ns, prev_mtime_ns + 1))
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{fp.name}.", suffix=".tmp", dir=fp.parent)
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(content)
+        st = tmp_path.stat()
+        if st.st_mtime_ns <= prev_mtime_ns:
+            os.utime(tmp_path, ns=(st.st_atime_ns, prev_mtime_ns + 1))
+        os.replace(tmp_path, fp)
         st = fp.stat()
-    return st.st_mtime_ns
+        if st.st_mtime_ns <= prev_mtime_ns:
+            os.utime(fp, ns=(st.st_atime_ns, prev_mtime_ns + 1))
+            st = fp.stat()
+        return st.st_mtime_ns
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
 
 def init_project(project_dir: Path, title: str | None = None, preset: str = "basic", force: bool = False) -> Path:
@@ -90,12 +102,15 @@ class Project:
         self.state: LiveState | None = None
         self._stop_event: threading.Event | None = None
         self._thread: threading.Thread | None = None
+        self._started_ready = False
 
     @property
     def alive(self) -> bool:
         return bool(self._thread and self._thread.is_alive() and not (self._stop_event and self._stop_event.is_set()))
 
     def ensure_started(self, wait_first: bool = True, timeout: float = 15.0) -> LiveState:
+        if self._started_ready and self.state is not None and (not wait_first or self.state.v >= 1):
+            return self.state
         with self._start_lock:
             if not self.alive:
                 self.out_dir.mkdir(parents=True, exist_ok=True)
@@ -106,6 +121,7 @@ class Project:
                 t = threading.Thread(target=_watch_loop, args=(state, self.force_first, stop_ev, self.paper_id), daemon=True)
                 self._stop_event, self.state, self._thread = stop_ev, state, t
                 t.start()
+                self._started_ready = True
             state = self.state
         assert state is not None
         if wait_first:
@@ -114,7 +130,7 @@ class Project:
         return state
 
     def save_file(self, rel: str, content: str, base_mtime: object = None, force: bool = False) -> tuple[int, dict[str, object]]:
-        state = self.ensure_started(wait_first=True, timeout=15.0)
+        state = self.ensure_started(wait_first=False, timeout=15.0)
         assert self.wal is not None
         fp = _safe_src_file(self.src_dir, rel)
         if not fp or not fp.exists():
@@ -131,11 +147,12 @@ class Project:
             if old_txt != content:
                 self.wal.record_delta(rel, old_txt, content, source="web")
             new_mtime = _write_text_monotonic(fp, content, st.st_mtime_ns)
+            state.mark_web_write(rel, new_mtime)
         state.wakeup.set()
         return HTTPStatus.OK, {"ok": True, "path": rel, "mtime_ns": str(new_mtime)}
 
     def rollback_file(self, rel: str, op_id: int) -> tuple[int, dict[str, object]]:
-        state = self.ensure_started(wait_first=True, timeout=15.0)
+        state = self.ensure_started(wait_first=False, timeout=15.0)
         assert self.wal is not None
         fp = _safe_src_file(self.src_dir, rel)
         if not fp or not fp.is_file():
@@ -148,13 +165,14 @@ class Project:
                 return HTTPStatus.NOT_FOUND, {"error": "未找到对应增量记录"}
             self.wal.record_delta(rel, cur_txt, restored, source="rollback")
             new_mtime = _write_text_monotonic(fp, restored, st.st_mtime_ns)
+            state.mark_web_write(rel, new_mtime)
         state.wakeup.set()
         return HTTPStatus.OK, {"ok": True, "path": rel, "content": restored, "mtime_ns": str(new_mtime)}
 
     def close(self, join_timeout: float = 2.0) -> None:
         with self._start_lock:
-            stop_ev, state, t = self._stop_event, self.state, self._thread
-            self._thread = None
+            stop_ev, state, t, wal = self._stop_event, self.state, self._thread, self.wal
+            self._thread, self.wal, self._started_ready = None, None, False
         if stop_ev is not None:
             stop_ev.set()
         if state is not None:
@@ -164,6 +182,8 @@ class Project:
                 state.cond.notify_all()
         if t is not None and t.is_alive() and t is not threading.current_thread():
             t.join(timeout=join_timeout)
+        if wal is not None:
+            wal.close()
 
 
 class PaperLibrary:

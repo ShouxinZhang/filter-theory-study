@@ -56,7 +56,7 @@ class WorkspaceAndInclude(unittest.TestCase):
             self.assertEqual((pmeta.title, pmeta.macros, pmeta.bib, pmeta.entry), ("子目录测试", "macros.tex", "bib/my.bib", "main.md"))
             doc, errors = compile_markdown_dir(src)
             self.assertEqual(errors, [])
-            for frag in ('href="#ref-k1"', '<ol class="refs"><li id="ref-k1">', '<a class="xref" href="#sec-sub">第 1.0.1 节</a>'):
+            for frag in ('href="#ref-k1"', '<ol class="refs"><li id="ref-k1" data-file="bib/my.bib" data-l1="1" data-l2="1">', '<a class="xref" href="#sec-sub">第 1.0.1 节</a>'):
                 self.assertIn(frag, doc)
             self.assertEqual([it["path"] for it in _list_editable_files(src)][:3], ["main.md", "00_摘要.md", "chapters/01.md"])
 
