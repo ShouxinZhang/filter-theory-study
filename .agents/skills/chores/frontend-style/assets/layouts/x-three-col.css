@@ -1,0 +1,60 @@
+/* L2 Layout Archetype: X Three-Column Rail + Main Column + Right Cards — 纯空间拓扑，零视觉字面量 */
+.fs-x-shell {
+  max-width: 1280px;
+  min-height: 100vh;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 330px;
+}
+
+.fs-x-nav {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: var(--fs-gap-md) var(--fs-gap-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--fs-gap-xs);
+}
+
+.fs-x-main {
+  min-width: 0;
+  border-left: 1px solid var(--fs-border);
+  border-right: 1px solid var(--fs-border);
+  display: flex;
+  flex-direction: column;
+}
+
+.fs-x-aside {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: var(--fs-gap-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--fs-gap-md);
+}
+
+@media (max-width: 1120px) {
+  .fs-x-shell {
+    grid-template-columns: 72px minmax(0, 1fr) 290px;
+  }
+}
+
+@media (max-width: 860px) {
+  .fs-x-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fs-x-nav,
+  .fs-x-aside {
+    position: static;
+    height: auto;
+  }
+
+  .fs-x-main {
+    border-left: 0;
+    border-right: 0;
+  }
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{TITLE}}</title>
+  <link rel="stylesheet" href="./css/00_tokens.css">
+  <link rel="stylesheet" href="./css/10_layout.css">
+  <link rel="stylesheet" href="./css/20_components.css">
+</head>
+<body>
+  <div class="fs-shell">
+    <header class="fs-topbar">
+      <div style="display:flex;align-items:center;gap:var(--fs-gap-sm);">
+        <span class="fs-badge fs-badge--primary">{{THEME}}</span>
+        <h1 class="fs-title">{{TITLE}}</h1>
+      </div>
+      <div style="display:flex;gap:var(--fs-gap-xs);">
+        <button id="btn-drawer" class="fs-btn fs-btn--primary" type="button">切换侧栏</button>
+      </div>
+    </header>
+
+    <main id="workspace" class="fs-workspace">
+      <section class="fs-main-col">
+        <div class="fs-hud-grid">
+          <div class="fs-card"><div class="fs-muted">THEME</div><strong class="fs-mono">{{THEME}}</strong></div>
+          <div class="fs-card"><div class="fs-muted">LAYOUT</div><strong class="fs-mono">{{LAYOUT}}</strong></div>
+          <div class="fs-card"><div class="fs-muted">BRIDGE</div><strong class="fs-mono">CSS → Canvas</strong></div>
+          <div class="fs-card"><div class="fs-muted">STATUS</div><span class="fs-badge fs-badge--accent">READY</span></div>
+        </div>
+        <div class="fs-stage-box">
+          <canvas id="stage-canvas" width="768" height="576" style="width:100%;height:100%;display:block;"></canvas>
+        </div>
+      </section>
+
+      <aside id="drawer" class="fs-card fs-drawer-col" hidden>
+        <div class="fs-tabs" role="tablist">
+          <button class="fs-tab is-active" type="button">Tokens</button>
+          <button class="fs-tab" type="button">Notes</button>
+        </div>
+        <p class="fs-muted" style="padding-top:var(--fs-gap-sm);">
+          只修改 <code>css/00_tokens.css</code> 即可同时切换 DOM 与 Canvas 主题配色。
+        </p>
+      </aside>
+    </main>
+  </div>
+
+  <script defer src="./js/theme_bridge.js"></script>
+  <script defer>
+    window.addEventListener("DOMContentLoaded", () => {
+      const ws = document.getElementById("workspace");
+      const drawer = document.getElementById("drawer");
+      document.getElementById("btn-drawer").addEventListener("click", () => {
+        const open = drawer.hidden;
+        drawer.hidden = !open;
+        ws.classList.toggle("is-drawer-open", open);
+      });
+      const canvas = document.getElementById("stage-canvas");
+      const ctx = canvas.getContext("2d");
+      const paint = (theme) => {
+        ctx.fillStyle = theme.canvas.bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = theme.canvas.grid;
+        ctx.strokeRect(24.5, 24.5, canvas.width - 49, canvas.height - 49);
+        ctx.fillStyle = theme.canvas.fg;
+        ctx.font = "bold 28px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("L1 TOKENS -> CANVAS BRIDGE READY", canvas.width / 2, canvas.height / 2);
+      };
+      paint(window.FrontendStyleTheme.readTokens());
+      window.FrontendStyleTheme.watchTheme(paint);
+    });
+  </script>
+</body>
+</html>

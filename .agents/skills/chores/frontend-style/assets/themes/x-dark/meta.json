@@ -1,0 +1,8 @@
+{
+  "name": "x-dark",
+  "title": "X Dark (Lights Out)",
+  "mode": "dark",
+  "recommended_layouts": ["x-three-col", "stage-drawer"],
+  "description": "纯黑 #000000 底色、#2f3336 1px 发丝边框、#eff3f4 高对比白底黑字胶囊按钮与 #1d9bf0 品牌蓝指示条，零赛博霓虹发光。",
+  "canvas_ready": true
+}

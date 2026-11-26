@@ -1,0 +1,83 @@
+/* L2 Layout Archetype: Stage + Collapsible Inspector Drawer — 纯空间拓扑，零视觉字面量 */
+.fs-shell {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 var(--fs-gap-md) var(--fs-gap-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--fs-gap-md);
+}
+
+.fs-topbar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fs-gap-sm);
+  padding: var(--fs-gap-sm) 4px;
+}
+
+.fs-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fs-gap-md);
+  align-items: start;
+}
+
+.fs-workspace.is-drawer-open {
+  grid-template-columns: minmax(0, 1.32fr) minmax(340px, 0.92fr);
+}
+
+.fs-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fs-gap-sm);
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.fs-workspace.is-drawer-open .fs-main-col {
+  max-width: none;
+}
+
+.fs-hud-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--fs-gap-sm);
+}
+
+.fs-stage-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--fs-border);
+  border-radius: var(--fs-r-card);
+  background: var(--fs-canvas-bg);
+}
+
+.fs-drawer-col {
+  display: flex;
+  flex-direction: column;
+  max-height: 760px;
+  overflow: hidden;
+}
+
+.fs-drawer-col[hidden] {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .fs-workspace.is-drawer-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .fs-hud-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

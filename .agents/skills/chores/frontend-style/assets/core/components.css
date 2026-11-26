@@ -1,0 +1,225 @@
+/* L3 Atomic UI Components — 严禁出现任何色值、圆角像素、字体名或 z-index 数字字面量 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--fs-bg);
+  color: var(--fs-fg);
+  font-family: var(--fs-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.fs-topbar {
+  background: var(--fs-bg-header);
+  border-bottom: 1px solid var(--fs-border);
+  backdrop-filter: blur(var(--fs-blur-header));
+  z-index: var(--fs-z-header);
+}
+
+.fs-card {
+  background: var(--fs-bg-elevated);
+  border: 1px solid var(--fs-border);
+  border-radius: var(--fs-r-card);
+  padding: var(--fs-pad-card);
+  box-shadow: var(--fs-shadow-card);
+}
+
+.fs-card--subtle {
+  background: var(--fs-bg-subtle);
+}
+
+.fs-title {
+  margin: 0;
+  font-size: var(--fs-text-lg);
+  font-weight: 800;
+  color: var(--fs-fg);
+}
+
+.fs-muted {
+  color: var(--fs-fg-muted);
+  font-size: var(--fs-text-sm);
+}
+
+.fs-mono {
+  font-family: var(--fs-font-mono);
+}
+
+.fs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fs-gap-xs);
+  padding: var(--fs-pad-btn-y) var(--fs-pad-btn-x);
+  border-radius: var(--fs-r-pill);
+  border: 1px solid var(--fs-border);
+  background: transparent;
+  color: var(--fs-fg);
+  font-family: inherit;
+  font-size: var(--fs-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--fs-t-fast), border-color var(--fs-t-fast), color var(--fs-t-fast);
+}
+
+.fs-btn:hover {
+  background: var(--fs-hover);
+  border-color: var(--fs-border-strong);
+}
+
+.fs-btn.is-active {
+  border-color: var(--fs-accent);
+  background: var(--fs-hover-accent);
+  color: var(--fs-accent);
+}
+
+.fs-btn--primary {
+  border-color: var(--fs-primary);
+  background: var(--fs-primary);
+  color: var(--fs-primary-fg);
+}
+
+.fs-btn--primary:hover {
+  border-color: var(--fs-primary-hover);
+  background: var(--fs-primary-hover);
+}
+
+.fs-btn--accent {
+  border-color: var(--fs-accent);
+  background: var(--fs-accent);
+  color: var(--fs-accent-fg);
+}
+
+.fs-btn--accent:hover {
+  border-color: var(--fs-accent-hover);
+  background: var(--fs-accent-hover);
+}
+
+.fs-btn--icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-color: transparent;
+}
+
+.fs-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--fs-r-pill);
+  border: 1px solid var(--fs-border);
+  background: var(--fs-bg-subtle);
+  color: var(--fs-fg);
+  font-family: var(--fs-font-mono);
+  font-size: var(--fs-text-xs);
+  font-weight: 700;
+}
+
+.fs-badge--primary {
+  border-color: var(--fs-primary);
+  background: var(--fs-primary);
+  color: var(--fs-primary-fg);
+}
+
+.fs-badge--accent {
+  border-color: var(--fs-accent);
+  background: var(--fs-hover-accent);
+  color: var(--fs-accent);
+}
+
+.fs-badge--danger {
+  border-color: var(--fs-danger);
+  background: var(--fs-danger-bg);
+  color: var(--fs-danger);
+}
+
+/* X 风格底部指示条 Tab */
+.fs-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--fs-border);
+}
+
+.fs-tab {
+  position: relative;
+  flex: 1;
+  padding: 13px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--fs-fg-muted);
+  font-family: inherit;
+  font-size: var(--fs-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--fs-t-fast), color var(--fs-t-fast);
+}
+
+.fs-tab:hover {
+  background: var(--fs-hover);
+  color: var(--fs-fg);
+}
+
+.fs-tab.is-active {
+  color: var(--fs-fg);
+}
+
+.fs-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 4px;
+  border-radius: var(--fs-r-pill);
+  background: var(--fs-accent);
+}
+
+.fs-scrim {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--fs-gap-lg);
+  background: var(--fs-bg-scrim);
+  backdrop-filter: blur(var(--fs-blur-scrim));
+  z-index: var(--fs-z-overlay);
+}
+
+.fs-scrim[hidden] {
+  display: none;
+}
+
+.fs-kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: var(--fs-r-sm);
+  border: 1px solid var(--fs-border);
+  background: var(--fs-bg-subtle);
+  color: var(--fs-fg);
+  font-family: var(--fs-font-mono);
+  font-size: var(--fs-text-xs);
+}
+
+.fs-code-row {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: var(--fs-gap-xs);
+  padding: 1px 14px;
+  border-left: 3px solid transparent;
+  font-family: var(--fs-font-mono);
+  font-size: var(--fs-text-xs);
+  color: var(--fs-fg-code);
+}
+
+.fs-code-row.is-highlighted {
+  background: var(--fs-hover-accent);
+  border-left-color: var(--fs-accent);
+  color: var(--fs-fg);
+}
