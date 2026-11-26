@@ -22,6 +22,7 @@ svg.texfig { max-width: 100%; height: auto; color: var(--fig-fg); }
 svg.texfig a { cursor: pointer; }
 svg.texfig a:hover { opacity: .7; }
 figure.fig img { max-width: 100%; height: auto; background: var(--paper); border-radius: var(--r-4); cursor: zoom-in; }
+figure.fig svg { cursor: zoom-in; }
 /* 矢量图的固有尺寸只是导出时的 pt 数，直接按它显示会很小：铺满栏宽；位图保持原尺寸以免放大发虚 */
 figure.fig img[src$=".svg"] { width: 100%; }
 figure.alg { text-align: left; border-top: 2px solid var(--fg); border-bottom: 1px solid var(--fg); padding: .2rem 0 .6rem; }

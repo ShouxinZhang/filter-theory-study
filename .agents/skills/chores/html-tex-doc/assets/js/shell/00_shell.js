@@ -85,7 +85,7 @@
       const [vid, vrec] = cands[0];
       vrec.el.remove(); frames.delete(vid);
     }
-    const iframe = Object.assign(document.createElement("iframe"), { className: "sh-frame", src: p.url });
+    const iframe = Object.assign(document.createElement("iframe"), { className: "sh-frame", src: p.url, allowFullscreen: true });
     iframe.dataset.id = id;
     const rec = { el: iframe, loaded: false, lastUsed: ++clock, onReady: [] };
     frames.set(id, rec); stageEl.appendChild(iframe); syncRailState();

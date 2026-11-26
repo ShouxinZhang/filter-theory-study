@@ -35,14 +35,40 @@ body.resizing .measure-badge { opacity: .85; }
 .xref-preview h2, .xref-preview h3, .xref-preview h4 { margin: .2rem 0 .4rem; font-size: 1.05rem; border: 0; }
 .xref-preview :target { animation: none; }
 
-/* ---------- 插图点击放大 ---------- */
+/* ---------- 插图双击全屏预览与缩放 ---------- */
 .fig-zoom {
-  position: fixed; inset: 0; z-index: var(--z-fig-zoom); display: none; align-items: center; justify-content: center;
-  background: var(--ui-scrim); cursor: zoom-out;
+  position: fixed; inset: 0; z-index: var(--z-fig-zoom); display: none;
+  flex-direction: column; align-items: center; justify-content: center;
+  background: var(--ui-scrim); overflow: hidden; user-select: none;
 }
 .fig-zoom.open { display: flex; }
-.fig-zoom img {
-  width: min(96vw, calc(94vh * var(--ar, 1.6))); height: auto; max-height: 94vh;
-  background: var(--paper); border-radius: var(--ui-radius);
+.fig-zoom-stage {
+  position: relative; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; cursor: zoom-out;
 }
+.fig-zoom-content {
+  display: flex; align-items: center; justify-content: center;
+  transform-origin: center center; will-change: transform;
+  cursor: grab; touch-action: none; user-select: none;
+}
+.fig-zoom-content.is-dragging { cursor: grabbing; }
+.fig-zoom-content > img {
+  display: block; width: min(92vw, calc(82vh * var(--ar, 1.6))); height: auto;
+  max-width: 92vw; max-height: 82vh;
+  background: var(--paper); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow);
+}
+.fig-zoom-content > svg {
+  display: block; width: min(92vw, calc(82vh * var(--ar, 1.6)));
+  height: min(82vh, calc(92vw / var(--ar, 1.6)));
+  max-width: 92vw; max-height: 82vh;
+  color: var(--fig-fg); background: var(--bg);
+  border-radius: var(--ui-radius); box-shadow: var(--ui-shadow);
+}
+.fig-zoom-bar {
+  position: absolute; left: 50%; bottom: 1.1rem; transform: translateX(-50%);
+  box-shadow: var(--ui-shadow); gap: .2rem; padding: .28rem .42rem;
+}
+.fig-zoom-pct { min-width: 3.4rem; justify-content: center; font-variant-numeric: tabular-nums; }
+.fig-zoom-range { width: 7.5rem; margin: 0 .2rem; accent-color: var(--accent); cursor: pointer; }
 
