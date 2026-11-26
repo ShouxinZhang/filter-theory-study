@@ -1,6 +1,6 @@
 /* ---------- 页面骨架：滚动条、正文栏、标题、链接 ---------- */
 /* 细暗色自定义滚动条（收窄到真实滚动容器，避免数万 mjx-* 节点参与通配匹配） */
-html, main.doc-pane, .ed-scroll, .toc-drawer-body, .xref-preview, div.eq, figure.tbl, .sh-tabs,
+html, main.doc-pane, .ed-scroll, .toc-drawer-body, .xref-preview, div.eq, figure.tbl, .tbl-wrap, .sh-tabs,
 .ed-global-results, .ed-history-panel, .live-err {
   scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent;
 }

@@ -84,7 +84,7 @@ def render_pipe_table(conv: MarkdownInline, pairs: list[tuple[int, str]], fname:
         )
         body_rows.append(f'<tr data-file="{ef}" data-l="{rln}">{tds}</tr>')
     tbody = f"<tbody>{''.join(body_rows)}</tbody>"
-    return f'<table data-file="{ef}" data-l1="{l1}" data-l2="{l2}">{thead}{tbody}</table>'
+    return f'<div class="tbl-wrap"><table data-file="{ef}" data-l1="{l1}" data-l2="{l2}">{thead}{tbody}</table></div>'
 
 
 def render_list_block(conv: MarkdownInline, pairs: list[tuple[int, str]], fname: str) -> str:
