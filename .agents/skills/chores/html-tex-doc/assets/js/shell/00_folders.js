@@ -232,8 +232,7 @@
       const rows = f.items.map((id) => byId.get(id)).filter(Boolean).map(renderPaperBtn).join("");
       const body = (subs + rows) || `<div class="sh-folder-empty ui-hint">拖拽论文或子文件夹到此处</div>`;
       const cnt = countRecursive(f.id, byId);
-      const acts = `<button type="button" class="sh-act-btn" data-fact="add-sub" data-fid="${ef}" title="新建子文件夹">${SVG_SUB}</button><button type="button" class="sh-act-btn" data-fact="rename" data-fid="${ef}" title="重命名">${SVG_EDIT}</button><button type="button" class="sh-act-btn" data-fact="del" data-fid="${ef}" title="解散文件夹">${SVG_DEL}</button>`;
-      return `<div class="sh-folder${f.open ? " is-open" : ""}" data-fid="${ef}" data-depth="${depth}"><div class="sh-folder-hd ui-row" data-fid="${ef}"><span class="sh-chev">${SVG_CHEV}</span>${SVG_FLDR}<span class="sh-folder-name">${escHtml(f.name)}</span><span class="sh-folder-cnt ui-hint">${cnt}</span><span class="sh-folder-acts">${acts}</span></div><div class="sh-folder-items" data-fid="${ef}">${body}</div></div>`;
+      return `<div class="sh-folder${f.open ? " is-open" : ""}" data-fid="${ef}" data-depth="${depth}"><div class="sh-folder-hd ui-row" data-fid="${ef}"><span class="sh-chev">${SVG_CHEV}</span>${SVG_FLDR}<span class="sh-folder-name">${escHtml(f.name)}</span><span class="sh-folder-cnt ui-hint">${cnt}</span></div><div class="sh-folder-items" data-fid="${ef}">${body}</div></div>`;
     };
     const seen = new Set();
     const folderHtml = (children.get("") || []).map((f) => renderFolder(f, 0, seen)).join("");
@@ -242,12 +241,18 @@
     return folderHtml + rootHtml + rootDrop;
   }
 
+  function renderFolderMenu() {
+    return `<button type="button" class="sh-ctx-item ui-row" data-fact="add-sub">${SVG_SUB}<span>新建子文件夹</span></button>` +
+      `<button type="button" class="sh-ctx-item ui-row" data-fact="rename">${SVG_EDIT}<span>重命名</span></button>` +
+      `<button type="button" class="sh-ctx-item sh-ctx-item--danger ui-row" data-fact="del">${SVG_DEL}<span>解散文件夹</span></button>`;
+  }
+
   window.HTD = window.HTD || {};
   window.HTD.ShellFolders = {
     getState: () => state, importState, sync, create, rename, remove, toggle,
     isDescendant, countRecursive, containsPaperRecursive,
     movePaperToFolder, movePaperBefore, movePaperToRoot,
     moveFolderToFolder, moveFolderToRoot, moveFolder, addPaperToRoot,
-    renderList,
+    renderList, renderFolderMenu,
   };
 })();

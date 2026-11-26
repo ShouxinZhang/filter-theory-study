@@ -19,9 +19,9 @@
   window.addEventListener("storage", (e) => { if (!e.key || e.key === "reader.theme") applyTheme(); });
 
   let libraryName = "", papers = [], byId = new Map();
-  let sideOpen = getLS(KEY_SIDE) !== "0", activeId = "", clock = 0, creating = false, fParentId = null;
+  let sideOpen = getLS(KEY_SIDE) !== "0", activeId = "", clock = 0, creating = false, fParentId = null, ctxFid = null;
   const frames = new Map();
-  let appEl, toggleBtn, railEl, libNameEl, libCntEl, newBtn, newFolderBtn, tabsEl, stageEl, loadingEl, emptyEl, tipEl;
+  let appEl, toggleBtn, railEl, libNameEl, libCntEl, newBtn, newFolderBtn, tabsEl, stageEl, loadingEl, emptyEl, tipEl, ctxEl;
   let popEl, nameIn, titleIn, errEl, submitBtn, fPopEl, fTitleEl, fNameIn, fErrEl;
 
   function applyPapers(rawList) {
@@ -31,14 +31,25 @@
   }
 
   function showTip(anchor, title, sub = "") {
-    if (!tipEl || !sideOpen || popEl?.classList.contains("is-open") || fPopEl?.classList.contains("is-open")) return;
+    if (!tipEl || !sideOpen || popEl?.classList.contains("is-open") || fPopEl?.classList.contains("is-open") || ctxEl?.classList.contains("is-open")) return;
     tipEl.innerHTML = `<div class="sh-tip-title">${escHtml(title)}</div>` + (sub ? `<div class="sh-tip-sub ui-hint">${escHtml(sub)}</div>` : "");
     tipEl.classList.add("is-open");
     const r = anchor.getBoundingClientRect();
     tipEl.style.top = `${Math.round(Math.max(6, Math.min(window.innerHeight - tipEl.offsetHeight - 6, r.top + (r.height - tipEl.offsetHeight) / 2)))}px`;
   }
   const hideTip = () => tipEl?.classList.remove("is-open");
-  const closePops = () => { popEl?.classList.remove("is-open"); fPopEl?.classList.remove("is-open"); fParentId = null; };
+  function closeCtx() {
+    ctxEl?.classList.remove("is-open");
+    tabsEl?.querySelectorAll(".sh-folder-hd.is-ctx").forEach((el) => el.classList.remove("is-ctx"));
+    ctxFid = null;
+  }
+  const closePops = () => { popEl?.classList.remove("is-open"); fPopEl?.classList.remove("is-open"); fParentId = null; closeCtx(); };
+  function openCtx(fid, x, y, hdEl) {
+    hideTip(); closePops(); ctxFid = fid; hdEl?.classList.add("is-ctx");
+    ctxEl.classList.add("is-open");
+    ctxEl.style.left = `${Math.round(Math.max(6, Math.min(window.innerWidth - ctxEl.offsetWidth - 6, x)))}px`;
+    ctxEl.style.top = `${Math.round(Math.max(6, Math.min(window.innerHeight - ctxEl.offsetHeight - 6, y)))}px`;
+  }
 
   function setSidebarOpen(open, refresh = true) {
     sideOpen = Boolean(open);
@@ -153,11 +164,11 @@
     appEl = document.getElementById("sh-app");
     if (!appEl) return;
     appEl.innerHTML = `<button type="button" id="sh-toggle" class="sh-toggle ui-btn" title="显示 / 隐藏论文栏 (Alt+B)" aria-label="显示或隐藏论文侧边栏">${SVG_HOME}</button><aside class="sh-rail" aria-label="论文垂直标签栏"><div class="sh-head"><span class="sh-lib-name"></span><span class="sh-lib-cnt ui-hint" title="内存已驻留 / 上限"></span></div><div class="sh-actions"><button type="button" class="sh-new-row ui-row" data-role="add">${SVG_PLUS}<span>新建论文</span></button><button type="button" class="sh-fadd-btn ui-btn" data-role="add-folder" title="新建文件夹" aria-label="新建文件夹">${SVG_FADD}</button></div><div class="ui-sep sh-rail-sep"></div><div class="sh-tabs" role="tablist"></div></aside><main class="sh-stage"><div id="sh-loading" class="sh-loading ui-hint">正在加载论文…</div><div id="sh-empty" class="sh-empty-wrap"><span class="ui-hint">当前论文库尚无工程</span><button type="button" class="sh-empty-btn ui-btn" data-role="empty-add">${SVG_PLUS}<span>新建第一篇论文</span></button></div></main>`;
-    document.body.insertAdjacentHTML("beforeend", `<div id="sh-tip" class="sh-tip ui-popover" role="tooltip"></div><form id="sh-create-pop" class="sh-pop ui-popover"><div class="sh-pop-title">新建论文工作区</div><input class="sh-input ui-input" name="name" placeholder="目录名（如 kalman-note）" autocomplete="off"><input class="sh-input ui-input" name="title" placeholder="论文标题（可选）" autocomplete="off"><div class="sh-err ui-hint" hidden></div><div class="sh-pop-foot"><button type="button" class="ui-btn ui-btn--sm" data-act="cancel">取消</button><button type="submit" class="ui-btn ui-btn--sm is-active" data-act="submit">创建</button></div></form><form id="sh-folder-pop" class="sh-pop ui-popover"><div class="sh-pop-title">新建收纳文件夹</div><input class="sh-input ui-input" name="fname" placeholder="文件夹名（如 参考文献）" autocomplete="off"><div class="sh-err ui-hint" hidden></div><div class="sh-pop-foot"><button type="button" class="ui-btn ui-btn--sm" data-act="fcancel">取消</button><button type="submit" class="ui-btn ui-btn--sm is-active">创建</button></div></form>`);
+    document.body.insertAdjacentHTML("beforeend", `<div id="sh-tip" class="sh-tip ui-popover" role="tooltip"></div><div id="sh-ctx" class="sh-ctx ui-popover" role="menu">${SF.renderFolderMenu()}</div><form id="sh-create-pop" class="sh-pop ui-popover"><div class="sh-pop-title">新建论文工作区</div><input class="sh-input ui-input" name="name" placeholder="目录名（如 kalman-note）" autocomplete="off"><input class="sh-input ui-input" name="title" placeholder="论文标题（可选）" autocomplete="off"><div class="sh-err ui-hint" hidden></div><div class="sh-pop-foot"><button type="button" class="ui-btn ui-btn--sm" data-act="cancel">取消</button><button type="submit" class="ui-btn ui-btn--sm is-active" data-act="submit">创建</button></div></form><form id="sh-folder-pop" class="sh-pop ui-popover"><div class="sh-pop-title">新建收纳文件夹</div><input class="sh-input ui-input" name="fname" placeholder="文件夹名（如 参考文献）" autocomplete="off"><div class="sh-err ui-hint" hidden></div><div class="sh-pop-foot"><button type="button" class="ui-btn ui-btn--sm" data-act="fcancel">取消</button><button type="submit" class="ui-btn ui-btn--sm is-active">创建</button></div></form>`);
 
     toggleBtn = document.getElementById("sh-toggle"); railEl = appEl.querySelector(".sh-rail"); libNameEl = appEl.querySelector(".sh-lib-name"); libCntEl = appEl.querySelector(".sh-lib-cnt");
     newBtn = appEl.querySelector('[data-role="add"]'); newFolderBtn = appEl.querySelector('[data-role="add-folder"]'); tabsEl = appEl.querySelector(".sh-tabs"); stageEl = appEl.querySelector(".sh-stage");
-    loadingEl = document.getElementById("sh-loading"); emptyEl = document.getElementById("sh-empty"); tipEl = document.getElementById("sh-tip");
+    loadingEl = document.getElementById("sh-loading"); emptyEl = document.getElementById("sh-empty"); tipEl = document.getElementById("sh-tip"); ctxEl = document.getElementById("sh-ctx");
     popEl = document.getElementById("sh-create-pop"); nameIn = popEl.elements.name; titleIn = popEl.elements.title; errEl = popEl.querySelector(".sh-err"); submitBtn = popEl.querySelector('[data-act="submit"]');
     fPopEl = document.getElementById("sh-folder-pop"); fTitleEl = fPopEl.querySelector(".sh-pop-title"); fNameIn = fPopEl.elements.fname; fErrEl = fPopEl.querySelector(".sh-err");
 
@@ -169,16 +180,23 @@
 
     railEl.addEventListener("pointerover", (e) => { const b = e.target.closest?.("[data-tip]"); if (b) showTip(b, b.dataset.tip, b.dataset.sub); });
     railEl.addEventListener("pointerout", (e) => { if (!e.relatedTarget || !e.target.closest?.("[data-tip]")?.contains(e.relatedTarget)) hideTip(); });
-    tabsEl.addEventListener("scroll", hideTip, { passive: true });
+    tabsEl.addEventListener("scroll", () => { hideTip(); closeCtx(); }, { passive: true });
+    tabsEl.addEventListener("contextmenu", (e) => {
+      const fhd = e.target.closest?.(".sh-folder-hd[data-fid]");
+      if (!fhd) return;
+      e.preventDefault();
+      openCtx(fhd.dataset.fid, e.clientX, e.clientY, fhd);
+    });
+    ctxEl.addEventListener("click", (e) => {
+      const act = e.target.closest?.("[data-fact]"), fid = ctxFid;
+      if (!act || !fid) return;
+      const hd = tabsEl.querySelector(`.sh-folder-hd[data-fid="${CSS.escape(fid)}"]`);
+      closeCtx();
+      if (act.dataset.fact === "add-sub") openFolderPop(fid, hd);
+      else if (act.dataset.fact === "rename") SF.startInlineRename(tabsEl, fid, renderRail);
+      else if (act.dataset.fact === "del") { SF.remove(fid); renderRail(); }
+    });
     tabsEl.addEventListener("click", (e) => {
-      const act = e.target.closest?.("[data-fact]");
-      if (act) {
-        e.stopPropagation();
-        if (act.dataset.fact === "add-sub") openFolderPop(act.dataset.fid, act);
-        else if (act.dataset.fact === "rename") SF.startInlineRename(tabsEl, act.dataset.fid, renderRail);
-        else if (act.dataset.fact === "del") { SF.remove(act.dataset.fid); renderRail(); }
-        return;
-      }
       const fhd = e.target.closest?.(".sh-folder-hd[data-fid]");
       if (fhd) { hideTip(); closePops(); SF.toggle(fhd.dataset.fid); renderRail(); return; }
       const b = e.target.closest?.(".sh-tab[data-id]");
@@ -190,8 +208,9 @@
     popEl.querySelector('[data-act="cancel"]').onclick = closePops;
     fPopEl.querySelector('[data-act="fcancel"]').onclick = closePops;
     document.addEventListener("mousedown", (e) => {
+      if (ctxEl.classList.contains("is-open") && !ctxEl.contains(e.target)) closeCtx();
       if (popEl.classList.contains("is-open") && !popEl.contains(e.target) && !newBtn.contains(e.target) && !e.target.closest?.('[data-role="empty-add"]')) closePops();
-      if (fPopEl.classList.contains("is-open") && !fPopEl.contains(e.target) && !newFolderBtn.contains(e.target) && !e.target.closest?.('[data-fact="add-sub"]')) closePops();
+      if (fPopEl.classList.contains("is-open") && !fPopEl.contains(e.target) && !newFolderBtn.contains(e.target) && !ctxEl.contains(e.target)) closePops();
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closePops();

@@ -39,6 +39,8 @@ class ShellAssetsAndIsolation(unittest.TestCase):
         self.assertIn(comp_css, shell_css)
         self.assertIn(".sh-rail", shell_css)
         self.assertIn(".sh-frame", shell_css)
+        self.assertIn(".sh-ctx", shell_css)
+        self.assertNotIn(".sh-folder-hd:hover .sh-folder-acts", shell_css)
 
         # 单篇论文 style.css 不混入外壳私有样式
         style_css = assets.bundle("style.css")
@@ -253,9 +255,11 @@ SF.importState({{
   root: ["p4"],
 }});
 const afterCycleImport = JSON.parse(JSON.stringify(SF.getState()));
+const menuHtml = SF.renderFolderMenu();
 console.log(JSON.stringify({{
   cntTop, cntSub, containsTopP3, selfNest, cycleNest, descCheck,
-  hasAddSub: html.includes('data-fact="add-sub"'),
+  noInlineActs: !html.includes("sh-folder-acts") && !html.includes('data-fact="add-sub"'),
+  hasMenuActs: menuHtml.includes('data-fact="add-sub"') && menuHtml.includes('data-fact="rename"') && menuHtml.includes('data-fact="del"'),
   afterPromote, toRootOk, afterRoot, afterCycleImport,
 }}));
 """
@@ -267,7 +271,8 @@ console.log(JSON.stringify({{
         self.assertFalse(out["selfNest"])
         self.assertFalse(out["cycleNest"])
         self.assertTrue(out["descCheck"])
-        self.assertTrue(out["hasAddSub"])
+        self.assertTrue(out["noInlineActs"])
+        self.assertTrue(out["hasMenuActs"])
         by_id = {f["id"]: f for f in out["afterPromote"]["folders"]}
         top_f = next(f for f in out["afterPromote"]["folders"] if f["name"] == "经典文献")
         leaf_f = next(f for f in out["afterPromote"]["folders"] if f["name"] == "子分支")
