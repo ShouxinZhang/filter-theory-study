@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from .. import assets
 from .files import _list_editable_files, _safe_src_file
+from .folders import handle_folders_put, load_folders_json
 from .project import PaperLibrary, Project, decode_paper_id
 from .search import _search_files
 
@@ -209,6 +210,8 @@ class _HTDHandler(BaseHTTPRequestHandler):
             return self._send_bytes(assets.bundle("shell.css").encode("utf-8"), "text/css; charset=utf-8")
         if u.path == "/__shell.js":
             return self._send_bytes(assets.bundle("shell.js").encode("utf-8"), "application/javascript; charset=utf-8")
+        if u.path == "/__shell/folders":
+            return self._send_json(load_folders_json(lib.root) or {"folders": None, "root": None})
         if u.path == "/__api/papers":
             return self._send_json({"library": lib.root.name, "papers": lib.list_papers()})
         if u.path.startswith("/p/") and "/" not in u.path[3:]:
@@ -230,6 +233,8 @@ class _HTDHandler(BaseHTTPRequestHandler):
         if self.server.library is None:
             assert self.server.project is not None
             return self._handle_project_put(self.server.project, u.path, qs)
+        if u.path == "/__shell/folders":
+            return self._send_json(*handle_folders_put(self.server.library.root, self._read_json))
         proj, sub = self._resolve_library_subroute(u.path)
         if proj is None:
             return self._send_json({"error": "未找到对应论文"}, HTTPStatus.NOT_FOUND)

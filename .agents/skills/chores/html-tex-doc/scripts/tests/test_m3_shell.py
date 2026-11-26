@@ -2,11 +2,14 @@
 """M3 外壳页、设计变量、接口前缀化与存储隔离单元回归测试。"""
 from __future__ import annotations
 
+import http.client
 import json
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -17,6 +20,8 @@ if str(SCRIPTS) not in sys.path:
 
 from htd import assets  # noqa: E402
 from htd.paths import ASSETS_DIR  # noqa: E402
+from htd.server.http import make_library_server  # noqa: E402
+from htd.workspace import discover_papers  # noqa: E402
 
 
 class ShellAssetsAndIsolation(unittest.TestCase):
@@ -203,6 +208,129 @@ console.log(JSON.stringify({{ mid, afterRemove }}));
         # Deleting folder safely returns papers to root without losing any paper
         self.assertEqual(out["afterRemove"]["root"], ["p1", "p3", "p2"])
         self.assertEqual(len(out["afterRemove"]["folders"]), 1)
+
+    @unittest.skipUnless(shutil.which("node"), "需要 node 运行前端多级文件夹测试")
+    def test_shell_folders_nested_cycle_guard_and_promote(self):
+        folders_path = ASSETS_DIR / "js" / "shell" / "00_folders.js"
+        script = f"""
+const fs = require("fs");
+const vm = require("vm");
+const code = fs.readFileSync({json.dumps(str(folders_path))}, "utf8");
+const bag = {{}};
+const ls = {{
+  getItem: (k) => (k in bag ? bag[k] : null),
+  setItem: (k, v) => {{ bag[k] = String(v); }},
+  removeItem: (k) => {{ delete bag[k]; }},
+}};
+const ctx = {{ window: {{ HTD: {{ escHtml: (s) => String(s), ico: () => "" }} }}, localStorage: ls }};
+vm.runInNewContext(code, ctx);
+const SF = ctx.window.HTD.ShellFolders;
+SF.sync([{{id:"p1"}}, {{id:"p2"}}, {{id:"p3"}}, {{id:"p4"}}]);
+const top = SF.create("经典文献");
+const sub = SF.create("经典与粒子滤波", top.id);
+const leaf = SF.create("子分支", sub.id);
+SF.movePaperToFolder("p2", sub.id);
+SF.movePaperToFolder("p3", leaf.id);
+const cntTop = SF.countRecursive(top.id);
+const cntSub = SF.countRecursive(sub.id);
+const containsTopP3 = SF.containsPaperRecursive(top.id, "p3");
+const selfNest = SF.moveFolderToFolder(top.id, top.id);
+const cycleNest = SF.moveFolderToFolder(top.id, leaf.id);
+const descCheck = SF.isDescendant(top.id, leaf.id);
+const html = SF.renderList(new Map([["p1",{{id:"p1",title:"P1"}}],["p2",{{id:"p2",title:"P2"}}],["p3",{{id:"p3",title:"P3"}}],["p4",{{id:"p4",title:"P4"}}]]));
+// Remove middle folder: leaf promotes to top, p2 promotes to top.items
+SF.remove(sub.id);
+const afterPromote = JSON.parse(JSON.stringify(SF.getState()));
+const toRootOk = SF.moveFolderToRoot(leaf.id);
+const afterRoot = JSON.parse(JSON.stringify(SF.getState()));
+// Import cyclic & orphan parentId data: must safely break cycle and normalize parentId
+SF.importState({{
+  folders: [
+    {{ id: "a", name: "A", parentId: "b", items: ["p1"] }},
+    {{ id: "b", name: "B", parentId: "a", items: [] }},
+    {{ id: "c", name: "C", parentId: "missing", items: [] }},
+  ],
+  root: ["p4"],
+}});
+const afterCycleImport = JSON.parse(JSON.stringify(SF.getState()));
+console.log(JSON.stringify({{
+  cntTop, cntSub, containsTopP3, selfNest, cycleNest, descCheck,
+  hasAddSub: html.includes('data-fact="add-sub"'),
+  afterPromote, toRootOk, afterRoot, afterCycleImport,
+}}));
+"""
+        proc = subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
+        out = json.loads(proc.stdout)
+        self.assertEqual(out["cntTop"], 2)
+        self.assertEqual(out["cntSub"], 2)
+        self.assertTrue(out["containsTopP3"])
+        self.assertFalse(out["selfNest"])
+        self.assertFalse(out["cycleNest"])
+        self.assertTrue(out["descCheck"])
+        self.assertTrue(out["hasAddSub"])
+        by_id = {f["id"]: f for f in out["afterPromote"]["folders"]}
+        top_f = next(f for f in out["afterPromote"]["folders"] if f["name"] == "经典文献")
+        leaf_f = next(f for f in out["afterPromote"]["folders"] if f["name"] == "子分支")
+        self.assertEqual(leaf_f["parentId"], top_f["id"])
+        self.assertIn("p2", top_f["items"])
+        self.assertEqual(len(by_id), 2)
+        self.assertTrue(out["toRootOk"])
+        leaf_root = next(f for f in out["afterRoot"]["folders"] if f["name"] == "子分支")
+        self.assertIsNone(leaf_root["parentId"])
+        imp = {f["id"]: f for f in out["afterCycleImport"]["folders"]}
+        self.assertIsNone(imp["c"]["parentId"])
+        self.assertTrue(imp["a"]["parentId"] is None or imp["b"]["parentId"] is None)
+
+    def test_shell_folders_server_persistence_api(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lib_root = Path(tmp) / "论文集"
+            src = lib_root / "主论文" / "src"
+            src.mkdir(parents=True)
+            (src / "01_正文.md").write_text("<!-- title: 主论文 -->\n\n# 标题\n", encoding="utf-8")
+            srv = make_library_server(lib_root, host="127.0.0.1", port=0)
+            port = srv.server_address[1]
+            t = threading.Thread(target=srv.serve_forever, daemon=True)
+            t.start()
+            try:
+                def req(method: str, path: str, body: object | None = None):
+                    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10.0)
+                    try:
+                        raw = json.dumps(body, ensure_ascii=False).encode("utf-8") if body is not None else None
+                        hdrs = {"Content-Type": "application/json; charset=utf-8"} if raw is not None else {}
+                        conn.request(method, path, body=raw, headers=hdrs)
+                        resp = conn.getresponse()
+                        return resp.status, json.loads(resp.read().decode("utf-8"))
+                    finally:
+                        conn.close()
+
+                st0, d0 = req("GET", "/__shell/folders")
+                self.assertEqual(st0, 200)
+                self.assertEqual(d0, {"folders": None, "root": None})
+
+                st_bad, _ = req("PUT", "/__shell/folders", {"folders": "invalid", "root": []})
+                self.assertEqual(st_bad, 400)
+
+                payload = {
+                    "folders": [
+                        {"id": "f_classic", "name": "经典文献", "parentId": None, "open": True, "items": []},
+                        {"id": "f_pf", "name": "经典与粒子滤波", "parentId": "f_classic", "open": False, "items": ["主论文"]},
+                    ],
+                    "root": [],
+                }
+                st_put, d_put = req("PUT", "/__shell/folders", payload)
+                self.assertEqual(st_put, 200)
+                self.assertEqual(d_put, {"ok": True})
+                self.assertTrue((lib_root / ".htd-folders.json").is_file())
+
+                st1, d1 = req("GET", "/__shell/folders")
+                self.assertEqual(st1, 200)
+                self.assertEqual(d1, payload)
+                # .htd-folders.json 绝不被 discover_papers 误识别为论文
+                self.assertEqual([p["id"] for p in discover_papers(lib_root)], ["主论文"])
+            finally:
+                srv.shutdown()
+                srv.server_close()
+                t.join(timeout=2.0)
 
 
 if __name__ == "__main__":

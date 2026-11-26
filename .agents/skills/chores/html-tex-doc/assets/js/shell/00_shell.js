@@ -19,10 +19,10 @@
   window.addEventListener("storage", (e) => { if (!e.key || e.key === "reader.theme") applyTheme(); });
 
   let libraryName = "", papers = [], byId = new Map();
-  let sideOpen = getLS(KEY_SIDE) !== "0", activeId = "", clock = 0, creating = false;
+  let sideOpen = getLS(KEY_SIDE) !== "0", activeId = "", clock = 0, creating = false, fParentId = null;
   const frames = new Map();
   let appEl, toggleBtn, railEl, libNameEl, libCntEl, newBtn, newFolderBtn, tabsEl, stageEl, loadingEl, emptyEl, tipEl;
-  let popEl, nameIn, titleIn, errEl, submitBtn, fPopEl, fNameIn, fErrEl;
+  let popEl, nameIn, titleIn, errEl, submitBtn, fPopEl, fTitleEl, fNameIn, fErrEl;
 
   function applyPapers(rawList) {
     byId = new Map(rawList.map((p) => [p.id, p]));
@@ -38,7 +38,7 @@
     tipEl.style.top = `${Math.round(Math.max(6, Math.min(window.innerHeight - tipEl.offsetHeight - 6, r.top + (r.height - tipEl.offsetHeight) / 2)))}px`;
   }
   const hideTip = () => tipEl?.classList.remove("is-open");
-  const closePops = () => { popEl?.classList.remove("is-open"); fPopEl?.classList.remove("is-open"); };
+  const closePops = () => { popEl?.classList.remove("is-open"); fPopEl?.classList.remove("is-open"); fParentId = null; };
 
   function setSidebarOpen(open, refresh = true) {
     sideOpen = Boolean(open);
@@ -58,8 +58,7 @@
       b.classList.toggle("is-current", on); b.classList.toggle("is-alive", frames.has(id)); b.setAttribute("aria-selected", String(on));
     });
     tabsEl?.querySelectorAll(".sh-folder").forEach((el) => {
-      const f = SF.getState().folders.find((x) => x.id === el.dataset.fid);
-      el.classList.toggle("has-current", Boolean(f && f.items.includes(activeId)));
+      el.classList.toggle("has-current", SF.containsPaperRecursive(el.dataset.fid, activeId));
     });
     emptyEl?.classList.toggle("is-active", !papers.length);
   }
@@ -120,13 +119,23 @@
     } catch {}
   }
 
-  function openPop(el, focusEl, fromEmpty = false) {
+  function openPop(el, focusEl, fromEmpty = false, anchorEl = null) {
     hideTip(); closePops();
     if (!sideOpen && !fromEmpty) setSidebarOpen(true, false);
+    const refTop = (anchorEl || newBtn)?.getBoundingClientRect().bottom || 78;
+    const clampedTop = Math.round(Math.min(window.innerHeight - 150, Math.max(46, refTop + 6)));
     el.style.left = fromEmpty ? "50%" : "8px";
-    el.style.top = fromEmpty ? "42%" : `${Math.round((newBtn?.getBoundingClientRect().bottom || 78) + 6)}px`;
+    el.style.top = fromEmpty ? "42%" : `${clampedTop}px`;
     el.style.transform = fromEmpty ? "translate(-50%, -50%)" : "none";
     el.classList.add("is-open"); focusEl?.focus();
+  }
+
+  function openFolderPop(parentId = null, anchorEl = null) {
+    fErrEl.hidden = true; fNameIn.value = "";
+    openPop(fPopEl, fNameIn, false, anchorEl);
+    fParentId = parentId || null;
+    const pf = fParentId ? SF.getState().folders.find((x) => x.id === fParentId) : null;
+    if (fTitleEl) fTitleEl.textContent = pf ? `新建子文件夹 · ${pf.name}` : "新建收纳文件夹";
   }
 
   function schedulePrewarm(excludeId) {
@@ -150,12 +159,12 @@
     newBtn = appEl.querySelector('[data-role="add"]'); newFolderBtn = appEl.querySelector('[data-role="add-folder"]'); tabsEl = appEl.querySelector(".sh-tabs"); stageEl = appEl.querySelector(".sh-stage");
     loadingEl = document.getElementById("sh-loading"); emptyEl = document.getElementById("sh-empty"); tipEl = document.getElementById("sh-tip");
     popEl = document.getElementById("sh-create-pop"); nameIn = popEl.elements.name; titleIn = popEl.elements.title; errEl = popEl.querySelector(".sh-err"); submitBtn = popEl.querySelector('[data-act="submit"]');
-    fPopEl = document.getElementById("sh-folder-pop"); fNameIn = fPopEl.elements.fname; fErrEl = fPopEl.querySelector(".sh-err");
+    fPopEl = document.getElementById("sh-folder-pop"); fTitleEl = fPopEl.querySelector(".sh-pop-title"); fNameIn = fPopEl.elements.fname; fErrEl = fPopEl.querySelector(".sh-err");
 
     setSidebarOpen(sideOpen, false);
     toggleBtn.onclick = () => setSidebarOpen(!sideOpen);
     newBtn.onclick = (e) => { e.stopPropagation(); errEl.hidden = true; popEl.classList.contains("is-open") ? closePops() : openPop(popEl, nameIn, false); };
-    newFolderBtn.onclick = (e) => { e.stopPropagation(); fErrEl.hidden = true; fPopEl.classList.contains("is-open") ? closePops() : openPop(fPopEl, fNameIn, false); };
+    newFolderBtn.onclick = (e) => { e.stopPropagation(); fPopEl.classList.contains("is-open") && !fParentId ? closePops() : openFolderPop(null); };
     emptyEl.querySelector('[data-role="empty-add"]').onclick = (e) => { e.stopPropagation(); errEl.hidden = true; openPop(popEl, nameIn, true); };
 
     railEl.addEventListener("pointerover", (e) => { const b = e.target.closest?.("[data-tip]"); if (b) showTip(b, b.dataset.tip, b.dataset.sub); });
@@ -165,7 +174,8 @@
       const act = e.target.closest?.("[data-fact]");
       if (act) {
         e.stopPropagation();
-        if (act.dataset.fact === "rename") SF.startInlineRename(tabsEl, act.dataset.fid, renderRail);
+        if (act.dataset.fact === "add-sub") openFolderPop(act.dataset.fid, act);
+        else if (act.dataset.fact === "rename") SF.startInlineRename(tabsEl, act.dataset.fid, renderRail);
         else if (act.dataset.fact === "del") { SF.remove(act.dataset.fid); renderRail(); }
         return;
       }
@@ -181,7 +191,7 @@
     fPopEl.querySelector('[data-act="fcancel"]').onclick = closePops;
     document.addEventListener("mousedown", (e) => {
       if (popEl.classList.contains("is-open") && !popEl.contains(e.target) && !newBtn.contains(e.target) && !e.target.closest?.('[data-role="empty-add"]')) closePops();
-      if (fPopEl.classList.contains("is-open") && !fPopEl.contains(e.target) && !newFolderBtn.contains(e.target)) closePops();
+      if (fPopEl.classList.contains("is-open") && !fPopEl.contains(e.target) && !newFolderBtn.contains(e.target) && !e.target.closest?.('[data-fact="add-sub"]')) closePops();
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closePops();
@@ -192,7 +202,7 @@
       e.preventDefault();
       const fn = fNameIn.value.trim();
       if (!fn) { fErrEl.textContent = "请输入文件夹名称"; fErrEl.hidden = false; fNameIn.focus(); return; }
-      SF.create(fn); fNameIn.value = ""; fErrEl.hidden = true; closePops(); renderRail();
+      SF.create(fn, fParentId); fNameIn.value = ""; fErrEl.hidden = true; closePops(); renderRail();
     });
 
     popEl.addEventListener("submit", async (e) => {
@@ -213,8 +223,15 @@
     });
 
     try {
-      const r = await fetch(api("__api/papers"), { cache: "no-store" });
-      const d = await r.json();
+      const [rPapers, rFolders] = await Promise.all([
+        fetch(api("__api/papers"), { cache: "no-store" }),
+        fetch(api("__shell/folders"), { cache: "no-store" }).catch(() => null),
+      ]);
+      if (rFolders && rFolders.ok) {
+        const fd = await rFolders.json().catch(() => null);
+        if (fd && Array.isArray(fd.folders) && Array.isArray(fd.root)) SF.importState(fd);
+      }
+      const d = await rPapers.json();
       libraryName = d.library || ""; applyPapers(d.papers || []);
     } catch {}
     renderRail();

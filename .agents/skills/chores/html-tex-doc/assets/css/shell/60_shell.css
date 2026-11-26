@@ -62,9 +62,9 @@ html, body, #sh-app {
   display: flex; flex-direction: column; gap: 2px; padding: 2px 0;
 }
 .sh-folder { display: flex; flex-direction: column; border-radius: var(--ui-radius); }
-.sh-folder.is-drop-over { outline: 1px dashed var(--accent); background: var(--ui-hover); }
+.sh-folder.is-drop-over, .sh-folder-hd.is-drop-over { outline: 1px dashed var(--accent); background: var(--ui-hover); color: var(--ui-fg); }
 .sh-folder-hd {
-  padding: .34rem .42rem; gap: .32rem; min-width: 0; cursor: pointer;
+  padding: .34rem .42rem; gap: .32rem; min-width: 0; cursor: pointer; touch-action: none;
   color: var(--ui-muted); font-weight: 500; position: relative;
 }
 .sh-folder-hd:hover { color: var(--ui-fg); }
@@ -84,8 +84,9 @@ html, body, #sh-app {
 .sh-act-btn:hover { background: var(--ui-active); color: var(--ui-fg); }
 .sh-folder-items {
   display: none; flex-direction: column; gap: 2px;
-  padding: 2px 0 2px 12px; margin-left: 8px; border-left: 1px solid var(--ui-border);
+  padding: 2px 0 2px 10px; margin-left: 7px; border-left: 1px solid var(--ui-border);
 }
+.sh-folder .sh-folder .sh-folder-items { padding-left: 8px; margin-left: 6px; }
 .sh-folder.is-open > .sh-folder-items { display: flex; }
 .sh-folder-empty { padding: .28rem .4rem; font-size: var(--ui-size-sm); }
 .sh-rename-in { flex: 1; min-width: 0; height: 22px; padding: 0 .32rem; font-size: var(--ui-size); }
