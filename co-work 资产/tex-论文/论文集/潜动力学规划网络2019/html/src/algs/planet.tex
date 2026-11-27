@@ -1,0 +1,27 @@
+\documentclass[varwidth=15.5cm,border=1pt]{standalone}
+\input{common}
+\input{alg2e}
+\begin{document}
+\begin{algorithm}[H]
+\KwIn{动作重复次数 $R$，种子回合数 $S$，采集间隔 $C$，批大小 $B$，序列片段长度 $L$，学习率 $\alpha$；转移模型 $p(s_t \mid s_{t-1}, a_{t-1})$，观测模型 $p(o_t \mid s_t)$，奖励模型 $p(r_t \mid s_t)$，编码器 $q(s_t \mid o_{\le t}, a_{<t})$，探索噪声分布 $p(\epsilon)$}
+使用 $S$ 个随机动作种子回合初始化数据集 $\mathcal{D}$\;
+随机初始化模型参数 $\theta$\;
+\While{尚未收敛}{
+    \tcp{模型拟合}
+    \For{更新步 $s = 1, \dots, C$}{
+        从数据集 $\mathcal{D}$ 中均匀随机抽取序列片段 $\{(o_t, a_t, r_t)_{t=k}^{L+k}\}_{i=1}^{B} \sim \mathcal{D}$\;
+        按 \cref{eq:3} 计算损失 $\mathcal{L}(\theta)$\;
+        更新模型参数 $\theta \leftarrow \theta - \alpha \nabla_{\theta} \mathcal{L}(\theta)$\;
+    }
+    \tcp{数据采集}
+    重置环境以获取初始观测 $o_1 \leftarrow \mathrm{env.reset}()$\;
+    \For{时间步 $t = 1, \dots, T/R$}{
+        根据历史信息推断当前状态的信念分布 $q(s_t \mid o_{\le t}, a_{<t})$\;
+        调用规划器计算动作 $a_t \leftarrow \mathrm{planner}\bigl(q(s_t \mid o_{\le t}, a_{<t}),\, p\bigr)$（见 \cref{alg:2}）\;
+        向动作叠加探索噪声 $a_t \leftarrow a_t + \epsilon$，$\epsilon \sim p(\epsilon)$\;
+        连续执行 $R$ 步环境交互并累计奖励与末帧观测 $r_t,\, o_{t+1} \leftarrow \sum_{k=1}^{R} r_t^k,\, o_{t+1}^{R}$\;
+    }
+    将本回合轨迹并入数据集 $\mathcal{D} \leftarrow \mathcal{D} \cup \{(o_t, a_t, r_t)_{t=1}^{T/R}\}$\;
+}
+\end{algorithm}
+\end{document}

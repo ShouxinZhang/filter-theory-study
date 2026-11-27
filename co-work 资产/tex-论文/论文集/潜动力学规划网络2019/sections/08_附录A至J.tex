@@ -12,27 +12,7 @@
 
 下面给出 PlaNet 在潜空间中执行交叉熵规划的完整过程，记为 算法~\ref{alg:2}。
 
-\begin{definition}[算法 2：潜空间交叉熵规划（CEM）]\label{alg:2}
-
-\textbf{输入}：规划视野距离 $H$，优化迭代次数 $I$，每轮候选序列数 $J$，用于重新拟合的最优候选数 $K$；当前状态信念 $q(s_t \mid o_{\le t}, a_{<t})$，状态转移模型 $p(s_t \mid s_{t-1}, a_{t-1})$，奖励模型 $p(r_t \mid s_t)$。
-
-1. 初始化动作序列上的因子化信念分布 $q(a_{t:t+H}) \leftarrow \operatorname{Normal}(0, \bm{I})$。
-2. \textbf{for} 优化迭代轮数 $i = 1 \dots I$ \textbf{do}
-   - // 依据当前信念评估 $J$ 条候选动作序列：
-3. \textbf{for} 候选动作序列 $j = 1 \dots J$ \textbf{do}
-4. 采样候选动作序列 $a^{(j)}_{t:t+H} \sim q(a_{t:t+H})$；
-5. 沿潜动力学前向展开状态轨迹 $s^{(j)}_{t:t+H+1} \sim q(s_t \mid o_{1:t}, a_{1:t-1}) \prod_{\tau=t+1}^{t+H+1} p(s_\tau \mid s_{\tau-1}, a^{(j)}_{\tau-1})$；
-6. 计算该序列的累计期望预测回报 $R^{(j)} = \sum_{\tau=t+1}^{t+H+1} \mathbb{E}[p(r_\tau \mid s^{(j)}_\tau)]$。
-   - // 利用回报最高的 $K$ 条动作序列重新拟合分布：
-7. 选取前 $K$ 优候选索引集合 $\mathcal{K} \leftarrow \operatorname{argsort}(\{R^{(j)}\}_{j=1}^{J})_{1:K}$；
-8. 更新动作序列分布的均值与尺度参数：
-\begin{equation*}
-\mu_{t:t+H} = \frac{1}{K} \sum_{k \in \mathcal{K}} a^{(k)}_{t:t+H},\ \sigma_{t:t+H} = \frac{1}{K - 1} \sum_{k \in \mathcal{K}} \bigl|a^{(k)}_{t:t+H} - \mu_{t:t+H}\bigr|;
-\end{equation*}
-9. 令 $q(a_{t:t+H}) \leftarrow \operatorname{Normal}(\mu_{t:t+H}, \sigma^2_{t:t+H} \bm{I})$。
-10. \textbf{返回} 当前时刻首步动作均值 $\mu_t$。
-
-\end{definition}
+\htdfig{algs/cem.tex}{alg:2}{潜空间交叉熵规划（CEM）}
 
 \subsection{附录 C：多任务学习}\label{sec:app-c}
 

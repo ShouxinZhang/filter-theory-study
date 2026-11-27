@@ -1,0 +1,23 @@
+\documentclass[varwidth=15.5cm,border=1pt]{standalone}
+\input{common}
+\input{alg2e}
+\begin{document}
+\begin{algorithm}[H]
+\KwIn{规划视野距离 $H$，优化迭代轮数 $I$，每轮候选序列数 $J$，精英候选保留数 $K$；当前状态信念 $q(s_t \mid o_{\le t}, a_{<t})$，状态转移模型 $p(s_t \mid s_{t-1}, a_{t-1})$，奖励模型 $p(r_t \mid s_t)$}
+\KwOut{当前时刻首步动作均值 $\mu_t$}
+初始化动作序列上的因子化信念分布 $q(a_{t:t+H}) \leftarrow \operatorname{Normal}(0, \bm{I})$\;
+\For{优化迭代轮数 $i = 1, \dots, I$}{
+    \tcp{依据当前信念评估 $J$ 条候选动作序列}
+    \For{候选动作序列 $j = 1, \dots, J$}{
+        采样候选动作序列 $a^{(j)}_{t:t+H} \sim q(a_{t:t+H})$\;
+        沿潜动力学前向展开状态轨迹 $s^{(j)}_{t:t+H+1} \sim q(s_t \mid o_{1:t}, a_{1:t-1}) \prod_{\tau=t+1}^{t+H+1} p(s_\tau \mid s_{\tau-1}, a^{(j)}_{\tau-1})$\;
+        计算该序列的累计期望预测回报 $R^{(j)} = \sum_{\tau=t+1}^{t+H+1} \mathbb{E}\bigl[p(r_\tau \mid s^{(j)}_\tau)\bigr]$\;
+    }
+    \tcp{利用回报最高的 $K$ 条动作序列重新拟合分布}
+    选取前 $K$ 优候选索引集合 $\mathcal{K} \leftarrow \operatorname{argsort}(\{R^{(j)}\}_{j=1}^{J})_{1:K}$\;
+    $\displaystyle \mu_{t:t+H} = \frac{1}{K} \sum_{k \in \mathcal{K}} a^{(k)}_{t:t+H},\ \sigma_{t:t+H} = \frac{1}{K - 1} \sum_{k \in \mathcal{K}} \bigl|a^{(k)}_{t:t+H} - \mu_{t:t+H}\bigr|$\;
+    更新分布 $q(a_{t:t+H}) \leftarrow \operatorname{Normal}(\mu_{t:t+H},\, \sigma^2_{t:t+H} \bm{I})$\;
+}
+返回当前时刻首步动作均值 $\mu_t$\;
+\end{algorithm}
+\end{document}
