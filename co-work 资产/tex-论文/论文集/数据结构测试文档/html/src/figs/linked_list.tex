@@ -21,7 +21,7 @@
   lab/.style={font=\footnotesize}
 ]
   % (a) 单链表原地反转指针演变
-  \node[lab, anchor=west] at (-0.9, 1.05) {\textbf{(a) 单链表原地反转局部指针重连}};
+  \node[lab, anchor=west] at (-0.9, 1.75) {\textbf{(a) 单链表原地反转局部指针重连}};
   \node[cell] (n1) at (0, 0) {$v_1$ \nodepart{two} $\bullet$};
   \node[cell, right=1.0cm of n1] (n2) {$v_2$ \nodepart{two} $\bullet$};
   \node[cell, right=1.0cm of n2] (n3) {$v_3$ \nodepart{two} $\bullet$};
@@ -32,19 +32,19 @@
   \draw[ptr] (n3.two east) -- (n4.one west);
   \draw[ptr, accent] (n2.one south) to[bend left=28] node[below, lab] {已反转链} (n1.two south);
 
-  \node[lab, accent, above=0.45cm of n1] (p) {$\mathrm{prev}$};
+  \node[lab, accent, above=0.52cm of n1] (p) {$\mathrm{prev}$};
   \draw[->, accent] (p) -- (n1.north);
-  \node[lab, accentwarm, above=0.45cm of n2] (c) {$\mathrm{cur}$};
+  \node[lab, accentwarm, above=0.52cm of n2] (c) {$\mathrm{cur}$};
   \draw[->, accentwarm] (c) -- (n2.north);
-  \node[lab, above=0.45cm of n3] (nx) {$\mathrm{nxt}$};
+  \node[lab, above=0.52cm of n3] (nx) {$\mathrm{nxt}$};
   \draw[->] (nx) -- (n3.north);
 
   % (b) 带环链表与快慢指针相遇几何
-  \node[lab, anchor=west] at (-0.9, -1.75) {\textbf{(b) 带环单链表路径分解（头段长 $a$，环周长 $c$，入环至相遇弧长 $b$）}};
-  \node[draw, circle, thick, minimum size=0.68cm, font=\small] (h0) at (0, -3.1) {$h$};
-  \node[draw, circle, thick, minimum size=0.68cm, font=\small] (e) at (2.5, -3.1) {$e$};
-  \node[draw, circle, thick, accent, minimum size=0.68cm, font=\small] (m) at (5.3, -2.55) {$m$};
-  \node[draw, circle, thick, minimum size=0.68cm, font=\small] (q) at (5.3, -3.85) {$u$};
+  \node[lab, anchor=west] at (-0.9, -2.05) {\textbf{(b) 带环单链表路径分解（头段长 $a$，环周长 $c$，入环至相遇弧长 $b$）}};
+  \node[draw, circle, thick, minimum size=0.68cm, font=\small] (h0) at (0, -3.55) {$h$};
+  \node[draw, circle, thick, minimum size=0.68cm, font=\small] (e) at (2.5, -3.55) {$e$};
+  \node[draw, circle, thick, accent, minimum size=0.68cm, font=\small] (m) at (5.3, -2.95) {$m$};
+  \node[draw, circle, thick, minimum size=0.68cm, font=\small] (q) at (5.3, -4.30) {$u$};
 
   \draw[ptr] (h0) -- node[above, lab] {长度 $a$} (e);
   \draw[cyc] (e) to[bend left=28] node[above, lab] {弧长 $b$} (m);
