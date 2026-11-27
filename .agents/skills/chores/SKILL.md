@@ -1,6 +1,6 @@
 ---
 name: chores
-description: '杂务总入口: 本机运维、工具排障、前端风格体系、3D 可视化与资产工程、PDF 视觉 OCR 重建 TeX 与无分页混合排版，包含四层解耦前端风格与 X Dark 主题脚手架（frontend-style）、融合 Blender 运维建模（须先询问用户）与原子 GLB 管线/X Dark Web 3D 资产图鉴的 3D 可视化子技能（3d-viz）、HTML+TeX 无页混合文档构建（html-tex-doc）、PDF 视觉 OCR 逆向重建 TeX（pdf-tex-rebuild）、开发工具维护，按场景路由到对应子技能。'
+description: '杂务总入口: 本机运维、工具排障、Google Colab 远程 GPU/TPU 实验闭环（colab-run，默认 colab --auth adc + gdrive 零残留断点同步，colab-mcp 备选）、前端风格体系（frontend-style）、3D 可视化与资产工程（3d-viz）、PDF 视觉 OCR 重建 TeX（pdf-tex-rebuild）、HTML+TeX 无页混合排版（html-tex-doc）与开发工具维护，按场景路由到对应子技能。'
 ---
 
 # chores
@@ -9,6 +9,7 @@ description: '杂务总入口: 本机运维、工具排障、前端风格体系�
 
 | 场景 | 子技能 | 入口 |
 | --- | --- | --- |
+| 面向 Google Colab 远程 GPU/TPU 实验的全自动 bash 运维子技能：默认以 colab --auth adc 完成开机、上传、后台执行、孤儿会话接管与停机闭环，配合 gdrive 流式同步断点至 Google Drive（本机零残留）应对 12-24h 回收，并以 colab-mcp 作为交互式 Notebook 备选。 | colab-run | [colab-run/SKILL.md](colab-run/SKILL.md) |
 | 分层解耦的前端风格体系（内置 X Dark 等主题令牌包、正交布局骨架、原子组件与 Canvas 令牌桥接），附脚手架生成与硬编码字面量自动体检 CLI。 | frontend-style | [frontend-style/SKILL.md](frontend-style/SKILL.md) |
 | 无分页 HTML/受控 Markdown + TeX standalone 出图与算法的混合排版工作流，内置 import-tex/export-tex 毫秒级 TeX 双向互换与最小差异回写，支持可折叠目录、Web 双栏编辑器、全文搜索及 Ctrl+Click 双向高亮对齐。 | html-tex-doc | [html-tex-doc/SKILL.md](html-tex-doc/SKILL.md) |
 | 从论文 PDF 视觉 OCR 逆向回溯可编辑 TeX 重建稿，抽取公式/图/表/算法锚点、恢复引用关系、自动裁图并生成 BibTeX。 | pdf-tex-rebuild | [pdf-tex-rebuild/SKILL.md](pdf-tex-rebuild/SKILL.md) |
@@ -20,6 +21,11 @@ description: '杂务总入口: 本机运维、工具排障、前端风格体系�
 ```text
 chores/
 ├── SKILL.md                 # 本路由
+├── colab-run/               # Google Colab 远程 GPU/TPU 实验全自动 bash 运维（colab --auth adc + Drive 零残留同步 + colab-mcp 备选）
+│   ├── SKILL.md
+│   ├── references/          # playbook.md（G4/503 孤儿接管/Py3.13/EGL/12-24h 容灾/colab-mcp）
+│   ├── scripts/             # colab_ops.py (adopt/status/sync-drive/restore-drive/stop)
+│   └── tests/               # test_colab_ops.py
 ├── frontend-style/          # 四层解耦前端风格体系（X Dark 等主题包、布局骨架、原子组件、Canvas 桥接与 lint CLI）
 │   ├── SKILL.md
 │   ├── assets/              # themes/x-dark/, layouts/{stage-drawer,x-three-col}.css, core/{components.css,theme_bridge.js}
