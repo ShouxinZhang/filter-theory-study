@@ -498,6 +498,34 @@ export class RangeStage {
     return closest;
   }
 
+  testMeleeHit(origin, forwardDir, maxRange = 3.2) {
+    let closest = null;
+    let closestDist = maxRange;
+
+    for (const t of this.targets) {
+      if (t.hit) continue;
+      // Closest point on target hitBox to origin (at chest height)
+      this._hitPt.copy(origin);
+      t.hitBox.clampPoint(this._hitPt, this._hitPt);
+      const dx = this._hitPt.x - origin.x;
+      const dz = this._hitPt.z - origin.z;
+      const horizDist = Math.hypot(dx, dz);
+      if (horizDist > closestDist) continue;
+
+      if (horizDist > 0.05) {
+        const dot = (dx * forwardDir.x + dz * forwardDir.z) / horizDist;
+        if (dot < 0.25) continue;
+      }
+
+      closestDist = horizDist;
+      closest = {
+        target: t,
+        hitPoint: new THREE.Vector3(this._hitPt.x, Math.max(origin.y, 1.35), this._hitPt.z),
+      };
+    }
+    return closest;
+  }
+
   markTargetHit(target) {
     if (!target || target.hit) return false;
     target.hit = true;

@@ -11,7 +11,7 @@ const STANCES = [
 ];
 
 const CAP_LABELS = {
-  locomotion: { tracked: '履带试驾', uav: '八旋翼飞行' },
+  locomotion: { tracked: '履带试驾', uav: '八旋翼飞行', biped: '自由跑跳' },
   turret: '炮塔 / 云台',
   weapon: { cannon: '主炮射击', mg: '机枪连射', rifle: '步枪射击' },
   character: '关节姿态',
@@ -38,8 +38,12 @@ const dom = {
   sliderPitch: document.getElementById('slider-pitch'),
   valPitch: document.getElementById('val-pitch'),
   secCharacter: document.getElementById('sec-character'),
+  charSecTitle: document.getElementById('char-sec-title'),
   charStanceLabel: document.getElementById('char-stance-label'),
   charStancePills: document.getElementById('char-stance-pills'),
+  animSpeedRow: document.getElementById('anim-speed-row'),
+  sliderAnimSpeed: document.getElementById('slider-anim-speed'),
+  valAnimSpeed: document.getElementById('val-anim-speed'),
   secLocomotion: document.getElementById('sec-locomotion'),
   btnUavUp: document.getElementById('btn-uav-up'),
   btnUavDown: document.getElementById('btn-uav-down'),
@@ -48,6 +52,7 @@ const dom = {
   lightingPills: document.getElementById('lighting-pills'),
   btnFire: document.getElementById('btn-fire'),
   btnBurst: document.getElementById('btn-burst'),
+  btnStrike: document.getElementById('btn-strike'),
   btnCharCycle: document.getElementById('btn-char-cycle'),
   btnTogglePause: document.getElementById('btn-toggle-pause'),
   btnResetTargets: document.getElementById('btn-reset-targets'),
@@ -105,23 +110,29 @@ const runtime = new BehaviorRuntime(stage, gltfLoader);
 function renderCapabilityBadges(caps) {
   dom.capBadges.innerHTML = '';
   const badges = [];
-  if (caps.locomotion) {
-    badges.push({
-      text: CAP_LABELS.locomotion[caps.locomotion.type] || '试驾',
-      accent: true,
+  if (Array.isArray(caps.badges) && caps.badges.length > 0) {
+    caps.badges.forEach((text, i) => {
+      badges.push({ text, accent: i < 2 });
     });
-  }
-  if (caps.turret) {
-    badges.push({ text: CAP_LABELS.turret, accent: false });
-  }
-  if (caps.weapon) {
-    badges.push({
-      text: CAP_LABELS.weapon[caps.weapon.type] || '射击',
-      accent: true,
-    });
-  }
-  if (caps.character) {
-    badges.push({ text: CAP_LABELS.character, accent: true });
+  } else {
+    if (caps.locomotion) {
+      badges.push({
+        text: CAP_LABELS.locomotion[caps.locomotion.type] || '试驾',
+        accent: true,
+      });
+    }
+    if (caps.turret) {
+      badges.push({ text: CAP_LABELS.turret, accent: false });
+    }
+    if (caps.weapon) {
+      badges.push({
+        text: CAP_LABELS.weapon[caps.weapon.type] || '射击',
+        accent: true,
+      });
+    }
+    if (caps.character) {
+      badges.push({ text: CAP_LABELS.character, accent: true });
+    }
   }
   if (badges.length === 0) {
     badges.push({ text: '静态检视', accent: false });
@@ -135,21 +146,104 @@ function renderCapabilityBadges(caps) {
   }
 }
 
+function getActiveActionList() {
+  if (runtime.clips.active) {
+    return runtime.getClipEntries();
+  }
+  if (runtime.char.active) {
+    return STANCES;
+  }
+  return [];
+}
+
+function renderCharacterActionPills() {
+  const actions = getActiveActionList();
+  dom.charStancePills.innerHTML = '';
+  actions.forEach((act, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'pt-pill';
+    btn.type = 'button';
+    btn.dataset.action = act.id;
+    btn.textContent = idx < 5 ? `${idx + 1} · ${act.label}` : act.label;
+    dom.charStancePills.appendChild(btn);
+  });
+}
+
+function syncCharacterActionUi(actionId) {
+  const actions = getActiveActionList();
+  const found = actions.find((a) => a.id === actionId) || actions[0];
+  if (!found) return;
+  dom.charStanceLabel.textContent = found.label;
+  const pills = dom.charStancePills.querySelectorAll('.pt-pill');
+  for (const pill of pills) {
+    pill.classList.toggle('active', pill.dataset.action === found.id);
+  }
+}
+
+function selectCharacterAction(actionId, { silent = false } = {}) {
+  if (paused) setPaused(false);
+  if (runtime.clips.active) {
+    if (runtime.setCharacterAction(actionId, { restart: true, asUserSelection: true })) {
+      syncCharacterActionUi(actionId);
+      if (!silent) {
+        const label = runtime.clips.clipLabels[actionId] || actionId;
+        showToast(`切换动作：${label}`);
+      }
+    }
+  } else if (runtime.char.active) {
+    runtime.setCharacterStance(actionId);
+    syncCharacterActionUi(actionId);
+    if (!silent) {
+      const found = STANCES.find((s) => s.id === actionId);
+      if (found) showToast(`姿态切换：${found.label}`);
+    }
+  }
+}
+
+function cycleCharacterAction() {
+  const actions = getActiveActionList();
+  if (actions.length === 0) return;
+  const curId = runtime.clips.active
+    ? (runtime.clips.selectedClip || runtime.clips.activeClip)
+    : runtime.char.stance;
+  const curIdx = actions.findIndex((a) => a.id === curId);
+  const next = actions[(curIdx + 1) % actions.length];
+  selectCharacterAction(next.id);
+}
+
+function triggerMeleeAction() {
+  if (paused) setPaused(false);
+  const { hit, clipName } = runtime.triggerMeleeStrike();
+  if (clipName) {
+    syncCharacterActionUi(clipName);
+    const label = runtime.clips.clipLabels[clipName] || clipName;
+    if (hit) {
+      showToast(`${label} 命中钢板靶标！`);
+    }
+  }
+}
+
 function syncUiForCapabilities(caps) {
   const hasWeapon = Boolean(caps.weapon);
   const hasTurret = Boolean(caps.turret);
-  const hasChar = Boolean(caps.character);
+  const hasClips = runtime.clips.active;
+  const hasChar = hasClips || runtime.char.active;
   const hasLoco = Boolean(caps.locomotion);
   const isUav = caps.locomotion?.type === 'uav';
+  const isBiped = caps.locomotion?.type === 'biped';
+  const isMeleeClips = hasClips && !hasWeapon;
 
-  // Primary dock buttons
+  // Primary dock buttons (strictly single-row)
   dom.btnFire.classList.toggle('pt-hidden', !hasWeapon);
   dom.btnBurst.classList.toggle('pt-hidden', !hasWeapon);
+  dom.btnStrike.classList.toggle('pt-hidden', !isMeleeClips);
   dom.btnCharCycle.classList.toggle('pt-hidden', !hasChar);
+  dom.btnCharCycle.textContent = isMeleeClips ? '切招 [F]' : '动作切换';
 
   // Popover sections
   dom.secTurret.classList.toggle('pt-hidden', !hasTurret);
   dom.secCharacter.classList.toggle('pt-hidden', !hasChar);
+  dom.animSpeedRow.classList.toggle('pt-hidden', !hasClips);
   dom.secLocomotion.classList.toggle('pt-hidden', !hasLoco);
   dom.btnUavUp.classList.toggle('pt-hidden', !isUav);
   dom.btnUavDown.classList.toggle('pt-hidden', !isUav);
@@ -165,25 +259,33 @@ function syncUiForCapabilities(caps) {
   }
 
   if (hasLoco) {
-    dom.locomotionHints.innerHTML = isUav
-      ? '<span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">A</kbd><kbd class="pt-kbd">S</kbd><kbd class="pt-kbd">D</kbd> 水平飞行</span>'
+    if (isUav) {
+      dom.locomotionHints.innerHTML =
+        '<span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">A</kbd><kbd class="pt-kbd">S</kbd><kbd class="pt-kbd">D</kbd> 水平飞行</span>'
         + '<span><kbd class="pt-kbd">Q</kbd><kbd class="pt-kbd">E</kbd> 偏航</span>'
-        + '<span><kbd class="pt-kbd">Shift</kbd>/<kbd class="pt-kbd">Ctrl</kbd> 升降</span>'
-      : '<span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">S</kbd> 前进 / 倒车</span>'
+        + '<span><kbd class="pt-kbd">Shift</kbd>/<kbd class="pt-kbd">Ctrl</kbd> 升降</span>';
+    } else if (isBiped) {
+      dom.locomotionHints.innerHTML =
+        '<span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">S</kbd> 前进 / 后退</span>'
+        + '<span><kbd class="pt-kbd">A</kbd><kbd class="pt-kbd">D</kbd> 转向</span>'
+        + '<span><kbd class="pt-kbd">1</kbd>–<kbd class="pt-kbd">5</kbd> 快捷切招</span>';
+    } else {
+      dom.locomotionHints.innerHTML =
+        '<span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">S</kbd> 前进 / 倒车</span>'
         + '<span><kbd class="pt-kbd">A</kbd><kbd class="pt-kbd">D</kbd> 原地转向</span>';
+    }
   }
 
   if (hasChar) {
-    syncCharacterStanceUi('idle');
-  }
-}
-
-function syncCharacterStanceUi(stanceId) {
-  const found = STANCES.find((s) => s.id === stanceId) || STANCES[0];
-  dom.charStanceLabel.textContent = found.label;
-  const pills = dom.charStancePills.querySelectorAll('.pt-pill');
-  for (const pill of pills) {
-    pill.classList.toggle('active', pill.dataset.stance === found.id);
+    dom.charSecTitle.textContent = hasClips ? '骨骼动作演练' : '人物姿态演练';
+    renderCharacterActionPills();
+    if (hasClips) {
+      dom.sliderAnimSpeed.value = '1.0';
+      dom.valAnimSpeed.textContent = '1.00x';
+      syncCharacterActionUi(runtime.clips.selectedClip || runtime.clips.activeClip);
+    } else {
+      syncCharacterActionUi('idle');
+    }
   }
 }
 
@@ -260,13 +362,12 @@ function bindEvents() {
     runtime.triggerBurst(3);
   });
 
+  dom.btnStrike.addEventListener('click', () => {
+    triggerMeleeAction();
+  });
+
   dom.btnCharCycle.addEventListener('click', () => {
-    if (paused) setPaused(false);
-    const curIdx = STANCES.findIndex((s) => s.id === runtime.char.stance);
-    const next = STANCES[(curIdx + 1) % STANCES.length];
-    runtime.setCharacterStance(next.id);
-    syncCharacterStanceUi(next.id);
-    showToast(`姿态切换：${next.label}`);
+    cycleCharacterAction();
   });
 
   dom.btnTogglePause.addEventListener('click', () => {
@@ -312,14 +413,16 @@ function bindEvents() {
     runtime.centerTurret();
   });
 
-  // Character stances
+  // Character / skeletal actions
   dom.charStancePills.addEventListener('click', (e) => {
-    const btn = e.target.closest('.pt-pill[data-stance]');
+    const btn = e.target.closest('.pt-pill[data-action]');
     if (!btn) return;
-    if (paused) setPaused(false);
-    const stance = btn.dataset.stance;
-    runtime.setCharacterStance(stance);
-    syncCharacterStanceUi(stance);
+    selectCharacterAction(btn.dataset.action, { silent: true });
+  });
+
+  dom.sliderAnimSpeed.addEventListener('input', () => {
+    const rate = runtime.setAnimSpeed(Number(dom.sliderAnimSpeed.value));
+    dom.valAnimSpeed.textContent = `${rate.toFixed(2)}x`;
   });
 
   // Locomotion buttons
@@ -372,13 +475,34 @@ function bindEvents() {
     }
     if (e.code === 'Space') {
       e.preventDefault();
-      if (!paused) runtime.fireSingle();
+      if (!paused) {
+        if (runtime.clips.active && !runtime.caps?.weapon) {
+          if (!e.repeat) triggerMeleeAction();
+        } else {
+          runtime.fireSingle();
+        }
+      }
       return;
     }
     if (e.code === 'KeyF') {
       e.preventDefault();
-      if (!paused) runtime.setAutoFire(true);
+      if (!paused) {
+        if (runtime.clips.active && !runtime.caps?.weapon) {
+          if (!e.repeat) cycleCharacterAction();
+        } else {
+          runtime.setAutoFire(true);
+        }
+      }
       return;
+    }
+    if (e.code.startsWith('Digit') && !e.repeat) {
+      const idx = Number(e.code.slice(5)) - 1;
+      const actions = getActiveActionList();
+      if (idx >= 0 && idx < actions.length) {
+        e.preventDefault();
+        selectCharacterAction(actions[idx].id);
+        return;
+      }
     }
 
     switch (e.code) {

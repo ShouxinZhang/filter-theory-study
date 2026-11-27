@@ -168,7 +168,10 @@ body {
   font-weight: 600;
   cursor: pointer;
   outline: none;
-  max-width: 240px;
+  max-width: 260px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: border-color var(--fs-t-fast), background-color var(--fs-t-fast);
 }
 

@@ -3,7 +3,7 @@ import { disposeObject3D } from './range_stage.js';
 
 const DEG2RAD = Math.PI / 180;
 
-export function resolveCapabilities(asset) {
+export function resolveCapabilities(asset, animations = []) {
   if (!asset) return { staticOnly: true, targetDistances: [22, 42, 66] };
 
   const declared = asset.capabilities && typeof asset.capabilities === 'object'
@@ -11,12 +11,17 @@ export function resolveCapabilities(asset) {
     : null;
 
   if (declared && (declared.locomotion || declared.turret || declared.weapon || declared.character)) {
+    const dists = declared.range?.targetDistances || declared.targetDistances || [22, 42, 66];
     return {
       ...declared,
-      targetDistances: declared.targetDistances || [22, 42, 66],
+      targetDistances: dists,
       forwardAxis: declared.forwardAxis || '+x',
     };
   }
+
+  const clipList = Array.isArray(animations) && animations.length > 0
+    ? animations.map((c) => c.name || '').filter(Boolean)
+    : (Array.isArray(asset.animations) ? asset.animations : []);
 
   const id = asset.id || '';
   const sub = asset.subcategory || '';
@@ -105,6 +110,22 @@ export function resolveCapabilities(asset) {
     };
   }
 
+  if (clipList.length > 0) {
+    const clipLabels = {};
+    for (const name of clipList) clipLabels[name] = name;
+    return {
+      forwardAxis: '+x',
+      targetDistances: [6, 12, 20],
+      character: {
+        type: 'gltf_clips',
+        defaultClip: clipList[0],
+        combatClips: [clipList[0]],
+        clipLabels,
+      },
+      locomotion: { type: 'biped', maxSpeed: 5.0, turnRate: 2.2 },
+    };
+  }
+
   return { staticOnly: true, forwardAxis: '+x', targetDistances: [22, 42, 66] };
 }
 
@@ -122,6 +143,22 @@ export class BehaviorRuntime {
     this.caps = null;
     this.modelRoot = null;
     this.attachedWeapon = null;
+    this.modelYawOffset = 0;
+
+    // Generic glTF skeletal / clip AnimationMixer state
+    this.clips = {
+      active: false,
+      mixer: null,
+      actions: new Map(),
+      clipNames: [],
+      clipLabels: {},
+      selectedClip: null,
+      activeClip: null,
+      speed: 1.0,
+      isMovingOverride: false,
+      strikeFlashTimer: 0,
+      pendingStrikeTimer: 0,
+    };
 
     // Turret state
     this.turret = {
@@ -324,6 +361,25 @@ export class BehaviorRuntime {
 
   unload() {
     this._clearActiveVfx();
+    if (this.clips.mixer) {
+      this.clips.mixer.stopAllAction();
+      if (this.modelRoot) {
+        this.clips.mixer.uncacheRoot(this.modelRoot);
+      }
+      this.clips.mixer = null;
+    }
+    this.clips.active = false;
+    this.clips.actions.clear();
+    this.clips.clipNames = [];
+    this.clips.clipLabels = {};
+    this.clips.selectedClip = null;
+    this.clips.activeClip = null;
+    this.clips.speed = 1.0;
+    this.clips.isMovingOverride = false;
+    this.clips.strikeFlashTimer = 0;
+    this.clips.pendingStrikeTimer = 0;
+    this.modelYawOffset = 0;
+
     while (this.stage.actorRoot.children.length > 0) {
       const child = this.stage.actorRoot.children[0];
       this.stage.actorRoot.remove(child);
@@ -342,6 +398,7 @@ export class BehaviorRuntime {
     this.loco.rotors = [];
     this.loco.speed = 0;
     this.loco.vel.set(0, 0, 0);
+    this.loco.hoverHeight = 0;
     this.char.active = false;
     this.char.nodes = {};
     this.char.rest = {};
@@ -349,15 +406,22 @@ export class BehaviorRuntime {
     this.stage.actorRoot.rotation.set(0, 0, 0);
   }
 
+  dispose() {
+    this.unload();
+  }
+
   async loadAsset(asset) {
     this.unload();
+    const gltf = await this.loader.loadAsync(asset.url);
+    return this.mountAsset(gltf.scene, asset, gltf.animations || []);
+  }
+
+  async mountAsset(root, asset, animations = []) {
     this.asset = asset;
-    this.caps = resolveCapabilities(asset);
+    this.caps = resolveCapabilities(asset, animations);
 
     this.stage.configureTargets(this.caps.targetDistances, this.caps.forwardAxis);
 
-    const gltf = await this.loader.loadAsync(asset.url);
-    const root = gltf.scene;
     root.traverse((obj) => {
       if (obj.isMesh) {
         obj.castShadow = true;
@@ -382,8 +446,12 @@ export class BehaviorRuntime {
       root.position.y = -minY;
     }
 
-    // Setup Character plugin first (may attach AK-47 so weapon nodes become discoverable!)
-    if (this.caps.character) {
+    // Setup Character plugin first (may attach weapon or bind glTF AnimationMixer)
+    const wantsClips = this.caps.character?.type === 'gltf_clips'
+      || (!this.caps.weapon && !this.caps.turret && animations.length > 0);
+    if (wantsClips && animations.length > 0) {
+      this._setupGltfClips(root, this.caps.character || {}, animations);
+    } else if (this.caps.character) {
       await this._setupCharacter(root, this.caps.character);
     }
 
@@ -525,6 +593,127 @@ export class BehaviorRuntime {
     }
   }
 
+  _setupGltfClips(root, cfg, animations) {
+    // Standard glTF humanoid rigs face +Z; rotate +90° around Y to face +X down the range
+    const yawOffset = typeof this.caps?.modelYawOffset === 'number'
+      ? this.caps.modelYawOffset
+      : Math.PI / 2;
+    this.modelYawOffset = yawOffset;
+    root.rotation.y = yawOffset;
+
+    const mixer = new THREE.AnimationMixer(root);
+    this.clips.mixer = mixer;
+    this.clips.active = true;
+    this.clips.actions.clear();
+    this.clips.clipNames = [];
+    this.clips.clipLabels = { ...(cfg.clipLabels || {}) };
+    this.clips.speed = 1.0;
+    this.clips.isMovingOverride = false;
+    this.clips.strikeFlashTimer = 0;
+    this.clips.pendingStrikeTimer = 0;
+
+    for (const clip of animations) {
+      if (!clip || !clip.name) continue;
+      const action = mixer.clipAction(clip);
+      action.setLoop(THREE.LoopRepeat, Infinity);
+      this.clips.actions.set(clip.name, action);
+      this.clips.clipNames.push(clip.name);
+      if (!this.clips.clipLabels[clip.name]) {
+        this.clips.clipLabels[clip.name] = clip.name;
+      }
+    }
+
+    const defaultClip = (cfg.defaultClip && this.clips.actions.has(cfg.defaultClip))
+      ? cfg.defaultClip
+      : this.clips.clipNames[0];
+
+    if (defaultClip) {
+      const firstAction = this.clips.actions.get(defaultClip);
+      firstAction.reset().play();
+      this.clips.selectedClip = defaultClip;
+      this.clips.activeClip = defaultClip;
+    }
+  }
+
+  getClipEntries() {
+    if (!this.clips.active) return [];
+    return this.clips.clipNames.map((name) => ({
+      id: name,
+      label: this.clips.clipLabels[name] || name,
+    }));
+  }
+
+  setCharacterAction(clipName, { restart = false, asUserSelection = true } = {}) {
+    if (!this.clips.active || !this.clips.actions.has(clipName)) return false;
+    const nextAction = this.clips.actions.get(clipName);
+    const prevName = this.clips.activeClip;
+    const prevAction = prevName ? this.clips.actions.get(prevName) : null;
+
+    if (asUserSelection) {
+      this.clips.selectedClip = clipName;
+    }
+
+    if (prevAction && prevAction !== nextAction) {
+      nextAction.enabled = true;
+      nextAction.reset();
+      nextAction.play();
+      prevAction.crossFadeTo(nextAction, 0.22, false);
+    } else if (restart || !prevAction) {
+      nextAction.enabled = true;
+      nextAction.reset();
+      nextAction.fadeIn(0.12);
+      nextAction.play();
+    }
+
+    this.clips.activeClip = clipName;
+    return true;
+  }
+
+  setAnimSpeed(rate) {
+    const clamped = Math.max(0.25, Math.min(2.0, Number(rate) || 1.0));
+    this.clips.speed = clamped;
+    if (this.clips.mixer) {
+      this.clips.mixer.timeScale = clamped;
+    }
+    return clamped;
+  }
+
+  triggerMeleeStrike() {
+    if (!this.clips.active) return { hit: false, clipName: null };
+    const cfg = this.caps?.character || {};
+    const moveClip = cfg.moveClip;
+    const combatClips = Array.isArray(cfg.combatClips) ? cfg.combatClips : [];
+
+    let targetClip = this.clips.selectedClip || this.clips.activeClip || this.clips.clipNames[0];
+    if (targetClip === moveClip && combatClips.length > 0 && this.clips.actions.has(combatClips[0])) {
+      targetClip = combatClips[0];
+    }
+
+    if (targetClip) {
+      this.setCharacterAction(targetClip, { restart: true, asUserSelection: true });
+    }
+    this.clips.strikeFlashTimer = 0.35;
+    this.clips.pendingStrikeTimer = 0.18;
+
+    const hit = this._performMeleeHitCheck();
+    return { hit, clipName: targetClip };
+  }
+
+  _performMeleeHitCheck() {
+    this.stage.actorRoot.updateMatrixWorld(true);
+    this._vA.copy(this.stage.actorRoot.position);
+    this._vA.y += 1.25;
+    this._vB.set(Math.cos(this.loco.yaw), 0, -Math.sin(this.loco.yaw)).normalize();
+
+    const hit = this.stage.testMeleeHit(this._vA, this._vB, 3.2);
+    if (hit) {
+      this.stage.markTargetHit(hit.target);
+      this._spawnImpactSparks(hit.hitPoint);
+      return true;
+    }
+    return false;
+  }
+
   setTurretYawDeg(deg) {
     this.turret.targetYawDeg = Math.max(-180, Math.min(180, Number(deg) || 0));
   }
@@ -570,7 +759,7 @@ export class BehaviorRuntime {
     this.stage.actorRoot.position.set(0, y, 0);
     this.stage.actorRoot.rotation.set(0, 0, 0);
     if (this.modelRoot) {
-      this.modelRoot.rotation.set(0, 0, 0);
+      this.modelRoot.rotation.set(0, this.modelYawOffset, 0);
     }
     this.stage.actorRoot.updateMatrixWorld(true);
     this.stage.frameActor(this.stage.actorRoot, { hoverHeight: this.loco.hoverHeight });
@@ -723,6 +912,19 @@ export class BehaviorRuntime {
     this._updateLocomotion(step);
     this._updateTurret(step);
     this._updateCharacter(step);
+    if (this.clips.active && this.clips.mixer) {
+      this.clips.mixer.update(step);
+      if (this.clips.strikeFlashTimer > 0) {
+        this.clips.strikeFlashTimer = Math.max(0, this.clips.strikeFlashTimer - step);
+      }
+      if (this.clips.pendingStrikeTimer > 0) {
+        this.clips.pendingStrikeTimer -= step;
+        if (this.clips.pendingStrikeTimer <= 0) {
+          this.clips.pendingStrikeTimer = 0;
+          this._performMeleeHitCheck();
+        }
+      }
+    }
     this._updateWeapon(step);
     this._updateVfx(step);
     this.stage.updateTargets(step);
@@ -814,6 +1016,38 @@ export class BehaviorRuntime {
         this.modelRoot.position.y = hoverBob;
         this.modelRoot.rotation.z = this.loco.bankPitch;
         this.modelRoot.rotation.x = this.loco.bankRoll;
+      }
+    } else if (cfg.type === 'biped') {
+      const throttle = (this.input.forward ? 1 : 0) - (this.input.backward ? 1 : 0);
+      const steer = (this.input.left || this.input.yawLeft ? 1 : 0) - (this.input.right || this.input.yawRight ? 1 : 0);
+
+      const targetSpeed = throttle * (cfg.maxSpeed ?? 5.2);
+      this.loco.speed += (targetSpeed - this.loco.speed) * Math.min(1, dt * 10);
+      if (Math.abs(this.loco.speed) < 0.03 && throttle === 0) this.loco.speed = 0;
+
+      this.loco.yaw += steer * (cfg.turnRate ?? 2.4) * dt;
+      this.stage.actorRoot.rotation.y = this.loco.yaw;
+
+      const fwdX = Math.cos(this.loco.yaw);
+      const fwdZ = -Math.sin(this.loco.yaw);
+      const nx = THREE.MathUtils.clamp(prevX + fwdX * this.loco.speed * dt, -35, 80);
+      const nz = THREE.MathUtils.clamp(prevZ + fwdZ * this.loco.speed * dt, -42, 42);
+      this.stage.actorRoot.position.set(nx, prevY, nz);
+
+      // Auto cross-fade to moveClip while moving, smoothly return to selectedClip when stopping
+      const moveClip = this.caps?.character?.moveClip;
+      if (this.clips.active && moveClip && this.clips.actions.has(moveClip)) {
+        const moving = Math.abs(throttle) > 0.01 || Math.abs(this.loco.speed) > 0.4;
+        if (moving && !this.clips.isMovingOverride) {
+          this.clips.isMovingOverride = true;
+          this.setCharacterAction(moveClip, { asUserSelection: false });
+        } else if (!moving && this.clips.isMovingOverride) {
+          this.clips.isMovingOverride = false;
+          const restore = this.clips.selectedClip || this.caps?.character?.defaultClip;
+          if (restore && this.clips.actions.has(restore)) {
+            this.setCharacterAction(restore, { asUserSelection: false });
+          }
+        }
       }
     }
 
@@ -1070,6 +1304,13 @@ export class BehaviorRuntime {
     if (paused) return { text: '已冻结', mode: 'paused' };
     if (this.weapon.flashTimer > 0 || this.weapon.autoFireHeld || this.weapon.burstRemaining > 0) {
       return { text: '开火中', mode: 'firing' };
+    }
+    if (this.clips.active) {
+      const label = this.clips.clipLabels[this.clips.activeClip] || this.clips.activeClip || '演练中';
+      if (this.clips.strikeFlashTimer > 0) {
+        return { text: `出招 · ${label}`, mode: 'firing' };
+      }
+      return { text: label, mode: 'ready' };
     }
     if (this.char.active) {
       const map = {

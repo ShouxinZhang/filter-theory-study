@@ -76,19 +76,18 @@
           </label>
         </div>
 
-        <!-- 人物姿态演练 -->
+        <!-- 人物 / 机器人动作演练 -->
         <div id="sec-character" class="pt-pop-section pt-hidden">
           <div class="pt-pop-head">
-            <span class="pt-pop-title">人物姿态演练</span>
+            <span id="char-sec-title" class="pt-pop-title">人物姿态演练</span>
             <span id="char-stance-label" class="pt-pop-sub">待机</span>
           </div>
-          <div id="char-stance-pills" class="pt-pill-row">
-            <button class="pt-pill active" type="button" data-stance="idle">待机</button>
-            <button class="pt-pill" type="button" data-stance="patrol">巡逻</button>
-            <button class="pt-pill" type="button" data-stance="aim">抬枪瞄准</button>
-            <button class="pt-pill" type="button" data-stance="shoot">三连发射击</button>
-            <button class="pt-pill" type="button" data-stance="collapsed">倒地</button>
-          </div>
+          <div id="char-stance-pills" class="pt-pill-row"></div>
+          <label id="anim-speed-row" class="pt-slider-row pt-hidden">
+            <span>动作倍速</span>
+            <input id="slider-anim-speed" class="pt-range" type="range" min="0.25" max="2.0" step="0.05" value="1.0" />
+            <span id="val-anim-speed" class="pt-slider-val">1.00x</span>
+          </label>
         </div>
 
         <!-- 移动 / 试驾控制 -->
@@ -125,7 +124,8 @@
       <nav class="pt-primary-dock" aria-label="靶场主操作栏">
         <button id="btn-fire" class="pt-btn pt-btn-primary" type="button" title="单发射击 (快捷键 Space)">开火 [Space]</button>
         <button id="btn-burst" class="pt-btn" type="button" title="连发射击 (快捷键 F)">连射 [F]</button>
-        <button id="btn-char-cycle" class="pt-btn pt-hidden" type="button" title="循环切换人物战术动作">动作切换</button>
+        <button id="btn-strike" class="pt-btn pt-btn-primary pt-hidden" type="button" title="触发当前招式并在近战距离击倒钢板靶 (快捷键 Space)">出招 [Space]</button>
+        <button id="btn-char-cycle" class="pt-btn pt-hidden" type="button" title="切换下一动作 (快捷键 F 或 1-5)">切招 [F]</button>
         <div class="pt-dock-sep"></div>
         <button id="btn-toggle-pause" class="pt-btn pt-btn-warn" type="button" title="冻结当前仿真画面以便环绕检视 (快捷键 P)">暂停 (P)</button>
         <button id="btn-reset-targets" class="pt-btn" type="button" title="重置全部钢板靶标 (快捷键 R)">重置靶标 [R]</button>
