@@ -30,14 +30,17 @@
   ```
 - **无头 EGL 渲染时序**：`dm_control` 在 `import` 阶段读取环境变量，必须在 `from dm_control import suite` **之前**设置 `os.environ["MUJOCO_GL"] = "egl"` 与 `os.environ["PYOPENGL_PLATFORM"] = "egl"`，否则触发 `mujoco.FatalError: an OpenGL platform library has not been loaded`。
 - **PyTorch 自动混合精度**：在 `bfloat16` 硬件（G4 / H100 / A100）上启用 `torch.amp.autocast("cuda", dtype=torch.bfloat16)` 时，必须将 `GradScaler` 的 `enabled` 设为 `False`（仅 `float16` 开启梯度缩放）。
-- **后台守护执行**：长任务通过独立 Python 启动器以 `start_new_session=True` 拉起守护进程，写日志至 `/content/logs/` 并落盘 `pids.json`，使 `colab exec` 秒级返回、不断连阻塞。
+- **后台守护与防闲置断连（核心铁律）**：Colab 判定 VM 闲置的依据是 **Jupyter kernel 活动心跳**，而非后台 detached 进程的 GPU 利用率！若用 `start_new_session=True` 后台运行训练且超过约 20–30 分钟不向 kernel 发送任何 `colab exec` 指令，即使 GPU 满载 90% 也会被 Colab 当作闲置直接回收。正确做法是**在本机挂一个零 LLM 开销的轻量保活守护进程**（每 10 分钟执行一次 `colab --auth adc exec` 读取进度，每 1 小时顺带触发一次 `--sync-drive` 备份断点），主 Agent 对话的定时巡检仍可保持每 2 小时一次以节省上下文。
 
 ## 4. 12–24h 回收容灾与 Google Drive 零本机残留同步
 
-Colab 单次 VM 运行时存在 12 至 24 小时回收上限，临时盘 `/content` 在回收后会清空。长于 10 小时的任务必须遵循三段式容灾：
+Colab 单次 VM 运行时存在 12 至 24 小时回收上限，临时盘 `/content` 在回收后会清空。长于 2 小时的任务必须遵循三段式容灾：
+
+- **为何走 `gdrive` 插件而非 `colab drivemount`**：`colab --auth adc` 默认 ADC scope 不含 Google Drive 读写权限，且 `colab drivemount` 需要人工 TTY 交互授权；无人值守场景统一用本机已登录的 `gdrive` 插件 CLI 做云端桥接。
+- **Drive 目录建库与事后清理**：开工前用 `gdrive mutate mkdir "<实验名>"` 与 `gdrive mutate mkdir "checkpoints" --parent <ROOT_ID>` 建目录并记录 `FOLDER_ID`；全部实验彻底完工、轻量结果归档完毕后，用 `gdrive mutate trash <CKPT_FOLDER_ID>` 清理多 GB 的旧 `.pt` 断点释放云盘空间。
 
 1. **原子断点**：训练脚本每隔固定周期先写 `checkpoint.pt.tmp` 再 `os.replace(..., checkpoint.pt)`，启动时检测断点存在则自动恢复模型、优化器与回放池。
-2. **Drive 流式覆盖备份（本机 0 常驻占用）**：每 2 小时由 `colab_ops.py sync-drive` 逐文件执行：
+2. **Drive 流式覆盖备份（本机 0 常驻占用）**：开工 30 分钟后做首次云端备份，此后每 1 小时由本机保活守护进程调用 `colab_ops.py sync-drive` 逐文件执行：
    `colab download` 到临时目录 `/tmp/colab_drive_sync_*` → 首次 `gdrive mutate upload --parent <CKPT_FOLDER_ID>` 记录 `file_id` 到轻量 `state.json`，后续一律 `gdrive mutate update <file_id>` 原地覆盖（Drive 不堆积副本）→ 单文件传完立即 `unlink()` 并清空临时目录。
 3. **断线自动恢复**：巡检发现 `colab exec` 因 VM 回收失败时，重新 `colab new` 分配新机器、安装依赖，调用 `colab_ops.py restore-drive` 从 Drive 经 `/tmp` 推回全部断点后直接重启训练脚本无缝续跑。
 4. **完工收敛与停机**：全部任务完成后，在远程将轻量结果（CSV、配置 JSON、图表 PNG、日志，排除 `.pt`）打成 `results.tar.gz` 拉回本机并同步备份至 Drive，随后立即执行 `colab_ops.py stop --session <name>` 释停机器。
