@@ -144,3 +144,17 @@ def check_zh_eponym(path: Path, text: str, lang: str) -> list[Issue]:
         if m := _ZH_EPONYMS.search(line):
             out.append(Issue("zh-eponym", "warning", path.name, i + 1, f"中文正文命中疑似人名术语：{m.group(0)}"))
     return out
+
+
+_ALG_BOX_RE = re.compile(r"^:::[ \t]*(?:定义|算法|定理|命题)[ \t]+\{#alg:[^}]+\}")
+
+
+@register_rule("alg-box-style", severity="warning", fixable=False, summary="算法伪代码宜用 algs/*.tex (algorithm2e) 而非 ::: 块硬凑")
+def check_alg_box_style(path: Path, text: str, lang: str) -> list[Issue]:
+    lines = text.splitlines()
+    code = _in_code_mask(lines)
+    return [
+        Issue("alg-box-style", "warning", path.name, i + 1, "算法框使用了 ::: 块，建议改用 algs/*.tex（algorithm2e）并以 ![标题](algs/x.tex){#alg:x} 引用")
+        for i, line in enumerate(lines)
+        if not code[i] and _ALG_BOX_RE.match(line.strip())
+    ]

@@ -9,6 +9,8 @@
   --ui-shadow: 0 8px 28px rgba(0, 0, 0, .12); --ui-scrim: rgba(0, 0, 0, .55);
   --hit-bg: rgba(234, 179, 8, 0.32); --hit-cur: rgba(234, 88, 12, 0.50);
   --sync-bg: rgba(31, 111, 178, 0.14); --sync-border: #1f6fb2;
+  --code-bg: #f4f5f7; --code-head: #eceef1; --code-border: rgba(0, 0, 0, .09);
+  --tok-kw: #9b2393; --tok-str: #0b6e4f; --tok-cm: #73777f; --tok-num: #b45309; --tok-fn: #1f6fb2; --tok-bi: #0369a1;
   --measure: 52rem;            /* 单栏正文最大宽度；拖拽手柄会改写此变量 */
   --split-left: 46vw;          /* 双栏模式左侧编辑器宽度 */
   color-scheme: light;
@@ -23,6 +25,8 @@
     --ui-shadow: 0 12px 34px rgba(0, 0, 0, .55); --ui-scrim: rgba(0, 0, 0, .72);
     --hit-bg: rgba(250, 204, 21, 0.26); --hit-cur: rgba(249, 115, 22, 0.52);
     --sync-bg: rgba(122, 184, 238, 0.17); --sync-border: #7ab8ee;
+    --code-bg: #1e2024; --code-head: #25282e; --code-border: rgba(255, 255, 255, .10);
+    --tok-kw: #d291ff; --tok-str: #7ee787; --tok-cm: #8b949e; --tok-num: #f2cc60; --tok-fn: #79c0ff; --tok-bi: #56d4dd;
     color-scheme: dark;
   }
 }
@@ -35,6 +39,8 @@
   --ui-shadow: 0 12px 34px rgba(0, 0, 0, .55); --ui-scrim: rgba(0, 0, 0, .72);
   --hit-bg: rgba(250, 204, 21, 0.26); --hit-cur: rgba(249, 115, 22, 0.52);
   --sync-bg: rgba(122, 184, 238, 0.17); --sync-border: #7ab8ee;
+  --code-bg: #1e2024; --code-head: #25282e; --code-border: rgba(255, 255, 255, .10);
+  --tok-kw: #d291ff; --tok-str: #7ee787; --tok-cm: #8b949e; --tok-num: #f2cc60; --tok-fn: #79c0ff; --tok-bi: #56d4dd;
   color-scheme: dark;
 }
 

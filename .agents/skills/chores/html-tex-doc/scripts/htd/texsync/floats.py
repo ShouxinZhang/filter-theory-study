@@ -138,3 +138,30 @@ def md_figure_block_to_unit_fields(blk: str, spec: SyncSpec) -> tuple[str, str, 
     trs = [" & ".join(md_inline_to_tex(c, spec) for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)) + r" \\" for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", _tag_inner("tbody", blk), re.S)]
     cspec = "cXX" if len(ths) == 3 else ("l" * max(0, len(ths) - 1) + "X")
     return "html_table", "\n".join([r"\begin{table}[htbp]", r"\centering", rf"\caption{{{cap}}}\label{{{lab}}}", rf"\begin{{tabularx}}{{\textwidth}}{{{cspec}}}", r"\toprule", " & ".join(ths) + r" \\", r"\midrule", *trs, r"\bottomrule", r"\end{tabularx}", r"\end{table}"]), lab
+
+
+def tex_code_block_to_md(bname: str, head_rest: str, body_lines: list[str]) -> tuple[str, str]:
+    rest = head_rest.strip()
+    br = grab_bracketed(rest, 0) if rest.startswith("[") else None
+    lang = br[0].strip() if br else ""
+    if bname == "lstlisting":
+        lang = lm.group(1).strip().lower() if (lm := re.search(r"\blanguage\s*=\s*([^,\]]+)", lang)) else ""
+    return f"```{lang}\n" + "\n".join(body_lines) + "\n```", lang
+
+
+def grab_seq(text: str, count: int) -> list[str]:
+    pos, out = text.find("{"), []
+    for _ in range(count):
+        if pos == -1 or not (res := grab_braced(text, pos)):
+            return [""] * count
+        out.append(res[0]); pos = text.find("{", res[1])
+    return out
+
+
+def md_code_block_to_tex(lines: list[str], i: int, fence: str, lang: str) -> tuple[str, str, int]:
+    j, end_re = i + 1, re.compile(rf"^{re.escape(fence[0])}{{{len(fence)},}}[ \t]*$")
+    while j < len(lines) and not end_re.match(lines[j].strip()):
+        j += 1
+    end_i = min(j, len(lines) - 1)
+    opt = f"[{lang}]" if lang else ""
+    return "\n".join(lines[i : end_i + 1]), f"\\begin{{htdcode}}{opt}\n" + "\n".join(lines[i + 1 : end_i]) + "\n\\end{htdcode}", end_i + 1

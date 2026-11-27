@@ -5,10 +5,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 import re
 from ..mdblocks import split_pipe_cells
-from ..mdsyntax import BOX_OPEN, FENCE_OPEN, FOOTNOTE_DEF, HEAD, PIPE_SEP
+from ..mdsyntax import BOX_OPEN, CODE_OPEN, FENCE_OPEN, FOOTNOTE_DEF, HEAD, PIPE_SEP
 from .floats import (
-    cmd_arg, md_figure_block_to_unit_fields, tex_algorithm_to_md,
-    tex_figure_to_md, tex_htdtable_to_md, tex_table_to_md,
+    cmd_arg, grab_seq, md_code_block_to_tex, md_figure_block_to_unit_fields, tex_algorithm_to_md,
+    tex_code_block_to_md, tex_figure_to_md, tex_htdtable_to_md, tex_table_to_md,
 )
 from .inline import KALMAN_SPEC, SyncSpec, grab_braced, grab_bracketed, md_inline_to_tex, strip_tex_comment, tex_inline_to_md
 
@@ -24,15 +24,6 @@ class Unit:
 
 
 TexUnit = MdUnit = Unit
-
-
-def _grab_seq(text: str, count: int) -> list[str]:
-    pos, out = text.find("{"), []
-    for _ in range(count):
-        if pos == -1 or not (res := grab_braced(text, pos)):
-            return [""] * count
-        out.append(res[0]); pos = text.find("{", res[1])
-    return out
 
 
 def conv_list_items(lines: list[str], spec: SyncSpec, *, is_tex: bool) -> list[tuple[str, str]]:
@@ -70,18 +61,15 @@ def conv_list_items(lines: list[str], spec: SyncSpec, *, is_tex: bool) -> list[t
 
 
 def parse_tex_units(tex: str, spec: SyncSpec = KALMAN_SPEC, *, float_inputs: Mapping[str, Unit] | None = None) -> list[Unit]:
-    if not tex:
-        return []
+    if not tex: return []
     lines = tex.split("\n")[:-1] if tex.endswith("\n") else tex.split("\n")
     auto_map, num_map = dict(spec.auto_envs), dict(spec.num_envs)
     all_envs = set(auto_map) | set(num_map) | {spec.proof_env[0]}
-    lv_by_cmd = {c: idx + 1 for idx, c in enumerate(spec.heading_cmds)}
-    h_pat = "|".join(map(re.escape, spec.heading_cmds))
-    h_re = re.compile(rf"^\\({h_pat})\s*(?:\[|\{{)")
-    h_star = f"\\{spec.heading_cmds[0]}*{{"
+    lv_by_cmd, h_pat = {c: idx + 1 for idx, c in enumerate(spec.heading_cmds)}, "|".join(map(re.escape, spec.heading_cmds))
+    h_re, h_star = re.compile(rf"^\\({h_pat})\s*(?:\[|\{{)"), f"\\{spec.heading_cmds[0]}*{{"
     st_re = re.compile(
         rf"^\\(?:{h_pat})\*?\s*(?:\[|\{{)|^\\(?:htdfig|htdfntext|input)\s*\{{|^\\begingroup\s*\\(?:raggedright|centering|sloppy|fussy)\b|"
-        r"^\\(?:begin|end)\{(?:equation\*?|itemize|htdtable|table\*?|figure\*?|algorithm|" + "|".join(map(re.escape, all_envs)) + r")\}"
+        r"^\\(?:begin|end)\{(?:equation\*?|itemize|htdtable|table\*?|figure\*?|algorithm|htdcode|verbatim|lstlisting|" + "|".join(map(re.escape, all_envs)) + r")\}"
     )
     is_st = lambda ln: bool(re.match(r"^\s*%\s*<!--.*-->\s*$", ln) or strip_tex_comment(ln).strip() == spec.bib_tex or st_re.match(strip_tex_comment(ln).strip()))
     units, cmts, saw_blank, alg_idx, i, n = [], [], False, 0, 0, len(lines)
@@ -121,7 +109,7 @@ def parse_tex_units(tex: str, spec: SyncSpec = KALMAN_SPEC, *, float_inputs: Map
             j, acc = i, raw_ln
             while j + 1 < n and acc.count("{") > acc.count("}"):
                 j += 1; acc += "\n" + lines[j]
-            args = _grab_seq("\n".join(strip_tex_comment(x) for x in acc.split("\n")), 3 if s.startswith(r"\htdfig") else 2)
+            args = grab_seq("\n".join(strip_tex_comment(x) for x in acc.split("\n")), 3 if s.startswith(r"\htdfig") else 2)
             if s.startswith(r"\htdfig"):
                 add("figure", f"![{tex_inline_to_md(args[2], spec)}]({args[0]})" + (f"{{#{args[1]}}}" if args[1] else ""), acc, args[1])
             else:
@@ -133,11 +121,14 @@ def parse_tex_units(tex: str, spec: SyncSpec = KALMAN_SPEC, *, float_inputs: Map
             inner = [re.sub(r"\\par\s*$", "", strip_tex_comment(x).rstrip()).rstrip() for x in lines[i + 1 : end_i]]
             md_body = tex_inline_to_md("\n".join(inner), spec) if inner else ""
             add("tex_group", f"\\begingroup\\{gm.group(1)}\n{md_body}\n\\endgroup", raw_blk, gm.group(1)); i = end_i + 1
-        elif em := re.match(r"^\\begin\{(equation\*?|itemize|htdtable|table\*?|figure\*?|algorithm)\}", s):
+        elif em := re.match(r"^\\begin\{(equation\*?|itemize|htdtable|table\*?|figure\*?|algorithm|htdcode|verbatim|lstlisting)\}", s):
             bname = em.group(1)
-            end_i = next((k for k in range(i + 1, n) if strip_tex_comment(lines[k]).strip().startswith(rf"\end{{{bname}}}")), n - 1)
+            end_i = next((k for k in range(i + 1, n) if (lines[k].strip() if bname in ("htdcode", "verbatim", "lstlisting") else strip_tex_comment(lines[k]).strip()).startswith(rf"\end{{{bname}}}")), n - 1)
             raw_blk = "\n".join(lines[i : end_i + 1])
-            if bname.startswith("equation"):
+            if bname in ("htdcode", "verbatim", "lstlisting"):
+                md_s, lang = tex_code_block_to_md(bname, s[em.end():], lines[i + 1 : end_i])
+                add("code", md_s, raw_blk, lang)
+            elif bname.startswith("equation"):
                 lab, b_l = cmd_arg(s[em.end():], r"\label"), lines[i + 1 : end_i]
                 if not lab and b_l and re.match(r"^\s*\\label\{[^}]+\}\s*$", strip_tex_comment(b_l[0])):
                     lab, b_l = cmd_arg(b_l[0], r"\label"), b_l[1:]
@@ -193,7 +184,7 @@ def parse_md_units(md: str, spec: SyncSpec = KALMAN_SPEC) -> list[Unit]:
     auto_rev, num_rev = {k: e for e, k in reversed(spec.auto_envs)}, {k: e for e, k in reversed(spec.num_envs)}
     units, env_stack, saw_blank, i, n = [], [], False, 0, len(lines)
     is_st = lambda idx: bool(
-        lines[idx].strip() == ":::" or FENCE_OPEN.match(lines[idx].strip()) or _P_H2_RE.match(lines[idx].strip())
+        lines[idx].strip() == ":::" or CODE_OPEN.match(lines[idx].strip()) or FENCE_OPEN.match(lines[idx].strip()) or _P_H2_RE.match(lines[idx].strip())
         or re.match(r"^<!--.*-->$", lines[idx].strip()) or (idx + 1 < n and lines[idx].lstrip().startswith("|") and PIPE_SEP.match(lines[idx + 1]))
         or HEAD.match(lines[idx]) or BOX_OPEN.match(lines[idx]) or _MD_FIG_RE.match(lines[idx]) or _TEX_GRP_RE.match(lines[idx].strip())
         or FOOTNOTE_DEF.match(lines[idx].strip()) or re.match(r"^-\s+|^<(?:figure|table|div)", lines[idx])
@@ -224,6 +215,9 @@ def parse_md_units(md: str, spec: SyncSpec = KALMAN_SPEC) -> list[Unit]:
             inner_t = md_inline_to_tex("\n".join(lines[i + 1 : end_i]), spec) if end_i > i + 1 else ""
             suf = r"\par" if gm.group(1) in ("raggedright", "centering") and inner_t and not inner_t.rstrip().endswith(r"\par") else ""
             add("tex_group", raw_blk, f"\\begingroup\\{gm.group(1)}\n{inner_t}{suf}\n\\endgroup", gm.group(1)); i = end_i + 1
+        elif cf := CODE_OPEN.match(st):
+            md_s, tex_s, i = md_code_block_to_tex(lines, i, cf.group(1), cf.group(2))
+            add("code", md_s, tex_s, cf.group(2))
         elif fm := FENCE_OPEN.match(st):
             j, cm = i + 1, None
             while j < n and not (cm := FENCE_OPEN.match(lines[j].strip())):

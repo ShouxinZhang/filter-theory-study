@@ -97,11 +97,11 @@ def _stash_protected(s: str, *, is_tex: bool) -> tuple[str, list[str]]:
     stash, buf, i, n = [], [], 0, len(s)
     while i < n:
         if is_tex and s.startswith(r"\texttt{", i) and (res := grab_braced(s, i + 7)):
-            stash.append(f"`{res[0]}`"); buf.append(f"\x00S{len(stash) - 1}\x00"); i = res[1]
+            stash.append(f"`{res[0].replace(r'\_', '_')}`"); buf.append(f"\x00S{len(stash) - 1}\x00"); i = res[1]
         elif is_tex and s.startswith(r"\url{", i) and (res := grab_braced(s, i + 4)):
             stash.append(f'<a href="{res[0]}">{res[0]}</a>'); buf.append(f"\x00S{len(stash) - 1}\x00"); i = res[1]
         elif not is_tex and s[i] == "`" and (j := s.find("`", i + 1)) != -1 and "\n" not in s[i + 1 : j]:
-            stash.append(rf"\texttt{{{s[i + 1 : j]}}}"); buf.append(f"\x00S{len(stash) - 1}\x00"); i = j + 1
+            stash.append(rf"\texttt{{{s[i + 1 : j].replace('_', r'\_')}}}"); buf.append(f"\x00S{len(stash) - 1}\x00"); i = j + 1
         elif not is_tex and (um := _MD_URL_RE.match(s, i)):
             stash.append(rf"\url{{{um.group(1)}}}"); buf.append(f"\x00S{len(stash) - 1}\x00"); i = um.end()
         elif s[i] == "\\" and i + 1 < n and s[i + 1] in ("$%&_#{}\\" if is_tex else "$"):

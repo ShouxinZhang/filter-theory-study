@@ -9,6 +9,8 @@ FENCE_OPEN = re.compile(r"^\$\$\s*(?:\{#([^}]+)\})?\s*$")
 
 FENCE_CLOSE = re.compile(r"^\$\$\s*(?:\{#([^}]+)\})?\s*$")
 
+CODE_OPEN = re.compile(r"^(`{3,}|~{3,})[ \t]*([^\s`~]*)[ \t]*$")
+
 HEAD = re.compile(r"^(#{1,3})\s+(.*?)(?:\s*\{#([^}]+)\})?\s*$")
 
 BOX_OPEN = re.compile(

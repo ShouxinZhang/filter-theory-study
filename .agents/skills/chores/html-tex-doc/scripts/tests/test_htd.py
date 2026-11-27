@@ -346,6 +346,46 @@ class EndToEnd(unittest.TestCase):
             for f in ("style.css", "reader.js"):
                 self.assertTrue((root / "out" / f).stat().st_size > 1000)
 
+    def test_fenced_code_block_html_and_texsync_roundtrip(self):
+        from htd.mdconv import MarkdownCompiler
+        from htd.texsync.codec import md_to_tex, tex_to_md
+        from htd.lint import run_lint
+
+        md = (
+            "# 代码块测试\n\n"
+            "```python\n"
+            "# 中文注释：含 $x+y$ 与 100% 符号\n"
+            "def reverse_list(head):\n"
+            "    prev, cur = None, head  # [@fake] 不应解析\n"
+            "    return prev\n"
+            "```\n\n"
+            "```\nplain text % keep\n```\n"
+        )
+        conv = MarkdownCompiler({})
+        out = conv.convert(md, "01.md")
+        self.assertEqual(conv.errors, [])
+        self.assertIn('class="code-block" data-lang="python"', out)
+        self.assertIn('class="code-copy"', out)
+        self.assertIn('class="tok-kw">def</span>', out)
+        self.assertIn('class="tok-cm"># 中文注释', out)
+        self.assertNotIn("cites", out)
+        self.assertIn("$x+y$", out)
+
+        tex = md_to_tex(md)
+        self.assertIn("\\begin{htdcode}[python]\n# 中文注释：含 $x+y$ 与 100% 符号", tex)
+        self.assertIn("\\begin{htdcode}\nplain text % keep\n\\end{htdcode}", tex)
+        self.assertEqual(tex_to_md(tex), md)
+
+        legacy = "\\begin{lstlisting}[language=C++]\nint x = 1; // 注释\n\\end{lstlisting}\n"
+        self.assertIn("```c++\nint x = 1; // 注释\n```", tex_to_md(legacy))
+
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "src"
+            src.mkdir()
+            (src / "01.md").write_text("::: 定义 {#alg:1} 测试\n1. a\n\n:::\n", encoding="utf-8")
+            issues = run_lint(src)
+            self.assertTrue(any(i.rule == "alg-box-style" for i in issues))
+
 
 if __name__ == "__main__":
     unittest.main()

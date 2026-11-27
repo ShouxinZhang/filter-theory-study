@@ -5,9 +5,10 @@ import html
 from pathlib import Path
 import re
 from .bib import parse_bib
+from .codehl import consume_code_fence
 from .mdblocks import apply_footnotes, is_pipe_table_start, render_list_block, render_pipe_table
 from .mdinline import MarkdownInline
-from .mdsyntax import BOX_OPEN, FENCE_CLOSE, FENCE_OPEN, FOOTNOTE_DEF, HEAD, ITEM, MD_FIG, PIPE_ROW, RAW, _inject_attr
+from .mdsyntax import BOX_OPEN, CODE_OPEN, FENCE_CLOSE, FENCE_OPEN, FOOTNOTE_DEF, HEAD, ITEM, MD_FIG, PIPE_ROW, RAW, _inject_attr
 from .workspace import INCLUDE_RE, parse_frontmatter, resolve_in_src
 
 _THM_MAP = {
@@ -33,7 +34,7 @@ class MarkdownCompiler(MarkdownInline):
             s = raw.strip()
             if not s or s in (":::", "---"):
                 return False
-            return not any(p.match(s) for p in (FENCE_OPEN, HEAD, BOX_OPEN, MD_FIG, ITEM, RAW, PIPE_ROW, FOOTNOTE_DEF))
+            return not any(p.match(s) for p in (CODE_OPEN, FENCE_OPEN, HEAD, BOX_OPEN, MD_FIG, ITEM, RAW, PIPE_ROW, FOOTNOTE_DEF))
 
         def flush(emit_lead: bool = False) -> None:
             nonlocal prefix, next_cont
@@ -53,6 +54,10 @@ class MarkdownCompiler(MarkdownInline):
         while i < len(lines):
             ln = off + i + 1
             line = lines[i].rstrip()
+            if cm := CODE_OPEN.match(line):
+                flush(emit_lead=True)
+                blk, i = consume_code_fence(lines, i, off, fname, ef, cm.group(1), cm.group(2), self.errors)
+                out.append(blk); continue
             if m := FENCE_OPEN.match(line):
                 tight_top = bool(para)
                 flush(emit_lead=True)
@@ -85,19 +90,15 @@ class MarkdownCompiler(MarkdownInline):
                     flush()
                 in_grp, grp_cls, rest = True, _TEX_GRP_CLS.get(gm.group(1), ""), gm.group(2).strip()
                 if rest.endswith(r"\endgroup"):
-                    body_p = re.sub(r"\\par\s*$", "", rest[:-9].strip()).strip()
-                    if body_p:
+                    if body_p := re.sub(r"\\par\s*$", "", rest[:-9].strip()).strip():
                         para.append((ln, body_p))
-                    flush()
-                    in_grp, grp_cls = False, ""
+                    flush(); in_grp, grp_cls = False, ""
                 elif rest:
                     para.append((ln, rest))
             elif in_grp and line.strip().endswith(r"\endgroup"):
-                body_p = re.sub(r"\\par\s*$", "", line.strip()[:-9].strip()).strip()
-                if body_p:
+                if body_p := re.sub(r"\\par\s*$", "", line.strip()[:-9].strip()).strip():
                     para.append((ln, body_p))
-                flush()
-                in_grp, grp_cls = False, ""
+                flush(); in_grp, grp_cls = False, ""
             elif line.strip() == "---" and not para:
                 flush(emit_lead=True)
                 out.append(f'<hr data-file="{ef}" data-l="{ln}" data-l1="{ln}" data-l2="{ln}">')
@@ -294,6 +295,5 @@ def compile_markdown_dir(src_dir: Path) -> tuple[str, list[str]]:
             conv.errors.append(f"main.md:{ln} include 文件不存在：{raw_rel}")
         else:
             parts.append(_compile_included_file(conv, resolved[0], resolved[1]))
-
     flush_chunk()
     return _finalize_doc(conv, parts), conv.errors

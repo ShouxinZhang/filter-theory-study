@@ -55,3 +55,19 @@ section.footnotes { margin-top: 2.2rem; padding-top: .8rem; border-top: 1px soli
 .fn-list li { margin: .3rem 0; }
 .fn-back { margin-left: .25em; font-size: .88em; }
 .xref-preview > div > li { list-style: none; }
+
+/* ---------- 围栏代码块（带语言标签、一键复制与离线语法着色） ---------- */
+.code-block { margin: 1.15rem 0; border: 1px solid var(--code-border); border-radius: var(--r-8); background: var(--code-bg); overflow: hidden; }
+.code-head { display: flex; align-items: center; justify-content: space-between; padding: .34rem .75rem; background: var(--code-head); border-bottom: 1px solid var(--code-border); font-family: var(--font-ui); font-size: var(--ui-size-sm); }
+.code-lang { color: var(--muted); font-family: var(--font-mono-ui); text-transform: lowercase; letter-spacing: .02em; }
+.code-copy { appearance: none; border: 1px solid var(--ui-border); background: var(--ui-surface); color: var(--ui-muted); font: inherit; font-size: var(--ui-size-sm); padding: .12rem .52rem; border-radius: var(--r-4); cursor: pointer; }
+.code-copy:hover { background: var(--ui-hover); color: var(--ui-fg); }
+.code-copy.copied { color: var(--accent); border-color: var(--accent); }
+.code-block pre { margin: 0; padding: .8rem .95rem; overflow-x: auto; font-family: var(--font-code); font-size: .86rem; line-height: 1.56; tab-size: 4; color: var(--fg); }
+.code-block pre code { font-family: inherit; font-size: inherit; background: none; padding: 0; }
+.code-block .tok-kw { color: var(--tok-kw); font-weight: 500; }
+.code-block .tok-str { color: var(--tok-str); }
+.code-block .tok-cm { color: var(--tok-cm); font-style: italic; }
+.code-block .tok-num { color: var(--tok-num); }
+.code-block .tok-fn { color: var(--tok-fn); }
+.code-block .tok-bi { color: var(--tok-bi); }
