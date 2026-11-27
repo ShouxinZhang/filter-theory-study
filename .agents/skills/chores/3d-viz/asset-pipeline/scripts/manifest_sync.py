@@ -44,8 +44,13 @@ def verify_manifest(
 
     assets_dir = manifest_path.parent
     if project_root is None:
-        # Infer <project_root>/outputs/web/assets/manifest.json if structured that way, else assets_dir.parent
-        project_root = assets_dir.parents[2] if assets_dir.name == "assets" and len(assets_dir.parents) >= 3 else assets_dir.parent
+        # Support both <mount>/assets/manifest.json and <task>/outputs/web/assets/manifest.json
+        if (assets_dir.parent / "pipeline").is_dir() or (assets_dir.parent / "renders").is_dir():
+            project_root = assets_dir.parent
+        elif len(assets_dir.parents) >= 3 and assets_dir.parents[1].name == "outputs":
+            project_root = assets_dir.parents[2]
+        else:
+            project_root = assets_dir.parent
     project_root = project_root.expanduser().resolve()
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -126,20 +131,32 @@ def verify_manifest(
     return len(errors) == 0, summary, errors
 
 
+def default_mount_manifest() -> Path:
+    cur = Path(__file__).resolve()
+    while cur != cur.parent and not (cur / ".git").exists():
+        cur = cur.parent
+    return cur / ".agents" / "assets" / "3d-viz" / "assets" / "manifest.json"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="校验 3D 原子资产 manifest.json v2 闭环一致性")
-    parser.add_argument("--manifest", required=True, help="manifest.json 路径")
+    parser.add_argument("--manifest", default=None, help="manifest.json 路径（默认挂载 .agents/assets/3d-viz/assets/manifest.json）")
     parser.add_argument("--project-root", default=None, help="项目根目录（用于解析 pipeline/showcase 相对路径）")
-    parser.add_argument("--pipeline-dir", default=None, help="可选：离线建模脚本目录（用于检测孤儿脚本）")
-    parser.add_argument("--renders-dir", default=None, help="可选：渲染预览图目录（用于检测孤儿预览图）")
+    parser.add_argument("--pipeline-dir", default=None, help="可选：离线建模脚本目录（默认自动检测）")
+    parser.add_argument("--renders-dir", default=None, help="可选：渲染预览图目录（默认自动检测）")
     parser.add_argument("--no-orphans", action="store_true", help="跳过孤儿文件扫描")
     args = parser.parse_args(argv)
 
+    mpath = Path(args.manifest) if args.manifest else default_mount_manifest()
+    inferred_root = Path(args.project_root) if args.project_root else None
+    pdir = Path(args.pipeline_dir) if args.pipeline_dir else (mpath.parent.parent / "pipeline" if (mpath.parent.parent / "pipeline").is_dir() else None)
+    rdir = Path(args.renders_dir) if args.renders_dir else (mpath.parent.parent / "renders" if (mpath.parent.parent / "renders").is_dir() else None)
+
     ok, summary, errors = verify_manifest(
-        Path(args.manifest),
-        project_root=Path(args.project_root) if args.project_root else None,
-        pipeline_dir=Path(args.pipeline_dir) if args.pipeline_dir else None,
-        renders_dir=Path(args.renders_dir) if args.renders_dir else None,
+        mpath,
+        project_root=inferred_root,
+        pipeline_dir=pdir,
+        renders_dir=rdir,
         check_orphans=not args.no_orphans,
     )
     if not ok:

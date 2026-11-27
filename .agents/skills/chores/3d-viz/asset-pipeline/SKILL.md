@@ -12,11 +12,8 @@ description: 单物种原子 GLB 资产管线子技能：提供 JSON 规格驱�
 ```bash
 P=.agents/skills/chores/3d-viz/asset-pipeline/scripts
 
-# 1. 校验 manifest.json v2 <-> GLB 二进制头/节点契约 <-> 脚本语法 <-> 0 孤儿（可直接运行）
-python3 $P/manifest_sync.py \
-  --manifest <web>/assets/manifest.json \
-  [--pipeline-dir <project>/pipeline] \
-  [--renders-dir <project>/outputs/renders]
+# 1. 校验默认挂载仓 .agents/assets/3d-viz/（或指定自定义 --manifest，可直接运行）
+python3 $P/manifest_sync.py [--manifest <web>/assets/manifest.json]
 
 # 2. 按 JSON 规格在 Blender 后台无损拆包 GLB 并生成 manifest v2（调用 Blender 须先询问用户）
 blender --background --python $P/split_atomic_glbs.py -- \

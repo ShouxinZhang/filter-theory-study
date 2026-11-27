@@ -20,10 +20,14 @@ V=.agents/skills/chores/3d-viz/scripts/viz3d.py
 python3 $V env --user-confirmed                        # -> blender/scripts/operations/inspect_env.py
 python3 $V run --script <job.py> --work-dir <d> --user-confirmed  # -> blender/scripts/development/run.py
 python3 $V split-glb --spec <s.json> --assets-dir <d> --user-confirmed  # -> asset-pipeline
-python3 $V sync --manifest <web>/assets/manifest.json  # -> asset-pipeline/scripts/manifest_sync.py
+python3 $V sync                                        # 默认校验 .agents/assets/3d-viz/ 挂载仓
 python3 $V scaffold-gallery <target-web> --with-core   # -> web-gallery/scripts/scaffold_gallery.py
 python3 $V lint <target-web>/styles                    # -> chores/frontend-style lint
 ```
+
+## 资产挂载约定（已 gitignore）
+
+- 重型 `.glb`、离线建模脚本与 Cycles 渲染图统一挂载于仓库外置资产仓 **`.agents/assets/3d-viz/`**（已加入 `.gitignore`，不污染 Git 历史），含 `assets/`（`manifest.json` + 原子 GLB）、`pipeline/` 与 `renders/`。
 
 ## 目录
 

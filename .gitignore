@@ -1,3 +1,4 @@
 /.agents/.tmp/
+/.agents/assets/
 __pycache__/
 *.py[cod]
