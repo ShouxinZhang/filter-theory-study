@@ -11,16 +11,11 @@ from .mdsyntax import BOX_OPEN, FENCE_CLOSE, FENCE_OPEN, FOOTNOTE_DEF, HEAD, ITE
 from .workspace import INCLUDE_RE, parse_frontmatter, resolve_in_src
 
 _THM_MAP = {
-    "theorem": "定理",
-    "lemma": "引理",
-    "proposition": "命题",
-    "definition": "定义",
-    "corollary": "推论",
-    "assumption": "假设",
-    "problem": "问题",
-    "remark": "评注",
-    "example": "算例",
+    "theorem": "定理", "lemma": "引理", "proposition": "命题", "definition": "定义", "corollary": "推论",
+    "assumption": "假设", "problem": "问题", "remark": "评注", "example": "算例",
 }
+_TEX_GRP_OPEN = re.compile(r"^\\begingroup\s*\\(raggedright|centering|sloppy|fussy)(?![a-zA-Z])\s*(.*)$")
+_TEX_GRP_CLS = {"raggedright": "ragged-right", "centering": "centered"}
 
 
 class MarkdownCompiler(MarkdownInline):
@@ -30,8 +25,7 @@ class MarkdownCompiler(MarkdownInline):
         out: list[str] = []
         para: list[tuple[int, str]] = []
         stack: list[tuple[str, int, int, str]] = []
-        prefix, prefix_ln = "", 0
-        next_cont = False
+        prefix, prefix_ln, next_cont, in_grp, grp_cls = "", 0, False, False, ""
         lines = text.split("\n")
         i = 0
 
@@ -46,7 +40,8 @@ class MarkdownCompiler(MarkdownInline):
             if para:
                 l1, l2 = para[0][0], para[-1][0]
                 inner = self.render_lines_with_spans(para, fname, prefix)
-                cls = ' class="cont"' if next_cont else ""
+                cls_s = " ".join(c for c in ("cont" if next_cont else "", grp_cls) if c)
+                cls = f' class="{cls_s}"' if cls_s else ""
                 out.append(f'<p{cls} data-file="{ef}" data-l1="{l1}" data-l2="{l2}">{inner}</p>')
                 prefix = ""
                 next_cont = False
@@ -85,6 +80,24 @@ class MarkdownCompiler(MarkdownInline):
             if not line.strip():
                 flush()
                 next_cont = False
+            elif gm := _TEX_GRP_OPEN.match(line.strip()):
+                if para:
+                    flush()
+                in_grp, grp_cls, rest = True, _TEX_GRP_CLS.get(gm.group(1), ""), gm.group(2).strip()
+                if rest.endswith(r"\endgroup"):
+                    body_p = re.sub(r"\\par\s*$", "", rest[:-9].strip()).strip()
+                    if body_p:
+                        para.append((ln, body_p))
+                    flush()
+                    in_grp, grp_cls = False, ""
+                elif rest:
+                    para.append((ln, rest))
+            elif in_grp and line.strip().endswith(r"\endgroup"):
+                body_p = re.sub(r"\\par\s*$", "", line.strip()[:-9].strip()).strip()
+                if body_p:
+                    para.append((ln, body_p))
+                flush()
+                in_grp, grp_cls = False, ""
             elif line.strip() == "---" and not para:
                 flush(emit_lead=True)
                 out.append(f'<hr data-file="{ef}" data-l="{ln}" data-l1="{ln}" data-l2="{ln}">')

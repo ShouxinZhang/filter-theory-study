@@ -13,7 +13,8 @@ from pathlib import Path
 from .paths import SCRIPTS_DIR
 
 NODE_SCRIPT = SCRIPTS_DIR / "math_prerender.mjs"
-MJ_PKG = SCRIPTS_DIR / "node_modules" / "mathjax-full"
+MJ_PKG = SCRIPTS_DIR / "node_modules" / "@mathjax" / "src"
+MJ_FONT_PKG = SCRIPTS_DIR / "node_modules" / "@mathjax" / "mathjax-newcm-font"
 FONT_DIR_NAME = "mathjax-fonts"
 
 # 不进入数学扫描的片段（与浏览器内 MathJax 的 skipHtmlTags 一致，另加内联 SVG）
@@ -138,8 +139,8 @@ def available() -> str:
     """可用时返回空串，否则返回原因。"""
     if not shutil.which("node"):
         return "未找到 node"
-    if not (MJ_PKG / "package.json").exists():
-        return f"未安装 mathjax-full（运行：npm install --prefix {SCRIPTS_DIR}）"
+    if not (MJ_PKG / "package.json").exists() or not (MJ_FONT_PKG / "package.json").exists():
+        return f"未安装 MathJax 4（运行：npm install --prefix {SCRIPTS_DIR}）"
     return ""
 
 
@@ -176,8 +177,8 @@ def _sync_fonts(out_dir: Path) -> None:
     with _MEM_LOCK:
         if fid in _FONTS_READY:
             return
-    fonts_src = MJ_PKG / "es5" / "output" / "chtml" / "fonts" / "woff-v2"
-    for f in fonts_src.glob("*.woff"):
+    fonts_src = MJ_FONT_PKG / "chtml" / "woff2"
+    for f in fonts_src.glob("*.woff2"):
         if not (fonts_dst / f.name).exists():
             shutil.copy2(f, fonts_dst / f.name)
     with _MEM_LOCK:
@@ -188,7 +189,7 @@ def prerender(body: str, macros: dict[str, object], build_dir: Path, out_dir: Pa
     """返回 (替换后的正文, 样式表, 统计 {total, hit, miss, errors})。"""
     version = _mj_version()
     font_url = FONT_DIR_NAME
-    salt = json.dumps([version, "chtml", font_url, macros], ensure_ascii=False, sort_keys=True).encode()
+    salt = json.dumps([version, "chtml-v4-lb", font_url, macros], ensure_ascii=False, sort_keys=True).encode()
     cache = build_dir / "mathcache"
     css_key = f"css-{hashlib.sha256(salt).hexdigest()}"
     css_file = cache / f"{css_key}.css"

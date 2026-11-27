@@ -5,6 +5,8 @@ div.eq.tight-top { margin-top: .35rem; }
 div.eq.tight-bot { margin-bottom: .35rem; }
 p:has(+ div.eq.tight-top) { margin-bottom: .35rem; }
 p.cont { margin-top: .35rem; text-indent: 0; }
+p.ragged-right { text-align: left; text-justify: auto; }
+p.centered { text-align: center; text-indent: 0; }
 p.abstract-zh, p.abstract-zh em { font-family: var(--font-kai); font-style: normal; }
 /* 中文摘要数学变量、数字与文字算符采用 STIX Two，同时保留积分/求和/关系符等 Latin Modern 算符 */
 p.abstract-zh mjx-mi.mjx-i > mjx-c.TEX-I::before { font-family: var(--font-math-stix-i); font-style: italic; font-weight: 400; }

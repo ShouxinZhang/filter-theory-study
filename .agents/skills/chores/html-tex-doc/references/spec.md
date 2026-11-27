@@ -44,10 +44,10 @@
 ## 公式预渲染与缓存（`htd/mathpre.py` + `math_prerender.mjs`）
 
 - 时机：`build_project` 在编号、出图完成后，对正文 HTML 中的 `\(...\)` 与 `\[...\]` 做预渲染（跳过 `code`、`pre`、`script`、`style`、内联 `svg`），输出与浏览器内 MathJax 相同的 `<mjx-container jax="CHTML">` 标记；页面内嵌样式表，不再加载 MathJax 运行时。
-- 缓存键：`SHA-256(mathjax-full 版本, 输出配置, macros.tex 解析出的宏, 行内/行间, 公式源码)`，一个键一个文件，位于 `<build>/mathcache/`；样式表按前三项另存为 `css-<键>.css`。键的任一成分变化即不命中，不依赖文件修改时间；全部命中时不启动 Node。
-- 自足性：每条公式独立转换；样式表关闭“按用到的字形裁剪”（`adaptiveCSS: false`），因此命中缓存的公式不会缺样式，全量重算与全部命中两次产物逐字节一致。
+- 缓存键：`SHA-256(@mathjax/src 版本, 输出配置, macros.tex 解析出的宏, 行内/行间, 公式源码)`，一个键一个文件，位于 `<build>/mathcache/`；样式表按前三项另存为 `css-<键>.css`。键的任一成分变化即不命中，不依赖文件修改时间；全部命中时不启动 Node。
+- 自足性：每条公式独立转换；MathJax 4 开启 `displayOverflow: "linebreak"` 与 `linebreaks: { inline: true }` 自动折行，预载核心数学字体分块并关闭按字形裁剪（`adaptiveCSS: false`），因此命中缓存的公式不会缺样式，全量重算与全部命中两次产物逐字节一致。
 - 字号：浏览器内 MathJax 会按正文字体的 x 高度缩放公式，构建期不知道读者的字体，故样式里用 `var(--mjx-scale)`，由 `<main>` 之前的一行内联脚本量一次后写入；容器另带 `position: relative`，与浏览器内输出一致。
-- 回退：未找到 `node` 或未安装 `scripts/node_modules/mathjax-full` 时自动改用浏览器内 MathJax（CDN），构建日志会注明原因；`HTD_MATH` 取 `auto`（默认）、`browser`、`prerender`。
+- 回退：未找到 `node` 或未安装 `scripts/node_modules/@mathjax/src` 时自动改用浏览器内 MathJax 4（CDN），构建日志会注明原因；`HTD_MATH` 取 `auto`（默认）、`browser`、`prerender`。
 - 热补丁：`/__raw` 返回的已是预渲染后的正文，`editor.js` 按顶层块替换即可；仅在回退模式下才调用 `MathJax.typesetPromise`。
 - 已知差异：预渲染页面没有 MathJax 的公式右键菜单；取公式源码请用 `Ctrl+Click` 反向定位。TeX 语法错误的公式在页面内以 MathJax 的报错标记显示，构建日志给出数量。
 

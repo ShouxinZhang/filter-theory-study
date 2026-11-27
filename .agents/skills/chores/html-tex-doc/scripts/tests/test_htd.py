@@ -201,6 +201,20 @@ class Markdown(unittest.TestCase):
         self.assertIn("a = 1\n\nb = 2", html_)
         self.assertIn('</ul><span class="sl" data-file="t.md" data-l="21">外层续行文本</span>', html_)
 
+    def test_begingroup_layout_blocks_and_texsync_roundtrip(self):
+        from htd.texsync.codec import md_to_tex, tex_to_md
+        md = "$$\na = b\n$$\n\\begingroup\\raggedright\n更一般地，$x = y$。\n\\endgroup\n\n\\begingroup\\sloppy\n自动剥壳。\n\\endgroup\n"
+        c = MarkdownCompiler()
+        html_ = c.convert(md, "t.md")
+        self.assertEqual(c.errors, [])
+        self.assertNotIn(r"\begingroup", html_)
+        self.assertNotIn(r"\endgroup", html_)
+        self.assertIn('class="cont ragged-right"', html_)
+        self.assertIn("更一般地", html_)
+        self.assertIn("自动剥壳", html_)
+        tex = "\\begingroup\\raggedright\n更一般地，$x = y$。\\par\n\\endgroup\n"
+        self.assertEqual(md_to_tex(tex_to_md(tex)), tex)
+
 
 class Assets(unittest.TestCase):
     LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|border-radius:[^;]*\dpx|z-index:\s*\d|\"[A-Z][^\"]* (?:CJK|Mono|Sans|Serif)[^\"]*\"")
@@ -299,6 +313,21 @@ class MathPrerender(unittest.TestCase):
             shutil.rmtree(b / "mathcache")                                             # 删磁盘缓存后内存缓存随之失效
             _, _, st4 = mathpre.prerender(self.BODY, {}, b, o)
             self.assertEqual(st4["miss"], 2)
+
+    def test_mathjax4_linebreaking_and_woff2_fonts(self):
+        body = (
+            r"<p>\(((\pi_i)_*\mathbb{P}_{X_{1..N}})_{i=1}^N = (\mathbb{P}_{X_i})_{i=1}^N\)</p>"
+            r'<div class="eq">\[ a+b+c+d+e+f+g+h+i+j+k+l+m+n+o+p+q+r+s+t = x_1+x_2+x_3+x_4+x_5+x_6+x_7+x_8 \]</div>'
+        )
+        with tempfile.TemporaryDirectory() as d:
+            b, o = Path(d) / "build", Path(d) / "out"
+            out, css, st = mathpre.prerender(body, {}, b, o)
+            self.assertEqual(st["errors"], 0)
+            self.assertIn('overflow="linebreak"', out)
+            self.assertIn("<mjx-break", out)
+            self.assertIn("<mjx-linestack", out)
+            self.assertIn(".woff2", css)
+            self.assertTrue(any((o / "mathjax-fonts").glob("*.woff2")))
 
 
 @unittest.skipUnless(HAS_TEX, "需要 xelatex 与 dvisvgm")

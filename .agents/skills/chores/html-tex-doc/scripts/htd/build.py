@@ -121,11 +121,15 @@ def build_project(
             "displayMath": [["\\[", "\\]"]],
             "macros": macros,
             "tags": "none",
-        }
+        },
+        "output": {
+            "displayOverflow": "linebreak",
+            "linebreaks": {"inline": True, "width": "100%", "lineleading": 0.25},
+        },
     }
     mathjax_browser = (
         f"<script>window.MathJax = {json.dumps(config, ensure_ascii=False)};</script>\n"
-        '<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>'
+        '<script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>'
     )
     page = f"""<!DOCTYPE html>
 <html lang="zh-CN">

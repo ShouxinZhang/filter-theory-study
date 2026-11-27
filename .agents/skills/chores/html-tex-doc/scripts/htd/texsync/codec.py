@@ -15,6 +15,7 @@ from .inline import KALMAN_SPEC, SyncSpec, grab_braced, grab_bracketed, md_inlin
 _MD_FIG_RE = re.compile(r"^!\[(.*)\]\(([^()\s]+)\)\s*(?:\{#([^}]+)\})?\s*$")
 _P_H2_RE = re.compile(r'^<p class="h2">(.*)</p>\s*$')
 _TEX_INPUT_MD_RE = re.compile(r"^<!--tex-input:\s*(.+?)\s*-->$")
+_TEX_GRP_RE = re.compile(r"^\\begingroup\s*\\(raggedright|centering|sloppy|fussy)(?![a-zA-Z])\s*(.*)$")
 
 
 @dataclass
@@ -79,7 +80,7 @@ def parse_tex_units(tex: str, spec: SyncSpec = KALMAN_SPEC, *, float_inputs: Map
     h_re = re.compile(rf"^\\({h_pat})\s*(?:\[|\{{)")
     h_star = f"\\{spec.heading_cmds[0]}*{{"
     st_re = re.compile(
-        rf"^\\(?:{h_pat})\*?\s*(?:\[|\{{)|^\\(?:htdfig|htdfntext|input)\s*\{{|"
+        rf"^\\(?:{h_pat})\*?\s*(?:\[|\{{)|^\\(?:htdfig|htdfntext|input)\s*\{{|^\\begingroup\s*\\(?:raggedright|centering|sloppy|fussy)\b|"
         r"^\\(?:begin|end)\{(?:equation\*?|itemize|htdtable|table\*?|figure\*?|algorithm|" + "|".join(map(re.escape, all_envs)) + r")\}"
     )
     is_st = lambda ln: bool(re.match(r"^\s*%\s*<!--.*-->\s*$", ln) or strip_tex_comment(ln).strip() == spec.bib_tex or st_re.match(strip_tex_comment(ln).strip()))
@@ -126,6 +127,12 @@ def parse_tex_units(tex: str, spec: SyncSpec = KALMAN_SPEC, *, float_inputs: Map
             else:
                 add("footnote_def", f"[^{args[0]}]: {tex_inline_to_md(args[1], spec)}", acc, args[0])
             i = j + 1
+        elif gm := _TEX_GRP_RE.match(s):
+            end_i = next((k for k in range(i, n) if strip_tex_comment(lines[k]).strip().endswith(r"\endgroup")), n - 1)
+            raw_blk = "\n".join(lines[i : end_i + 1])
+            inner = [re.sub(r"\\par\s*$", "", strip_tex_comment(x).rstrip()).rstrip() for x in lines[i + 1 : end_i]]
+            md_body = tex_inline_to_md("\n".join(inner), spec) if inner else ""
+            add("tex_group", f"\\begingroup\\{gm.group(1)}\n{md_body}\n\\endgroup", raw_blk, gm.group(1)); i = end_i + 1
         elif em := re.match(r"^\\begin\{(equation\*?|itemize|htdtable|table\*?|figure\*?|algorithm)\}", s):
             bname = em.group(1)
             end_i = next((k for k in range(i + 1, n) if strip_tex_comment(lines[k]).strip().startswith(rf"\end{{{bname}}}")), n - 1)
@@ -188,7 +195,7 @@ def parse_md_units(md: str, spec: SyncSpec = KALMAN_SPEC) -> list[Unit]:
     is_st = lambda idx: bool(
         lines[idx].strip() == ":::" or FENCE_OPEN.match(lines[idx].strip()) or _P_H2_RE.match(lines[idx].strip())
         or re.match(r"^<!--.*-->$", lines[idx].strip()) or (idx + 1 < n and lines[idx].lstrip().startswith("|") and PIPE_SEP.match(lines[idx + 1]))
-        or HEAD.match(lines[idx]) or BOX_OPEN.match(lines[idx]) or _MD_FIG_RE.match(lines[idx])
+        or HEAD.match(lines[idx]) or BOX_OPEN.match(lines[idx]) or _MD_FIG_RE.match(lines[idx]) or _TEX_GRP_RE.match(lines[idx].strip())
         or FOOTNOTE_DEF.match(lines[idx].strip()) or re.match(r"^-\s+|^<(?:figure|table|div)", lines[idx])
     )
     while i < n:
@@ -211,6 +218,12 @@ def parse_md_units(md: str, spec: SyncSpec = KALMAN_SPEC) -> list[Unit]:
             blk = "\n".join(lines[i : j + 1])
             knd, tex_s, lab = md_figure_block_to_unit_fields(blk, spec)
             add(knd, blk, tex_s, lab); i = j + 1
+        elif gm := _TEX_GRP_RE.match(st):
+            end_i = next((k for k in range(i, n) if lines[k].strip().endswith(r"\endgroup")), n - 1)
+            raw_blk = "\n".join(lines[i : end_i + 1])
+            inner_t = md_inline_to_tex("\n".join(lines[i + 1 : end_i]), spec) if end_i > i + 1 else ""
+            suf = r"\par" if gm.group(1) in ("raggedright", "centering") and inner_t and not inner_t.rstrip().endswith(r"\par") else ""
+            add("tex_group", raw_blk, f"\\begingroup\\{gm.group(1)}\n{inner_t}{suf}\n\\endgroup", gm.group(1)); i = end_i + 1
         elif fm := FENCE_OPEN.match(st):
             j, cm = i + 1, None
             while j < n and not (cm := FENCE_OPEN.match(lines[j].strip())):
