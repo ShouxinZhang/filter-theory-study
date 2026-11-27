@@ -48,6 +48,11 @@
         "sec:",
         "第~\\ref{",
         "~节"
+      ],
+      [
+        "alg:",
+        "算法~\\ref{",
+        ""
       ]
     ],
     "auto_envs": [
@@ -64,16 +69,8 @@
         "算例"
       ],
       [
-        "proposition",
-        "命题"
-      ],
-      [
         "definition",
         "定义"
-      ],
-      [
-        "remark",
-        "注"
       ]
     ],
     "num_envs": [
@@ -113,24 +110,40 @@
   },
   "pairs": [
     {
-      "tex": "sections/01_引言与像素规划问题建模.tex",
-      "md": "src/01_引言与像素规划问题建模.md"
+      "tex": "sections/01_引言.tex",
+      "md": "src/01_引言.md"
     },
     {
-      "tex": "sections/02_循环状态空间模型与双路转移架构.tex",
-      "md": "src/02_循环状态空间模型与双路转移架构.md"
+      "tex": "sections/02_潜空间规划.tex",
+      "md": "src/02_潜空间规划.md"
     },
     {
-      "tex": "sections/03_潜空间多步过冲变分目标.tex",
-      "md": "src/03_潜空间多步过冲变分目标.md"
+      "tex": "sections/03_循环状态空间模型.tex",
+      "md": "src/03_循环状态空间模型.md"
     },
     {
-      "tex": "sections/04_原刊实验基准与确定性数值复现分析.tex",
-      "md": "src/04_原刊实验基准与确定性数值复现分析.md"
+      "tex": "sections/04_潜空间多步前推.tex",
+      "md": "src/04_潜空间多步前推.md"
     },
     {
-      "tex": "sections/05_相关工作与讨论结论.tex",
-      "md": "src/05_相关工作与讨论结论.md"
+      "tex": "sections/05_实验.tex",
+      "md": "src/05_实验.md"
+    },
+    {
+      "tex": "sections/06_相关工作.tex",
+      "md": "src/06_相关工作.md"
+    },
+    {
+      "tex": "sections/07_讨论.tex",
+      "md": "src/07_讨论.md"
+    },
+    {
+      "tex": "sections/08_附录A至J.tex",
+      "md": "src/08_附录A至J.md"
+    },
+    {
+      "tex": "sections/09_参考文献.tex",
+      "md": "src/09_参考文献.md"
     },
     {
       "tex": "sections/99_审核与校勘附录.tex",

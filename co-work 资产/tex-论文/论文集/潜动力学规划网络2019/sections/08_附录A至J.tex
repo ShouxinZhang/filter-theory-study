@@ -1,0 +1,111 @@
+\section{附录}\label{sec:appendix}
+
+\subsection{附录 A：超参数}\label{sec:app-a}
+
+我们采用文献 \onlinecite{ha2018} 中的卷积与反卷积网络架构，在动力学模型中以包含 $200$ 个隐藏单元的 GRU \cite{cho2014} 作为确定性路径，并将模型中的其余全部函数实现为两层宽度为 $200$、带 ReLU 激活函数 \cite{nair2010} 的全连接网络。潜空间中的分布为 $30$ 维对角正态分布，其均值与标准差由网络预测输出。
+
+我们参照文献 \onlinecite{kingma2018} 的做法，通过将图像位深降低至 $5$ 比特来进行预处理。模型使用 Adam 优化器 \cite{kingma2014} 训练，学习率为 $10^{-3}$，$\epsilon = 10^{-4}$，梯度范数裁剪阈值为 $1000$，每个训练批次包含 $B = 50$ 段长度为 $L = 50$ 的序列切片。我们不对相对熵项相对于重建项进行缩放，而是通过将相对熵损失截断在阈值之上，为模型赋予 $3$ 奈特（free nats）的自由容量。在本智能体的此前版本中，我们曾使用潜空间多步前推以及一个额外的固定全局先验，但后续发现这并非必需。
+
+在规划阶段，我们采用交叉熵方法（CEM），规划视野长度为 $H = 12$，优化迭代次数为 $I = 10$，每轮候选采样数为 $J = 1000$，并基于表现最优的 $K = 100$ 条序列重新拟合动作分布。我们从 $S = 5$ 条随机动作种子回合起步，此后每 $C = 100$ 次更新步在叠加 $\epsilon \sim \operatorname{Normal}(0, 0.3)$ 动作噪声的条件下再采集一条新回合。动作重复次数因任务域而异：小车甩摆（$R = 8$）、机械臂触达（$R = 4$）、猎豹奔跑（$R = 4$）、手指旋转（$R = 2$）、杯中接球（$R = 4$）、双足行走（$R = 2$）。我们发现，影响性能的关键超参数为动作重复次数、相对熵缩放系数 $\beta$ 以及学习率。
+
+\subsection{附录 B：规划算法}\label{sec:app-b}
+
+下面给出 PlaNet 在潜空间中执行交叉熵规划的完整过程，记为 算法~\ref{alg:2}。
+
+\begin{definition}[算法 2：潜空间交叉熵规划（CEM）]\label{alg:2}
+
+\textbf{输入}：规划视野距离 $H$，优化迭代次数 $I$，每轮候选序列数 $J$，用于重新拟合的最优候选数 $K$；当前状态信念 $q(s_t \mid o_{\le t}, a_{<t})$，状态转移模型 $p(s_t \mid s_{t-1}, a_{t-1})$，奖励模型 $p(r_t \mid s_t)$。
+
+1. 初始化动作序列上的因子化信念分布 $q(a_{t:t+H}) \leftarrow \operatorname{Normal}(0, \bm{I})$。
+2. \textbf{for} 优化迭代轮数 $i = 1 \dots I$ \textbf{do}
+   - // 依据当前信念评估 $J$ 条候选动作序列：
+3. \textbf{for} 候选动作序列 $j = 1 \dots J$ \textbf{do}
+4. 采样候选动作序列 $a^{(j)}_{t:t+H} \sim q(a_{t:t+H})$；
+5. 沿潜动力学前向展开状态轨迹 $s^{(j)}_{t:t+H+1} \sim q(s_t \mid o_{1:t}, a_{1:t-1}) \prod_{\tau=t+1}^{t+H+1} p(s_\tau \mid s_{\tau-1}, a^{(j)}_{\tau-1})$；
+6. 计算该序列的累计期望预测回报 $R^{(j)} = \sum_{\tau=t+1}^{t+H+1} \mathbb{E}[p(r_\tau \mid s^{(j)}_\tau)]$。
+   - // 利用回报最高的 $K$ 条动作序列重新拟合分布：
+7. 选取前 $K$ 优候选索引集合 $\mathcal{K} \leftarrow \operatorname{argsort}(\{R^{(j)}\}_{j=1}^{J})_{1:K}$；
+8. 更新动作序列分布的均值与尺度参数：
+\begin{equation*}
+\mu_{t:t+H} = \frac{1}{K} \sum_{k \in \mathcal{K}} a^{(k)}_{t:t+H},\ \sigma_{t:t+H} = \frac{1}{K - 1} \sum_{k \in \mathcal{K}} \bigl|a^{(k)}_{t:t+H} - \mu_{t:t+H}\bigr|;
+\end{equation*}
+9. 令 $q(a_{t:t+H}) \leftarrow \operatorname{Normal}(\mu_{t:t+H}, \sigma^2_{t:t+H} \bm{I})$。
+10. \textbf{返回} 当前时刻首步动作均值 $\mu_t$。
+
+\end{definition}
+
+\subsection{附录 C：多任务学习}\label{sec:app-c}
+
+我们在多任务设定下对比了在全部六项任务上联合训练的单个 PlaNet 智能体与在各任务上分别单独训练的独立 PlaNet 智能体。
+
+首先，在跨全部六项任务的平均性能评估中（见图 6，横轴为每项任务已采集的回合数，从 $5$ 至 $1000$，纵轴为测试回报均值及一倍标准差，统计覆盖 $6$ 项任务、$5$ 个随机种子与 $10$ 条轨迹），单个智能体成功学会并解决了所有任务，只是其学习速度相比独立训练的各任务智能体较慢。
+
+其次，在六项任务（小车甩摆、机械臂触达、猎豹奔跑、手指旋转、杯中接球与双足行走）的逐项性能分解评估中（见图 7，横轴为各任务单独采集的回合数，从 $5$ 至 $1000$，实线与阴影分别给出 $4$ 个随机种子、各 $10$ 条轨迹上的中位数与第 $5$ 至第 $95$ 百分位区间，并以 $100\mathrm{k}$ 回合的 D4PG 与本体感知状态 A3C 作为参考水平），智能体并未获知当前正在求解的任务身份，必须仅凭图像观测自行推断。结果表明，该单个智能体能够准确区分不同任务并全部加以解决，仅伴随温和的学习速率放缓。
+
+\subsection{附录 D：潜空间多步前推}\label{sec:app-d}
+
+我们在全部六项任务上对比了标准变分目标与潜空间多步前推目标在两种潜动力学模型上的表现（见图 8，横轴为采集回合数 $5$ 至 $1000$，实线与阴影分别给出 $5$ 个随机种子、各 $10$ 条轨迹上的中位数与第 $5$ 至第 $95$ 百分位区间，并对照 $100\mathrm{k}$ 回合的 D4PG 与本体感知状态 A3C）：其一为我们提出的 RSSM；其二为记作 DRNN 的另一种模型架构，该架构分别采用两个循环神经网络作为编码器与解码器，并在二者之间夹持一条随机状态序列。实验表明，潜空间多步前推能够大幅提升 DRNN 以及我们实验过的其他模型（未逐一展示）的性能，但在我们的 RSSM 上反而会轻微降低性能。
+
+\subsection{附录 E：激活函数}\label{sec:app-e}
+
+我们在全部六项任务上系统对比了硬分段线性激活函数 ReLU \cite{nair2010} 与平滑指数线性激活函数 ELU \cite{clevert2015} 对 PlaNet（RSSM）与纯随机状态空间模型（SSM）的影响（见图 9，横轴为采集回合数 $5$ 至 $1000$，实线与阴影分别给出 $5$ 个随机种子、各 $10$ 条轨迹上的中位数与第 $5$ 至第 $95$ 百分位区间，并对照 $100\mathrm{k}$ 回合的 D4PG 与本体感知状态 A3C）。我们发现，平滑激活函数有助于提升纯随机模型（以及纯确定性模型，未另行展示）的控制性能，而我们提出的 RSSM 对激活函数的选择表现出良好的鲁棒性。
+
+\subsection{附录 F：下界推导}\label{sec:app-f}
+
+\textbf{一步预测分布} 对于潜动力学模型 $p(o_{1:T}, s_{1:T} \mid a_{1:T}) = \prod_{t} p(s_t \mid s_{t-1}, a_{t-1}) p(o_t \mid s_t)$ 与变分后验 $q(s_{1:T} \mid o_{1:T}, a_{1:T}) = \prod_{t} q(s_t \mid o_{\le t}, a_{<t})$，利用重要性加权与凸函数不等式即可导出如下变分下界：
+\begin{equation}\label{eq:8}
+\begin{aligned}
+\ln p(o_{1:T} \mid a_{1:T}) &\triangleq \ln \mathbb{E}_{p(s_{1:T} \mid a_{1:T})}\left[\prod_{t=1}^{T} p(o_t \mid s_t)\right] \\
+&= \ln \mathbb{E}_{q(s_{1:T} \mid o_{1:T}, a_{1:T})}\left[\prod_{t=1}^{T} p(o_t \mid s_t) \, p(s_t \mid s_{t-1}, a_{t-1}) / q(s_t \mid o_{\le t}, a_{<t})\right] \\
+&\ge \mathbb{E}_{q(s_{1:T} \mid o_{1:T}, a_{1:T})}\left[\sum_{t=1}^{T} \bigl(\ln p(o_t \mid s_t) + \ln p(s_t \mid s_{t-1}, a_{t-1}) - \ln q(s_t \mid o_{\le t}, a_{<t})\bigr)\right] \\
+&= \sum_{t=1}^{T} \Bigl(\underbrace{\mathbb{E}_{q(s_t \mid o_{\le t}, a_{<t})}[\ln p(o_t \mid s_t)]}_{\text{重建项}} - \underbrace{\mathbb{E}_{q(s_{t-1} \mid o_{\le t-1}, a_{<t-1})}\bigl[\mathcal{D}[q(s_t \mid o_{\le t}, a_{<t}) \parallel p(s_t \mid s_{t-1}, a_{t-1})]\bigr]}_{\text{复杂度项}}\Bigr).
+\end{aligned}
+\end{equation}
+
+\textbf{多步预测分布} 针对 $d$ 步预测分布 $p_d(o_{1:T}, s_{1:T} \mid a_{1:T}) = \prod_{t} p(s_t \mid s_{t-d}, a_{t-d:t-1}) p(o_t \mid s_t)$ 与变分后验 $q(s_{1:T} \mid o_{1:T}, a_{1:T}) = \prod_{t} q(s_t \mid o_{\le t}, a_{<t})$，其变分下界可完全类似地导出。第二层不等式来源于将对数移入多步先验期望内部，其中多步先验满足递推关系 $p(s_t \mid s_{t-d}, a_{t-d:t-1}) = \mathbb{E}_{p(s_{t-1} \mid s_{t-d}, a_{t-d:t-2})}[p(s_t \mid s_{t-1}, a_{t-1})]$：
+\begin{equation}\label{eq:9}
+\begin{aligned}
+\ln p_d(o_{1:T} \mid a_{1:T}) &\triangleq \ln \mathbb{E}_{p_d(s_{1:T} \mid a_{1:T})}\left[\prod_{t=1}^{T} p(o_t \mid s_t)\right] \\
+&= \ln \mathbb{E}_{q(s_{1:T} \mid o_{1:T}, a_{1:T})}\left[\prod_{t=1}^{T} p(o_t \mid s_t) \, p(s_t \mid s_{t-d}, a_{t-d:t-1}) / q(s_t \mid o_{\le t}, a_{<t})\right] \\
+&\ge \mathbb{E}_{q(s_{1:T} \mid o_{1:T}, a_{1:T})}\left[\sum_{t=1}^{T} \bigl(\ln p(o_t \mid s_t) + \ln p(s_t \mid s_{t-d}, a_{t-d:t-1}) - \ln q(s_t \mid o_{\le t}, a_{<t})\bigr)\right] \\
+&\ge \mathbb{E}_{q(s_{1:T} \mid o_{1:T}, a_{1:T})}\left[\sum_{t=1}^{T} \bigl(\ln p(o_t \mid s_t) + \mathbb{E}_{p(s_{t-1} \mid s_{t-d}, a_{t-d:t-2})}[\ln p(s_t \mid s_{t-1}, a_{t-1})] - \ln q(s_t \mid o_{\le t}, a_{<t})\bigr)\right] \\
+&= \sum_{t=1}^{T} \Bigl(\underbrace{\mathbb{E}_{q(s_t \mid o_{\le t}, a_{<t})}[\ln p(o_t \mid s_t)]}_{\text{重建项}} - \underbrace{\mathbb{E}_{p(s_{t-1} \mid s_{t-d}, a_{t-d:t-2}) q(s_{t-d} \mid o_{\le t-d}, a_{<t-d})}\bigl[\mathcal{D}[q(s_t \mid o_{\le t}, a_{<t}) \parallel p(s_t \mid s_{t-1}, a_{t-1})]\bigr]}_{\text{多步预测项}}\Bigr).
+\end{aligned}
+\end{equation}
+
+由于所有期望均位于目标函数的最外层，我们可以通过将期望替换为样本均值，轻松获得该下界的无偏估计。
+
+\textbf{一步预测分布与多步预测分布之间的关系} 我们猜想，在数据集分布的期望意义下，同一潜序列模型的多步预测分布 $p_d(o_{1:T})$ 构成其一步预测分布 $p(o_{1:T})$ 的下界。由于潜状态序列满足无记忆转移性质，对任意 $d \ge 1$ 由数据处理不等式可得：
+\begin{equation}\label{eq:10}
+\begin{aligned}
+I(s_t; s_{t-d}) &\le I(s_t; s_{t-1}) \\
+H(s_t) - H(s_t \mid s_{t-d}) &\le H(s_t) - H(s_t \mid s_{t-1}) \\
+\mathbb{E}[\ln p(s_t \mid s_{t-d})] &\le \mathbb{E}[\ln p(s_t \mid s_{t-1})] \\
+\mathbb{E}[\ln p_d(o_{1:T})] &\le \mathbb{E}[\ln p(o_{1:T})].
+\end{aligned}
+\end{equation}
+因此，多步预测分布的任何下界——包括 式~\eqref{eq:9} 与 式~\eqref{eq:7}——同时也是该一步预测分布的下界。
+
+\subsection{附录 G：扩展相关工作}\label{sec:app-g}
+
+\textbf{状态空间中的规划} 当智能体可以直接访问环境的低维状态时，便能够在状态空间中直接学习动力学。在仅包含少量状态变量的控制任务（例如倒立摆小车与山地车）中，PILCO \cite{deisenroth2011} 利用正态过程对动力学建模，取得了卓越的样本效率。采用神经网络动力学模型的类似方法能够解决二连杆平衡问题 \cite{gal2016,higuera2018}，并可通过梯度实现规划 \cite{henaff2018}。研究 \onlinecite{chua2018} 使用神经网络集成，将此类方法扩展至猎豹奔跑任务。这些方法的局限在于需要访问底层系统的低维无记忆状态，有时甚至需要已知奖励函数。研究 \onlinecite{amos2018} 在观测空间中使用多步前推训练确定性模型，以支持机械手的主动探索。我们突破了低维状态表征的限制，利用潜动力学模型直接从图像求解连续控制任务。
+
+\textbf{混合智能体} 基于模型强化学习所面临的挑战促使研究界发展出混合智能体，通过在想象经验上训练来加速策略学习 \cite{kalweit2017,nagabandi2017,kurutach2018,buckman2018,ha2018}、改进特征表征 \cite{wayne2018,igl2018}，或直接利用模型所蕴含的预测信息 \cite{weber2017}。研究 \onlinecite{srinivas2018} 利用强化学习在无预测损失的条件下训练集成规划计算的策略网络，但训练过程需要专家示教数据。
+
+\textbf{多步预测} 在多步预测上训练序列模型已探索多年。计划采样（scheduled sampling）\cite{bengio2015} 在训练过程中逐步调整序列模型的展开距离。幻觉回放（hallucinated replay）\cite{talvitie2014} 将模型预测结果混入数据集，以间接训练多步预测能力。研究 \onlinecite{venkatraman2015} 则采用模仿学习路径加以改进。近期，研究 \onlinecite{amos2018} 一次性在全部距离的多步预测上训练动力学模型。我们将这一思想推广至通过变分推断训练的潜序列模型。
+
+\textbf{潜序列模型} 经典工作探索了面向非无记忆观测序列的建模框架，包括带有确定性隐状态的循环神经网络（RNN）以及概率状态空间模型（SSM）。变分自编码器背后的核心思想 \cite{kingma2013,rezende2014} 促成了可通过变分推断训练的非线性 SSM \cite{krishnan2015}。VRNN \cite{chung2015} 将 RNN 与 SSM 相结合并以变分推断训练，但与我们的 RSSM 不同，VRNN 将生成的观测反馈回模型输入，导致前向预测开销高昂。研究 \onlinecite{karl2016} 通过约束状态转移函数缓解塌缩至单一未来的模式崩溃问题；研究 \onlinecite{moerland2017} 聚焦于多峰转移建模；研究 \onlinecite{doerr2018} 则致力于稳定纯随机模型的训练。研究 \onlinecite{buesing2018} 提出了与我们相近的模型，但将其用于混合智能体而非显式规划。
+
+\textbf{视频预测} 视频预测是深度学习中的活跃研究方向。文献 \onlinecite{oh2015} 与 \onlinecite{chiappa2017} 利用确定性模型在 Atari 游戏上获得了视觉上合理的预测效果。文献 \onlinecite{kalchbrenner2016} 引入了基于门控卷积神经网络与 LSTM 的自回归视频预测模型。近期方法在模型中引入随机性以刻画多种可能的未来 \cite{babaeizadeh2017,denton2018}。为生成逼真的预测帧，文献 \onlinecite{mathieu2015} 与 \onlinecite{vondrick2016} 采用了对抗损失。在仿真环境中，文献 \onlinecite{gemici2017} 为动力学模型配备外部记忆模块以记住长程上下文。文献 \onlinecite{vandenoord2017} 提出了一种通过最近邻查表避免随机采样的变分模型，生成了高保真图像预测。这些模型与我们的方法相辅相成。
+
+\subsection{附录 H：视频预测}\label{sec:app-h}
+
+我们在测试回合上评估了各动力学模型的开环视频预测质量（见图 10）。对于从与训练回合同步采集、带动作噪声的测试回合中随机抽取的动作序列，前 $1$ 至 $5$ 步展示基于观测重建的上下文帧，其余时间步（含第 $6, 10, 15, 20, 25, 30, 35, 40, 45, 50$ 步）则完全开环生成，并与真实观测帧逐列对照。对比对象涵盖纯随机模型（SSM）、纯确定性模型（GRU）、PlaNet 叠加潜空间多步前推以及标准 PlaNet（RSSM）。结果显示，我们的 RSSM 在猎豹奔跑环境中能够实现长达未来 $50$ 步的像素级精确开环预测。
+
+\subsection{附录 I：状态诊断}\label{sec:app-i}
+
+为检验所学潜空间是否编码了底层物理状态，我们开展了开环状态诊断实验（见图 11）。我们冻结已训练 PlaNet 智能体的动力学模型，并学习小型神经网络以从潜状态预测模拟器的真实位置、速度与即时奖励。这些物理量的开环预测曲线表明，关于底层物理系统的绝大部分信息均已蕴含在所学习的潜空间之中，且能够在超越本文所用规划视野的时间步上被准确前向预测。
+
+\subsection{附录 J：规划参数}\label{sec:app-j}
+
+我们在猎豹奔跑任务上使用真实模拟器系统考察了不同规划器参数配置对规划性能的影响（见图 12）。扫描参数网格覆盖精英保留比例 $K / J \in \{0.05, 0.1, 0.3, 0.5\}$、规划视野长度 $H \in \{6, 8, 10, 12, 14\}$、优化迭代轮数 $I \in \{3, 5, 10, 15\}$ 以及每轮候选动作序列数 $J \in \{100, 300, 500, 1000\}$，测得回报范围介于 $132$ 至 $837$ 之间。实验表明，评估更多候选动作序列、执行更多轮优化迭代、以及仅基于更少比例的最优候选方案重新拟合分布，均倾向于提升规划性能。规划视野长度为 $6$ 时并不充分，导致性能较差；而过长的规划视野则会因搜索空间增大而损害性能。对于该环境而言，最优规划视野长度接近 $8$ 步。
