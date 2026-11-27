@@ -1,0 +1,26 @@
+\documentclass[varwidth=15.0cm,border=1pt]{standalone}
+\input{common}
+\input{alg2e}
+\begin{document}
+\begin{algorithm}[H]
+\KwIn{非负权有向图 $G = (V, E, w)$（$w(u,v) \ge 0$），源点 $s \in V$}
+\KwOut{最短距离数组 $d[\cdot]$ 与前驱数组 $\pi[\cdot]$}
+对所有 $v \in V$ 初始化 $d[v] \leftarrow +\infty$，$\pi[v] \leftarrow \varnothing$；令 $d[s] \leftarrow 0$\;
+初始化最小优先队列 $Q \leftarrow \{(0, s)\}$\;
+\While{$Q \neq \varnothing$}{
+    弹出当前距离最小的二元组 $(\delta, u) \leftarrow \operatorname{ExtractMin}(Q)$\;
+    \If{$\delta > d[u]$}{
+        跳过已过期的队列副本\;
+    }
+    \For{每条出边 $(u, v) \in E$}{
+        \tcp{检查三角松弛不等式 \cref{eq:relax}}
+        \If{$d[u] + w(u, v) < d[v]$}{
+            $d[v] \leftarrow d[u] + w(u, v)$\;
+            $\pi[v] \leftarrow u$\;
+            将 $(d[v], v)$ 压入 $Q$\;
+        }
+    }
+}
+返回 $(d, \pi)$\;
+\end{algorithm}
+\end{document}

@@ -1,0 +1,58 @@
+\documentclass[border=6pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[
+  >=Stealth,
+  node distance=1.35cm,
+  cell/.style={
+    rectangle split,
+    rectangle split horizontal,
+    rectangle split parts=2,
+    draw,
+    thick,
+    rounded corners=2pt,
+    minimum height=0.72cm,
+    inner sep=5pt,
+    font=\small
+  },
+  ptr/.style={->, thick},
+  rev/.style={->, thick, dashed, accent},
+  cyc/.style={->, thick, accentwarm},
+  lab/.style={font=\footnotesize}
+]
+  % (a) 单链表原地反转指针演变
+  \node[lab, anchor=west] at (-0.9, 1.05) {\textbf{(a) 单链表原地反转局部指针重连}};
+  \node[cell] (n1) at (0, 0) {$v_1$ \nodepart{two} $\bullet$};
+  \node[cell, right=1.0cm of n1] (n2) {$v_2$ \nodepart{two} $\bullet$};
+  \node[cell, right=1.0cm of n2] (n3) {$v_3$ \nodepart{two} $\bullet$};
+  \node[cell, right=1.0cm of n3] (n4) {$v_4$ \nodepart{two} $\varnothing$};
+
+  \draw[rev] (n1.two north) to[bend left=32] (n2.one north);
+  \draw[rev] (n2.two north) to[bend left=32] (n3.one north);
+  \draw[ptr] (n3.two east) -- (n4.one west);
+  \draw[ptr, accent] (n2.one south) to[bend left=28] node[below, lab] {已反转链} (n1.two south);
+
+  \node[lab, accent, above=0.45cm of n1] (p) {$\mathrm{prev}$};
+  \draw[->, accent] (p) -- (n1.north);
+  \node[lab, accentwarm, above=0.45cm of n2] (c) {$\mathrm{cur}$};
+  \draw[->, accentwarm] (c) -- (n2.north);
+  \node[lab, above=0.45cm of n3] (nx) {$\mathrm{nxt}$};
+  \draw[->] (nx) -- (n3.north);
+
+  % (b) 带环链表与快慢指针相遇几何
+  \node[lab, anchor=west] at (-0.9, -1.75) {\textbf{(b) 带环单链表路径分解（头段长 $a$，环周长 $c$，入环至相遇弧长 $b$）}};
+  \node[draw, circle, thick, minimum size=0.68cm, font=\small] (h0) at (0, -3.1) {$h$};
+  \node[draw, circle, thick, minimum size=0.68cm, font=\small] (e) at (2.5, -3.1) {$e$};
+  \node[draw, circle, thick, accent, minimum size=0.68cm, font=\small] (m) at (5.3, -2.55) {$m$};
+  \node[draw, circle, thick, minimum size=0.68cm, font=\small] (q) at (5.3, -3.85) {$u$};
+
+  \draw[ptr] (h0) -- node[above, lab] {长度 $a$} (e);
+  \draw[cyc] (e) to[bend left=28] node[above, lab] {弧长 $b$} (m);
+  \draw[ptr] (m) to[bend left=30] node[right, lab] {余弧 $c - b$} (q);
+  \draw[ptr] (q) to[bend left=26] (e);
+
+  \node[lab, below=0.18cm of h0] {表头};
+  \node[lab, below=0.18cm of e] {入环点};
+  \node[lab, accent, right=0.15cm of m] {快慢相遇点};
+\end{tikzpicture}
+\end{document}

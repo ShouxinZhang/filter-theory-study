@@ -1,0 +1,30 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+\input{preamble}
+
+\newcommand{\htdtitle}{数据结构核心结构与算法笔记：链表与图\htdfnmark{1}}
+\newcommand{\htdsubtitle}{html-tex-doc 双形态排版综合测试文档 · 含数学公式、TikZ 矢量图、algorithm2e 伪代码框与多语言围栏代码块}
+
+\title{\textbf{\htdtitle}}
+\author{\normalsize \htdsubtitle}
+\date{}
+
+\bibliographystyle{unsrt}
+\AtBeginDocument{%
+  \nocite{cormen2022,knuth1997}%
+}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\input{sections/01_链表}
+
+\input{sections/02_图}
+
+\input{sections/03_参考文献}
+
+\input{sections/99_审核与校勘附录}
+
+\end{document}

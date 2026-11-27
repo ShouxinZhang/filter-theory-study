@@ -1,0 +1,18 @@
+\documentclass[varwidth=15.0cm,border=1pt]{standalone}
+\input{common}
+\input{alg2e}
+\begin{document}
+\begin{algorithm}[H]
+\KwIn{单链表头指针 $\mathrm{head}$}
+\KwOut{原地反转后的新表头指针 $\mathrm{prev}$}
+$\mathrm{prev} \leftarrow \varnothing$, $\mathrm{cur} \leftarrow \mathrm{head}$\;
+\While{$\mathrm{cur} \neq \varnothing$}{
+    \tcp{暂存后继节点，避免改链后丢失剩余子链}
+    $\mathrm{nxt} \leftarrow \mathrm{cur}.\mathrm{next}$\;
+    $\mathrm{cur}.\mathrm{next} \leftarrow \mathrm{prev}$\;
+    $\mathrm{prev} \leftarrow \mathrm{cur}$\;
+    $\mathrm{cur} \leftarrow \mathrm{nxt}$\;
+}
+返回 $\mathrm{prev}$\;
+\end{algorithm}
+\end{document}

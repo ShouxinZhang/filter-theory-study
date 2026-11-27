@@ -1,0 +1,9 @@
+\section{审核与校勘附录}\label{sec:audit}
+
+本附录记录本测试文献在零人名术语规范、围栏代码块双向互换与双形态视觉门禁上的核查项。
+
+\begin{itemize}
+\item \textbf{零人名术语规范}：正文、图题注、算法框与代码注释均不使用学者姓名冠名算法，统一采用「快慢指针判环」「非负权优先队列最短路」等结构化命名。
+\item \textbf{围栏代码块双端核验}：HTML 侧支持 Python 与 C++ 离线词法着色、语言角标与一键复制，块内公式定界符、引用语法与百分号字面量零误解析；TeX 侧经 \texttt{texsync} 确定性映射为 \texttt{htdcode} 环境（基于 \texttt{fvextra} 宏包原生支持 UTF-8 中文注释、超长行自动折行与跨页排版），\texttt{import-tex --check} 为 $0$ 差异。
+\item \textbf{目录纯度}：正式目录内 \texttt{.py} 文件数为 $0$，构建缓存与 PDF 产物均由两级 \texttt{.gitignore} 严格隔离。
+\end{itemize}

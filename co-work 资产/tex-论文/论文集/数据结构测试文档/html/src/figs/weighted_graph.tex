@@ -1,0 +1,38 @@
+\documentclass[border=6pt]{standalone}
+\input{common}
+\begin{document}
+\begin{tikzpicture}[
+  >=Stealth,
+  vtx/.style={draw, circle, thick, minimum size=0.82cm, font=\small},
+  src/.style={vtx, accent, line width=1.2pt},
+  edge/.style={->, thick},
+  sp/.style={->, line width=1.35pt, accentwarm},
+  wt/.style={font=\footnotesize, inner sep=2pt}
+]
+  \node[src] (s) at (0, 0) {$s$};
+  \node[vtx] (u) at (2.8, 1.35) {$u$};
+  \node[vtx] (v) at (2.8, -1.35) {$v$};
+  \node[vtx] (x) at (6.0, 1.35) {$x$};
+  \node[vtx] (t) at (6.0, -1.35) {$t$};
+
+  % 最短路径树边（s->v->u->x->t）
+  \draw[sp] (s) -- node[below left, wt, accentwarm] {$3$} (v);
+  \draw[sp] (v) -- node[right, wt, accentwarm] {$2$} (u);
+  \draw[sp] (u) -- node[above, wt, accentwarm] {$4$} (x);
+  \draw[sp] (x) -- node[right, wt, accentwarm] {$1$} (t);
+
+  % 其余普通有向边
+  \draw[edge] (s) -- node[above left, wt] {$10$} (u);
+  \draw[edge] (u) to[bend right=20] node[left, wt] {$3$} (v);
+  \draw[edge] (v) -- node[below, wt] {$9$} (t);
+  \draw[edge] (v) -- node[above left, wt, pos=0.65] {$8$} (x);
+  \draw[edge] (t) to[bend right=25] node[right, wt] {$6$} (x);
+
+  % 顶点最短距离标注
+  \node[wt, accent, left=0.18cm of s] {$d=0$};
+  \node[wt, above=0.14cm of u] {$d=5$};
+  \node[wt, below=0.14cm of v] {$d=3$};
+  \node[wt, above=0.14cm of x] {$d=9$};
+  \node[wt, accentwarm, below=0.14cm of t] {$d=10$};
+\end{tikzpicture}
+\end{document}
