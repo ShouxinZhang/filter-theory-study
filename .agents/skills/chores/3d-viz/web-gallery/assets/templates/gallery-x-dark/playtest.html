@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>3D 靶场试驾与动作演练 · H-8 城市飞行仿真</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/package/build/three.module.js",
+        "three/addons/": "./vendor/package/examples/jsm/"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/playtest.css" />
+</head>
+<body>
+  <div class="pt-shell">
+    <!-- 全屏 3D 靶场画布 -->
+    <div id="pt-viewport" class="pt-viewport"></div>
+
+    <!-- 顶部极简悬浮栏 -->
+    <header class="pt-topbar">
+      <div class="pt-top-left">
+        <a id="pt-back-link" class="pt-back-link" href="./gallery.html" title="返回 3D 资产图鉴">← 返回图鉴</a>
+        <div class="pt-title-group">
+          <span id="pt-asset-name" class="pt-asset-title">正在初始化靶场…</span>
+          <div id="pt-cap-badges" class="pt-cap-badges"></div>
+        </div>
+      </div>
+
+      <div class="pt-top-center">
+        <label for="pt-asset-select" class="pt-select-label">演练资产</label>
+        <select id="pt-asset-select" class="pt-asset-select" aria-label="切换可交互演练资产"></select>
+      </div>
+
+      <div class="pt-top-right">
+        <span id="pt-chip-hits" class="pt-chip">命中 0 / 3</span>
+        <span id="pt-chip-speed" class="pt-chip">速度 0.0 m/s</span>
+        <span id="pt-chip-state" class="pt-chip">
+          <span class="pt-chip-dot"></span>
+          <span id="pt-state-text">就绪</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- 加载遮罩 -->
+    <div id="pt-loading" class="pt-loading visible">
+      <div class="pt-spinner"></div>
+      <div id="pt-loading-text" class="pt-loading-text">正在加载靶场与 GLB 模型…</div>
+    </div>
+
+    <!-- 顶部轻提示 -->
+    <div id="pt-toast" class="pt-toast" role="status" aria-live="polite"></div>
+
+    <!-- 底部单行主操作栏 + 向上展开二级弹层 -->
+    <div class="pt-dock-wrap">
+      <section id="pt-popover" class="pt-popover" aria-label="靶场控制面板">
+        <!-- 炮塔 / 云台控制 -->
+        <div id="sec-turret" class="pt-pop-section pt-hidden">
+          <div class="pt-pop-head">
+            <span class="pt-pop-title">炮塔 / 云台瞄准</span>
+            <button id="btn-turret-center" class="pt-tiny-btn" type="button">归中</button>
+          </div>
+          <label class="pt-slider-row">
+            <span>偏航角</span>
+            <input id="slider-yaw" class="pt-range" type="range" min="-180" max="180" step="1" value="0" />
+            <span id="val-yaw" class="pt-slider-val">0°</span>
+          </label>
+          <label class="pt-slider-row">
+            <span>俯仰角</span>
+            <input id="slider-pitch" class="pt-range" type="range" min="-15" max="25" step="1" value="0" />
+            <span id="val-pitch" class="pt-slider-val">0°</span>
+          </label>
+        </div>
+
+        <!-- 人物姿态演练 -->
+        <div id="sec-character" class="pt-pop-section pt-hidden">
+          <div class="pt-pop-head">
+            <span class="pt-pop-title">人物姿态演练</span>
+            <span id="char-stance-label" class="pt-pop-sub">待机</span>
+          </div>
+          <div id="char-stance-pills" class="pt-pill-row">
+            <button class="pt-pill active" type="button" data-stance="idle">待机</button>
+            <button class="pt-pill" type="button" data-stance="patrol">巡逻</button>
+            <button class="pt-pill" type="button" data-stance="aim">抬枪瞄准</button>
+            <button class="pt-pill" type="button" data-stance="shoot">三连发射击</button>
+            <button class="pt-pill" type="button" data-stance="collapsed">倒地</button>
+          </div>
+        </div>
+
+        <!-- 移动 / 试驾控制 -->
+        <div id="sec-locomotion" class="pt-pop-section pt-hidden">
+          <div class="pt-pop-head">
+            <span class="pt-pop-title">移动与试驾</span>
+            <div class="pt-pill-row">
+              <button id="btn-uav-up" class="pt-tiny-btn pt-hidden" type="button">上升 (Shift)</button>
+              <button id="btn-uav-down" class="pt-tiny-btn pt-hidden" type="button">下降 (Ctrl)</button>
+              <button id="btn-reset-pos" class="pt-tiny-btn" type="button">重置位置</button>
+            </div>
+          </div>
+          <div id="locomotion-hints" class="pt-hint-grid">
+            <span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">A</kbd><kbd class="pt-kbd">S</kbd><kbd class="pt-kbd">D</kbd> 试驾 / 飞行</span>
+            <span><kbd class="pt-kbd">Q</kbd><kbd class="pt-kbd">E</kbd> 转向 / 偏航</span>
+          </div>
+        </div>
+
+        <!-- 场地灯光预设 -->
+        <div id="sec-lighting" class="pt-pop-section">
+          <div class="pt-pop-head">
+            <span class="pt-pop-title">场地灯光</span>
+            <span class="pt-pop-sub">120 m 靶场</span>
+          </div>
+          <div id="lighting-pills" class="pt-pill-row">
+            <button id="btn-light-studio" class="pt-pill active" type="button" data-light="studio">中性摄影棚</button>
+            <button id="btn-light-night" class="pt-pill" type="button" data-light="night">暗夜靶场</button>
+            <button id="btn-light-day" class="pt-pill" type="button" data-light="day">晴空靶场</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 单行主操作栏 -->
+      <nav class="pt-primary-dock" aria-label="靶场主操作栏">
+        <button id="btn-fire" class="pt-btn pt-btn-primary" type="button" title="单发射击 (快捷键 Space)">开火 [Space]</button>
+        <button id="btn-burst" class="pt-btn" type="button" title="连发射击 (快捷键 F)">连射 [F]</button>
+        <button id="btn-char-cycle" class="pt-btn pt-hidden" type="button" title="循环切换人物战术动作">动作切换</button>
+        <div class="pt-dock-sep"></div>
+        <button id="btn-toggle-pause" class="pt-btn pt-btn-warn" type="button" title="冻结当前仿真画面以便环绕检视 (快捷键 P)">暂停 (P)</button>
+        <button id="btn-reset-targets" class="pt-btn" type="button" title="重置全部钢板靶标 (快捷键 R)">重置靶标 [R]</button>
+        <button id="btn-toggle-popover" class="pt-btn" type="button" aria-expanded="false" aria-controls="pt-popover">
+          <span class="pt-pop-dot"></span>
+          <span>控制面板 ⌃</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script type="module" src="./src/playtest/playtest_main.js"></script>
+</body>
+</html>

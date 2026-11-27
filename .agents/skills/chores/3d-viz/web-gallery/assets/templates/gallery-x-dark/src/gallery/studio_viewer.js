@@ -157,6 +157,7 @@ export class StudioViewer {
     this._showAxes = false;
     this._showHuman = false;
     this._turntable = false;
+    this._paused = false;
     this._lightingPreset = 'studio';
 
     this._nodeMap = new Map();
@@ -417,7 +418,7 @@ export class StudioViewer {
     for (const geo of geometries) geo.dispose();
   }
 
-  async loadAsset(url) {
+  async loadAsset(url, presentation = {}) {
     const token = ++this._loadToken;
     const gltf = await this.loader.loadAsync(url);
 
@@ -428,6 +429,8 @@ export class StudioViewer {
     }
 
     this._clearCurrentModel();
+    this._presentation = presentation;
+    this.setLightingPreset(this._lightingPreset);
 
     const root = gltf.scene;
     root.updateMatrixWorld(true);
@@ -500,9 +503,11 @@ export class StudioViewer {
 
   _computeSmartCamera(center, radius) {
     const fovRad = THREE.MathUtils.degToRad(this.camera.fov);
-    const dist = (radius / Math.sin(fovRad / 2)) * 1.32;
-    const azimuth = THREE.MathUtils.degToRad(38);
-    const elevation = THREE.MathUtils.degToRad(22);
+    const framing = this._presentation?.camera;
+    const fit = framing ? framing.distanceFactor * Math.max(1, 1.1 / this.camera.aspect) : 1.32;
+    const dist = (radius / Math.sin(fovRad / 2)) * fit;
+    const azimuth = THREE.MathUtils.degToRad(framing?.azimuth ?? 38);
+    const elevation = THREE.MathUtils.degToRad(framing?.elevation ?? 22);
 
     const cosEl = Math.cos(elevation);
     this._frameHomeTarget.copy(center);
@@ -690,7 +695,8 @@ export class StudioViewer {
   }
 
   setLightingPreset(presetKey) {
-    const preset = LIGHTING_PRESETS[presetKey] || LIGHTING_PRESETS.studio;
+    const base = LIGHTING_PRESETS[presetKey] || LIGHTING_PRESETS.studio;
+    const preset = presetKey === 'studio' ? { ...base, ...this._presentation?.studio } : base;
     this._lightingPreset = presetKey;
 
     this.scene.background = new THREE.Color(preset.bg);
@@ -757,7 +763,20 @@ export class StudioViewer {
 
   setTurntable(enabled) {
     this._turntable = Boolean(enabled);
-    this.controls.autoRotate = this._turntable;
+    this.controls.autoRotate = this._turntable && !this._paused;
+  }
+
+  setPaused(paused) {
+    this._paused = Boolean(paused);
+    this.controls.autoRotate = this._turntable && !this._paused;
+    if (this._activeAction) {
+      this._activeAction.paused = this._paused || !this._animPlaying;
+    }
+    return this._paused;
+  }
+
+  isPaused() {
+    return this._paused;
   }
 
   resetView() {
@@ -775,12 +794,13 @@ export class StudioViewer {
     this._activeAction.timeScale = this._animSpeed;
     this._activeAction.play();
     this._animPlaying = true;
+    this._activeAction.paused = this._paused;
   }
 
   toggleAnimationPlay() {
     if (!this._activeAction) return false;
     this._animPlaying = !this._animPlaying;
-    this._activeAction.paused = !this._animPlaying;
+    this._activeAction.paused = this._paused || !this._animPlaying;
     return this._animPlaying;
   }
 
@@ -797,13 +817,19 @@ export class StudioViewer {
 
     const dt = Math.min(this._clock.getDelta(), 0.1);
     if (this._mixer && this._activeAction) {
-      this._mixer.update(dt);
-      if (this._selectionBoxHelper) {
-        this._selectionBoxHelper.update();
+      if (!this._paused) {
+        this._mixer.update(dt);
+        if (this._selectionBoxHelper) {
+          this._selectionBoxHelper.update();
+        }
       }
       if (this.callbacks.onAnimationTick) {
         const clip = this._activeAction.getClip();
-        this.callbacks.onAnimationTick(this._activeAction.time, clip ? clip.duration : 0, this._animPlaying);
+        this.callbacks.onAnimationTick(
+          this._activeAction.time,
+          clip ? clip.duration : 0,
+          this._animPlaying && !this._paused
+        );
       }
     }
 

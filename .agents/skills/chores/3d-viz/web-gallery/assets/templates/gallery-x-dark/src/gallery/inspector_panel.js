@@ -44,6 +44,7 @@ export class InspectorPanel {
 
     this.elName = document.getElementById('insp-name');
     this.elCatBadge = document.getElementById('insp-cat-badge');
+    this.elPlaytestLink = document.getElementById('insp-playtest-link');
     this.elId = document.getElementById('insp-id');
     this.btnCopyId = document.getElementById('btn-copy-id');
     this.elUrl = document.getElementById('insp-url');
@@ -116,6 +117,13 @@ export class InspectorPanel {
 
     this.elName.textContent = asset.name || asset.id;
     this.elCatBadge.textContent = `${categoryLabel} · ${subcategoryLabel}`;
+    if (this.elPlaytestLink) {
+      const hasCaps = Boolean(asset.capabilities);
+      this.elPlaytestLink.hidden = !hasCaps;
+      if (hasCaps) {
+        this.elPlaytestLink.href = `./playtest.html?asset=${encodeURIComponent(asset.id)}`;
+      }
+    }
     this.elId.textContent = this._currentId;
     this.elId.title = this._currentId;
     this.elUrl.textContent = this._currentUrl;

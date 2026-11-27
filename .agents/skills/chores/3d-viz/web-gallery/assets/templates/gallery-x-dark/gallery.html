@@ -71,20 +71,38 @@
         <div id="vp-loading-text" class="vp-loading-text">正在加载 GLB 模型…</div>
       </div>
 
-      <div id="studio-toolbar" class="studio-toolbar">
-        <div class="tb-group">
-          <button id="btn-light-day" class="tb-btn" type="button" title="晴空日光预设">晴空日光</button>
-          <button id="btn-light-studio" class="tb-btn active" type="button" title="中性摄影棚预设">中性摄影棚</button>
-          <button id="btn-light-night" class="tb-btn" type="button" title="暗夜轮廓光预设">暗夜轮廓</button>
+      <div id="studio-dock-wrap" class="studio-dock-wrap">
+        <div id="studio-popover" class="studio-popover" role="dialog" aria-label="摄影棚工具箱" hidden>
+          <div class="popover-row">
+            <span class="popover-label">光照环境</span>
+            <div class="popover-actions">
+              <button id="btn-light-day" class="tb-btn" type="button" title="晴空日光预设">晴空日光</button>
+              <button id="btn-light-studio" class="tb-btn active" type="button" title="中性摄影棚预设">中性摄影棚</button>
+              <button id="btn-light-night" class="tb-btn" type="button" title="暗夜轮廓光预设">暗夜轮廓</button>
+            </div>
+          </div>
+          <div class="popover-row">
+            <span class="popover-label">检视辅助</span>
+            <div class="popover-actions">
+              <button id="btn-toggle-wireframe" class="tb-btn" type="button" title="切换网格线框模式">线框</button>
+              <button id="btn-toggle-bbox" class="tb-btn" type="button" title="显示整体包围盒 BoxHelper">包围盒</button>
+              <button id="btn-toggle-axes" class="tb-btn" type="button" title="显示世界坐标轴 AxesHelper">坐标轴</button>
+              <button id="btn-toggle-human" class="tb-btn" type="button" title="显示 1.80 m 参考人物比例尺">1.8m 参考人</button>
+            </div>
+          </div>
         </div>
-        <div class="tb-sep"></div>
-        <div class="tb-group">
-          <button id="btn-toggle-wireframe" class="tb-btn" type="button" title="切换网格线框模式">线框</button>
-          <button id="btn-toggle-bbox" class="tb-btn" type="button" title="显示整体包围盒 BoxHelper">包围盒</button>
-          <button id="btn-toggle-axes" class="tb-btn" type="button" title="显示世界坐标轴 AxesHelper">坐标轴</button>
-          <button id="btn-toggle-human" class="tb-btn" type="button" title="显示 1.80 m 参考人物比例尺">1.8m 参考人</button>
+
+        <div id="studio-dock" class="studio-dock">
+          <button id="btn-light-cycle" class="tb-btn" type="button" title="快速切换光照预设（影棚光 / 日光 / 暗夜）">影棚光</button>
+          <button id="btn-toggle-pause" class="tb-btn" type="button" title="暂停 / 继续全部预览动态 (快捷键 P)">暂停 (P)</button>
           <button id="btn-toggle-turntable" class="tb-btn" type="button" title="自动转台环绕预览">自动旋转</button>
-          <button id="btn-reset-view" class="tb-btn" type="button" title="复位至自动取景视角 (快捷键 R)">复位视角 (R)</button>
+          <button id="btn-reset-cam" class="tb-btn" type="button" title="复位至自动取景视角 (快捷键 R)">复位 (R)</button>
+          <button id="btn-dock-more" class="tb-btn dock-more-btn" type="button" aria-expanded="false" aria-controls="studio-popover" title="展开光照与检视辅助工具箱">
+            <span>工具箱</span>
+            <span id="dock-more-badge" class="dock-more-badge" hidden>0</span>
+            <span class="dock-more-caret" aria-hidden="true">⌃</span>
+          </button>
+          <a id="btn-enter-playtest" class="dock-cta-playtest" href="./playtest.html" hidden>进入试玩 →</a>
         </div>
       </div>
     </main>
@@ -98,7 +116,10 @@
             <span class="insp-sec-title">资产契约与元信息</span>
           </div>
           <div id="insp-name" class="insp-asset-title">--</div>
-          <div id="insp-cat-badge" class="insp-cat-badge">--</div>
+          <div class="insp-meta-row">
+            <div id="insp-cat-badge" class="insp-cat-badge">--</div>
+            <a id="insp-playtest-link" class="insp-playtest-btn" href="./playtest.html" hidden>进入独立试玩场 →</a>
+          </div>
           <div class="copy-row">
             <span id="insp-id" class="copy-val">--</span>
             <button id="btn-copy-id" class="copy-btn" type="button">复制 ID</button>

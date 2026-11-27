@@ -72,6 +72,15 @@ def scaffold(
     )
     write_checked(target_dir / "gallery.html", html)
 
+    # 2b. Optional Playtest Sandbox page + styles + ES modules
+    if (TPL_GAL / "playtest.html").is_file():
+        write_checked(styles_dir / "playtest.css", (TPL_GAL / "playtest.css").read_text(encoding="utf-8"))
+        write_checked(target_dir / "playtest.html", (TPL_GAL / "playtest.html").read_text(encoding="utf-8"))
+        pt_dst = target_dir / "src" / "playtest"
+        pt_dst.mkdir(parents=True, exist_ok=True)
+        for js_file in sorted((TPL_GAL / "src" / "playtest").glob("*.js")):
+            write_checked(pt_dst / js_file.name, js_file.read_text(encoding="utf-8"))
+
     # 3. Gallery ES Modules
     for js_file in sorted((TPL_GAL / "src" / "gallery").glob("*.js")):
         write_checked(gal_src_dir / js_file.name, js_file.read_text(encoding="utf-8"))

@@ -3,6 +3,7 @@ import { InspectorPanel } from './inspector_panel.js';
 
 const SUBCATEGORY_LABELS = {
   uav: '无人机与载具',
+  tracked: '履带装甲',
   trees: '校园乔木',
   lawn: '草坪微生态',
   flora: '花卉灌丛',
@@ -16,6 +17,13 @@ const SUBCATEGORY_LABELS = {
   kitelawn: '风筝草坪',
   characters: '特战兵种',
   weapons: '轻重武器',
+};
+
+const LIGHTING_ORDER = ['studio', 'day', 'night'];
+const LIGHTING_SHORT_LABELS = {
+  studio: '影棚光',
+  day: '日光',
+  night: '暗夜',
 };
 
 function formatCompactSize(bytes) {
@@ -67,6 +75,17 @@ class AssetGalleryApp {
     this.elVpLoading = document.getElementById('vp-loading');
     this.elVpLoadingText = document.getElementById('vp-loading-text');
 
+    this.elDockWrap = document.getElementById('studio-dock-wrap');
+    this.elStudioDock = document.getElementById('studio-dock');
+    this.elStudioPopover = document.getElementById('studio-popover');
+    this.btnLightCycle = document.getElementById('btn-light-cycle');
+    this.btnPause = document.getElementById('btn-toggle-pause');
+    this.btnTurntable = document.getElementById('btn-toggle-turntable');
+    this.btnResetCam = document.getElementById('btn-reset-cam');
+    this.btnDockMore = document.getElementById('btn-dock-more');
+    this.elDockMoreBadge = document.getElementById('dock-more-badge');
+    this.btnEnterPlaytest = document.getElementById('btn-enter-playtest');
+
     this.btnLightDay = document.getElementById('btn-light-day');
     this.btnLightStudio = document.getElementById('btn-light-studio');
     this.btnLightNight = document.getElementById('btn-light-night');
@@ -74,8 +93,6 @@ class AssetGalleryApp {
     this.btnBBox = document.getElementById('btn-toggle-bbox');
     this.btnAxes = document.getElementById('btn-toggle-axes');
     this.btnHuman = document.getElementById('btn-toggle-human');
-    this.btnTurntable = document.getElementById('btn-toggle-turntable');
-    this.btnResetView = document.getElementById('btn-reset-view');
 
     this.manifest = null;
     this.categories = [];
@@ -87,6 +104,8 @@ class AssetGalleryApp {
     this.activeCategory = 'all';
     this.searchQuery = '';
     this.selectedAssetId = null;
+    this.lightingPreset = 'studio';
+    this.popoverOpen = false;
 
     this.toggleState = {
       wireframe: false,
@@ -94,6 +113,7 @@ class AssetGalleryApp {
       axes: false,
       human: false,
       turntable: false,
+      paused: false,
     };
 
     this.viewer = new StudioViewer(this.elViewport, {
@@ -154,44 +174,67 @@ class AssetGalleryApp {
       this._applyIsolateUI(res);
     });
 
-    // 光照预设
-    const lightButtons = [
+    // 光照预设与快速循环
+    this._lightButtons = [
       ['day', this.btnLightDay],
       ['studio', this.btnLightStudio],
       ['night', this.btnLightNight],
     ];
-    for (const [key, btn] of lightButtons) {
+    for (const [key, btn] of this._lightButtons) {
       btn.addEventListener('click', () => {
-        this.viewer.setLightingPreset(key);
-        for (const [k, b] of lightButtons) {
-          b.classList.toggle('active', k === key);
-        }
+        this._applyLightingPreset(key);
       });
     }
+    this.btnLightCycle.addEventListener('click', () => {
+      const idx = LIGHTING_ORDER.indexOf(this.lightingPreset);
+      const nextKey = LIGHTING_ORDER[(idx + 1) % LIGHTING_ORDER.length];
+      this._applyLightingPreset(nextKey);
+    });
+
+    // 暂停 / 继续
+    this.btnPause.addEventListener('click', () => {
+      this._togglePause();
+    });
+
+    // 工具箱向上弹出层
+    this.btnDockMore.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this._setPopoverOpen(!this.popoverOpen);
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (this.popoverOpen && this.elDockWrap && !this.elDockWrap.contains(e.target)) {
+        this._setPopoverOpen(false);
+      }
+    });
 
     // 视图工具开关
     this.btnWireframe.addEventListener('click', () => {
       this.toggleState.wireframe = !this.toggleState.wireframe;
       this.viewer.setWireframe(this.toggleState.wireframe);
       this.btnWireframe.classList.toggle('active', this.toggleState.wireframe);
+      this._updateDockMoreBadge();
     });
 
     this.btnBBox.addEventListener('click', () => {
       this.toggleState.bbox = !this.toggleState.bbox;
       this.viewer.setShowBBox(this.toggleState.bbox);
       this.btnBBox.classList.toggle('active', this.toggleState.bbox);
+      this._updateDockMoreBadge();
     });
 
     this.btnAxes.addEventListener('click', () => {
       this.toggleState.axes = !this.toggleState.axes;
       this.viewer.setShowAxes(this.toggleState.axes);
       this.btnAxes.classList.toggle('active', this.toggleState.axes);
+      this._updateDockMoreBadge();
     });
 
     this.btnHuman.addEventListener('click', () => {
       this.toggleState.human = !this.toggleState.human;
       this.viewer.setShowHuman(this.toggleState.human);
       this.btnHuman.classList.toggle('active-cyan', this.toggleState.human);
+      this._updateDockMoreBadge();
     });
 
     this.btnTurntable.addEventListener('click', () => {
@@ -200,11 +243,11 @@ class AssetGalleryApp {
       this.btnTurntable.classList.toggle('active', this.toggleState.turntable);
     });
 
-    this.btnResetView.addEventListener('click', () => {
+    this.btnResetCam.addEventListener('click', () => {
       this.viewer.resetView();
     });
 
-    // 键盘快捷键：↑ / ↓ 切换资产，R 复位视角，Esc 退出孤立
+    // 键盘快捷键：↑ / ↓ 切换资产，P 暂停/继续，R 复位视角，Esc 关闭工具箱/退出孤立
     window.addEventListener('keydown', (e) => {
       const tag = document.activeElement ? document.activeElement.tagName : '';
       const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
@@ -216,6 +259,12 @@ class AssetGalleryApp {
         return;
       }
 
+      if (!inInput && (e.key === 'p' || e.key === 'P')) {
+        e.preventDefault();
+        this._togglePause();
+        return;
+      }
+
       if (!inInput && (e.key === 'r' || e.key === 'R')) {
         e.preventDefault();
         this.viewer.resetView();
@@ -223,6 +272,10 @@ class AssetGalleryApp {
       }
 
       if (e.key === 'Escape') {
+        if (this.popoverOpen) {
+          this._setPopoverOpen(false);
+          return;
+        }
         if (inInput && this.searchQuery) {
           this.elSearch.value = '';
           this.searchQuery = '';
@@ -234,6 +287,43 @@ class AssetGalleryApp {
         }
       }
     });
+  }
+
+  _applyLightingPreset(key) {
+    this.lightingPreset = key;
+    this.viewer.setLightingPreset(key);
+    this.btnLightCycle.textContent = LIGHTING_SHORT_LABELS[key] || key;
+    for (const [k, b] of this._lightButtons) {
+      b.classList.toggle('active', k === key);
+    }
+  }
+
+  _togglePause() {
+    this.toggleState.paused = !this.toggleState.paused;
+    this.viewer.setPaused(this.toggleState.paused);
+    this.btnPause.classList.toggle('active', this.toggleState.paused);
+    this.btnPause.textContent = this.toggleState.paused ? '已暂停 (P)' : '暂停 (P)';
+  }
+
+  _setPopoverOpen(open) {
+    this.popoverOpen = Boolean(open);
+    this.elStudioPopover.hidden = !this.popoverOpen;
+    this.btnDockMore.classList.toggle('open', this.popoverOpen);
+    this.btnDockMore.setAttribute('aria-expanded', String(this.popoverOpen));
+  }
+
+  _updateDockMoreBadge() {
+    const activeCount =
+      (this.toggleState.wireframe ? 1 : 0) +
+      (this.toggleState.bbox ? 1 : 0) +
+      (this.toggleState.axes ? 1 : 0) +
+      (this.toggleState.human ? 1 : 0);
+    if (activeCount > 0) {
+      this.elDockMoreBadge.textContent = String(activeCount);
+      this.elDockMoreBadge.hidden = false;
+    } else {
+      this.elDockMoreBadge.hidden = true;
+    }
   }
 
   _applyIsolateUI(res) {
@@ -381,10 +471,15 @@ class AssetGalleryApp {
         btn.className = `asset-item${asset.id === this.selectedAssetId ? ' active' : ''}`;
         btn.dataset.assetId = asset.id;
 
+        const playtestBadge = asset.capabilities
+          ? '<span class="mini-badge mini-badge-playtest">试玩</span>'
+          : '';
+
         btn.innerHTML = `
           <div class="asset-item-top">
             <span class="asset-item-name" title="${asset.name}">${asset.name}</span>
             <div class="asset-item-badges">
+              ${playtestBadge}
               <span class="mini-badge">${formatCompactTris(asset.triangles)}</span>
               <span class="mini-badge">${formatCompactSize(asset.bytes)}</span>
             </div>
@@ -440,11 +535,17 @@ class AssetGalleryApp {
     this.elVpAssetId.textContent = `${asset.id} · ${formatCompactSize(asset.bytes)}`;
     this.elVpIsolateBanner.classList.remove('visible');
 
+    const hasCaps = Boolean(asset.capabilities);
+    this.btnEnterPlaytest.hidden = !hasCaps;
+    if (hasCaps) {
+      this.btnEnterPlaytest.href = `./playtest.html?asset=${encodeURIComponent(asset.id)}`;
+    }
+
     this.inspector.setAssetMeta(asset, catName, subName);
     this._setLoading(true, `正在加载 ${asset.name} (${formatCompactSize(asset.bytes)})…`);
 
     try {
-      const audit = await this.viewer.loadAsset(asset.url);
+      const audit = await this.viewer.loadAsset(asset.url, asset.presentation);
       if (!audit) return; // 已被后续快速切换取消
       this.inspector.setLiveAudit(audit, asset);
       this._setLoading(false);
