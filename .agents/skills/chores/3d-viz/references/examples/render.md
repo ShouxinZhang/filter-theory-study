@@ -8,7 +8,7 @@
 先遵循 [使用前约定](../../SKILL.md)。在仓库根目录运行，先设置本次任务输出目录，再在获得用户同意后执行：
 
 ```bash
-BLENDER_SKILL=.agents/skills/chores/blender
+BLENDER_SKILL=.agents/skills/chores/3d-viz
 BLENDER_RENDER_OUT=/absolute/path/to/task/outputs
 python3 "$BLENDER_SKILL/scripts/development/run.py" --user-confirmed \
   --blender "$HOME/.local/bin/blender" \

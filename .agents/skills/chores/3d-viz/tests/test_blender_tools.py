@@ -10,7 +10,7 @@ import tarfile
 import tempfile
 import unittest
 
-SCRIPTS = Path(__file__).resolve().parents[1]
+SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts' / 'blender'
 # 默认使用系统临时目录; 需保留现场时可用 BLENDER_SKILL_TEST_DIR 指定父目录.
 TEST_DIR = os.environ.get('BLENDER_SKILL_TEST_DIR')
 

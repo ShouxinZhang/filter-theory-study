@@ -1,0 +1,823 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const TEXTURE_KEYS = [
+  'map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap',
+  'aoMap', 'alphaMap', 'bumpMap', 'displacementMap', 'lightMap',
+  'envMap', 'specularMap', 'specularColorMap', 'specularIntensityMap',
+  'clearcoatMap', 'clearcoatRoughnessMap', 'clearcoatNormalMap',
+  'sheenColorMap', 'sheenRoughnessMap', 'transmissionMap', 'thicknessMap',
+  'iridescenceMap', 'iridescenceThicknessMap', 'anisotropyMap',
+];
+
+const LIGHTING_PRESETS = {
+  day: {
+    bg: 0x162231,
+    exposure: 1.15,
+    envIntensity: 0.95,
+    hemiSky: 0xdbeafe,
+    hemiGround: 0x3b4252,
+    hemiIntensity: 0.95,
+    keyColor: 0xfff5e0,
+    keyIntensity: 2.5,
+    keyPos: [14, 24, 16],
+    fillColor: 0x93c5fd,
+    fillIntensity: 0.65,
+    fillPos: [-16, 10, -10],
+    rimColor: 0xe0f2fe,
+    rimIntensity: 0.5,
+    rimPos: [0, 12, -20],
+  },
+  studio: {
+    bg: 0x000000,
+    exposure: 1.08,
+    envIntensity: 0.92,
+    hemiSky: 0xe7e9ea,
+    hemiGround: 0x16181c,
+    hemiIntensity: 0.72,
+    keyColor: 0xffffff,
+    keyIntensity: 2.1,
+    keyPos: [12, 18, 14],
+    fillColor: 0xdbeafe,
+    fillIntensity: 0.85,
+    fillPos: [-14, 9, 10],
+    rimColor: 0x1d9bf0,
+    rimIntensity: 0.95,
+    rimPos: [-8, 12, -16],
+  },
+  night: {
+    bg: 0x000000,
+    exposure: 0.98,
+    envIntensity: 0.35,
+    hemiSky: 0x2f3336,
+    hemiGround: 0x000000,
+    hemiIntensity: 0.35,
+    keyColor: 0xe7e9ea,
+    keyIntensity: 0.72,
+    keyPos: [10, 14, 12],
+    fillColor: 0x16181c,
+    fillIntensity: 0.55,
+    fillPos: [-14, 6, 8],
+    rimColor: 0x1d9bf0,
+    rimIntensity: 2.6,
+    rimPos: [-10, 12, -15],
+  },
+};
+
+function createHumanSilhouette() {
+  const group = new THREE.Group();
+  group.name = '__Studio_HumanRef_180cm';
+
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: 0x1d9bf0,
+    emissive: 0x0d4f7a,
+    emissiveIntensity: 0.35,
+    roughness: 0.45,
+    metalness: 0.1,
+    transparent: true,
+    opacity: 0.72,
+  });
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0x1d9bf0,
+    transparent: true,
+    opacity: 0.48,
+    side: THREE.DoubleSide,
+  });
+
+  // 底座比例环 (半径 0.32 m)
+  const baseRing = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.32, 32), ringMat);
+  baseRing.rotation.x = -Math.PI / 2;
+  baseRing.position.y = 0.004;
+  group.add(baseRing);
+
+  // 双腿 (0.00 ~ 0.88 m)
+  const legGeo = new THREE.CylinderGeometry(0.068, 0.052, 0.88, 12);
+  for (const sx of [-0.1, 0.1]) {
+    const leg = new THREE.Mesh(legGeo, bodyMat);
+    leg.position.set(sx, 0.44, 0);
+    leg.castShadow = true;
+    group.add(leg);
+  }
+
+  // 躯干 (0.88 ~ 1.46 m)
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.145, 0.58, 16), bodyMat);
+  torso.position.set(0, 1.17, 0);
+  torso.castShadow = true;
+  group.add(torso);
+
+  // 双肩横梁 (1.42 m)
+  const shoulders = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.32, 6, 12), bodyMat);
+  shoulders.rotation.z = Math.PI / 2;
+  shoulders.position.set(0, 1.42, 0);
+  group.add(shoulders);
+
+  // 双臂 (0.86 ~ 1.42 m)
+  const armGeo = new THREE.CylinderGeometry(0.048, 0.04, 0.56, 10);
+  for (const sx of [-0.24, 0.24]) {
+    const arm = new THREE.Mesh(armGeo, bodyMat);
+    arm.position.set(sx, 1.13, 0);
+    arm.rotation.z = sx < 0 ? 0.08 : -0.08;
+    group.add(arm);
+  }
+
+  // 颈部 (1.46 ~ 1.56 m)
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.1, 10), bodyMat);
+  neck.position.set(0, 1.51, 0);
+  group.add(neck);
+
+  // 头部 (中心 1.68 m，半径 0.12 m -> 顶高精确 1.80 m)
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 14), bodyMat);
+  head.position.set(0, 1.68, 0);
+  head.castShadow = true;
+  group.add(head);
+
+  group.visible = false;
+  return group;
+}
+
+export class StudioViewer {
+  constructor(container, callbacks = {}) {
+    this.container = container;
+    this.callbacks = callbacks;
+
+    this._loadToken = 0;
+    this._currentModel = null;
+    this._modelBBox = null;
+    this._modelSphere = null;
+    this._bboxHelper = null;
+    this._selectionBoxHelper = null;
+    this._axesHelper = null;
+    this._gridHelper = null;
+    this._gridScaleLabel = '网格 1m / 格';
+
+    this._wireframe = false;
+    this._showBBox = false;
+    this._showAxes = false;
+    this._showHuman = false;
+    this._turntable = false;
+    this._lightingPreset = 'studio';
+
+    this._nodeMap = new Map();
+    this._selectedUuid = null;
+    this._isolatedUuid = null;
+    this._emissiveBackup = new Map();
+
+    this._mixer = null;
+    this._clips = [];
+    this._activeAction = null;
+    this._animPlaying = false;
+    this._animSpeed = 1.0;
+
+    this._frameHomePos = new THREE.Vector3(4, 3, 5);
+    this._frameHomeTarget = new THREE.Vector3(0, 1, 0);
+
+    this._clock = new THREE.Clock();
+    this._rafId = 0;
+    this._disposed = false;
+
+    this._initRenderer();
+    this._initScene();
+    this._initLights();
+    this._initStageHelpers();
+    this._initControls();
+    this._initResizeObserver();
+    this.setLightingPreset('studio');
+    this._animate();
+  }
+
+  _initRenderer() {
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setSize(this.container.clientWidth || 800, this.container.clientHeight || 600);
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.container.appendChild(this.renderer.domElement);
+  }
+
+  _initScene() {
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x000000);
+
+    this.camera = new THREE.PerspectiveCamera(
+      42,
+      (this.container.clientWidth || 800) / Math.max(1, this.container.clientHeight || 600),
+      0.05,
+      500
+    );
+    this.camera.position.copy(this._frameHomePos);
+
+    // RoomEnvironment PMREM IBL
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    const roomEnv = new RoomEnvironment();
+    this._envRT = pmrem.fromScene(roomEnv, 0.04);
+    this.scene.environment = this._envRT.texture;
+    roomEnv.dispose();
+    pmrem.dispose();
+
+    this.loader = new GLTFLoader();
+  }
+
+  _initLights() {
+    this.hemiLight = new THREE.HemisphereLight(0xe2e8f0, 0x1e2430, 0.65);
+    this.scene.add(this.hemiLight);
+
+    this.keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
+    this.keyLight.position.set(12, 18, 14);
+    this.keyLight.castShadow = true;
+    this.keyLight.shadow.mapSize.set(2048, 2048);
+    this.keyLight.shadow.bias = -0.0004;
+    this.keyLight.shadow.normalBias = 0.02;
+    this.scene.add(this.keyLight);
+
+    this.fillLight = new THREE.DirectionalLight(0xbcd4f5, 0.75);
+    this.fillLight.position.set(-14, 9, 10);
+    this.scene.add(this.fillLight);
+
+    this.rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.8);
+    this.rimLight.position.set(-8, 12, -16);
+    this.scene.add(this.rimLight);
+  }
+
+  _initStageHelpers() {
+    // 阴影接收地面
+    const shadowPlaneGeo = new THREE.PlaneGeometry(400, 400);
+    const shadowPlaneMat = new THREE.ShadowMaterial({ opacity: 0.34 });
+    this._shadowFloor = new THREE.Mesh(shadowPlaneGeo, shadowPlaneMat);
+    this._shadowFloor.rotation.x = -Math.PI / 2;
+    this._shadowFloor.position.y = -0.002;
+    this._shadowFloor.receiveShadow = true;
+    this.scene.add(this._shadowFloor);
+
+    // 自适应网格（初始 20 m，1 m/格）
+    this._rebuildGrid(2.0);
+
+    // 世界坐标轴
+    this._axesHelper = new THREE.AxesHelper(2.0);
+    this._axesHelper.visible = false;
+    this.scene.add(this._axesHelper);
+
+    // 1.80 m 人物比例尺
+    this._humanRef = createHumanSilhouette();
+    this.scene.add(this._humanRef);
+  }
+
+  _initControls() {
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.07;
+    this.controls.autoRotate = false;
+    this.controls.autoRotateSpeed = 1.8;
+    this.controls.target.copy(this._frameHomeTarget);
+    this.controls.update();
+  }
+
+  _initResizeObserver() {
+    this._resizeObserver = new ResizeObserver(() => {
+      if (this._disposed) return;
+      const w = Math.max(1, this.container.clientWidth);
+      const h = Math.max(1, this.container.clientHeight);
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(w, h);
+    });
+    this._resizeObserver.observe(this.container);
+  }
+
+  _rebuildGrid(radius) {
+    if (this._gridHelper) {
+      this.scene.remove(this._gridHelper);
+      this._gridHelper.geometry.dispose();
+      if (Array.isArray(this._gridHelper.material)) {
+        this._gridHelper.material.forEach((m) => m.dispose());
+      } else {
+        this._gridHelper.material.dispose();
+      }
+      this._gridHelper = null;
+    }
+
+    let size = 20;
+    let divisions = 20;
+    let label = '网格 1 m / 格';
+
+    if (radius < 1.2) {
+      size = 6;
+      divisions = 30; // 0.2 m
+      label = '网格 0.2 m / 格';
+    } else if (radius < 4.5) {
+      size = 16;
+      divisions = 16; // 1 m
+      label = '网格 1 m / 格';
+    } else if (radius < 16) {
+      size = 40;
+      divisions = 40; // 1 m
+      label = '网格 1 m / 格';
+    } else {
+      size = 120;
+      divisions = 12; // 10 m
+      label = '网格 10 m / 格';
+    }
+
+    this._gridHelper = new THREE.GridHelper(size, divisions, 0x2f3336, 0x16181c);
+    this._gridHelper.position.y = -0.001;
+    this.scene.add(this._gridHelper);
+    this._gridScaleLabel = label;
+
+    if (this.callbacks.onScaleChange) {
+      this.callbacks.onScaleChange(label);
+    }
+  }
+
+  _updateShadowFrustum(center, radius) {
+    const extent = Math.max(2.5, radius * 1.65);
+    const cam = this.keyLight.shadow.camera;
+    cam.left = -extent;
+    cam.right = extent;
+    cam.top = extent;
+    cam.bottom = -extent;
+    cam.near = Math.max(0.1, radius * 0.1);
+    cam.far = Math.max(50, radius * 12);
+    cam.updateProjectionMatrix();
+
+    const preset = LIGHTING_PRESETS[this._lightingPreset] || LIGHTING_PRESETS.studio;
+    const dir = new THREE.Vector3(...preset.keyPos).normalize();
+    this.keyLight.position.copy(center).addScaledVector(dir, Math.max(12, radius * 3.2));
+    this.keyLight.target.position.copy(center);
+    this.keyLight.target.updateMatrixWorld();
+  }
+
+  _clearCurrentModel() {
+    this._restoreSelectionEmissive();
+    this._selectedUuid = null;
+    this._isolatedUuid = null;
+    this._nodeMap.clear();
+
+    if (this._selectionBoxHelper) {
+      this.scene.remove(this._selectionBoxHelper);
+      this._selectionBoxHelper.dispose();
+      this._selectionBoxHelper = null;
+    }
+    if (this._bboxHelper) {
+      this.scene.remove(this._bboxHelper);
+      this._bboxHelper.dispose();
+      this._bboxHelper = null;
+    }
+    if (this._mixer) {
+      this._mixer.stopAllAction();
+      if (this._currentModel) {
+        this._mixer.uncacheRoot(this._currentModel);
+      }
+      this._mixer = null;
+    }
+    this._clips = [];
+    this._activeAction = null;
+    this._animPlaying = false;
+
+    if (this._currentModel) {
+      this.scene.remove(this._currentModel);
+      this._disposeObjectTree(this._currentModel);
+      this._currentModel = null;
+    }
+    this._modelBBox = null;
+    this._modelSphere = null;
+  }
+
+  _disposeObjectTree(root) {
+    const geometries = new Set();
+    const materials = new Set();
+    const textures = new Set();
+
+    root.traverse((obj) => {
+      if (obj.geometry) {
+        geometries.add(obj.geometry);
+      }
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (!mat) continue;
+          materials.add(mat);
+          for (const key of TEXTURE_KEYS) {
+            if (mat[key] && typeof mat[key].dispose === 'function') {
+              textures.add(mat[key]);
+            }
+          }
+        }
+      }
+    });
+
+    for (const tex of textures) tex.dispose();
+    for (const mat of materials) mat.dispose();
+    for (const geo of geometries) geo.dispose();
+  }
+
+  async loadAsset(url) {
+    const token = ++this._loadToken;
+    const gltf = await this.loader.loadAsync(url);
+
+    // 若在加载期间已切换资产，立刻释放过期模型避免显存泄漏
+    if (token !== this._loadToken || this._disposed) {
+      this._disposeObjectTree(gltf.scene);
+      return null;
+    }
+
+    this._clearCurrentModel();
+
+    const root = gltf.scene;
+    root.updateMatrixWorld(true);
+
+    // 启用阴影并应用当前线框状态
+    root.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (mat && 'wireframe' in mat) {
+            mat.wireframe = this._wireframe;
+          }
+        }
+      }
+    });
+
+    this.scene.add(root);
+    this._currentModel = root;
+
+    // 精确包围盒与包围球
+    const bbox = new THREE.Box3().setFromObject(root);
+    if (bbox.isEmpty()) {
+      bbox.set(new THREE.Vector3(-0.5, 0, -0.5), new THREE.Vector3(0.5, 1, 0.5));
+    }
+    const sphere = new THREE.Sphere();
+    bbox.getBoundingSphere(sphere);
+    const size = new THREE.Vector3();
+    bbox.getSize(size);
+    const center = new THREE.Vector3();
+    bbox.getCenter(center);
+
+    this._modelBBox = bbox;
+    this._modelSphere = sphere;
+
+    const radius = Math.max(sphere.radius, 0.15);
+
+    // 重建自适应网格、坐标轴、包围盒、阴影视锥和 1.8m 参考人位置
+    this._rebuildGrid(radius);
+    this._updateShadowFrustum(center, radius);
+
+    this._axesHelper.scale.setScalar(Math.max(0.5, radius * 0.75));
+    this._axesHelper.visible = this._showAxes;
+
+    this._bboxHelper = new THREE.BoxHelper(root, 0x1d9bf0);
+    this._bboxHelper.visible = this._showBBox;
+    this.scene.add(this._bboxHelper);
+
+    const humanX = bbox.max.x + Math.max(0.65, radius * 0.14);
+    this._humanRef.position.set(humanX, 0, center.z);
+    this._humanRef.visible = this._showHuman;
+
+    // 智能相机自动取景
+    this._computeSmartCamera(center, radius);
+    this.resetView();
+
+    // 收集实时几何审计和场景节点树
+    const audit = this._collectAuditAndNodes(root, bbox, size, gltf.animations || []);
+
+    // 动画系统初始化
+    if (gltf.animations && gltf.animations.length > 0) {
+      this._clips = gltf.animations;
+      this._mixer = new THREE.AnimationMixer(root);
+      this.playAnimation(0);
+    }
+
+    return audit;
+  }
+
+  _computeSmartCamera(center, radius) {
+    const fovRad = THREE.MathUtils.degToRad(this.camera.fov);
+    const dist = (radius / Math.sin(fovRad / 2)) * 1.32;
+    const azimuth = THREE.MathUtils.degToRad(38);
+    const elevation = THREE.MathUtils.degToRad(22);
+
+    const cosEl = Math.cos(elevation);
+    this._frameHomeTarget.copy(center);
+    this._frameHomePos.set(
+      center.x + dist * cosEl * Math.sin(azimuth),
+      center.y + dist * Math.sin(elevation),
+      center.z + dist * cosEl * Math.cos(azimuth)
+    );
+
+    this.camera.near = Math.max(0.01, Math.min(0.25, radius * 0.008));
+    this.camera.far = Math.max(250, radius * 45);
+    this.camera.updateProjectionMatrix();
+
+    this.controls.minDistance = Math.max(0.08, radius * 0.18);
+    this.controls.maxDistance = Math.max(60, radius * 14);
+  }
+
+  _collectAuditAndNodes(root, bbox, size, animations) {
+    let triangles = 0;
+    let vertices = 0;
+    let meshes = 0;
+    const materialSet = new Set();
+    const textureSet = new Set();
+    const nodes = [];
+
+    const walk = (obj, depth) => {
+      this._nodeMap.set(obj.uuid, obj);
+      let meshTris = 0;
+
+      if (obj.isMesh && obj.geometry) {
+        meshes += 1;
+        const posAttr = obj.geometry.attributes.position;
+        const vCount = posAttr ? posAttr.count : 0;
+        vertices += vCount;
+        if (obj.geometry.index) {
+          meshTris = Math.floor(obj.geometry.index.count / 3);
+        } else {
+          meshTris = Math.floor(vCount / 3);
+        }
+        triangles += meshTris;
+
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (!mat) continue;
+          materialSet.add(mat);
+          for (const key of TEXTURE_KEYS) {
+            if (mat[key]) textureSet.add(mat[key]);
+          }
+        }
+      }
+
+      if (depth > 0 || obj.children.length === 0) {
+        nodes.push({
+          uuid: obj.uuid,
+          name: obj.name || `(${obj.type})`,
+          type: obj.type,
+          depth: Math.max(0, depth - 1),
+          isMesh: Boolean(obj.isMesh),
+          triangles: meshTris,
+        });
+      }
+
+      for (const child of obj.children) {
+        walk(child, depth + 1);
+      }
+    };
+
+    walk(root, 0);
+
+    return {
+      triangles,
+      vertices,
+      meshes,
+      materials: materialSet.size,
+      textures: textureSet.size,
+      bbox: {
+        w: size.x,
+        h: size.y,
+        d: size.z,
+        minY: bbox.min.y,
+        maxY: bbox.max.y,
+      },
+      nodes,
+      animations: animations.map((clip, idx) => ({
+        index: idx,
+        name: clip.name || `Clip_${idx}`,
+        duration: clip.duration || 0,
+      })),
+    };
+  }
+
+  _restoreSelectionEmissive() {
+    for (const [mat, saved] of this._emissiveBackup.entries()) {
+      if (mat && mat.emissive) {
+        mat.emissive.copy(saved.color);
+        if ('emissiveIntensity' in mat) {
+          mat.emissiveIntensity = saved.intensity;
+        }
+      }
+    }
+    this._emissiveBackup.clear();
+  }
+
+  selectNode(uuid) {
+    this._restoreSelectionEmissive();
+    if (this._selectionBoxHelper) {
+      this.scene.remove(this._selectionBoxHelper);
+      this._selectionBoxHelper.dispose();
+      this._selectionBoxHelper = null;
+    }
+
+    if (!uuid || !this._nodeMap.has(uuid)) {
+      this._selectedUuid = null;
+      return null;
+    }
+
+    const obj = this._nodeMap.get(uuid);
+    this._selectedUuid = uuid;
+
+    // 高亮选中节点及其子网格的 emissive
+    obj.traverse((child) => {
+      if (!child.isMesh || !child.material) return;
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      for (const mat of mats) {
+        if (!mat || !mat.emissive || this._emissiveBackup.has(mat)) continue;
+        this._emissiveBackup.set(mat, {
+          color: mat.emissive.clone(),
+          intensity: 'emissiveIntensity' in mat ? mat.emissiveIntensity : 1,
+        });
+        mat.emissive.setHex(0x1d9bf0);
+        if ('emissiveIntensity' in mat) {
+          mat.emissiveIntensity = Math.max(0.45, mat.emissiveIntensity);
+        }
+      }
+    });
+
+    // 包围盒辅助线
+    const box = new THREE.Box3().setFromObject(obj);
+    if (!box.isEmpty()) {
+      this._selectionBoxHelper = new THREE.BoxHelper(obj, 0x1d9bf0);
+      this.scene.add(this._selectionBoxHelper);
+    }
+
+    const rad2deg = THREE.MathUtils.radToDeg;
+    return {
+      uuid: obj.uuid,
+      name: obj.name || `(${obj.type})`,
+      type: obj.type,
+      position: [obj.position.x, obj.position.y, obj.position.z],
+      rotationDeg: [rad2deg(obj.rotation.x), rad2deg(obj.rotation.y), rad2deg(obj.rotation.z)],
+      scale: [obj.scale.x, obj.scale.y, obj.scale.z],
+    };
+  }
+
+  toggleIsolateNode(uuid) {
+    if (!this._currentModel) return { isolatedUuid: null, name: null };
+
+    if (!uuid || this._isolatedUuid === uuid || !this._nodeMap.has(uuid)) {
+      this._isolatedUuid = null;
+      this._currentModel.traverse((obj) => {
+        if (obj.isMesh) obj.visible = true;
+      });
+      return { isolatedUuid: null, name: null };
+    }
+
+    const target = this._nodeMap.get(uuid);
+    const keepSet = new Set();
+    target.traverse((child) => keepSet.add(child));
+
+    this._currentModel.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.visible = keepSet.has(obj);
+      }
+    });
+
+    this._isolatedUuid = uuid;
+    return {
+      isolatedUuid: uuid,
+      name: target.name || `(${target.type})`,
+    };
+  }
+
+  clearIsolate() {
+    return this.toggleIsolateNode(null);
+  }
+
+  setLightingPreset(presetKey) {
+    const preset = LIGHTING_PRESETS[presetKey] || LIGHTING_PRESETS.studio;
+    this._lightingPreset = presetKey;
+
+    this.scene.background = new THREE.Color(preset.bg);
+    this.renderer.toneMappingExposure = preset.exposure;
+    if ('environmentIntensity' in this.scene) {
+      this.scene.environmentIntensity = preset.envIntensity;
+    }
+
+    this.hemiLight.color.setHex(preset.hemiSky);
+    this.hemiLight.groundColor.setHex(preset.hemiGround);
+    this.hemiLight.intensity = preset.hemiIntensity;
+
+    this.keyLight.color.setHex(preset.keyColor);
+    this.keyLight.intensity = preset.keyIntensity;
+    this.keyLight.position.set(...preset.keyPos);
+
+    this.fillLight.color.setHex(preset.fillColor);
+    this.fillLight.intensity = preset.fillIntensity;
+    this.fillLight.position.set(...preset.fillPos);
+
+    this.rimLight.color.setHex(preset.rimColor);
+    this.rimLight.intensity = preset.rimIntensity;
+    this.rimLight.position.set(...preset.rimPos);
+
+    if (this._modelSphere) {
+      this._updateShadowFrustum(this._modelSphere.center, Math.max(this._modelSphere.radius, 0.15));
+    }
+  }
+
+  setWireframe(enabled) {
+    this._wireframe = Boolean(enabled);
+    if (!this._currentModel) return;
+    this._currentModel.traverse((obj) => {
+      if (!obj.isMesh || !obj.material) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const mat of mats) {
+        if (mat && 'wireframe' in mat) {
+          mat.wireframe = this._wireframe;
+        }
+      }
+    });
+  }
+
+  setShowBBox(enabled) {
+    this._showBBox = Boolean(enabled);
+    if (this._bboxHelper) {
+      this._bboxHelper.visible = this._showBBox;
+    }
+  }
+
+  setShowAxes(enabled) {
+    this._showAxes = Boolean(enabled);
+    if (this._axesHelper) {
+      this._axesHelper.visible = this._showAxes;
+    }
+  }
+
+  setShowHuman(enabled) {
+    this._showHuman = Boolean(enabled);
+    if (this._humanRef) {
+      this._humanRef.visible = this._showHuman;
+    }
+  }
+
+  setTurntable(enabled) {
+    this._turntable = Boolean(enabled);
+    this.controls.autoRotate = this._turntable;
+  }
+
+  resetView() {
+    this.camera.position.copy(this._frameHomePos);
+    this.controls.target.copy(this._frameHomeTarget);
+    this.controls.update();
+  }
+
+  playAnimation(index) {
+    if (!this._mixer || !this._clips[index]) return;
+    this._mixer.stopAllAction();
+    const clip = this._clips[index];
+    this._activeAction = this._mixer.clipAction(clip);
+    this._activeAction.reset();
+    this._activeAction.timeScale = this._animSpeed;
+    this._activeAction.play();
+    this._animPlaying = true;
+  }
+
+  toggleAnimationPlay() {
+    if (!this._activeAction) return false;
+    this._animPlaying = !this._animPlaying;
+    this._activeAction.paused = !this._animPlaying;
+    return this._animPlaying;
+  }
+
+  setAnimationSpeed(speed) {
+    this._animSpeed = Number(speed) || 1.0;
+    if (this._activeAction) {
+      this._activeAction.timeScale = this._animSpeed;
+    }
+  }
+
+  _animate() {
+    if (this._disposed) return;
+    this._rafId = requestAnimationFrame(() => this._animate());
+
+    const dt = Math.min(this._clock.getDelta(), 0.1);
+    if (this._mixer && this._activeAction) {
+      this._mixer.update(dt);
+      if (this._selectionBoxHelper) {
+        this._selectionBoxHelper.update();
+      }
+      if (this.callbacks.onAnimationTick) {
+        const clip = this._activeAction.getClip();
+        this.callbacks.onAnimationTick(this._activeAction.time, clip ? clip.duration : 0, this._animPlaying);
+      }
+    }
+
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  dispose() {
+    this._disposed = true;
+    cancelAnimationFrame(this._rafId);
+    if (this._resizeObserver) this._resizeObserver.disconnect();
+    this._clearCurrentModel();
+    if (this._envRT) this._envRT.dispose();
+    this.controls.dispose();
+    this.renderer.dispose();
+  }
+}

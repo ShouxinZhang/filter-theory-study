@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""
+scaffold_gallery.py — 在任意目标 Web 目录一键生成 X Dark (frontend-style) 独立 3D 资产图鉴工作台
+正交复用 chores/frontend-style 的 L1 主题令牌，零硬编码字面量，开箱通过 frontend_style.py lint。
+"""
+from __future__ import annotations
+
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+SKILL_ROOT = Path(__file__).resolve().parents[2]
+FRONTEND_STYLE_ROOT = SKILL_ROOT.parent / "frontend-style"
+TPL_GAL = SKILL_ROOT / "assets" / "templates" / "gallery-x-dark"
+TPL_CORE = SKILL_ROOT / "assets" / "templates" / "core"
+TPL_MANIFEST = SKILL_ROOT / "assets" / "templates" / "manifest.schema.json"
+
+GALLERY_SEMANTIC_TOKENS = """
+/* 3d-viz 语义补充令牌（仅允许存在于 tokens.css，保证其余 CSS 零字面量） */
+:root {
+  --fs-bg-panel: rgba(0, 0, 0, 0.84);
+  --fs-bg-glass: rgba(0, 0, 0, 0.72);
+  --fs-accent-soft: rgba(29, 155, 240, 0.14);
+  --fs-accent-ring: rgba(29, 155, 240, 0.45);
+  --fs-success-bg: rgba(0, 186, 124, 0.14);
+  --fs-warn-bg: rgba(255, 212, 0, 0.14);
+  --fs-r-xs: 4px;
+  --fs-z-panel: 15;
+  --fs-z-toast: 50;
+}
+"""
+
+
+def scaffold(
+    target_dir: Path,
+    theme: str = "x-dark",
+    title: str = "3D 资产图鉴与模型检视器",
+    home_url: str = "./",
+    home_label: str = "← 返回主场景",
+    with_core: bool = False,
+    overwrite: bool = False,
+) -> Path:
+    target_dir = target_dir.expanduser().resolve()
+    tokens_src = FRONTEND_STYLE_ROOT / "assets" / "themes" / theme / "tokens.css"
+    if not tokens_src.is_file():
+        raise FileNotFoundError(f"frontend-style theme '{theme}' not found: {tokens_src}")
+
+    styles_dir = target_dir / "styles"
+    gal_src_dir = target_dir / "src" / "gallery"
+    assets_dir = target_dir / "assets"
+    styles_dir.mkdir(parents=True, exist_ok=True)
+    gal_src_dir.mkdir(parents=True, exist_ok=True)
+    assets_dir.mkdir(parents=True, exist_ok=True)
+
+    def write_checked(dst: Path, content: str):
+        if dst.exists() and not overwrite:
+            return
+        dst.write_text(content, encoding="utf-8")
+
+    # 1. L1 tokens.css from sibling frontend-style + semantic gallery extensions
+    tokens_body = tokens_src.read_text(encoding="utf-8").rstrip() + "\n" + GALLERY_SEMANTIC_TOKENS
+    write_checked(styles_dir / "tokens.css", tokens_body)
+
+    # 2. L3 gallery.css + gallery.html
+    write_checked(styles_dir / "gallery.css", (TPL_GAL / "gallery.css").read_text(encoding="utf-8"))
+    html = (TPL_GAL / "gallery.html").read_text(encoding="utf-8")
+    html = (
+        html.replace("__TITLE__", title)
+        .replace("__HOME_URL__", home_url)
+        .replace("__HOME_LABEL__", home_label)
+    )
+    write_checked(target_dir / "gallery.html", html)
+
+    # 3. Gallery ES Modules
+    for js_file in sorted((TPL_GAL / "src" / "gallery").glob("*.js")):
+        write_checked(gal_src_dir / js_file.name, js_file.read_text(encoding="utf-8"))
+
+    # 4. Optional L0 core modules
+    if with_core:
+        core_dir = target_dir / "src" / "core"
+        core_dir.mkdir(parents=True, exist_ok=True)
+        for js_file in sorted(TPL_CORE.glob("*.js")):
+            write_checked(core_dir / js_file.name, js_file.read_text(encoding="utf-8"))
+
+    # 5. Starter manifest.json if missing
+    manifest_dst = assets_dir / "manifest.json"
+    if not manifest_dst.exists():
+        shutil.copy2(TPL_MANIFEST, manifest_dst)
+
+    return target_dir
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="生成基于 frontend-style X Dark 的独立 Web 3D 资产图鉴")
+    parser.add_argument("target", help="目标 Web 根目录（将创建 gallery.html、styles/ 与 src/gallery/）")
+    parser.add_argument("--theme", default="x-dark", help="frontend-style 主题包名（默认 x-dark）")
+    parser.add_argument("--title", default="3D 资产图鉴与模型检视器", help="页面标题")
+    parser.add_argument("--home-url", default="./", help="返回主场景链接")
+    parser.add_argument("--home-label", default="← 返回主场景", help="返回按钮文案")
+    parser.add_argument("--with-core", action="store_true", help="同时生成 L0 core/{math,geometry,asset_registry}.js")
+    parser.add_argument("--overwrite", action="store_true", help="覆盖已存在文件")
+    args = parser.parse_args(argv)
+
+    out = scaffold(
+        Path(args.target),
+        theme=args.theme,
+        title=args.title,
+        home_url=args.home_url,
+        home_label=args.home_label,
+        with_core=args.with_core,
+        overwrite=args.overwrite,
+    )
+    print(f"[PASS] 3D Asset Gallery ({args.theme}) scaffolded at {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

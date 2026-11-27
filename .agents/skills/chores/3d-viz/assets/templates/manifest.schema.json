@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "2.0.0",
+  "baseUrl": "./assets",
+  "totalAssets": 0,
+  "categories": [
+    {
+      "id": "demo",
+      "name": "示例资产",
+      "subcategories": [
+        "props"
+      ]
+    }
+  ],
+  "assets": {}
+}

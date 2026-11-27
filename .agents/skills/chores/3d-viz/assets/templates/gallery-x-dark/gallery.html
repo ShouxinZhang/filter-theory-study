@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>__TITLE__</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/package/build/three.module.js",
+        "three/addons/": "./vendor/package/examples/jsm/"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/gallery.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- 左侧资产目录栏 (290px) -->
+    <aside class="catalog-sidebar">
+      <div class="catalog-header">
+        <div class="catalog-title-row">
+          <div class="catalog-brand">
+            <span class="brand-mark">3D</span>
+            <h1 class="catalog-title">资产图鉴</h1>
+          </div>
+          <a href="__HOME_URL__" class="back-link" title="返回 H-8 主飞行模拟器（深圳大学城模式）">__HOME_LABEL__</a>
+        </div>
+        <div class="catalog-summary">
+          <span id="catalog-total-count">加载清单中…</span>
+          <span id="catalog-total-size">-- MB</span>
+        </div>
+        <div class="search-wrap">
+          <input id="catalog-search" class="search-input" type="text" placeholder="搜索名称 / ID / 标签 / 描述…" autocomplete="off" />
+          <button id="btn-search-clear" class="search-clear" type="button" title="清除搜索">×</button>
+        </div>
+      </div>
+
+      <div id="category-pills" class="category-pills"></div>
+
+      <div class="catalog-meta-bar">
+        <span id="catalog-count">显示 0 / 0</span>
+        <span class="kbd-hint">↑ / ↓ 切换</span>
+      </div>
+
+      <div id="catalog-list" class="catalog-list"></div>
+    </aside>
+
+    <!-- 中间 3D 摄影棚视口 (flex: 1) -->
+    <main class="viewport-stage">
+      <div id="studio-viewport"></div>
+
+      <div id="viewport-hud" class="viewport-hud">
+        <div class="vp-title-card">
+          <div id="vp-asset-name" class="vp-asset-name">正在初始化 3D 摄影棚…</div>
+          <div id="vp-asset-id" class="vp-asset-id">manifest v2.0.0</div>
+        </div>
+        <div class="vp-right-chips">
+          <div id="vp-isolate-banner" class="vp-isolate-banner">
+            <span id="vp-isolate-name">已孤立节点</span>
+            <button id="btn-exit-isolate" class="vp-isolate-exit" type="button">退出孤立</button>
+          </div>
+          <span id="vp-scale-badge" class="vp-chip">网格 1m / 格</span>
+        </div>
+      </div>
+
+      <div id="vp-loading" class="vp-loading">
+        <div class="vp-spinner"></div>
+        <div id="vp-loading-text" class="vp-loading-text">正在加载 GLB 模型…</div>
+      </div>
+
+      <div id="studio-toolbar" class="studio-toolbar">
+        <div class="tb-group">
+          <button id="btn-light-day" class="tb-btn" type="button" title="晴空日光预设">晴空日光</button>
+          <button id="btn-light-studio" class="tb-btn active" type="button" title="中性摄影棚预设">中性摄影棚</button>
+          <button id="btn-light-night" class="tb-btn" type="button" title="暗夜轮廓光预设">暗夜轮廓</button>
+        </div>
+        <div class="tb-sep"></div>
+        <div class="tb-group">
+          <button id="btn-toggle-wireframe" class="tb-btn" type="button" title="切换网格线框模式">线框</button>
+          <button id="btn-toggle-bbox" class="tb-btn" type="button" title="显示整体包围盒 BoxHelper">包围盒</button>
+          <button id="btn-toggle-axes" class="tb-btn" type="button" title="显示世界坐标轴 AxesHelper">坐标轴</button>
+          <button id="btn-toggle-human" class="tb-btn" type="button" title="显示 1.80 m 参考人物比例尺">1.8m 参考人</button>
+          <button id="btn-toggle-turntable" class="tb-btn" type="button" title="自动转台环绕预览">自动旋转</button>
+          <button id="btn-reset-view" class="tb-btn" type="button" title="复位至自动取景视角 (快捷键 R)">复位视角 (R)</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 右侧属性与契约检查器 (320px) -->
+    <aside class="inspector-sidebar">
+      <div class="inspector-scroll">
+        <!-- 资产元信息 -->
+        <section class="insp-section">
+          <div class="insp-sec-head">
+            <span class="insp-sec-title">资产契约与元信息</span>
+          </div>
+          <div id="insp-name" class="insp-asset-title">--</div>
+          <div id="insp-cat-badge" class="insp-cat-badge">--</div>
+          <div class="copy-row">
+            <span id="insp-id" class="copy-val">--</span>
+            <button id="btn-copy-id" class="copy-btn" type="button">复制 ID</button>
+          </div>
+          <div class="copy-row">
+            <span id="insp-url" class="copy-val">--</span>
+            <button id="btn-copy-url" class="copy-btn" type="button">复制 URL</button>
+          </div>
+          <p id="insp-desc" class="insp-desc">--</p>
+          <div id="insp-tags" class="tag-list"></div>
+          <div id="insp-pipeline" class="pipeline-row">管线脚本：--</div>
+        </section>
+
+        <!-- 实时几何与预算审计 -->
+        <section class="insp-section">
+          <div class="insp-sec-head">
+            <span class="insp-sec-title">实时几何与预算审计</span>
+            <span class="insp-sec-meta">GLB LIVE</span>
+          </div>
+          <div class="audit-grid">
+            <div class="audit-card">
+              <span class="audit-k">GLB 体积</span>
+              <span id="stat-size" class="audit-v">--</span>
+            </div>
+            <div class="audit-card">
+              <span class="audit-k">实时三角面数</span>
+              <span id="stat-tris" class="audit-v">--</span>
+            </div>
+            <div class="audit-card">
+              <span class="audit-k">顶点数</span>
+              <span id="stat-verts" class="audit-v">--</span>
+            </div>
+            <div class="audit-card">
+              <span class="audit-k">网格数</span>
+              <span id="stat-meshes" class="audit-v">--</span>
+            </div>
+            <div class="audit-card">
+              <span class="audit-k">材质数</span>
+              <span id="stat-mats" class="audit-v">--</span>
+            </div>
+            <div class="audit-card">
+              <span class="audit-k">纹理数</span>
+              <span id="stat-texs" class="audit-v">--</span>
+            </div>
+            <div class="audit-card full">
+              <span class="audit-k">精确包围盒 W × H × D (m)</span>
+              <span id="stat-bbox" class="audit-v">--</span>
+            </div>
+            <div class="audit-card full">
+              <span class="audit-k">脚底对齐 minY (m)</span>
+              <span class="audit-v">
+                <span id="stat-miny-val">--</span>
+                <span id="stat-miny-badge" class="ground-badge ok">--</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 场景节点树 -->
+        <section class="insp-section">
+          <div class="insp-sec-head">
+            <span class="insp-sec-title">场景节点树</span>
+            <div>
+              <button id="btn-clear-isolate" class="tiny-action-btn" type="button">取消孤立</button>
+              <span id="node-tree-count" class="insp-sec-meta">0 节点</span>
+            </div>
+          </div>
+          <div id="node-transform-box" class="node-transform-box">
+            <div id="node-transform-title" class="node-transform-title">--</div>
+            <div id="node-transform-detail">--</div>
+          </div>
+          <div id="node-tree-list" class="node-tree-list"></div>
+        </section>
+
+        <!-- 动画片段播放器 -->
+        <section class="insp-section">
+          <div class="insp-sec-head">
+            <span class="insp-sec-title">动画片段播放器</span>
+            <span id="anim-count-badge" class="insp-sec-meta">0 Clips</span>
+          </div>
+          <div id="anim-status-badge" class="anim-status-badge">静态 / 刚体分段模型（待接入骨骼蒙皮动画）</div>
+          <div id="anim-controls" class="anim-controls">
+            <select id="anim-select" class="anim-select"></select>
+            <div class="anim-row">
+              <button id="btn-anim-play" class="anim-play-btn" type="button">暂停</button>
+              <span id="anim-time" class="anim-time">0.00s / 0.00s</span>
+            </div>
+            <label class="anim-speed-row">
+              <span>倍速</span>
+              <input id="anim-speed" type="range" min="0.1" max="2.5" step="0.1" value="1.0" />
+              <span id="anim-speed-val" class="anim-time">1.0x</span>
+            </label>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="./src/gallery/gallery_main.js"></script>
+</body>
+</html>
