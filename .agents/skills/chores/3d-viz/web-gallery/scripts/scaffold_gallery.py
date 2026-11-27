@@ -10,11 +10,11 @@ import shutil
 import sys
 from pathlib import Path
 
-SKILL_ROOT = Path(__file__).resolve().parents[2]
-FRONTEND_STYLE_ROOT = SKILL_ROOT.parent / "frontend-style"
+SKILL_ROOT = Path(__file__).resolve().parents[1]
+FRONTEND_STYLE_ROOT = SKILL_ROOT.parents[1] / "frontend-style"
 TPL_GAL = SKILL_ROOT / "assets" / "templates" / "gallery-x-dark"
 TPL_CORE = SKILL_ROOT / "assets" / "templates" / "core"
-TPL_MANIFEST = SKILL_ROOT / "assets" / "templates" / "manifest.schema.json"
+TPL_MANIFEST = SKILL_ROOT.parent / "asset-pipeline" / "assets" / "templates" / "manifest.schema.json"
 
 GALLERY_SEMANTIC_TOKENS = """
 /* 3d-viz 语义补充令牌（仅允许存在于 tokens.css，保证其余 CSS 零字面量） */

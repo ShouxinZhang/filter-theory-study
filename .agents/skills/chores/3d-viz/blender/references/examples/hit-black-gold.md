@@ -16,7 +16,7 @@
 ## 复现
 
 [生成脚本](../../assets/examples/hit-black-gold/scripts/create_scene.py) 由 Blender 执行，接受 `--user-confirmed --output-dir <新目录>`，可选 `--resolution 800 --samples 48`。路径解析和几何模块在其同目录。
-通过 [后台启动器](../../scripts/blender/development/run.py) 传入上述脚本，使用新的 task 输出目录；脚本读取随附 source/emblem.svg，无需访问原 session 或下载素材。
+通过 [后台启动器](../../scripts/development/run.py) 传入上述脚本，使用新的 task 输出目录；脚本读取随附 source/emblem.svg，无需访问原 session 或下载素材。
 [网页导出脚本](../../assets/examples/hit-black-gold/scripts/export_web.py) 在此工程中运行，接受 `--user-confirmed --output <新路径.glb>`，将曲线烘焙为两种材质的网格。
 网页已包含模型与 Three.js 0.187.0。进入 web/ 执行 `bash start.sh`，打开终端给出的本地地址；端口占用时可用 `bash start.sh 8842`。
 
