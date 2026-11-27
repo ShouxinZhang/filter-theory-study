@@ -1,11 +1,13 @@
 ---
 name: asset-pipeline
-description: 单物种原子 GLB 资产管线子技能：提供 JSON 规格驱动的无损 GLB 原子拆包、manifest.json v2.0.0 单一真相源契约与零孤儿一致性校验。
+description: 单物种原子 GLB 资产管线子技能：提供 JSON 规格驱动的无损 GLB 原子拆包、manifest.json v2.0.0 单一真相源契约、可选组合模型依赖图与几何预览校验。
 ---
 
 # 3d-viz / asset-pipeline
 
 将多物种合包 GLB 沉淀为单物种/单道具原子 `.glb`（兼容 Three.js 与 UE5），并以 `manifest.json` v2.0.0 作为资产体积、三角面数、包围盒与 `requiredNodes` 的单一真相源。
+
+具有多个可复用部件的模型可在条目中设置可选的 `composition`。导出时记录原型、每次放置和预览几何，图鉴据此展示依赖并反查位置。详见[组合模型契约](references/composition.md)。
 
 ## 速查
 

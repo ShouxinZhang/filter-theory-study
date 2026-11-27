@@ -8,25 +8,17 @@ from __future__ import annotations
 import argparse
 import json
 import py_compile
-import struct
 import sys
+import struct
 from pathlib import Path
 
-UTILITY_SCRIPTS = {"manifest_sync.py", "split_atomic_glbs.py", "_common.py"}
+from composition import check_composition, read_glb_json
+
+UTILITY_SCRIPTS = {"composition.py", "manifest_sync.py", "split_atomic_glbs.py", "_common.py"}
 
 
 def inspect_glb_nodes(glb_path: Path) -> tuple[int, set[str]]:
-    with glb_path.open("rb") as f:
-        header = f.read(12)
-        if len(header) < 12:
-            raise ValueError(f"Truncated GLB header: {glb_path}")
-        magic, version, _length = struct.unpack("<4sII", header)
-        if magic != b"glTF" or version != 2:
-            raise ValueError(f"Invalid GLB v2 signature: {glb_path}")
-        chunk_len, chunk_type = struct.unpack("<I4s", f.read(8))
-        if chunk_type != b"JSON":
-            raise ValueError(f"Missing JSON chunk: {glb_path}")
-        gltf = json.loads(f.read(chunk_len))
+    gltf = read_glb_json(glb_path)
     all_nodes = {n.get("name", "") for n in gltf.get("nodes", [])}
     return len(gltf.get("meshes", [])), all_nodes
 
@@ -62,6 +54,7 @@ def verify_manifest(
     total_bytes = 0
     total_tris = 0
 
+    geometry_cache = {}
     for asset_id, meta in assets.items():
         glb_path = (assets_dir / meta["path"]).resolve()
         manifest_glbs.add(glb_path)
@@ -84,6 +77,14 @@ def verify_manifest(
                 errors.append(f"[{asset_id}] Missing GLB nodes: {missing_nodes}")
         except Exception as exc:
             errors.append(f"[{asset_id}] GLB parse error: {exc}")
+
+        if "composition" in meta:
+            try:
+                parts, thumbnails = check_composition(meta["composition"], assets_dir, geometry_cache)
+                manifest_glbs.update(parts)
+                manifest_renders.update(thumbnails)
+            except (OSError, ValueError, TypeError, KeyError, AttributeError, struct.error) as exc:
+                errors.append(f"[{asset_id}] Composition invalid: {exc}")
 
         pipeline_rel = meta.get("pipeline")
         if pipeline_rel:
