@@ -22,11 +22,15 @@ const dom = {
   backLink: document.getElementById('pt-back-link'),
   assetName: document.getElementById('pt-asset-name'),
   capBadges: document.getElementById('pt-cap-badges'),
+  btnWorldArena: document.getElementById('btn-world-arena'),
+  btnWorldUtsz: document.getElementById('btn-world-utsz'),
   assetSelect: document.getElementById('pt-asset-select'),
   chipHits: document.getElementById('pt-chip-hits'),
   chipSpeed: document.getElementById('pt-chip-speed'),
   chipState: document.getElementById('pt-chip-state'),
   stateText: document.getElementById('pt-state-text'),
+  crosshair: document.getElementById('pt-crosshair'),
+  keyHint: document.getElementById('pt-key-hint'),
   loading: document.getElementById('pt-loading'),
   loadingText: document.getElementById('pt-loading-text'),
   toast: document.getElementById('pt-toast'),
@@ -56,6 +60,7 @@ const dom = {
   btnCharCycle: document.getElementById('btn-char-cycle'),
   btnTogglePause: document.getElementById('btn-toggle-pause'),
   btnResetTargets: document.getElementById('btn-reset-targets'),
+  btnPointerLock: document.getElementById('btn-pointer-lock'),
   btnTogglePopover: document.getElementById('btn-toggle-popover'),
 };
 
@@ -65,6 +70,8 @@ let paused = false;
 let popoverOpen = false;
 let toastTimer = null;
 let loadToken = 0;
+let worldSwitching = false;
+let sliderDragging = false;
 
 function showToast(msg) {
   dom.toast.textContent = msg;
@@ -72,7 +79,7 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     dom.toast.classList.remove('visible');
-  }, 1900);
+  }, 2000);
 }
 
 function setLoading(visible, text = '正在加载 GLB 模型…') {
@@ -91,21 +98,36 @@ function setPaused(nextPaused) {
   paused = Boolean(nextPaused);
   dom.btnTogglePause.classList.toggle('active', paused);
   dom.btnTogglePause.textContent = paused ? '继续 (P)' : '暂停 (P)';
-  showToast(paused ? '仿真已冻结 · 可自由环绕检视' : '仿真已恢复');
+  showToast(paused ? '仿真已冻结 · 拖动鼠标自由环绕检视' : '仿真已恢复');
 }
 
 const stage = new RangeStage(dom.viewport, {
-  onHitChange(hits, total) {
-    dom.chipHits.textContent = `命中 ${hits} / ${total}`;
+  onHitChange(hits, total, worldId = 'arena') {
+    const label = worldId === 'utsz' ? '击倒' : '命中';
+    dom.chipHits.textContent = `${label} ${hits} / ${total}`;
     dom.chipHits.classList.toggle('hit-all', hits >= total && total > 0);
     if (hits >= total && total > 0) {
-      showToast(`全部 ${total} 个钢板靶标命中！按 R 重置`);
+      showToast(worldId === 'utsz'
+        ? `已清空全部 ${total} 名特战目标！按 R 刷新波次`
+        : `全部 ${total} 个训练靶标命中！按 R 重置`);
+    }
+  },
+  onPointerLockChange(locked) {
+    dom.btnPointerLock.classList.toggle('active', locked);
+    dom.btnPointerLock.textContent = locked ? '已锁定 (Esc)' : '指针锁 (M)';
+    if (locked) {
+      setPopoverOpen(false);
+      showToast('指针已锁定 · 移动鼠标自由环视，Esc 退出');
     }
   },
 });
 
 const gltfLoader = new GLTFLoader();
 const runtime = new BehaviorRuntime(stage, gltfLoader);
+
+function isBipedMode() {
+  return runtime.clips.active && !runtime.caps?.weapon;
+}
 
 function renderCapabilityBadges(caps) {
   dom.capBadges.innerHTML = '';
@@ -147,12 +169,8 @@ function renderCapabilityBadges(caps) {
 }
 
 function getActiveActionList() {
-  if (runtime.clips.active) {
-    return runtime.getClipEntries();
-  }
-  if (runtime.char.active) {
-    return STANCES;
-  }
+  if (runtime.clips.active) return runtime.getClipEntries();
+  if (runtime.char.active) return STANCES;
   return [];
 }
 
@@ -211,14 +229,14 @@ function cycleCharacterAction() {
   selectCharacterAction(next.id);
 }
 
-function triggerMeleeAction() {
+function triggerMeleeAction(slot = 'active') {
   if (paused) setPaused(false);
-  const { hit, clipName } = runtime.triggerMeleeStrike();
+  const { hit, clipName } = runtime.triggerMeleeCombo(slot);
   if (clipName) {
     syncCharacterActionUi(clipName);
-    const label = runtime.clips.clipLabels[clipName] || clipName;
     if (hit) {
-      showToast(`${label} 命中钢板靶标！`);
+      const label = runtime.clips.clipLabels[clipName] || clipName;
+      showToast(`${label} 命中目标！`);
     }
   }
 }
@@ -231,16 +249,15 @@ function syncUiForCapabilities(caps) {
   const hasLoco = Boolean(caps.locomotion);
   const isUav = caps.locomotion?.type === 'uav';
   const isBiped = caps.locomotion?.type === 'biped';
+  const isTracked = caps.locomotion?.type === 'tracked';
   const isMeleeClips = hasClips && !hasWeapon;
 
-  // Primary dock buttons (strictly single-row)
   dom.btnFire.classList.toggle('pt-hidden', !hasWeapon);
   dom.btnBurst.classList.toggle('pt-hidden', !hasWeapon);
   dom.btnStrike.classList.toggle('pt-hidden', !isMeleeClips);
   dom.btnCharCycle.classList.toggle('pt-hidden', !hasChar);
   dom.btnCharCycle.textContent = isMeleeClips ? '切招 [F]' : '动作切换';
 
-  // Popover sections
   dom.secTurret.classList.toggle('pt-hidden', !hasTurret);
   dom.secCharacter.classList.toggle('pt-hidden', !hasChar);
   dom.animSpeedRow.classList.toggle('pt-hidden', !hasClips);
@@ -249,7 +266,7 @@ function syncUiForCapabilities(caps) {
   dom.btnUavDown.classList.toggle('pt-hidden', !isUav);
 
   if (hasTurret) {
-    const [minP, maxP] = Array.isArray(caps.turret.pitchDeg) ? caps.turret.pitchDeg : [-15, 25];
+    const [minP, maxP] = Array.isArray(caps.turret.pitchDeg) ? caps.turret.pitchDeg : [-8, 20];
     dom.sliderYaw.value = '0';
     dom.valYaw.textContent = '0°';
     dom.sliderPitch.min = String(minP);
@@ -258,22 +275,27 @@ function syncUiForCapabilities(caps) {
     dom.valPitch.textContent = '0°';
   }
 
-  if (hasLoco) {
-    if (isUav) {
-      dom.locomotionHints.innerHTML =
-        '<span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">A</kbd><kbd class="pt-kbd">S</kbd><kbd class="pt-kbd">D</kbd> 水平飞行</span>'
-        + '<span><kbd class="pt-kbd">Q</kbd><kbd class="pt-kbd">E</kbd> 偏航</span>'
-        + '<span><kbd class="pt-kbd">Shift</kbd>/<kbd class="pt-kbd">Ctrl</kbd> 升降</span>';
-    } else if (isBiped) {
-      dom.locomotionHints.innerHTML =
-        '<span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">S</kbd> 前进 / 后退</span>'
-        + '<span><kbd class="pt-kbd">A</kbd><kbd class="pt-kbd">D</kbd> 转向</span>'
-        + '<span><kbd class="pt-kbd">1</kbd>–<kbd class="pt-kbd">5</kbd> 快捷切招</span>';
-    } else {
-      dom.locomotionHints.innerHTML =
-        '<span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">S</kbd> 前进 / 倒车</span>'
-        + '<span><kbd class="pt-kbd">A</kbd><kbd class="pt-kbd">D</kbd> 原地转向</span>';
-    }
+  if (isBiped) {
+    dom.keyHint.textContent = 'WASD 跑动 · Shift 冲刺 · Space 跳跃 · 左键/J 拳击 · 右键/K 鞭腿 · E/L 肘击 · M 指针锁';
+    dom.locomotionHints.innerHTML =
+      '<span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">A</kbd><kbd class="pt-kbd">S</kbd><kbd class="pt-kbd">D</kbd> 视角相对跑动</span>'
+      + '<span><kbd class="pt-kbd">Shift</kbd> 冲刺</span>'
+      + '<span><kbd class="pt-kbd">Space</kbd> 跳跃登台</span>'
+      + '<span><kbd class="pt-kbd">J</kbd>/<kbd class="pt-kbd">K</kbd>/<kbd class="pt-kbd">E</kbd> 连招</span>';
+  } else if (isTracked) {
+    dom.keyHint.textContent = 'W/S 履带驱动 · A/D 车体转向 · 鼠标/IJKL 炮塔瞄准 · 左键/Space 主炮开火 · M 指针锁';
+    dom.locomotionHints.innerHTML =
+      '<span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">S</kbd> 前进 / 倒车</span>'
+      + '<span><kbd class="pt-kbd">A</kbd><kbd class="pt-kbd">D</kbd> 车体转向（炮塔稳像）</span>'
+      + '<span><kbd class="pt-kbd">I</kbd><kbd class="pt-kbd">J</kbd><kbd class="pt-kbd">K</kbd><kbd class="pt-kbd">L</kbd> 炮塔微调</span>';
+  } else if (isUav) {
+    dom.keyHint.textContent = 'WASD 飞行 · Q/E 偏航 · Shift/Ctrl 升降 · 左键/Space 射击 · M 指针锁';
+    dom.locomotionHints.innerHTML =
+      '<span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">A</kbd><kbd class="pt-kbd">S</kbd><kbd class="pt-kbd">D</kbd> 水平飞行</span>'
+      + '<span><kbd class="pt-kbd">Q</kbd><kbd class="pt-kbd">E</kbd> 偏航</span>'
+      + '<span><kbd class="pt-kbd">Shift</kbd>/<kbd class="pt-kbd">Ctrl</kbd> 升降</span>';
+  } else {
+    dom.keyHint.textContent = '拖动鼠标环视 · 滚轮缩放 · Space 开火 · P 冻结检视 · M 指针锁';
   }
 
   if (hasChar) {
@@ -286,6 +308,39 @@ function syncUiForCapabilities(caps) {
     } else {
       syncCharacterActionUi('idle');
     }
+  }
+
+  dom.crosshair.classList.toggle('pt-hidden', !hasWeapon && !isMeleeClips);
+}
+
+function syncWorldButtons(worldId) {
+  dom.btnWorldArena.classList.toggle('active', worldId === 'arena');
+  dom.btnWorldUtsz.classList.toggle('active', worldId === 'utsz');
+  dom.btnResetTargets.textContent = worldId === 'utsz' ? '刷新波次 [R]' : '重置靶标 [R]';
+}
+
+async function switchWorld(worldId) {
+  if (worldSwitching || stage.activeWorld === worldId) return;
+  worldSwitching = true;
+  if (worldId === 'utsz') {
+    setLoading(true, '正在加载深圳大学城 106m 莲花山地形与 20 名特战敌军…');
+  }
+  try {
+    const spawn = await stage.setWorld(worldId, gltfLoader, (msg) => {
+      setLoading(true, msg);
+    });
+    syncWorldButtons(worldId);
+    runtime.placeAtSpawn(spawn);
+    setLoading(false);
+    showToast(worldId === 'utsz'
+      ? '已进入深圳大学城 106m 莲花山开放世界！'
+      : '已返回 160m 开放跑酷训练广场');
+  } catch (err) {
+    console.error('[Playtest] World switch failed:', err);
+    setLoading(false);
+    showToast(`场景切换失败：${err.message || err}`);
+  } finally {
+    worldSwitching = false;
   }
 }
 
@@ -345,10 +400,32 @@ async function selectAsset(assetId) {
 }
 
 function bindEvents() {
+  // World switcher
+  dom.btnWorldArena.addEventListener('click', () => switchWorld('arena'));
+  dom.btnWorldUtsz.addEventListener('click', () => switchWorld('utsz'));
+
   // Asset switcher
   dom.assetSelect.addEventListener('change', (e) => {
     selectAsset(e.target.value);
     dom.assetSelect.blur();
+  });
+
+  // Canvas combat mouse bindings (Left Click: Boxing / Fire; Right Click: HighKick)
+  dom.viewport.addEventListener('contextmenu', (e) => e.preventDefault());
+  dom.viewport.addEventListener('pointerup', (e) => {
+    if (paused) return;
+    if (e.button === 0) {
+      if (!stage.cameraRig.isPointerLocked && stage.cameraRig.wasRecentDrag()) return;
+      if (isBipedMode()) {
+        triggerMeleeAction('boxing');
+      } else if (runtime.caps?.weapon) {
+        runtime.fireSingle();
+      }
+    } else if (e.button === 2) {
+      if (isBipedMode()) {
+        triggerMeleeAction('kick');
+      }
+    }
   });
 
   // Primary dock actions
@@ -363,7 +440,7 @@ function bindEvents() {
   });
 
   dom.btnStrike.addEventListener('click', () => {
-    triggerMeleeAction();
+    triggerMeleeAction('active');
   });
 
   dom.btnCharCycle.addEventListener('click', () => {
@@ -376,7 +453,11 @@ function bindEvents() {
 
   dom.btnResetTargets.addEventListener('click', () => {
     stage.resetTargets();
-    showToast('靶标已复位');
+    showToast(stage.activeWorld === 'utsz' ? '特战敌军波次已刷新' : '训练靶标已复位');
+  });
+
+  dom.btnPointerLock.addEventListener('click', () => {
+    stage.cameraRig.togglePointerLock();
   });
 
   dom.btnTogglePopover.addEventListener('click', (e) => {
@@ -384,7 +465,6 @@ function bindEvents() {
     setPopoverOpen(!popoverOpen);
   });
 
-  // Close popover on outside click
   document.addEventListener('click', (e) => {
     if (!popoverOpen) return;
     if (!dom.popover.contains(e.target) && !dom.btnTogglePopover.contains(e.target)) {
@@ -393,6 +473,12 @@ function bindEvents() {
   });
 
   // Turret controls
+  for (const sl of [dom.sliderYaw, dom.sliderPitch]) {
+    sl.addEventListener('pointerdown', () => { sliderDragging = true; });
+    sl.addEventListener('pointerup', () => { sliderDragging = false; });
+    sl.addEventListener('change', () => { sliderDragging = false; });
+  }
+
   dom.sliderYaw.addEventListener('input', () => {
     const val = Number(dom.sliderYaw.value);
     dom.valYaw.textContent = `${val}°`;
@@ -428,7 +514,7 @@ function bindEvents() {
   // Locomotion buttons
   dom.btnResetPos.addEventListener('click', () => {
     runtime.resetPosition();
-    showToast('载具位置已重置');
+    showToast('已重置到出生点');
   });
 
   const bindHold = (el, key) => {
@@ -462,6 +548,11 @@ function bindEvents() {
       if (popoverOpen) setPopoverOpen(false);
       return;
     }
+    if (e.code === 'KeyM' && !e.repeat) {
+      e.preventDefault();
+      stage.cameraRig.togglePointerLock();
+      return;
+    }
     if (e.code === 'KeyP' && !e.repeat) {
       e.preventDefault();
       setPaused(!paused);
@@ -470,14 +561,14 @@ function bindEvents() {
     if (e.code === 'KeyR' && !e.repeat) {
       e.preventDefault();
       stage.resetTargets();
-      showToast('靶标已复位');
+      showToast(stage.activeWorld === 'utsz' ? '特战敌军波次已刷新' : '训练靶标已复位');
       return;
     }
     if (e.code === 'Space') {
       e.preventDefault();
       if (!paused) {
-        if (runtime.clips.active && !runtime.caps?.weapon) {
-          if (!e.repeat) triggerMeleeAction();
+        if (runtime.loco.type === 'biped') {
+          if (!e.repeat) runtime.triggerJump();
         } else {
           runtime.fireSingle();
         }
@@ -487,7 +578,7 @@ function bindEvents() {
     if (e.code === 'KeyF') {
       e.preventDefault();
       if (!paused) {
-        if (runtime.clips.active && !runtime.caps?.weapon) {
+        if (isBipedMode()) {
           if (!e.repeat) cycleCharacterAction();
         } else {
           runtime.setAutoFire(true);
@@ -495,6 +586,22 @@ function bindEvents() {
       }
       return;
     }
+
+    // Melee combo keys for Biped vs Turret override keys for Tank/Turret
+    if (isBipedMode()) {
+      if (e.code === 'KeyJ' && !e.repeat && !paused) { triggerMeleeAction('boxing'); return; }
+      if (e.code === 'KeyK' && !e.repeat && !paused) { triggerMeleeAction('kick'); return; }
+      if ((e.code === 'KeyE' || e.code === 'KeyL') && !e.repeat && !paused) {
+        triggerMeleeAction('elbow');
+        return;
+      }
+    } else if (runtime.caps?.turret) {
+      if (e.code === 'KeyJ') { runtime.input.turretLeft = true; return; }
+      if (e.code === 'KeyL') { runtime.input.turretRight = true; return; }
+      if (e.code === 'KeyI') { runtime.input.turretUp = true; return; }
+      if (e.code === 'KeyK') { runtime.input.turretDown = true; return; }
+    }
+
     if (e.code.startsWith('Digit') && !e.repeat) {
       const idx = Number(e.code.slice(5)) - 1;
       const actions = getActiveActionList();
@@ -513,9 +620,14 @@ function bindEvents() {
       case 'KeyQ': runtime.input.yawLeft = true; break;
       case 'KeyE': runtime.input.yawRight = true; break;
       case 'ShiftLeft':
-      case 'ShiftRight': runtime.input.up = true; break;
+      case 'ShiftRight':
+        runtime.input.sprint = true;
+        runtime.input.up = true;
+        break;
       case 'ControlLeft':
-      case 'ControlRight': runtime.input.down = true; break;
+      case 'ControlRight':
+        runtime.input.down = true;
+        break;
       default: break;
     }
   });
@@ -529,10 +641,19 @@ function bindEvents() {
       case 'KeyD': runtime.input.right = false; break;
       case 'KeyQ': runtime.input.yawLeft = false; break;
       case 'KeyE': runtime.input.yawRight = false; break;
+      case 'KeyJ': runtime.input.turretLeft = false; break;
+      case 'KeyL': runtime.input.turretRight = false; break;
+      case 'KeyI': runtime.input.turretUp = false; break;
+      case 'KeyK': runtime.input.turretDown = false; break;
       case 'ShiftLeft':
-      case 'ShiftRight': runtime.input.up = false; break;
+      case 'ShiftRight':
+        runtime.input.sprint = false;
+        runtime.input.up = false;
+        break;
       case 'ControlLeft':
-      case 'ControlRight': runtime.input.down = false; break;
+      case 'ControlRight':
+        runtime.input.down = false;
+        break;
       default: break;
     }
   });
@@ -564,6 +685,15 @@ function tick(now) {
     dom.stateText.textContent = st.text;
     dom.chipState.classList.toggle('paused', st.mode === 'paused');
     dom.chipState.classList.toggle('firing', st.mode === 'firing');
+
+    // Sync live turret angles into popover sliders when user isn't dragging them
+    if (runtime.caps?.turret && !sliderDragging) {
+      const { yawDeg, pitchDeg } = runtime.getTurretAnglesDeg();
+      dom.sliderYaw.value = String(yawDeg);
+      dom.valYaw.textContent = `${yawDeg}°`;
+      dom.sliderPitch.value = String(pitchDeg);
+      dom.valPitch.textContent = `${pitchDeg}°`;
+    }
   }
 }
 
@@ -579,9 +709,12 @@ async function boot() {
 
     const params = new URLSearchParams(window.location.search);
     const requested = params.get('asset');
+    const requestedWorld = params.get('world');
     let initialId = requested && manifestAssets[requested] ? requested : null;
     if (!initialId) {
-      if (manifestAssets['vehicles.m1a1']) {
+      if (manifestAssets['robots.athletic_humanoid']) {
+        initialId = 'robots.athletic_humanoid';
+      } else if (manifestAssets['vehicles.m1a1']) {
         initialId = 'vehicles.m1a1';
       } else {
         const firstInteractive = Object.values(manifestAssets).find((a) => isInteractiveAsset(a));
@@ -591,6 +724,9 @@ async function boot() {
 
     if (initialId) {
       await selectAsset(initialId);
+      if (requestedWorld === 'utsz') {
+        await switchWorld('utsz');
+      }
     } else {
       setLoading(false);
       showToast('清单中未发现可用资产');

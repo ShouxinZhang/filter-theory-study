@@ -32,12 +32,16 @@
       </div>
 
       <div class="pt-top-center">
+        <div class="pt-world-switch" role="group" aria-label="演练场景切换">
+          <button id="btn-world-arena" class="pt-world-btn active" type="button">训练广场</button>
+          <button id="btn-world-utsz" class="pt-world-btn" type="button">大学城 106m</button>
+        </div>
         <label for="pt-asset-select" class="pt-select-label">演练资产</label>
         <select id="pt-asset-select" class="pt-asset-select" aria-label="切换可交互演练资产"></select>
       </div>
 
       <div class="pt-top-right">
-        <span id="pt-chip-hits" class="pt-chip">命中 0 / 3</span>
+        <span id="pt-chip-hits" class="pt-chip">命中 0 / 5</span>
         <span id="pt-chip-speed" class="pt-chip">速度 0.0 m/s</span>
         <span id="pt-chip-state" class="pt-chip">
           <span class="pt-chip-dot"></span>
@@ -45,6 +49,18 @@
         </span>
       </div>
     </header>
+
+    <!-- 屏幕中央战术准星 -->
+    <div id="pt-crosshair" class="pt-crosshair" aria-hidden="true">
+      <span class="pt-ch-dot"></span>
+      <span class="pt-ch-tick pt-ch-top"></span>
+      <span class="pt-ch-tick pt-ch-bottom"></span>
+      <span class="pt-ch-tick pt-ch-left"></span>
+      <span class="pt-ch-tick pt-ch-right"></span>
+    </div>
+
+    <!-- 左下角上下文键位提示 -->
+    <div id="pt-key-hint" class="pt-key-hint">WASD 移动 · 鼠标环视 · Space 跳跃/开火 · M 指针锁</div>
 
     <!-- 加载遮罩 -->
     <div id="pt-loading" class="pt-loading visible">
@@ -122,13 +138,14 @@
 
       <!-- 单行主操作栏 -->
       <nav class="pt-primary-dock" aria-label="靶场主操作栏">
-        <button id="btn-fire" class="pt-btn pt-btn-primary" type="button" title="单发射击 (快捷键 Space)">开火 [Space]</button>
+        <button id="btn-fire" class="pt-btn pt-btn-primary" type="button" title="主武器开火 (快捷键 Space / 左键)">开火 [Space]</button>
         <button id="btn-burst" class="pt-btn" type="button" title="连发射击 (快捷键 F)">连射 [F]</button>
-        <button id="btn-strike" class="pt-btn pt-btn-primary pt-hidden" type="button" title="触发当前招式并在近战距离击倒钢板靶 (快捷键 Space)">出招 [Space]</button>
-        <button id="btn-char-cycle" class="pt-btn pt-hidden" type="button" title="切换下一动作 (快捷键 F 或 1-5)">切招 [F]</button>
+        <button id="btn-strike" class="pt-btn pt-btn-primary pt-hidden" type="button" title="近战连招出招 (左键 / J 拳击 · 右键 / K 鞭腿 · E / L 肘击)">出招 [J/左键]</button>
+        <button id="btn-char-cycle" class="pt-btn pt-hidden" type="button" title="切换下一招式 (快捷键 F 或 1-5)">切招 [F]</button>
         <div class="pt-dock-sep"></div>
         <button id="btn-toggle-pause" class="pt-btn pt-btn-warn" type="button" title="冻结当前仿真画面以便环绕检视 (快捷键 P)">暂停 (P)</button>
-        <button id="btn-reset-targets" class="pt-btn" type="button" title="重置全部钢板靶标 (快捷键 R)">重置靶标 [R]</button>
+        <button id="btn-reset-targets" class="pt-btn" type="button" title="重置靶标 / 刷新波次 (快捷键 R)">重置靶标 [R]</button>
+        <button id="btn-pointer-lock" class="pt-btn pt-btn-accent" type="button" title="切换鼠标指针锁定自由视角 (快捷键 M)">指针锁 (M)</button>
         <button id="btn-toggle-popover" class="pt-btn" type="button" aria-expanded="false" aria-controls="pt-popover">
           <span class="pt-pop-dot"></span>
           <span>控制面板 ⌃</span>

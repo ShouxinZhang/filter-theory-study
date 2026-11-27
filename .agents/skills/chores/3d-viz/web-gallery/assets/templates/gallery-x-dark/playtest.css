@@ -148,7 +148,41 @@ body {
   color: var(--fs-accent);
 }
 
-/* 中央资产切换器 */
+/* 中央世界切换 + 资产切换器 */
+.pt-world-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--fs-r-pill);
+  border: 1px solid var(--fs-border);
+  background: var(--fs-bg-subtle);
+  flex-shrink: 0;
+}
+
+.pt-world-btn {
+  padding: 4px 10px;
+  border-radius: var(--fs-r-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fs-fg-muted);
+  font-family: var(--fs-font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--fs-t-fast), color var(--fs-t-fast), border-color var(--fs-t-fast);
+}
+
+.pt-world-btn:hover {
+  color: var(--fs-fg);
+}
+
+.pt-world-btn.active {
+  background: var(--fs-accent-bg);
+  border-color: var(--fs-accent);
+  color: var(--fs-accent);
+}
+
 .pt-select-label {
   font-size: 11px;
   color: var(--fs-fg-muted);
@@ -544,6 +578,92 @@ body {
 
 .pt-hidden {
   display: none !important;
+}
+
+/* 屏幕中央战术准星 */
+.pt-crosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  z-index: var(--fs-z-hud);
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.pt-ch-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  transform: translate(-50%, -50%);
+  border-radius: var(--fs-r-pill);
+  background: var(--fs-accent);
+}
+
+.pt-ch-tick {
+  position: absolute;
+  background: var(--fs-fg);
+}
+
+.pt-ch-top {
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 6px;
+  transform: translateX(-50%);
+}
+
+.pt-ch-bottom {
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: 6px;
+  transform: translateX(-50%);
+}
+
+.pt-ch-left {
+  left: 0;
+  top: 50%;
+  width: 6px;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.pt-ch-right {
+  right: 0;
+  top: 50%;
+  width: 6px;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+/* 左下角轻量键位提示芯片 */
+.pt-key-hint {
+  position: fixed;
+  left: 16px;
+  top: 66px;
+  z-index: var(--fs-z-hud);
+  padding: 6px 12px;
+  border-radius: var(--fs-r-pill);
+  border: 1px solid var(--fs-border);
+  background: var(--fs-bg-header);
+  backdrop-filter: blur(var(--fs-blur-header));
+  -webkit-backdrop-filter: blur(var(--fs-blur-header));
+  color: var(--fs-fg-muted);
+  font-family: var(--fs-font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (max-width: 1080px) {
+  .pt-key-hint {
+    display: none;
+  }
 }
 
 @media (max-width: 820px) {
