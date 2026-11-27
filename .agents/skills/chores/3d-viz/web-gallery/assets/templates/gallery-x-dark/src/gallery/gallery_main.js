@@ -1,3 +1,4 @@
+import { CompositionPanel } from './composition_panel.js';
 import { StudioViewer } from './studio_viewer.js';
 import { InspectorPanel } from './inspector_panel.js';
 
@@ -150,6 +151,7 @@ class AssetGalleryApp {
       },
     });
 
+    this.composition = new CompositionPanel(this.viewer.loader);
     this._bindUI();
     this._init();
   }
@@ -515,6 +517,7 @@ class AssetGalleryApp {
     const asset = this.assetMap.get(assetId);
     if (!asset) return;
 
+    this.composition.setAsset(asset);
     this.selectedAssetId = asset.id;
     syncDeepLink(asset.id);
 

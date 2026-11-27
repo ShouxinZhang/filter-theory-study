@@ -383,7 +383,12 @@ export class StudioViewer {
 
     if (this._currentModel) {
       this.scene.remove(this._currentModel);
-      this._disposeObjectTree(this._currentModel);
+      if (this._restorePart) {
+        this._restorePart();
+        this._restorePart = null;
+      } else {
+        this._disposeObjectTree(this._currentModel);
+      }
       this._currentModel = null;
     }
     this._modelBBox = null;
@@ -418,7 +423,43 @@ export class StudioViewer {
     for (const geo of geometries) geo.dispose();
   }
 
-  async loadAsset(url, presentation = {}) {
+  clearAsset() {
+    this._loadToken++;
+    this._clearCurrentModel();
+  }
+
+  // Preserve the source node's world orientation, and keep ownership of shared GPU
+  // resources in the loaded scene until the isolated preview is released.
+  _framePart(gltf, rawName) {
+    const source = gltf.scene;
+    source.updateMatrixWorld(true);
+    let part = source;
+    if (rawName !== undefined) {
+      const matches = [];
+      source.traverse((object) => {
+        const index = gltf.parser.associations.get(object)?.nodes;
+        if (index !== undefined && gltf.parser.json.nodes[index].name === rawName) matches.push(object);
+      });
+      if (matches.length !== 1) throw new Error(`模型中无法唯一定位部件 ${rawName}`);
+      part = matches[0];
+    }
+    const bounds = new THREE.Box3().setFromObject(part, true);
+    if (bounds.isEmpty()) throw new Error('部件没有可显示的几何体');
+    const frame = new THREE.Group();
+    const parent = part.parent;
+    frame.attach(part);
+    const center = bounds.getCenter(new THREE.Vector3());
+    frame.position.set(-center.x, -bounds.min.y, -center.z);
+    if (parent) {
+      this._restorePart = () => {
+        parent.add(part);
+        this._disposeObjectTree(source);
+      };
+    }
+    return frame;
+  }
+
+  async loadAsset(url, presentation = {}, partPreview = null) {
     const token = ++this._loadToken;
     const gltf = await this.loader.loadAsync(url);
 
@@ -432,7 +473,16 @@ export class StudioViewer {
     this._presentation = presentation;
     this.setLightingPreset(this._lightingPreset);
 
-    const root = gltf.scene;
+    let root = gltf.scene;
+    if (partPreview) {
+      try {
+        root = this._framePart(gltf, partPreview.node);
+      } catch (error) {
+        this._disposeObjectTree(gltf.scene);
+        throw error;
+      }
+    }
+    const animations = partPreview?.node === undefined ? gltf.animations || [] : [];
     root.updateMatrixWorld(true);
 
     // 启用阴影并应用当前线框状态
@@ -489,11 +539,11 @@ export class StudioViewer {
     this.resetView();
 
     // 收集实时几何审计和场景节点树
-    const audit = this._collectAuditAndNodes(root, bbox, size, gltf.animations || []);
+    const audit = this._collectAuditAndNodes(root, bbox, size, animations);
 
     // 动画系统初始化
-    if (gltf.animations && gltf.animations.length > 0) {
-      this._clips = gltf.animations;
+    if (animations.length > 0) {
+      this._clips = animations;
       this._mixer = new THREE.AnimationMixer(root);
       this.playAnimation(0);
     }
@@ -844,6 +894,10 @@ export class StudioViewer {
     this._clearCurrentModel();
     if (this._envRT) this._envRT.dispose();
     this.controls.dispose();
+    this._disposeObjectTree(this.scene);
+    this.keyLight.shadow.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss();
+    this.renderer.domElement.remove();
   }
 }

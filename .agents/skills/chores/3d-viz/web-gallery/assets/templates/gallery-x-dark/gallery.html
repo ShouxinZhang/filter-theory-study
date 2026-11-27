@@ -128,6 +128,7 @@
             <span id="insp-url" class="copy-val">--</span>
             <button id="btn-copy-url" class="copy-btn" type="button">复制 URL</button>
           </div>
+          <button id="btn-composition" class="comp-open" type="button" hidden>模型依赖图 ↗</button>
           <p id="insp-desc" class="insp-desc">--</p>
           <div id="insp-tags" class="tag-list"></div>
           <div id="insp-pipeline" class="pipeline-row">管线脚本：--</div>
@@ -218,6 +219,39 @@
     </aside>
   </div>
 
+  <dialog id="composition-dialog" aria-labelledby="composition-heading">
+    <header class="comp-header">
+      <div><h2 id="composition-heading">模型依赖图</h2><span id="composition-asset"></span></div>
+      <button id="composition-close" class="tb-btn" type="button" autofocus>返回图鉴</button>
+    </header>
+    <nav id="composition-trail" class="comp-trail" aria-label="装配路径"></nav>
+    <div class="comp-workspace">
+      <aside class="comp-sidebar">
+        <input id="composition-search" class="search-input" type="search" placeholder="搜索部件名称或 ID" aria-label="搜索部件" />
+        <h3 id="composition-list-label"></h3>
+        <div id="composition-children" class="comp-tree"></div>
+      </aside>
+      <section class="comp-detail">
+        <header class="comp-part-header"><h3 id="composition-title"></h3><span id="composition-id"></span></header>
+        <nav id="composition-modes" aria-label="部件视图" hidden>
+          <button id="composition-model-mode" class="tb-btn" type="button">3D 预览</button>
+          <button id="composition-graph-mode" class="tb-btn" type="button">依赖关系</button>
+        </nav>
+        <div class="comp-visual">
+          <div id="composition-stage" aria-label="独立 3D 预览"></div>
+          <div id="composition-summary"></div>
+          <div id="composition-status" role="status"></div>
+          <button id="composition-reset" class="tb-btn" type="button" hidden>复位视角</button>
+        </div>
+        <details id="composition-locations">
+          <summary id="composition-use-count">使用位置</summary>
+          <div id="composition-parents"></div>
+          <ol id="composition-uses"></ol>
+          <button id="composition-more" class="tb-btn" type="button" hidden>显示更多位置</button>
+        </details>
+      </section>
+    </div>
+  </dialog>
   <script type="module" src="./src/gallery/gallery_main.js"></script>
 </body>
 </html>

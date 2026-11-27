@@ -7,6 +7,8 @@ description: 独立 Web 3D 资产图鉴与实时前端架构子技能：正交�
 
 在任意 Web 3D 项目中一键生成独立的 **X Dark（Lights Out）3D 资产图鉴与模型检视器**（`gallery.html`）及零业务耦合的 L0 公共底座（`math.js`、`geometry.js`、`asset_registry.js`），直接运行无需询问 Blender 授权。
 
+对于组合资产，图鉴按资产条目的可选 `composition` 清单展示依赖、独立部件预览和全部使用位置。接入与深链见 [组合模型检视](references/web-gallery.md#组合模型检视)。
+
 ## 速查
 
 ```bash
