@@ -1,17 +1,25 @@
+/**
+ * @module @viz3d/kit-biped-parkour
+ * Biped locomotion, sprint, jump, ladder climbing, ledge mantling, jump-pad boost,
+ * melee combos, articulated tactical stances, and optional DragonFlight mount.
+ * Zero host coupling — depends only on 'three' and '@viz3d/kit-registry'.
+ */
 import * as THREE from 'three';
-import { DragonFlight } from '../dragon_flight.js';
-import { disposeObject3D } from '../range_stage.js';
+import { disposeObject3D } from '@viz3d/kit-registry';
+import { DragonFlight } from './dragon_flight.js';
+
+export { DragonFlight };
 
 const GRAVITY = 19.6;
 const JUMP_VEL = 7.4;
 
-const COMMANDO_STANCES = [
+export const COMMANDO_STANCES = Object.freeze([
   { id: 'idle', label: '待机' },
   { id: 'patrol', label: '巡逻' },
   { id: 'aim', label: '抬枪瞄准' },
   { id: 'shoot', label: '三连发射击' },
   { id: 'collapsed', label: '倒地' },
-];
+]);
 
 const COMMANDO_STANCE_STATUS = {
   idle: '待机',
@@ -28,7 +36,7 @@ const COMMANDO_JOINTS = [
   'CMD_LegR_Upper', 'CMD_LegR_Lower',
 ];
 
-const DEFAULT_ASTER_LABELS = {
+const DEFAULT_CLIP_LABELS = {
   Boxing: '组合拳击',
   Jump: '腾空跳跃',
   Run: '疾速奔跑',
@@ -44,15 +52,23 @@ function wrapAngle(rad) {
 }
 
 /**
- * Unified Biped / Character Controller (zero per-frame GC allocations):
- * - Aster 07 (gltf_clips AnimationMixer: Boxing / Jump / Run / HighKick / ElbowStrike)
- *   with camera-relative WASD + Shift sprint, Space parabolic jump, ladder climbing,
- *   chess-piece ledge mantling, 14.5 m/s jump-pad launch, and J/K/E + click melee combos.
- * - Tactical Commando (articulated_commando): auto-attaches AK-47 GLB, 5 procedural stances,
- *   and fires golden 'tracer' rounds via WeaponReloadSystem.
- * - Dragon flight adapter (creatures.jue) preserving 7-clip DragonFlight behavior cleanly.
+ * Unified Biped / Parkour / Articulated Character / Optional Dragon Mount Controller.
  */
-export class BipedController {
+export class BipedParkourController {
+  /**
+   * @param {{
+   *   root: THREE.Object3D,
+   *   modelRoot?: THREE.Object3D|null,
+   *   asset?: Object|null,
+   *   caps?: Object|null,
+   *   animations?: Array<THREE.AnimationClip>,
+   *   weaponSystem?: Object|null,
+   *   cameraRig?: Object|null,
+   *   world?: Object|null,
+   *   rangeStage?: Object|null,
+   *   gltfLoader?: Object|null,
+   * }} [options]
+   */
   constructor({
     root,
     modelRoot = null,
@@ -61,24 +77,25 @@ export class BipedController {
     animations = [],
     weaponSystem = null,
     cameraRig = null,
+    world = null,
     rangeStage = null,
     gltfLoader = null,
   } = {}) {
-    this.root = root;
-    this.modelRoot = modelRoot || root?.children?.[0] || root;
+    this.root = root || null;
+    this.modelRoot = modelRoot || this.root?.children?.[0] || this.root;
     this.asset = asset;
     this.caps = caps || asset?.capabilities || {};
     this.animations = Array.isArray(animations) ? animations : [];
     this.weaponSystem = weaponSystem;
     this.cameraRig = cameraRig;
-    this.rangeStage = rangeStage;
+    this.world = world || rangeStage || null;
+    this.rangeStage = this.world;
     this.gltfLoader = gltfLoader;
 
     this._spawnPos = new THREE.Vector3();
     if (this.root) this._spawnPos.copy(this.root.position);
     this._spawnYaw = this.root ? (this.root.rotation.y || 0) : 0;
 
-    // Locomotion & parkour state
     this.loco = {
       type: this.caps?.locomotion?.type || (this.caps?.character?.type === 'articulated_commando' ? 'commando' : 'biped'),
       speed: 0,
@@ -104,7 +121,6 @@ export class BipedController {
       jumpPadBoostTimer: 0,
     };
 
-    // glTF skeletal clips state
     this.clips = {
       active: false,
       mixer: null,
@@ -125,7 +141,6 @@ export class BipedController {
       lungeSpeed: 0,
     };
 
-    // Procedural articulated commando state
     this.char = {
       active: false,
       stance: 'idle',
@@ -138,7 +153,6 @@ export class BipedController {
     };
     this.attachedWeapon = null;
 
-    // Weapon state (for Commando AK-47)
     this._muzzleNode = null;
     this._cooldownS = this.caps?.weapon?.cooldownS ?? this.caps?.weapon?.cooldown ?? 0.12;
     this._shellSpeed = this.caps?.weapon?.shellSpeed ?? this.caps?.weapon?.tracerSpeed ?? 135;
@@ -147,7 +161,6 @@ export class BipedController {
     this._autoFireHeld = false;
     this._flashTimer = 0;
 
-    // Dragon adapter state (for creatures.jue)
     this.dragon = null;
     this.modelYawOffset = 0;
     this._dragonAdapter = null;
@@ -162,11 +175,10 @@ export class BipedController {
       down: false,
     };
 
-    // Edge-detection for inputState triggers
     this._prevJumpInput = false;
     this._prevResetInput = false;
 
-    // Pre-allocated scratch math objects (ZERO GC in update/fire)
+    // Pre-allocated scratch math objects (zero GC)
     this._posOut = new THREE.Vector3();
     this._vA = new THREE.Vector3();
     this._vB = new THREE.Vector3();
@@ -182,11 +194,19 @@ export class BipedController {
       dir: this._muzzleDir,
       speed: this._shellSpeed,
       gravity: 1.5,
-      rangeStage: this.rangeStage,
+      world: this.world,
     };
     this._meleeResult = { hit: false, clipName: null };
 
     this._setupRig();
+  }
+
+  setWorld(world) {
+    this.world = world;
+    this.rangeStage = world;
+    if (this._dragonAdapter) {
+      this._dragonAdapter.stage = world;
+    }
   }
 
   _setupRig() {
@@ -202,7 +222,8 @@ export class BipedController {
     if (this.loco.type === 'dragon' && this.modelRoot) {
       this._dragonAdapter = {
         modelRoot: this.modelRoot,
-        stage: this.rangeStage,
+        actorRoot: this.root,
+        stage: this.world,
         caps: this.caps,
         input: this._dragonInput,
         loco: this.loco,
@@ -216,7 +237,6 @@ export class BipedController {
 
   _setupGltfClips(cfg) {
     if (!this.modelRoot) return;
-
     const yawOffset = typeof this.caps?.modelYawOffset === 'number'
       ? this.caps.modelYawOffset
       : Math.PI / 2;
@@ -238,11 +258,10 @@ export class BipedController {
       this.clips.actions.set(clip.name, action);
       this.clips.clipNames.push(clip.name);
       if (!this.clips.clipLabels[clip.name]) {
-        this.clips.clipLabels[clip.name] = DEFAULT_ASTER_LABELS[clip.name] || clip.name;
+        this.clips.clipLabels[clip.name] = DEFAULT_CLIP_LABELS[clip.name] || clip.name;
       }
     }
 
-    // Resolve standard locomotion / combat clips cleanly for Aster 07 and custom humanoids
     this.clips.moveClip = cfg.moveClip || (this.clips.actions.has('Run') ? 'Run' : null);
     this.clips.jumpClip = cfg.jumpClip || (this.clips.actions.has('Jump') ? 'Jump' : null);
     if (Array.isArray(cfg.combatClips) && cfg.combatClips.length > 0) {
@@ -291,15 +310,19 @@ export class BipedController {
     this._muzzleNode = this.modelRoot.getObjectByName(muzzleName) || null;
   }
 
-  async init() {
+  /**
+   * Optional async initialization (e.g. attach external weapon GLB specified via `weaponAssetUrl`).
+   * @param {{ weaponAssetUrl?: string }} [opts]
+   */
+  async init({ weaponAssetUrl } = {}) {
     if (!this.char.active || !this.gltfLoader) return;
     const cfg = this.caps?.character || {};
-    const weaponUrl = cfg.weaponAssetUrl || './assets/combat/weapons/ak47_combat.glb';
+    const url = weaponAssetUrl || cfg.weaponAssetUrl || null;
     const anchor = this.char.nodes[cfg.weaponAnchor || 'CMD_ArmR_WeaponAnchor'];
-    if (!anchor || !weaponUrl) return;
+    if (!anchor || !url) return;
 
     try {
-      const wGltf = await this.gltfLoader.loadAsync(weaponUrl);
+      const wGltf = await this.gltfLoader.loadAsync(url);
       const wRoot = wGltf.scene;
       wRoot.traverse((obj) => {
         if (obj.isMesh) {
@@ -320,13 +343,9 @@ export class BipedController {
         this._muzzleNode.visible = false;
       }
     } catch (err) {
-      console.warn('[BipedController] Failed to attach commando weapon:', err);
+      console.warn('[kit-biped-parkour] Failed to attach weapon:', err);
     }
   }
-
-  // ---------------------------------------------------------------------------
-  // Standardized IActorController Interface
-  // ---------------------------------------------------------------------------
 
   getPosition(out) {
     const target = out || this._posOut;
@@ -397,18 +416,14 @@ export class BipedController {
       }));
     }
     if (this.char.active) {
-      return COMMANDO_STANCES;
+      return [...COMMANDO_STANCES];
     }
     return [];
   }
 
   getActiveActionId() {
-    if (this.clips.active) {
-      return this.clips.selectedClip || this.clips.activeClip;
-    }
-    if (this.char.active) {
-      return this.char.stance;
-    }
+    if (this.clips.active) return this.clips.selectedClip || this.clips.activeClip;
+    if (this.char.active) return this.char.stance;
     return null;
   }
 
@@ -431,14 +446,11 @@ export class BipedController {
 
       if (prevAction && prevAction !== nextAction) {
         nextAction.enabled = true;
-        nextAction.reset();
-        nextAction.play();
+        nextAction.reset().play();
         prevAction.crossFadeTo(nextAction, 0.2, false);
       } else if (restart || !prevAction) {
         nextAction.enabled = true;
-        nextAction.reset();
-        nextAction.fadeIn(0.1);
-        nextAction.play();
+        nextAction.reset().fadeIn(0.1).play();
       }
       this.clips.activeClip = actionId;
       return true;
@@ -454,8 +466,8 @@ export class BipedController {
         this.char.burstShotsLeft = 0;
       }
       if (actionId !== 'patrol' && this.root) {
-        const groundY = this.rangeStage
-          ? this.rangeStage.queryGroundY(this._spawnPos.x, this._spawnPos.z, this._spawnPos.y)
+        const groundY = this.world && typeof this.world.queryGroundY === 'function'
+          ? this.world.queryGroundY(this._spawnPos.x, this._spawnPos.z, this._spawnPos.y)
           : this._spawnPos.y;
         this.root.position.set(this._spawnPos.x, groundY, this._spawnPos.z);
         this.loco.yaw = this._spawnYaw;
@@ -469,9 +481,7 @@ export class BipedController {
   setAnimSpeed(rate) {
     const clamped = Math.max(0.25, Math.min(2.0, Number(rate) || 1.0));
     this.clips.speed = clamped;
-    if (this.clips.mixer) {
-      this.clips.mixer.timeScale = clamped;
-    }
+    if (this.clips.mixer) this.clips.mixer.timeScale = clamped;
     return clamped;
   }
 
@@ -488,12 +498,11 @@ export class BipedController {
     const x = Number.isFinite(spawn?.x) ? spawn.x : 0;
     const z = Number.isFinite(spawn?.z) ? spawn.z : 0;
     let y = Number.isFinite(spawn?.y) ? spawn.y : 0;
-    if (this.rangeStage && typeof this.rangeStage.queryGroundY === 'function') {
-      const gy = this.rangeStage.queryGroundY(x, z, y);
+    if (this.world && typeof this.world.queryGroundY === 'function') {
+      const gy = this.world.queryGroundY(x, z, y);
       if (Number.isFinite(gy)) y = gy;
     }
     const yaw = Number.isFinite(spawn?.yaw) ? wrapAngle(spawn.yaw) : 0;
-
     this._spawnPos.set(x, y, z);
     this._spawnYaw = yaw;
     this.resetPosition();
@@ -502,8 +511,8 @@ export class BipedController {
   resetPosition() {
     if (!this.root) return;
     let gy = this._spawnPos.y;
-    if (this.rangeStage && typeof this.rangeStage.queryGroundY === 'function') {
-      const queried = this.rangeStage.queryGroundY(this._spawnPos.x, this._spawnPos.z, gy);
+    if (this.world && typeof this.world.queryGroundY === 'function') {
+      const queried = this.world.queryGroundY(this._spawnPos.x, this._spawnPos.z, gy);
       if (Number.isFinite(queried)) gy = queried;
     }
 
@@ -531,15 +540,9 @@ export class BipedController {
       this.modelRoot.rotation.set(0, this.modelYawOffset, 0);
     }
 
-    if (this.dragon) {
-      this.dragon.reset();
-    }
+    if (this.dragon) this.dragon.reset();
     this.root.updateMatrixWorld(true);
   }
-
-  // ---------------------------------------------------------------------------
-  // Parkour (Jump / Ladder Climb / Ledge Mantle) & Melee Combos
-  // ---------------------------------------------------------------------------
 
   _startMantle(targetX, targetY, targetZ) {
     this.loco.climbing = false;
@@ -593,8 +596,6 @@ export class BipedController {
     if (this.loco.mantling) return false;
 
     const pos = this.root.position;
-
-    // 1. Vault off top of ladder or leap backwards off ladder
     if (this.loco.climbing) {
       if (pos.y >= this.loco.climbTopY - 1.15) {
         this._startMantle(this.loco.climbTopLandingX, this.loco.climbTopY, this.loco.climbTopLandingZ);
@@ -614,9 +615,8 @@ export class BipedController {
       return true;
     }
 
-    // 2. Check nearby ladder grab or chess piece tier ledge-mantle
-    if (this.rangeStage && typeof this.rangeStage.queryClimbZone === 'function') {
-      const zone = this.rangeStage.queryClimbZone(pos.x, pos.y, pos.z);
+    if (this.world && typeof this.world.queryClimbZone === 'function') {
+      const zone = this.world.queryClimbZone(pos.x, pos.y, pos.z);
       if (zone && zone.canClimb) {
         if (zone.kind === 'ladder' && this.loco.climbCooldown <= 0) {
           this._engageLadder(zone);
@@ -685,7 +685,7 @@ export class BipedController {
   }
 
   _performMeleeHitCheck() {
-    if (!this.root || !this.rangeStage || typeof this.rangeStage.checkMeleeCombatHit !== 'function') {
+    if (!this.root || !this.world || typeof this.world.checkMeleeCombatHit !== 'function') {
       return false;
     }
     this.root.updateMatrixWorld(true);
@@ -693,7 +693,7 @@ export class BipedController {
     this._vA.y += 1.25;
     this._vB.set(Math.cos(this.loco.yaw), 0, -Math.sin(this.loco.yaw)).normalize();
 
-    const hit = this.rangeStage.checkMeleeCombatHit(this._vA, this._vB, 3.4);
+    const hit = this.world.checkMeleeCombatHit(this._vA, this._vB, 3.4);
     if (hit) {
       const hp = hit.hitPoint || this._vA;
       if (this.weaponSystem && typeof this.weaponSystem.spawnMeleeImpact === 'function') {
@@ -706,10 +706,6 @@ export class BipedController {
     }
     return false;
   }
-
-  // ---------------------------------------------------------------------------
-  // Ranged Weapon Firing (Commando AK-47) or Melee Dispatch
-  // ---------------------------------------------------------------------------
 
   fire() {
     if (this.isMeleeBiped()) {
@@ -739,7 +735,7 @@ export class BipedController {
       this._firePayload.origin = this._muzzleOrigin;
       this._firePayload.dir = this._muzzleDir;
       this._firePayload.speed = this._shellSpeed;
-      this._firePayload.rangeStage = this.rangeStage;
+      this._firePayload.world = this.world;
       this.weaponSystem.fireProjectile(this._firePayload);
     }
 
@@ -758,26 +754,26 @@ export class BipedController {
     this._autoFireHeld = Boolean(held);
   }
 
-  // ---------------------------------------------------------------------------
-  // Simulation Step (Zero Allocations)
-  // ---------------------------------------------------------------------------
-
   _refreshBounds() {
-    if (this.rangeStage?.activeWorld === 'utsz') {
-      this._bounds.minX = -480;
-      this._bounds.maxX = 480;
-      this._bounds.minZ = -480;
-      this._bounds.maxZ = 480;
-    } else if (this.rangeStage?.activeWorld === 'chess') {
-      this._bounds.minX = -58;
-      this._bounds.maxX = 58;
-      this._bounds.minZ = -58;
-      this._bounds.maxZ = 58;
+    if (this.world && typeof this.world.getBounds === 'function') {
+      const b = this.world.getBounds();
+      if (b) {
+        this._bounds.minX = b.minX ?? -54;
+        this._bounds.maxX = b.maxX ?? 102;
+        this._bounds.minZ = b.minZ ?? -78;
+        this._bounds.maxZ = b.maxZ ?? 78;
+        return;
+      }
+    }
+    if (this.world?.activeWorld === 'utsz') {
+      this._bounds.minX = -480; this._bounds.maxX = 480;
+      this._bounds.minZ = -480; this._bounds.maxZ = 480;
+    } else if (this.world?.activeWorld === 'chess') {
+      this._bounds.minX = -58; this._bounds.maxX = 58;
+      this._bounds.minZ = -58; this._bounds.maxZ = 58;
     } else {
-      this._bounds.minX = -54;
-      this._bounds.maxX = 102;
-      this._bounds.minZ = -78;
-      this._bounds.maxZ = 78;
+      this._bounds.minX = -54; this._bounds.maxX = 102;
+      this._bounds.minZ = -78; this._bounds.maxZ = 78;
     }
   }
 
@@ -788,18 +784,13 @@ export class BipedController {
 
     const input = inputState || this._dragonInput;
     const resetReq = Boolean(input.reset);
-    if (resetReq && !this._prevResetInput) {
-      this.resetPosition();
-    }
+    if (resetReq && !this._prevResetInput) this.resetPosition();
     this._prevResetInput = resetReq;
 
     const jumpReq = Boolean(input.jump);
-    if (jumpReq && !this._prevJumpInput) {
-      this.triggerJump();
-    }
+    if (jumpReq && !this._prevJumpInput) this.triggerJump();
     this._prevJumpInput = jumpReq;
 
-    // 1. Dragon flight branch (creatures.jue)
     if (this.dragon) {
       this._dragonInput.forward = Boolean(input.forward);
       this._dragonInput.backward = Boolean(input.backward);
@@ -820,21 +811,16 @@ export class BipedController {
       return;
     }
 
-    // 2. Biped parkour locomotion (Aster 07 & gltf_clips humanoids)
     if (this.loco.type === 'biped') {
       this._updateBipedLocomotion(step, input);
     }
 
-    // 3. Articulated Commando procedural rig + bursts
     if (this.char.active) {
       this._updateCommando(step);
     }
 
-    // 4. Advance glTF AnimationMixer + delayed melee strike check
     if (this.clips.active && this.clips.mixer) {
-      const sprintBoost = (this.loco.type === 'biped' && input.sprint && this.clips.isMovingOverride)
-        ? 1.35
-        : 1.0;
+      const sprintBoost = (this.loco.type === 'biped' && input.sprint && this.clips.isMovingOverride) ? 1.35 : 1.0;
       this.clips.mixer.timeScale = this.clips.speed * sprintBoost;
       this.clips.mixer.update(step);
 
@@ -850,13 +836,8 @@ export class BipedController {
       }
     }
 
-    // 5. Weapon cooldown / autofire / burst queue (Commando)
-    if (this._cooldownTimer > 0) {
-      this._cooldownTimer = Math.max(0, this._cooldownTimer - step);
-    }
-    if (this._flashTimer > 0) {
-      this._flashTimer = Math.max(0, this._flashTimer - step);
-    }
+    if (this._cooldownTimer > 0) this._cooldownTimer = Math.max(0, this._cooldownTimer - step);
+    if (this._flashTimer > 0) this._flashTimer = Math.max(0, this._flashTimer - step);
     if (
       this.caps?.weapon
       && (this._autoFireHeld || this._burstRemaining > 0 || input.fire)
@@ -869,26 +850,20 @@ export class BipedController {
   }
 
   _updateBipedLocomotion(dt, input) {
-    if (this.loco.climbCooldown > 0) {
-      this.loco.climbCooldown = Math.max(0, this.loco.climbCooldown - dt);
-    }
-    if (this.loco.jumpPadBoostTimer > 0) {
-      this.loco.jumpPadBoostTimer = Math.max(0, this.loco.jumpPadBoostTimer - dt);
-    }
+    if (this.loco.climbCooldown > 0) this.loco.climbCooldown = Math.max(0, this.loco.climbCooldown - dt);
+    if (this.loco.jumpPadBoostTimer > 0) this.loco.jumpPadBoostTimer = Math.max(0, this.loco.jumpPadBoostTimer - dt);
 
     const prevX = this.root.position.x;
     const prevY = this.root.position.y;
     const prevZ = this.root.position.z;
 
-    // 1) Active Ledge-Mantle / Parkour Vault interpolation
     if (this.loco.mantling) {
       this.loco.mantleProgress = Math.min(1, this.loco.mantleProgress + dt / 0.28);
       const t = this.loco.mantleProgress;
       const ease = 1 - Math.pow(1 - t, 3);
       const mx = THREE.MathUtils.lerp(this.loco.mantleStart.x, this.loco.mantleEnd.x, ease);
       const mz = THREE.MathUtils.lerp(this.loco.mantleStart.z, this.loco.mantleEnd.z, ease);
-      const my = THREE.MathUtils.lerp(this.loco.mantleStart.y, this.loco.mantleEnd.y, ease)
-        + Math.sin(t * Math.PI) * 0.32;
+      const my = THREE.MathUtils.lerp(this.loco.mantleStart.y, this.loco.mantleEnd.y, ease) + Math.sin(t * Math.PI) * 0.32;
       this.root.position.set(mx, my, mz);
       this.loco.speed = 4.2;
       if (t >= 1) {
@@ -900,7 +875,6 @@ export class BipedController {
       return;
     }
 
-    // 2) Active Ladder Climbing physics (4.2 m/s up, 3.6 m/s down, auto-mantle at top)
     if (this.loco.climbing) {
       const climbIn = (input.forward ? 1 : 0) - (input.backward ? 1 : 0);
       const climbSpeed = climbIn > 0 ? 4.2 : (climbIn < 0 ? -3.6 : 0);
@@ -928,16 +902,13 @@ export class BipedController {
 
       if (this.clips.active) {
         const climbClip = this.clips.moveClip || this.clips.jumpClip;
-        if (climbClip && this.clips.actions.has(climbClip)) {
-          if (Math.abs(climbSpeed) > 0.1 && this.clips.activeClip !== climbClip) {
-            this.selectAction(climbClip, { asUserSelection: false });
-          }
+        if (climbClip && this.clips.actions.has(climbClip) && Math.abs(climbSpeed) > 0.1 && this.clips.activeClip !== climbClip) {
+          this.selectAction(climbClip, { asUserSelection: false });
         }
       }
       return;
     }
 
-    // 3) Camera-relative WASD running + Shift sprint + melee micro-lunge + parabolic jump
     if (this.cameraRig) {
       this.cameraRig.getForwardXZ(this._vA);
       this.cameraRig.getRightXZ(this._vB);
@@ -949,9 +920,7 @@ export class BipedController {
     const fwdIn = (input.forward ? 1 : 0) - (input.backward ? 1 : 0);
     const rightIn = (input.right ? 1 : 0) - (input.left ? 1 : 0);
 
-    this._vC.set(0, 0, 0)
-      .addScaledVector(this._vA, fwdIn)
-      .addScaledVector(this._vB, rightIn);
+    this._vC.set(0, 0, 0).addScaledVector(this._vA, fwdIn).addScaledVector(this._vB, rightIn);
 
     const hasMoveInput = this._vC.lengthSq() > 0.001;
     const baseMax = this.caps?.locomotion?.maxSpeed ?? 5.2;
@@ -975,7 +944,6 @@ export class BipedController {
       }
     }
 
-    // Forward micro-lunge during melee combo
     let lungeVx = 0;
     let lungeVz = 0;
     if (this.clips.lungeTimer > 0) {
@@ -989,16 +957,16 @@ export class BipedController {
     let nx = THREE.MathUtils.clamp(prevX + (this.loco.vel.x + lungeVx) * dt, this._bounds.minX, this._bounds.maxX);
     let nz = THREE.MathUtils.clamp(prevZ + (this.loco.vel.z + lungeVz) * dt, this._bounds.minZ, this._bounds.maxZ);
 
-    if (this.rangeStage && typeof this.rangeStage.resolveHorizontalCollision === 'function') {
-      const horizCol = this.rangeStage.resolveHorizontalCollision(nx, nz, prevY, 0.45);
+    if (this.world && typeof this.world.resolveHorizontalCollision === 'function') {
+      const horizCol = this.world.resolveHorizontalCollision(nx, nz, prevY, 0.45);
       if (horizCol && horizCol.collided) {
         nx = horizCol.x;
         nz = horizCol.z;
       }
     }
 
-    const groundY = this.rangeStage
-      ? this.rangeStage.queryGroundY(nx, nz, prevY)
+    const groundY = this.world && typeof this.world.queryGroundY === 'function'
+      ? this.world.queryGroundY(nx, nz, prevY)
       : 0;
     let ny = prevY;
     if (!this.loco.grounded || prevY > groundY + 0.06) {
@@ -1019,10 +987,9 @@ export class BipedController {
     this.root.position.set(nx, ny, nz);
     this.loco.speed = Math.hypot(this.loco.vel.x, this.loco.vel.z);
 
-    // 4) Jump Pad Launch (14.5 m/s + glowing blue/gold shockwave burst)
     let pad = null;
-    if (this.rangeStage && typeof this.rangeStage.queryJumpPad === 'function') {
-      pad = this.rangeStage.queryJumpPad(nx, ny, nz);
+    if (this.world && typeof this.world.queryJumpPad === 'function') {
+      pad = this.world.queryJumpPad(nx, ny, nz);
       if (pad) {
         this.loco.velY = pad.vy;
         this.loco.grounded = false;
@@ -1042,14 +1009,13 @@ export class BipedController {
       }
     }
 
-    // 5) Automatic Ladder Grab or Airborne Chess-Piece Ledge Mantle
     if (
       this.loco.climbCooldown <= 0
       && !pad
-      && this.rangeStage
-      && typeof this.rangeStage.queryClimbZone === 'function'
+      && this.world
+      && typeof this.world.queryClimbZone === 'function'
     ) {
-      const zone = this.rangeStage.queryClimbZone(nx, ny, nz);
+      const zone = this.world.queryClimbZone(nx, ny, nz);
       if (zone && zone.canClimb) {
         if (zone.kind === 'ladder' && input.forward && ny < zone.topY - 0.35) {
           this._engageLadder(zone);
@@ -1068,7 +1034,6 @@ export class BipedController {
       }
     }
 
-    // 6) Animation state machine: Airborne (Jump) > Moving (Run) > User Selected Clip
     if (this.clips.active) {
       const moveClip = this.clips.moveClip;
       const jumpClip = this.clips.jumpClip;
@@ -1144,7 +1109,9 @@ export class BipedController {
       const radius = 3.2;
       const px = this._spawnPos.x + Math.cos(this.char.patrolAngle) * radius - radius;
       const pz = this._spawnPos.z + Math.sin(this.char.patrolAngle) * radius;
-      const py = this.rangeStage ? this.rangeStage.queryGroundY(px, pz, this.root.position.y) : 0;
+      const py = this.world && typeof this.world.queryGroundY === 'function'
+        ? this.world.queryGroundY(px, pz, this.root.position.y)
+        : 0;
       this.root.position.set(px, py, pz);
       this.loco.yaw = wrapAngle(-this.char.patrolAngle - Math.PI * 0.5);
       this.root.rotation.y = this.loco.yaw;
@@ -1227,3 +1194,5 @@ export class BipedController {
     this._muzzleNode = null;
   }
 }
+
+export { BipedParkourController as BipedController };

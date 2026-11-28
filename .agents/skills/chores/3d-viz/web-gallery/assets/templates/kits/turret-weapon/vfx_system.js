@@ -1,18 +1,26 @@
+/**
+ * @module @viz3d/kit-turret-weapon/vfx_system
+ * Unified zero-GC 3D projectile, muzzle fireball, shockwave, explosion, blast crater,
+ * smoke, spark, and brass-casing VFX pool system.
+ * Supports: 'apfsds' (120 mm sabot), 'he155' (155 mm howitzer shell), 'pea' (PvZ 3D pea),
+ * 'tracer' (rifle/LMG tracer), and 'pistol50' (.50 AE heavy pistol round).
+ */
 import * as THREE from 'three';
 
 const POOL_APFSDS = 12;
+const POOL_HE155 = 12;
 const POOL_PEA = 28;
 const POOL_TRACER = 56;
 const POOL_MUZZLE_FX = 10;
 const POOL_SHOCKWAVE = 16;
 const POOL_EXPLOSION = 10;
+const POOL_CRATER = 24;
 const POOL_SMOKE = 80;
 const POOL_SPARK = 144;
 const POOL_BRASS = 36;
 
-const MAX_TRAVEL_DIST = 480;
+const MAX_TRAVEL_DIST = 520;
 
-// Deterministic lobe offsets for multi-lobe muzzle fireballs & explosion clusters (zero runtime alloc)
 const MUZZLE_LOBE_OFFSETS = [
   [0.0, 0.0, 0.55, 0.72],
   [0.32, 0.24, 0.35, 0.52],
@@ -32,25 +40,23 @@ const EXPLOSION_LOBE_OFFSETS = [
 ];
 
 /**
- * Unified zero-GC 3D projectile & weapon/explosion VFX pool system:
- * - 'apfsds': 120 mm fin-stabilized tungsten dart (L ~ 1.45 m) with glowing incendiary tracer cone,
- *             elongated contrail streak, multi-lobe 1.8 m muzzle fireball, annular shockwave ring,
- *             dust plume, continuous hit/ground detection, and dramatic multi-sphere explosion.
- * - 'pea': Glossy emerald-lime PvZ 3D pea sphere (r = 0.14 m) with lime splash burst on impact.
- * - 'tracer': Fast rifle/LMG golden tracer bolt + muzzle flash/smoke + tumbling brass casing.
+ * Unified zero-GC 3D projectile & weapon/explosion/crater VFX pool system.
  */
-export class WeaponReloadSystem {
+export class WeaponVfxSystem {
+  /**
+   * @param {THREE.Scene} scene
+   * @param {{ onHit?: (event: { type: string, hit: any, point: THREE.Vector3, isGround: boolean }) => void }} [options]
+   */
   constructor(scene, { onHit } = {}) {
     this.scene = scene;
     this.onHit = typeof onHit === 'function' ? onHit : null;
 
     this.root = new THREE.Group();
-    this.root.name = '__WeaponReloadSystem_VFX';
+    this.root.name = '__Viz3D_WeaponVfxSystem';
     if (this.scene) {
       this.scene.add(this.root);
     }
 
-    // Track all disposable resources cleanly
     this._geometries = [];
     this._materials = [];
 
@@ -69,41 +75,45 @@ export class WeaponReloadSystem {
       point: new THREE.Vector3(),
       isGround: false,
     };
-    this._lastRangeStage = null;
+    this._lastWorld = null;
 
-    // Reusable dynamic flash lights (kept to 2 total for fast shader performance)
-    this._muzzleLight = new THREE.PointLight(0xffb703, 0, 22, 1.7);
+    // Reusable dynamic flash lights (2 total)
+    this._muzzleLight = new THREE.PointLight(0xffb703, 0, 24, 1.7);
     this._muzzleLight.visible = false;
     this._muzzleLightAge = 0;
     this._muzzleLightMaxAge = 0.14;
     this._muzzleLightPeak = 0;
     this.root.add(this._muzzleLight);
 
-    this._explosionLight = new THREE.PointLight(0xff7b00, 0, 34, 1.5);
+    this._explosionLight = new THREE.PointLight(0xff7b00, 0, 38, 1.5);
     this._explosionLight.visible = false;
     this._explosionLightAge = 0;
     this._explosionLightMaxAge = 0.42;
     this._explosionLightPeak = 0;
     this.root.add(this._explosionLight);
 
-    // Pre-allocate all pools
+    // Pre-allocated object pools
     this._apfsdsPool = [];
+    this._he155Pool = [];
     this._peaPool = [];
     this._tracerPool = [];
     this._muzzleFxPool = [];
     this._shockwavePool = [];
     this._explosionPool = [];
+    this._craterPool = [];
     this._smokePool = [];
     this._sparkPool = [];
     this._brassPool = [];
 
     this._initSharedGeometriesAndMaterials();
     this._initApfsdsPool();
+    this._initHe155Pool();
     this._initPeaPool();
     this._initTracerPool();
     this._initMuzzleFxPool();
     this._initShockwavePool();
     this._initExplosionPool();
+    this._initCraterPool();
     this._initSmokePool();
     this._initSparkPool();
     this._initBrassPool();
@@ -120,7 +130,7 @@ export class WeaponReloadSystem {
   }
 
   _initSharedGeometriesAndMaterials() {
-    // --- APFSDS-T dart shared geometries (oriented along +Z nose -> -Z tail, L ~ 1.45 m) ---
+    // --- APFSDS-T dart (oriented along +Z nose -> -Z tail, L ~ 1.45 m) ---
     this._apfsdsNoseGeo = this._trackGeo(new THREE.ConeGeometry(0.044, 0.36, 8));
     this._apfsdsNoseGeo.rotateX(Math.PI / 2);
 
@@ -133,17 +143,38 @@ export class WeaponReloadSystem {
     this._apfsdsFinGeoH = this._trackGeo(new THREE.BoxGeometry(0.27, 0.014, 0.36));
     this._apfsdsFinGeoV = this._trackGeo(new THREE.BoxGeometry(0.014, 0.27, 0.36));
 
-    // Incendiary tracer cones pointing rearward (-Z)
     this._apfsdsTracerCoreGeo = this._trackGeo(new THREE.ConeGeometry(0.062, 0.34, 8));
     this._apfsdsTracerCoreGeo.rotateX(-Math.PI / 2);
 
     this._apfsdsTracerOuterGeo = this._trackGeo(new THREE.ConeGeometry(0.115, 0.62, 8));
     this._apfsdsTracerOuterGeo.rotateX(-Math.PI / 2);
 
-    // Elongated luminous contrail streak behind shell (extends -Z from pivot)
     this._apfsdsContrailGeo = this._trackGeo(new THREE.CylinderGeometry(0.065, 0.008, 4.4, 8, 1, true));
     this._apfsdsContrailGeo.rotateX(Math.PI / 2);
     this._apfsdsContrailGeo.translate(0, 0, -2.2);
+
+    // --- 155 mm M795 HE Artillery Shell (oriented +Z nose -> -Z tail, L ~ 0.92 m, D ~ 0.155 m) ---
+    this._heNoseGeo = this._trackGeo(new THREE.ConeGeometry(0.088, 0.36, 10));
+    this._heNoseGeo.rotateX(Math.PI / 2);
+    this._heBodyGeo = this._trackGeo(new THREE.CylinderGeometry(0.088, 0.084, 0.56, 10));
+    this._heBodyGeo.rotateX(Math.PI / 2);
+    this._heBandGeo = this._trackGeo(new THREE.CylinderGeometry(0.094, 0.094, 0.09, 10));
+    this._heBandGeo.rotateX(Math.PI / 2);
+
+    this._heBodyMat = this._trackMat(new THREE.MeshStandardMaterial({
+      color: 0x4f5d3b,
+      metalness: 0.45,
+      roughness: 0.42,
+      emissive: 0x242818,
+      emissiveIntensity: 0.35,
+    }));
+    this._heFuseMat = this._trackMat(new THREE.MeshStandardMaterial({
+      color: 0xd4a024,
+      metalness: 0.82,
+      roughness: 0.28,
+      emissive: 0x5c3c00,
+      emissiveIntensity: 0.4,
+    }));
 
     this._apfsdsDartMat = this._trackMat(new THREE.MeshStandardMaterial({
       color: 0xe5e9f0,
@@ -186,7 +217,7 @@ export class WeaponReloadSystem {
       toneMapped: false,
     }));
 
-    // --- PvZ Glossy Green Pea shared geometries & materials ---
+    // --- PvZ Glossy Green Pea ---
     this._peaGeo = this._trackGeo(new THREE.SphereGeometry(0.14, 16, 12));
     this._peaHaloGeo = this._trackGeo(new THREE.SphereGeometry(0.19, 10, 8));
     this._peaMat = this._trackMat(new THREE.MeshStandardMaterial({
@@ -205,7 +236,7 @@ export class WeaponReloadSystem {
       toneMapped: false,
     }));
 
-    // --- Rifle / LMG Tracer shared geometries & materials ---
+    // --- Rifle / LMG / Pistol Tracer ---
     this._tracerCoreGeo = this._trackGeo(new THREE.CylinderGeometry(0.016, 0.01, 1.15, 6));
     this._tracerCoreGeo.rotateX(Math.PI / 2);
     this._tracerGlowGeo = this._trackGeo(new THREE.CylinderGeometry(0.042, 0.018, 1.55, 6));
@@ -223,10 +254,14 @@ export class WeaponReloadSystem {
       toneMapped: false,
     }));
 
-    // --- Shared FX geometries ---
+    // --- Shared FX & Crater geometries ---
     this._sphereLowGeo = this._trackGeo(new THREE.IcosahedronGeometry(0.5, 1));
     this._sphereSmoothGeo = this._trackGeo(new THREE.SphereGeometry(0.5, 12, 10));
     this._ringTorusGeo = this._trackGeo(new THREE.TorusGeometry(0.5, 0.095, 8, 24));
+    this._craterScorchGeo = this._trackGeo(new THREE.CircleGeometry(1.0, 20));
+    this._craterScorchGeo.rotateX(-Math.PI / 2);
+    this._craterRimGeo = this._trackGeo(new THREE.RingGeometry(0.62, 1.18, 20));
+    this._craterRimGeo.rotateX(-Math.PI / 2);
     this._sparkGeo = this._trackGeo(new THREE.BoxGeometry(0.045, 0.045, 0.28));
     this._brassGeo = this._trackGeo(new THREE.CylinderGeometry(0.009, 0.009, 0.046, 6));
     this._brassMat = this._trackMat(new THREE.MeshStandardMaterial({
@@ -286,6 +321,55 @@ export class WeaponReloadSystem {
         gravity: 9.8,
         age: 0,
         maxLife: 5.0,
+      });
+    }
+  }
+
+  _initHe155Pool() {
+    for (let i = 0; i < POOL_HE155; i++) {
+      const group = new THREE.Group();
+      group.visible = false;
+
+      const nose = new THREE.Mesh(this._heNoseGeo, this._heFuseMat);
+      nose.position.z = 0.42;
+      group.add(nose);
+
+      const body = new THREE.Mesh(this._heBodyGeo, this._heBodyMat);
+      body.position.z = -0.02;
+      group.add(body);
+
+      const band = new THREE.Mesh(this._heBandGeo, this._apfsdsCollarMat);
+      band.position.z = -0.22;
+      group.add(band);
+
+      const tracerCore = new THREE.Mesh(this._apfsdsTracerCoreGeo, this._apfsdsTracerCoreMat);
+      tracerCore.scale.setScalar(1.35);
+      tracerCore.position.z = -0.42;
+      group.add(tracerCore);
+
+      const tracerOuter = new THREE.Mesh(this._apfsdsTracerOuterGeo, this._apfsdsTracerOuterMat);
+      tracerOuter.scale.setScalar(1.45);
+      tracerOuter.position.z = -0.58;
+      group.add(tracerOuter);
+
+      const contrail = new THREE.Mesh(this._apfsdsContrailGeo, this._apfsdsContrailMat);
+      contrail.scale.set(1.4, 1.4, 1.0);
+      contrail.position.z = -0.42;
+      group.add(contrail);
+
+      this.root.add(group);
+      this._he155Pool.push({
+        type: 'he155',
+        active: false,
+        mesh: group,
+        contrail,
+        pos: new THREE.Vector3(),
+        prevPos: new THREE.Vector3(),
+        originPos: new THREE.Vector3(),
+        vel: new THREE.Vector3(),
+        gravity: 12.5,
+        age: 0,
+        maxLife: 7.0,
       });
     }
   }
@@ -480,6 +564,48 @@ export class WeaponReloadSystem {
     }
   }
 
+  _initCraterPool() {
+    for (let i = 0; i < POOL_CRATER; i++) {
+      const group = new THREE.Group();
+      group.visible = false;
+
+      const scorchMat = this._trackMat(new THREE.MeshBasicMaterial({
+        color: 0x161618,
+        transparent: true,
+        opacity: 0.78,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+      }));
+      const rimMat = this._trackMat(new THREE.MeshBasicMaterial({
+        color: 0x3b352e,
+        transparent: true,
+        opacity: 0.52,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+      }));
+
+      const scorch = new THREE.Mesh(this._craterScorchGeo, scorchMat);
+      scorch.position.y = 0.025;
+      group.add(scorch);
+
+      const rim = new THREE.Mesh(this._craterRimGeo, rimMat);
+      rim.position.y = 0.02;
+      group.add(rim);
+
+      this.root.add(group);
+      this._craterPool.push({
+        active: false,
+        group,
+        scorchMat,
+        rimMat,
+        age: 0,
+        maxAge: 22.0,
+      });
+    }
+  }
+
   _initSmokePool() {
     for (let i = 0; i < POOL_SMOKE; i++) {
       const mat = this._trackMat(new THREE.MeshLambertMaterial({
@@ -635,11 +761,7 @@ export class WeaponReloadSystem {
     s.mat.opacity = startOpacity;
     s.mesh.position.copy(pos);
     s.mesh.scale.setScalar(startScale);
-    s.mesh.rotation.set(
-      Math.random() * Math.PI,
-      Math.random() * Math.PI,
-      Math.random() * Math.PI
-    );
+    s.mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
     s.mesh.visible = true;
     s.vel.copy(vel);
   }
@@ -671,7 +793,7 @@ export class WeaponReloadSystem {
     sp.mesh.visible = true;
   }
 
-  _spawnBrassCasing(origin, dir) {
+  _spawnBrassCasing(origin, dir, scale = 1.0) {
     const b = this._acquireSlot(this._brassPool);
     if (!b) return;
     this._buildBasisFromDir(dir, this._tmpRight, this._tmpUp);
@@ -680,8 +802,9 @@ export class WeaponReloadSystem {
     b.maxAge = 1.7;
     b.mesh.position
       .copy(origin)
-      .addScaledVector(dir, -0.35)
-      .addScaledVector(this._tmpRight, 0.14);
+      .addScaledVector(dir, -0.25)
+      .addScaledVector(this._tmpRight, 0.12);
+    b.mesh.scale.setScalar(scale);
     b.mesh.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
     b.mesh.visible = true;
 
@@ -699,16 +822,32 @@ export class WeaponReloadSystem {
     );
   }
 
+  /**
+   * Spawn a ground blast crater scorch decal (pooled, zero GC).
+   * @param {THREE.Vector3} pos3
+   * @param {number} [radius=1.8]
+   */
+  spawnCrater(pos3, radius = 1.8) {
+    if (!pos3) return;
+    const c = this._acquireSlot(this._craterPool);
+    if (!c) return;
+    c.active = true;
+    c.age = 0;
+    c.maxAge = 24.0;
+    c.scorchMat.opacity = 0.78;
+    c.rimMat.opacity = 0.52;
+    c.group.position.set(pos3.x, pos3.y, pos3.z);
+    c.group.rotation.y = Math.random() * Math.PI * 2;
+    c.group.scale.set(radius, 1, radius * (0.88 + Math.random() * 0.24));
+    c.group.visible = true;
+  }
+
   _spawnPeaSplash(pos3) {
     this._spawnShockwaveRing(pos3, this._yAxis, 0x70e000, 0.22, 1.55, 0.32, 0.85, 0.35, true);
     for (let i = 0; i < 12; i++) {
       const ang = (i / 12) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
       const spd = 2.6 + Math.random() * 4.4;
-      this._tmpVel.set(
-        Math.cos(ang) * spd,
-        2.0 + Math.random() * 3.8,
-        Math.sin(ang) * spd
-      );
+      this._tmpVel.set(Math.cos(ang) * spd, 2.0 + Math.random() * 3.8, Math.sin(ang) * spd);
       this._spawnSpark(
         pos3,
         this._tmpVel,
@@ -725,11 +864,7 @@ export class WeaponReloadSystem {
     for (let i = 0; i < 8; i++) {
       const ang = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
       const spd = 4.2 + Math.random() * 6.5;
-      this._tmpVel.set(
-        Math.cos(ang) * spd,
-        1.8 + Math.random() * 5.2,
-        Math.sin(ang) * spd
-      );
+      this._tmpVel.set(Math.cos(ang) * spd, 1.8 + Math.random() * 5.2, Math.sin(ang) * spd);
       this._spawnSpark(
         pos3,
         this._tmpVel,
@@ -742,17 +877,34 @@ export class WeaponReloadSystem {
     }
   }
 
-  fireProjectile({
-    type = 'tracer',
-    origin,
-    dir,
-    speed,
-    gravity,
-    life,
-    rangeStage,
-  } = {}) {
+  /**
+   * Fire a projectile. Supports both object payload `fireProjectile({ type, origin, dir, ... })`
+   * and positional arguments `fireProjectile(type, origin, dir, opts)`.
+   * @param {Object|string} payloadOrType
+   * @param {THREE.Vector3} [posOrigin]
+   * @param {THREE.Vector3} [posDir]
+   * @param {Object} [posOpts]
+   * @returns {boolean}
+   */
+  fireProjectile(payloadOrType = {}, posOrigin = null, posDir = null, posOpts = null) {
+    let opts;
+    if (typeof payloadOrType === 'string') {
+      opts = { ...(posOpts || {}), type: payloadOrType, origin: posOrigin, dir: posDir };
+    } else {
+      opts = payloadOrType || {};
+    }
+
+    const type = opts.type || 'tracer';
+    const origin = opts.origin;
+    const dir = opts.dir || opts.direction;
+    const speed = opts.speed;
+    const gravity = opts.gravity;
+    const life = opts.life;
+    const world = opts.world || opts.rangeStage || null;
+    const muzzleFlashScale = Number.isFinite(opts.muzzleFlashScale) ? opts.muzzleFlashScale : 1.0;
+
     if (!origin || !dir) return false;
-    if (rangeStage) this._lastRangeStage = rangeStage;
+    if (world) this._lastWorld = world;
 
     this._tmpDir.copy(dir);
     const lenSq = this._tmpDir.lengthSq();
@@ -762,13 +914,14 @@ export class WeaponReloadSystem {
       this._tmpDir.divideScalar(Math.sqrt(lenSq));
     }
 
-    if (type === 'apfsds') {
-      const slot = this._acquireFreeSlot(this._apfsdsPool);
+    if (type === 'apfsds' || type === 'he155') {
+      const isHe155 = type === 'he155';
+      const slot = this._acquireFreeSlot(isHe155 ? this._he155Pool : this._apfsdsPool);
       if (!slot) return false;
 
-      const spd = Number.isFinite(speed) ? speed : 155;
-      const grav = Number.isFinite(gravity) ? gravity : 9.8;
-      const maxLife = Number.isFinite(life) ? life : 5.0;
+      const spd = Number.isFinite(speed) ? speed : (isHe155 ? 175 : 155);
+      const grav = Number.isFinite(gravity) ? gravity : (isHe155 ? 12.5 : 9.8);
+      const maxLife = Number.isFinite(life) ? life : (isHe155 ? 7.0 : 5.0);
 
       slot.active = true;
       slot.age = 0;
@@ -780,24 +933,22 @@ export class WeaponReloadSystem {
       slot.vel.copy(this._tmpDir).multiplyScalar(spd);
       slot.mesh.position.copy(origin);
       slot.mesh.quaternion.setFromUnitVectors(this._zAxis, this._tmpDir);
-      slot.contrail.scale.set(1, 1, 0.08);
+      slot.contrail.scale.set(isHe155 ? 1.4 : 1, isHe155 ? 1.4 : 1, 0.08);
       slot.mesh.visible = true;
 
-      // 1) Multi-lobe incandescent 1.8 m muzzle fireball + point light pulse
-      this._spawnMuzzleFireball(origin, this._tmpDir, 1.8, 0xfff8c4, 0xff6b1a, 0.16);
+      const fxScale = (isHe155 ? 2.25 : 1.8) * muzzleFlashScale;
+      this._spawnMuzzleFireball(origin, this._tmpDir, fxScale, 0xfff8c4, 0xff6b1a, isHe155 ? 0.2 : 0.16);
       this._muzzleLight.position.copy(origin).addScaledVector(this._tmpDir, 0.65);
       this._muzzleLight.color.setHex(0xffb703);
-      this._muzzleLight.intensity = 24;
+      this._muzzleLight.intensity = isHe155 ? 30 : 24;
       this._muzzleLight.visible = true;
       this._muzzleLightAge = 0;
-      this._muzzleLightMaxAge = 0.18;
-      this._muzzleLightPeak = 24;
+      this._muzzleLightMaxAge = isHe155 ? 0.22 : 0.18;
+      this._muzzleLightPeak = this._muzzleLight.intensity;
 
-      // 2) Expanding annular white-grey muzzle smoke shockwave ring
       this._tmpPos.copy(origin).addScaledVector(this._tmpDir, 0.35);
-      this._spawnShockwaveRing(this._tmpPos, this._tmpDir, 0xdbe2ea, 0.48, 3.9, 0.48, 0.68, 6.5, false);
+      this._spawnShockwaveRing(this._tmpPos, this._tmpDir, 0xdbe2ea, 0.5 * muzzleFlashScale, (isHe155 ? 4.8 : 3.9) * muzzleFlashScale, 0.48, 0.68, 6.5, false);
 
-      // 3) Forward & lateral muzzle dust/smoke cloud
       this._buildBasisFromDir(this._tmpDir, this._tmpRight, this._tmpUp);
       for (let i = 0; i < 8; i++) {
         const lateral = (i % 2 === 0 ? 1 : -1) * (1.8 + Math.random() * 3.8);
@@ -812,7 +963,7 @@ export class WeaponReloadSystem {
           this._tmpPos,
           this._tmpVel,
           i < 4 ? 0xd8dee9 : 0x94a3b8,
-          0.48 + Math.random() * 0.35,
+          (0.48 + Math.random() * 0.35) * muzzleFlashScale,
           2.3 + Math.random() * 1.1,
           0.85 + Math.random() * 0.55,
           0.52,
@@ -843,18 +994,18 @@ export class WeaponReloadSystem {
       slot.mesh.scale.setScalar(1.0);
       slot.mesh.visible = true;
 
-      // Cheerful soft lime muzzle puff
       this._tmpVel.copy(this._tmpDir).multiplyScalar(2.4);
       this._tmpVel.y += 0.5;
       this._spawnSmokePuff(origin, this._tmpVel, 0x9ef01a, 0.22, 1.1, 0.28, 0.45, 3.5, 0.4);
       return true;
     }
 
-    // Default: 'tracer' (rifle / LMG tracer + brass casing + muzzle smoke)
+    // 'tracer' or 'pistol50'
+    const isPistol50 = type === 'pistol50';
     const slot = this._acquireFreeSlot(this._tracerPool);
     if (!slot) return false;
 
-    const spd = Number.isFinite(speed) ? speed : 125;
+    const spd = Number.isFinite(speed) ? speed : (isPistol50 ? 150 : 125);
     const grav = Number.isFinite(gravity) ? gravity : 1.5;
     const maxLife = Number.isFinite(life) ? life : 2.6;
 
@@ -868,40 +1019,29 @@ export class WeaponReloadSystem {
     slot.vel.copy(this._tmpDir).multiplyScalar(spd);
     slot.mesh.position.copy(origin);
     slot.mesh.quaternion.setFromUnitVectors(this._zAxis, this._tmpDir);
+    slot.mesh.scale.setScalar(isPistol50 ? 1.3 : 1.0);
     slot.mesh.visible = true;
 
-    // Compact rifle muzzle flash + light pulse
-    this._spawnMuzzleFireball(origin, this._tmpDir, 0.36, 0xfff8c4, 0xff9f1c, 0.065);
+    const flashScale = (isPistol50 ? 0.55 : 0.36) * muzzleFlashScale;
+    this._spawnMuzzleFireball(origin, this._tmpDir, flashScale, 0xfff8c4, 0xff9f1c, isPistol50 ? 0.085 : 0.065);
     this._muzzleLight.position.copy(origin).addScaledVector(this._tmpDir, 0.2);
     this._muzzleLight.color.setHex(0xffc300);
-    this._muzzleLight.intensity = 7.5;
+    this._muzzleLight.intensity = isPistol50 ? 10.5 : 7.5;
     this._muzzleLight.visible = true;
     this._muzzleLightAge = 0;
-    this._muzzleLightMaxAge = 0.065;
-    this._muzzleLightPeak = 7.5;
+    this._muzzleLightMaxAge = isPistol50 ? 0.085 : 0.065;
+    this._muzzleLightPeak = this._muzzleLight.intensity;
 
-    // Light muzzle smoke wisps
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < (isPistol50 ? 3 : 2); i++) {
       this._tmpVel
         .copy(this._tmpDir).multiplyScalar(1.6 + Math.random() * 1.4)
         .addScaledVector(this._yAxis, 0.3 + Math.random() * 0.5);
       this._tmpVel.x += (Math.random() - 0.5) * 0.8;
       this._tmpVel.z += (Math.random() - 0.5) * 0.8;
-      this._spawnSmokePuff(
-        origin,
-        this._tmpVel,
-        0xcbd5e1,
-        0.16 + Math.random() * 0.1,
-        1.15,
-        0.45 + Math.random() * 0.25,
-        0.34,
-        2.8,
-        0.6
-      );
+      this._spawnSmokePuff(origin, this._tmpVel, 0xcbd5e1, 0.16 + Math.random() * 0.1, 1.15, 0.45 + Math.random() * 0.25, 0.34, 2.8, 0.6);
     }
 
-    // Eject spinning brass casing
-    this._spawnBrassCasing(origin, this._tmpDir);
+    this._spawnBrassCasing(origin, this._tmpDir, isPistol50 ? 1.35 : 1.0);
     return true;
   }
 
@@ -911,11 +1051,7 @@ export class WeaponReloadSystem {
     for (let i = 0; i < 12; i++) {
       const ang = (i / 12) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
       const spd = 3.5 + Math.random() * 5.8;
-      this._tmpVel.set(
-        Math.cos(ang) * spd,
-        1.8 + Math.random() * 4.5,
-        Math.sin(ang) * spd
-      );
+      this._tmpVel.set(Math.cos(ang) * spd, 1.8 + Math.random() * 4.5, Math.sin(ang) * spd);
       this._spawnSpark(pos3, this._tmpVel, colorHex, 0.26 + Math.random() * 0.24, 14.0, 1.05, false);
     }
   }
@@ -924,7 +1060,6 @@ export class WeaponReloadSystem {
     if (!pos3) return;
     const sc = Math.max(0.25, Number.isFinite(scale) ? scale : 1.0);
 
-    // 1) Multi-sphere bright orange-gold explosion fireball
     const ex = this._acquireSlot(this._explosionPool);
     if (ex) {
       ex.active = true;
@@ -940,7 +1075,6 @@ export class WeaponReloadSystem {
       ex.group.visible = true;
     }
 
-    // 2) Bright orange-gold point light flash pulse
     this._explosionLight.position.set(pos3.x, pos3.y + 1.1 * sc, pos3.z);
     this._explosionLight.intensity = 28 * sc;
     this._explosionLight.visible = true;
@@ -948,24 +1082,14 @@ export class WeaponReloadSystem {
     this._explosionLightMaxAge = 0.42;
     this._explosionLightPeak = 28 * sc;
 
-    // 3) Ground blast shockwave ring
     this._tmpPos.set(pos3.x, pos3.y + 0.14, pos3.z);
     this._spawnShockwaveRing(this._tmpPos, this._yAxis, 0xffb703, 0.45 * sc, 5.4 * sc, 0.44, 0.85, 0.15, true);
 
-    // 4) Dark billowing blast smoke
     for (let i = 0; i < 8; i++) {
       const ang = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
       const spd = (1.6 + Math.random() * 3.4) * sc;
-      this._tmpVel.set(
-        Math.cos(ang) * spd,
-        (2.4 + Math.random() * 4.2) * sc,
-        Math.sin(ang) * spd
-      );
-      this._tmpPos.set(
-        pos3.x + Math.cos(ang) * 0.45 * sc,
-        pos3.y + 0.25 * sc,
-        pos3.z + Math.sin(ang) * 0.45 * sc
-      );
+      this._tmpVel.set(Math.cos(ang) * spd, (2.4 + Math.random() * 4.2) * sc, Math.sin(ang) * spd);
+      this._tmpPos.set(pos3.x + Math.cos(ang) * 0.45 * sc, pos3.y + 0.25 * sc, pos3.z + Math.sin(ang) * 0.45 * sc);
       this._spawnSmokePuff(
         this._tmpPos,
         this._tmpVel,
@@ -979,15 +1103,10 @@ export class WeaponReloadSystem {
       );
     }
 
-    // 5) 16 flying glowing sparks
     for (let i = 0; i < 16; i++) {
       const ang = (i / 16) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
       const spd = (6.5 + Math.random() * 11.5) * Math.sqrt(sc);
-      this._tmpVel.set(
-        Math.cos(ang) * spd,
-        (4.5 + Math.random() * 10.0) * Math.sqrt(sc),
-        Math.sin(ang) * spd
-      );
+      this._tmpVel.set(Math.cos(ang) * spd, (4.5 + Math.random() * 10.0) * Math.sqrt(sc), Math.sin(ang) * spd);
       this._tmpPos.set(pos3.x, pos3.y + 0.25 * sc, pos3.z);
       this._spawnSpark(
         this._tmpPos,
@@ -1001,23 +1120,18 @@ export class WeaponReloadSystem {
     }
   }
 
-  _queryHit(rangeStage, prevPos, curPos) {
-    if (!rangeStage) return null;
-    if (typeof rangeStage.checkTracerHit === 'function') {
-      return rangeStage.checkTracerHit(prevPos, curPos);
-    }
-    if (typeof rangeStage.checkCombatHit === 'function') {
-      return rangeStage.checkCombatHit(prevPos, curPos);
-    }
-    if (typeof rangeStage.testSegmentHit === 'function') {
-      return rangeStage.testSegmentHit(prevPos, curPos);
-    }
+  _queryHit(world, prevPos, curPos) {
+    if (!world) return null;
+    if (typeof world.queryHit === 'function') return world.queryHit(prevPos, curPos);
+    if (typeof world.checkTracerHit === 'function') return world.checkTracerHit(prevPos, curPos);
+    if (typeof world.checkCombatHit === 'function') return world.checkCombatHit(prevPos, curPos);
+    if (typeof world.testSegmentHit === 'function') return world.testSegmentHit(prevPos, curPos);
     return null;
   }
 
-  _queryGround(rangeStage, x, z, y) {
-    if (rangeStage && typeof rangeStage.queryGroundY === 'function') {
-      const gy = rangeStage.queryGroundY(x, z, y);
+  _queryGround(world, x, z, y) {
+    if (world && typeof world.queryGroundY === 'function') {
+      const gy = world.queryGroundY(x, z, y);
       if (Number.isFinite(gy)) return gy;
     }
     return 0;
@@ -1032,7 +1146,7 @@ export class WeaponReloadSystem {
     this.onHit(this._hitEvent);
   }
 
-  _updateProjectilePool(pool, dt, rangeStage) {
+  _updateProjectilePool(pool, dt, world) {
     for (let i = 0; i < pool.length; i++) {
       const p = pool[i];
       if (!p.active) continue;
@@ -1043,15 +1157,15 @@ export class WeaponReloadSystem {
       p.pos.addScaledVector(p.vel, dt);
       p.mesh.position.copy(p.pos);
 
-      if (p.type === 'apfsds') {
+      if (p.type === 'apfsds' || p.type === 'he155') {
         const spdSq = p.vel.lengthSq();
         if (spdSq > 1e-4) {
           this._tmpDir.copy(p.vel).divideScalar(Math.sqrt(spdSq));
           p.mesh.quaternion.setFromUnitVectors(this._zAxis, this._tmpDir);
         }
-        // Smoothly grow luminous contrail behind shell after leaving barrel
         const trailLen = Math.min(1.0, 0.08 + p.age * 16.0);
-        p.contrail.scale.set(1, 1, trailLen);
+        const wScale = p.type === 'he155' ? 1.4 : 1.0;
+        p.contrail.scale.set(wScale, wScale, trailLen);
       } else if (p.type === 'tracer') {
         const spdSq = p.vel.lengthSq();
         if (spdSq > 1e-4) {
@@ -1063,13 +1177,14 @@ export class WeaponReloadSystem {
         p.mesh.rotation.y += dt * 5.0;
       }
 
-      // 1) Continuous segment-vs-target collision check
-      const hit = this._queryHit(rangeStage, p.prevPos, p.pos);
+      const hit = this._queryHit(world, p.prevPos, p.pos);
       if (hit) {
         const hp = hit.hitPoint || hit.point || p.pos;
         this._tmpPos.copy(hp);
         if (p.type === 'apfsds') {
           this.spawnExplosion(this._tmpPos, 1.15);
+        } else if (p.type === 'he155') {
+          this.spawnExplosion(this._tmpPos, 1.55);
         } else if (p.type === 'pea') {
           this._spawnPeaSplash(this._tmpPos);
         } else {
@@ -1081,13 +1196,16 @@ export class WeaponReloadSystem {
         continue;
       }
 
-      // 2) Terrain / ground impact detection
-      const groundY = this._queryGround(rangeStage, p.pos.x, p.pos.z, p.prevPos.y);
+      const groundY = this._queryGround(world, p.pos.x, p.pos.z, p.prevPos.y);
       const hitRadius = p.type === 'pea' ? 0.14 : 0.06;
       if (p.pos.y <= groundY + hitRadius) {
         this._tmpPos.set(p.pos.x, groundY + 0.04, p.pos.z);
         if (p.type === 'apfsds') {
           this.spawnExplosion(this._tmpPos, 1.0);
+          this.spawnCrater(this._tmpPos, 1.85);
+        } else if (p.type === 'he155') {
+          this.spawnExplosion(this._tmpPos, 1.45);
+          this.spawnCrater(this._tmpPos, 2.65);
         } else if (p.type === 'pea') {
           this._spawnPeaSplash(this._tmpPos);
         } else {
@@ -1099,7 +1217,6 @@ export class WeaponReloadSystem {
         continue;
       }
 
-      // 3) Lifetime or max distance expiry
       if (p.age >= p.maxLife || p.pos.distanceToSquared(p.originPos) > MAX_TRAVEL_DIST * MAX_TRAVEL_DIST) {
         p.active = false;
         p.mesh.visible = false;
@@ -1107,16 +1224,15 @@ export class WeaponReloadSystem {
     }
   }
 
-  update(dt, rangeStage = null) {
+  update(dt, world = null) {
     const step = Math.min(Math.max(dt || 0.016, 0.001), 0.05);
-    const stage = rangeStage || this._lastRangeStage || null;
+    const stage = world || this._lastWorld || null;
 
-    // Update all 3 projectile pools
     this._updateProjectilePool(this._apfsdsPool, step, stage);
+    this._updateProjectilePool(this._he155Pool, step, stage);
     this._updateProjectilePool(this._peaPool, step, stage);
     this._updateProjectilePool(this._tracerPool, step, stage);
 
-    // Update dynamic point lights
     if (this._muzzleLight.visible) {
       this._muzzleLightAge += step;
       if (this._muzzleLightAge >= this._muzzleLightMaxAge) {
@@ -1138,7 +1254,6 @@ export class WeaponReloadSystem {
       }
     }
 
-    // Update multi-lobe muzzle fireballs
     for (let i = 0; i < this._muzzleFxPool.length; i++) {
       const fx = this._muzzleFxPool[i];
       if (!fx.active) continue;
@@ -1155,7 +1270,6 @@ export class WeaponReloadSystem {
       fx.lobeMat.opacity = Math.max(0, (1 - t) * (1 - t) * 0.92);
     }
 
-    // Update expanding annular shockwave rings
     for (let i = 0; i < this._shockwavePool.length; i++) {
       const sw = this._shockwavePool[i];
       if (!sw.active) continue;
@@ -1174,7 +1288,6 @@ export class WeaponReloadSystem {
       sw.mat.opacity = sw.startOpacity * (1 - t) * (1 - t);
     }
 
-    // Update multi-sphere explosions
     for (let i = 0; i < this._explosionPool.length; i++) {
       const ex = this._explosionPool[i];
       if (!ex.active) continue;
@@ -1195,7 +1308,23 @@ export class WeaponReloadSystem {
       ex.fireMat.opacity = Math.max(0, (1 - t) * (1 - t * 0.5) * 0.92);
     }
 
-    // Update smoke puffs
+    for (let i = 0; i < this._craterPool.length; i++) {
+      const c = this._craterPool[i];
+      if (!c.active) continue;
+      c.age += step;
+      if (c.age >= c.maxAge) {
+        c.active = false;
+        c.group.visible = false;
+        continue;
+      }
+      const fadeStart = c.maxAge * 0.72;
+      if (c.age > fadeStart) {
+        const k = 1 - (c.age - fadeStart) / (c.maxAge - fadeStart);
+        c.scorchMat.opacity = 0.78 * k;
+        c.rimMat.opacity = 0.52 * k;
+      }
+    }
+
     for (let i = 0; i < this._smokePool.length; i++) {
       const s = this._smokePool[i];
       if (!s.active) continue;
@@ -1214,7 +1343,6 @@ export class WeaponReloadSystem {
       s.mat.opacity = s.startOpacity * (1 - t) * (1 - t * 0.35);
     }
 
-    // Update flying sparks & pea splash droplets
     for (let i = 0; i < this._sparkPool.length; i++) {
       const sp = this._sparkPool[i];
       if (!sp.active) continue;
@@ -1245,7 +1373,6 @@ export class WeaponReloadSystem {
       sp.mat.opacity = Math.max(0, 1 - t * t);
     }
 
-    // Update ejected brass casings
     for (let i = 0; i < this._brassPool.length; i++) {
       const b = this._brassPool[i];
       if (!b.active) continue;
@@ -1275,11 +1402,13 @@ export class WeaponReloadSystem {
   clearAll() {
     const pools = [
       this._apfsdsPool,
+      this._he155Pool,
       this._peaPool,
       this._tracerPool,
       this._muzzleFxPool,
       this._shockwavePool,
       this._explosionPool,
+      this._craterPool,
       this._smokePool,
       this._sparkPool,
       this._brassPool,
@@ -1312,6 +1441,8 @@ export class WeaponReloadSystem {
     }
     this._materials.length = 0;
     this._geometries.length = 0;
-    this._lastRangeStage = null;
+    this._lastWorld = null;
   }
 }
+
+export { WeaponVfxSystem as WeaponReloadSystem };

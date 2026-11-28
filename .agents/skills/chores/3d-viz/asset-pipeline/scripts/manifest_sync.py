@@ -14,7 +14,7 @@ from pathlib import Path
 
 from composition import check_composition, read_glb_json
 
-UTILITY_SCRIPTS = {"composition.py", "manifest_sync.py", "split_atomic_glbs.py", "_common.py"}
+UTILITY_SCRIPTS = {"build_registry.py", "composition.py", "manifest_sync.py", "split_atomic_glbs.py", "_common.py"}
 
 
 def inspect_glb_nodes(glb_path: Path) -> tuple[int, set[str]]:

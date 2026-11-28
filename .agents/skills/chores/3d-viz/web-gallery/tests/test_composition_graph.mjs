@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CompositionGraph } from '../assets/templates/gallery-x-dark/src/gallery/composition_graph.js';
+import {
+  CompositionGraph as KitCompositionGraph,
+  registerPreviewFx,
+  listPreviewFx,
+  runPreviewFx,
+} from '../assets/templates/kits/composition/index.js';
 
 const root = { id: 'house', label: '公寓', children: [
   { ref: 'flat', slot: '3F', label: '三楼' },
@@ -29,4 +35,27 @@ test('invalid graphs fail before position indexing or navigation', () => {
   assert.throws(() => graph([root, flat, seat, seat]), /重复/);
   assert.throws(() => graph([root, flat, { ...seat, children: [{ref:'flat',slot:'loop'}] }]), /循环/);
   assert.throws(() => graph([root, flat, seat, {id:'other',label:'孤立部件'}]), /没有装配路径/);
+});
+
+test('kit-composition provides equivalent DAG and pluggable preview FX registry', () => {
+  const g = new KitCompositionGraph({ version: 1, root: root.id, nodes: [root, flat, seat] });
+  assert.equal(g.counts.get('seat'), 4n);
+
+  let started = 0;
+  let stopped = 0;
+  const unregister = registerPreviewFx('demo-fx', () => {
+    started += 1;
+    return () => {
+      stopped += 1;
+    };
+  });
+  assert.ok(listPreviewFx().includes('demo-fx'));
+  const stop = runPreviewFx(['demo-fx', 'non-existent-fx'], {}, {});
+  assert.equal(started, 1);
+  assert.equal(stopped, 0);
+  stop();
+  stop(); // idempotent cleanup
+  assert.equal(stopped, 1);
+  unregister();
+  assert.ok(!listPreviewFx().includes('demo-fx'));
 });

@@ -13,6 +13,7 @@ from pathlib import Path
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 FRONTEND_STYLE_ROOT = SKILL_ROOT.parents[1] / "frontend-style"
 TPL_GAL = SKILL_ROOT / "assets" / "templates" / "gallery-x-dark"
+TPL_KITS = SKILL_ROOT / "assets" / "templates" / "kits"
 TPL_CORE = SKILL_ROOT / "assets" / "templates" / "core"
 TPL_MANIFEST = SKILL_ROOT.parent / "asset-pipeline" / "assets" / "templates" / "manifest.schema.json"
 
@@ -86,6 +87,18 @@ def scaffold(
     # 3. Gallery ES Modules
     for js_file in sorted((TPL_GAL / "src" / "gallery").glob("*.js")):
         write_checked(gal_src_dir / js_file.name, js_file.read_text(encoding="utf-8"))
+
+    # 3b. Native ESM @viz3d/kit-* behavior packages + importmap.json
+    if TPL_KITS.is_dir():
+        kits_dst = target_dir / "kits"
+        kits_dst.mkdir(parents=True, exist_ok=True)
+        for kit_file in sorted(TPL_KITS.rglob("*")):
+            if not kit_file.is_file():
+                continue
+            rel_kit = kit_file.relative_to(TPL_KITS)
+            dst_kit = kits_dst / rel_kit
+            dst_kit.parent.mkdir(parents=True, exist_ok=True)
+            write_checked(dst_kit, kit_file.read_text(encoding="utf-8"))
 
     # 4. Optional L0 core modules
     if with_core:

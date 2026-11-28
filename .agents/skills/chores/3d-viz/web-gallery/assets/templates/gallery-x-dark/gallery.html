@@ -9,7 +9,16 @@
     {
       "imports": {
         "three": "./vendor/package/build/three.module.js",
-        "three/addons/": "./vendor/package/examples/jsm/"
+        "three/addons/": "./vendor/package/examples/jsm/",
+        "@viz3d/kit-registry": "./kits/registry/index.js",
+        "@viz3d/kit-camera-gta": "./kits/camera-gta/index.js",
+        "@viz3d/kit-locomotion-track": "./kits/locomotion-track/index.js",
+        "@viz3d/kit-locomotion-wheel": "./kits/locomotion-wheel/index.js",
+        "@viz3d/kit-turret-weapon": "./kits/turret-weapon/index.js",
+        "@viz3d/kit-biped-parkour": "./kits/biped-parkour/index.js",
+        "@viz3d/kit-uav-flight": "./kits/uav-flight/index.js",
+        "@viz3d/kit-tour-walkthrough": "./kits/tour-walkthrough/index.js",
+        "@viz3d/kit-composition": "./kits/composition/index.js"
       }
     }
   </script>
@@ -26,7 +35,7 @@
             <span class="brand-mark">3D</span>
             <h1 class="catalog-title">资产图鉴</h1>
           </div>
-          <a href="__HOME_URL__" class="back-link" title="返回 H-8 主飞行模拟器（深圳大学城模式）">__HOME_LABEL__</a>
+          <a href="__HOME_URL__" class="back-link" title="返回主场景">__HOME_LABEL__</a>
         </div>
         <div class="catalog-summary">
           <span id="catalog-total-count">加载清单中…</span>
@@ -55,7 +64,7 @@
       <div id="viewport-hud" class="viewport-hud">
         <div class="vp-title-card">
           <div id="vp-asset-name" class="vp-asset-name">正在初始化 3D 摄影棚…</div>
-          <div id="vp-asset-id" class="vp-asset-id">manifest v2.0.0</div>
+          <div id="vp-asset-id" class="vp-asset-id">registry v3.0.0</div>
         </div>
         <div class="vp-right-chips">
           <div id="vp-isolate-banner" class="vp-isolate-banner">
@@ -252,6 +261,6 @@
       </section>
     </div>
   </dialog>
-  <script type="module" src="./src/gallery/gallery_main.js"></script>
+  <script type="module" src="./src/gallery/gallery_host.js"></script>
 </body>
 </html>

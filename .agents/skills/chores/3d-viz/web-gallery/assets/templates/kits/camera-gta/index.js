@@ -1,6 +1,12 @@
+/**
+ * @module @viz3d/kit-camera-gta
+ * Multi-mode GTA-style camera rig (chase / 1P gunner / open-top interior close-up)
+ * with zero per-frame allocations.
+ */
 import * as THREE from 'three';
 
-const CAMERA_MODES = ['chase', 'gunner', 'interior'];
+/** @type {readonly ['chase', 'gunner', 'interior']} */
+export const CAMERA_MODES = Object.freeze(['chase', 'gunner', 'interior']);
 
 const MIN_PITCH = -0.62;
 const MAX_PITCH = 0.78;
@@ -36,17 +42,22 @@ function wrapAngle(rad) {
 
 /**
  * Multi-mode GTA-style camera rig with zero per-frame allocations:
- * - 'chase': 360 deg free orbit + mouse drag + Pointer Lock (M) + wheel zoom (3.5..28 m),
- *            1.5 s auto-recenter behind heading while moving, speed FOV (52..63 deg),
- *            damped fire/explosion shake, terrain anti-clip (+0.45 m).
- * - 'gunner': 1P optical sight pinned to injected gunner anchor with 22..46 deg zoom & recoil shake.
- * - 'interior': High-angle open-top mechanical reload close-up with mouse-drag inspection.
+ * - `'chase'`: 360 deg free orbit + mouse drag + Pointer Lock + wheel zoom (3.5..28 m),
+ *              1.5 s auto-recenter behind heading while moving, speed FOV (52..63 deg),
+ *              damped fire/explosion shake, terrain anti-clip (+0.45 m).
+ * - `'gunner'`: 1P optical sight pinned to injected gunner anchor with 22..46 deg zoom & recoil shake.
+ * - `'interior'`: High-angle open-top mechanical reload close-up with mouse-drag inspection.
  *
  * Coordinate convention (Three.js Y-up, +X forward):
- * - yaw = 0 -> +X; +yaw rotates CCW toward -Z (left)
- * - pitch > 0 -> up (+Y); pitch < 0 -> down (-Y)
+ * - `yaw = 0` -> `+X`; `+yaw` rotates CCW toward `-Z` (left)
+ * - `pitch > 0` -> up (`+Y`); `pitch < 0` -> down (`-Y`)
  */
 export class GTACameraRig {
+  /**
+   * @param {THREE.PerspectiveCamera} camera
+   * @param {HTMLElement|null} domElement
+   * @param {{ onModeChange?: (mode: string, prev: string) => void, onPointerLockChange?: (locked: boolean) => void }} [options]
+   */
   constructor(camera, domElement, { onModeChange, onPointerLockChange } = {}) {
     this.camera = camera;
     this.domElement = domElement;
@@ -192,7 +203,7 @@ export class GTACameraRig {
     };
 
     this._onPointerLockChange = () => {
-      this.isPointerLocked = document.pointerLockElement === this.domElement;
+      this.isPointerLocked = typeof document !== 'undefined' && document.pointerLockElement === this.domElement;
       this.onPointerLockChange(this.isPointerLocked);
     };
 
@@ -200,9 +211,13 @@ export class GTACameraRig {
       this.domElement.addEventListener('pointerdown', this._onPointerDown);
       this.domElement.addEventListener('wheel', this._onWheel, { passive: false });
     }
-    window.addEventListener('pointermove', this._onPointerMove);
-    window.addEventListener('pointerup', this._onPointerUp);
-    document.addEventListener('pointerlockchange', this._onPointerLockChange);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pointermove', this._onPointerMove);
+      window.addEventListener('pointerup', this._onPointerUp);
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('pointerlockchange', this._onPointerLockChange);
+    }
   }
 
   _applyLookDelta(dx, dy, baseSensitivity) {
@@ -228,10 +243,15 @@ export class GTACameraRig {
     this.pitch = THREE.MathUtils.clamp(this.pitch - dy * sens, MIN_PITCH, MAX_PITCH);
   }
 
+  /** @returns {boolean} */
   wasRecentDrag() {
     return this._dragMoved;
   }
 
+  /**
+   * Explicitly set camera yaw/pitch/distance/heightOffset.
+   * @param {{ yaw?: number, pitch?: number, distance?: number, heightOffset?: number }} [opts]
+   */
   setView({ yaw, pitch, distance, heightOffset } = {}) {
     if (typeof yaw === 'number' && Number.isFinite(yaw)) this.yaw = wrapAngle(yaw);
     if (typeof pitch === 'number' && Number.isFinite(pitch)) {
@@ -248,12 +268,22 @@ export class GTACameraRig {
     }
   }
 
+  /**
+   * Snap camera immediately to target position without damping lag.
+   * @param {THREE.Vector3|null} [targetPos]
+   * @param {((x: number, z: number, y?: number) => number)|null} [queryGroundY]
+   */
   snapTo(targetPos = null, queryGroundY = null) {
     if (targetPos) this._targetPos.copy(targetPos);
     this._initialized = false;
     this.update(0.016, queryGroundY);
   }
 
+  /**
+   * Switch between 'chase' | 'gunner' | 'interior'.
+   * @param {'chase'|'gunner'|'interior'} mode
+   * @returns {string}
+   */
   setMode(mode) {
     if (!CAMERA_MODES.includes(mode)) return this.mode;
     const prev = this.mode;
@@ -269,7 +299,6 @@ export class GTACameraRig {
       this._interiorTargetDistScale = 1.0;
       this._initialized = false;
     } else if (mode === 'gunner' || prev === 'gunner') {
-      // Snap cleanly when entering/leaving 1P sight to avoid sweeping through turret armor
       this._initialized = false;
     }
 
@@ -277,19 +306,21 @@ export class GTACameraRig {
     return this.mode;
   }
 
+  /** @returns {string} */
   cycleMode() {
     const idx = CAMERA_MODES.indexOf(this.mode);
     const next = CAMERA_MODES[(idx + 1) % CAMERA_MODES.length];
     return this.setMode(next);
   }
 
+  /** @param {boolean} paused */
   setPaused(paused) {
     this._paused = Boolean(paused);
   }
 
   togglePointerLock() {
     if (this.isPointerLocked) {
-      if (document.exitPointerLock) document.exitPointerLock();
+      if (typeof document !== 'undefined' && document.exitPointerLock) document.exitPointerLock();
     } else if (this.domElement && this.domElement.requestPointerLock) {
       const res = this.domElement.requestPointerLock();
       if (res && typeof res.catch === 'function') res.catch(() => {});
@@ -297,11 +328,12 @@ export class GTACameraRig {
   }
 
   exitPointerLock() {
-    if (this.isPointerLocked && document.exitPointerLock) {
+    if (this.isPointerLocked && typeof document !== 'undefined' && document.exitPointerLock) {
       document.exitPointerLock();
     }
   }
 
+  /** @param {number} [headingYaw] */
   resetView(headingYaw = this._targetHeadingYaw) {
     if (typeof headingYaw === 'number' && Number.isFinite(headingYaw)) {
       this.yaw = wrapAngle(headingYaw);
@@ -321,6 +353,13 @@ export class GTACameraRig {
     this._initialized = false;
   }
 
+  /**
+   * Update follow target world position, heading, speed, and optional framing bounds.
+   * @param {THREE.Vector3} pos3
+   * @param {number} [headingYaw=0]
+   * @param {number} [speedMps=0]
+   * @param {{ targetHeight?: number, minDist?: number, maxDist?: number, defaultDist?: number }|null} [opts]
+   */
   setTarget(pos3, headingYaw = 0, speedMps = 0, opts = null) {
     if (pos3) {
       this._targetPos.copy(pos3);
@@ -352,6 +391,11 @@ export class GTACameraRig {
     }
   }
 
+  /**
+   * Inject live 1P optical gunner anchor (pass null to clear).
+   * @param {THREE.Vector3|null} pos3
+   * @param {THREE.Vector3|null} dir3
+   */
   setGunnerAnchor(pos3, dir3) {
     if (!pos3 || !dir3) {
       this._hasGunnerAnchor = false;
@@ -368,6 +412,11 @@ export class GTACameraRig {
     this._hasGunnerAnchor = true;
   }
 
+  /**
+   * Inject live open-top interior close-up anchor (pass null to clear).
+   * @param {THREE.Vector3|null} pos3
+   * @param {THREE.Vector3|null} lookPos3
+   */
   setInteriorAnchor(pos3, lookPos3) {
     if (!pos3 || !lookPos3) {
       this._hasInteriorAnchor = false;
@@ -378,21 +427,31 @@ export class GTACameraRig {
     this._hasInteriorAnchor = true;
   }
 
+  /**
+   * Add transient damped camera shake impulse (e.g. cannon fire, explosion).
+   * @param {number} [intensity=0.35]
+   */
   addShake(intensity = 0.35) {
     if (!Number.isFinite(intensity) || intensity <= 0) return;
     this._shakeIntensity = Math.min(1.85, this._shakeIntensity + intensity);
-    // Slight phase nudge for crisp transient kick on repeated shots
     this._shakePhase += 1.37;
   }
 
+  /** @param {THREE.Vector3} out */
   getForwardXZ(out) {
     return out.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
   }
 
+  /** @param {THREE.Vector3} out */
   getRightXZ(out) {
     return out.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
   }
 
+  /**
+   * @param {THREE.Vector3} originOut
+   * @param {THREE.Vector3} dirOut
+   * @returns {THREE.Vector3}
+   */
   getAimWorldRay(originOut, dirOut) {
     const cosP = Math.cos(this.pitch);
     dirOut.set(
@@ -440,7 +499,6 @@ export class GTACameraRig {
     const amp = this._shakeIntensity;
     const p = this._shakePhase;
 
-    // Build orthonormal basis around camera view direction (zero allocations)
     this._camRight.crossVectors(forwardDir, this._worldUp);
     if (this._camRight.lengthSq() < 1e-6) {
       this._camRight.set(1, 0, 0);
@@ -465,6 +523,11 @@ export class GTACameraRig {
       .addScaledVector(this._camUp, ly);
   }
 
+  /**
+   * Advance camera simulation one frame.
+   * @param {number} dt Delta time in seconds
+   * @param {((x: number, z: number, y?: number) => number)|null} [queryGroundY=null]
+   */
   update(dt, queryGroundY = null) {
     const step = Math.min(Math.max(dt || 0.016, 0.001), 0.05);
 
@@ -480,7 +543,6 @@ export class GTACameraRig {
   }
 
   _updateChase(step, queryGroundY) {
-    // Track idle mouse duration for GTA auto-recenter
     if (!this._paused && !this._pointerDown) {
       this._idleMouseTimer += step;
     }
@@ -498,11 +560,9 @@ export class GTACameraRig {
       this.yaw = wrapAngle(this.yaw + yawDiff * recenterLerp);
     }
 
-    // Smooth zoom distance
     const distAlpha = 1 - Math.exp(-11.0 * step);
     this.distance += (this._targetDistance - this.distance) * distAlpha;
 
-    // Aim direction vector
     const cosP = Math.cos(this.pitch);
     this._aimDir.set(
       cosP * Math.cos(this.yaw),
@@ -510,14 +570,12 @@ export class GTACameraRig {
       -cosP * Math.sin(this.yaw)
     );
 
-    // Pivot above target base
     this._pivot.set(
       this._targetPos.x,
       this._targetPos.y + this._targetHeight,
       this._targetPos.z
     );
 
-    // Camera sits behind pivot along -aimDir
     this._desiredPos.copy(this._pivot).addScaledVector(this._aimDir, -this.distance);
     this._clampAboveGround(this._desiredPos, queryGroundY);
 
@@ -530,27 +588,23 @@ export class GTACameraRig {
       this._clampAboveGround(this._currentPos, queryGroundY);
     }
 
-    // Damped shake
     this._updateShake(step, this._aimDir, 0.24, 0.55);
 
     this.camera.position.copy(this._currentPos).add(this._shakeOffset);
     this._clampAboveGround(this.camera.position, queryGroundY);
 
-    // Look ahead along aim ray so crosshair & world aim align cleanly
     this._lookAt
       .copy(this._pivot)
       .addScaledVector(this._aimDir, 22.0)
       .add(this._shakeLookOffset);
     this.camera.lookAt(this._lookAt);
 
-    // Dynamic Speed FOV: 52 deg at rest -> 63 deg at top speed
     const speedNorm = THREE.MathUtils.clamp(absSpeed / CHASE_FOV_TOP_SPEED, 0, 1);
     const desiredFov = CHASE_FOV_REST + (CHASE_FOV_MAX - CHASE_FOV_REST) * speedNorm;
     this._setFovSmooth(desiredFov, step, 6.5);
   }
 
   _updateGunner(step, queryGroundY) {
-    // Smooth optical zoom FOV (22..46 deg)
     const fovAlpha = 1 - Math.exp(-12.0 * step);
     this._gunnerFov += (this._gunnerTargetFov - this._gunnerFov) * fovAlpha;
     this._setFovSmooth(this._gunnerFov, step, 18.0);
@@ -575,7 +629,6 @@ export class GTACameraRig {
     this._currentPos.copy(this._desiredPos);
     this._initialized = true;
 
-    // Subtle crisp optical recoil shake on fire
     const zoomDamp = THREE.MathUtils.clamp(this._gunnerFov / GUNNER_FOV_MAX, 0.45, 1.0);
     this._updateShake(step, this._aimDir, 0.08 * zoomDamp, 1.35 * zoomDamp);
 
@@ -611,7 +664,6 @@ export class GTACameraRig {
       radius = this._interiorOffset.length();
     }
 
-    // Spherical coordinates around interior look point, rotated by user mouse drag
     const baseHoriz = Math.hypot(this._interiorOffset.x, this._interiorOffset.z);
     const baseAz = Math.atan2(-this._interiorOffset.z, this._interiorOffset.x);
     const baseElev = Math.atan2(this._interiorOffset.y, Math.max(baseHoriz, 1e-4));
@@ -641,7 +693,6 @@ export class GTACameraRig {
       this._clampAboveGround(this._currentPos, queryGroundY);
     }
 
-    // View direction from interior camera into breech/autoloader chamber
     this._aimDir.subVectors(this._lookAt, this._currentPos);
     if (this._aimDir.lengthSq() > 1e-6) {
       this._aimDir.normalize();
@@ -649,7 +700,6 @@ export class GTACameraRig {
       this._aimDir.set(0, -1, 0);
     }
 
-    // Milder shake in close-up inspection so mechanical reload remains legible
     this._updateShake(step, this._aimDir, 0.06, 0.08);
 
     this.camera.position.copy(this._currentPos).add(this._shakeOffset);
@@ -667,8 +717,12 @@ export class GTACameraRig {
       this.domElement.removeEventListener('pointerdown', this._onPointerDown);
       this.domElement.removeEventListener('wheel', this._onWheel);
     }
-    window.removeEventListener('pointermove', this._onPointerMove);
-    window.removeEventListener('pointerup', this._onPointerUp);
-    document.removeEventListener('pointerlockchange', this._onPointerLockChange);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pointermove', this._onPointerMove);
+      window.removeEventListener('pointerup', this._onPointerUp);
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('pointerlockchange', this._onPointerLockChange);
+    }
   }
 }

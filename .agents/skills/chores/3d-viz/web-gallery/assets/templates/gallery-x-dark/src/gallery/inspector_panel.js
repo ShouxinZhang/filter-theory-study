@@ -129,6 +129,14 @@ export class InspectorPanel {
     this.elUrl.textContent = this._currentUrl;
     this.elUrl.title = this._currentUrl;
     this.elDesc.textContent = asset.description || '暂无资产描述。';
+    if (asset.sourceUrl && /^https?:\/\//i.test(asset.sourceUrl)) {
+      const source = document.createElement('a');
+      source.href = asset.sourceUrl;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+      source.textContent = '模型来源';
+      this.elDesc.append(' ', source);
+    }
 
     this.elTags.innerHTML = '';
     const tags = Array.isArray(asset.tags) ? asset.tags : [];

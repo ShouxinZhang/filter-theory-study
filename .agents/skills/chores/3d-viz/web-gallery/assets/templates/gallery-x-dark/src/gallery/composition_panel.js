@@ -1,4 +1,4 @@
-import { CompositionGraph } from './composition_graph.js';
+import { CompositionGraph, listPreviewFx, runPreviewFx } from '@viz3d/kit-composition';
 import { StudioViewer } from './studio_viewer.js';
 
 function button(label, action, partId) {
@@ -17,13 +17,22 @@ function replacePartLink(id) {
   history.replaceState(history.state, '', url);
 }
 
+function resolveCompositionUrl(entry) {
+  const raw = entry?.entries?.composition || entry?.composition || null;
+  if (!raw || typeof raw !== 'string') return null;
+  if (raw.startsWith('../')) {
+    return new URL(raw, new URL('./assets/manifest.json', document.baseURI));
+  }
+  return new URL(raw, document.baseURI);
+}
+
 export class CompositionPanel {
   constructor(loader) {
     this.loader = loader;
     this.dialog = document.querySelector('#composition-dialog');
     this.openButton = document.querySelector('#btn-composition');
-    for (const key of ['asset','trail','search','list-label','children','title','id','stage','summary',
-                       'status','reset','locations','parents','uses','use-count','more','modes','model-mode','graph-mode']) {
+    for (const key of ['asset', 'trail', 'search', 'list-label', 'children', 'title', 'id', 'stage', 'summary',
+                       'status', 'reset', 'locations', 'parents', 'uses', 'use-count', 'more', 'modes', 'model-mode', 'graph-mode']) {
       this[key] = this.dialog.querySelector('#composition-' + key);
     }
     this.openButton.addEventListener('click', () => this.open());
@@ -31,7 +40,7 @@ export class CompositionPanel {
     this.dialog.addEventListener('close', () => {
       if (!this.dialog.open) this.release();
     });
-    this.dialog.addEventListener('keydown', e => e.stopPropagation());
+    this.dialog.addEventListener('keydown', (e) => e.stopPropagation());
     this.search.addEventListener('input', () => this.renderList());
     this['model-mode'].addEventListener('click', () => this.changeMode('model'));
     this['graph-mode'].addEventListener('click', () => this.changeMode('graph'));
@@ -41,6 +50,7 @@ export class CompositionPanel {
       if (this.locations.open && !this.uses.childElementCount) this.appendLocations();
     });
     this.revision = 0;
+    this.stopPreviewFx = null;
   }
 
   setAsset(entry) {
@@ -50,16 +60,19 @@ export class CompositionPanel {
     }
     this.entry = entry;
     this.graph = null;
-    this.openButton.hidden = !entry.composition;
+    const compUrl = resolveCompositionUrl(entry);
+    this.openButton.hidden = !compUrl;
     const url = new URL(location.href);
     const id = url.searchParams.get('part');
-    if (id && entry.composition && url.searchParams.get('asset') === entry.id) this.open(id);
+    if (id && compUrl && url.searchParams.get('asset') === entry.id) this.open(id);
     else if (id) replacePartLink(null);
   }
 
   release() {
     this.revision++;
     this.abort?.abort();
+    this.stopPreviewFx?.();
+    this.stopPreviewFx = null;
     this.viewer?.dispose();
     this.viewer = null;
     this.previewId = null;
@@ -86,7 +99,8 @@ export class CompositionPanel {
     const rev = ++this.revision;
     try {
       if (!this.graph) {
-        this.graphURL = new URL(this.entry.composition, new URL('./assets/manifest.json', document.baseURI));
+        this.graphURL = resolveCompositionUrl(this.entry);
+        if (!this.graphURL) throw new Error('该资产未声明部件清单');
         this.abort = new AbortController();
         const response = await fetch(this.graphURL, { signal: this.abort.signal });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -136,9 +150,14 @@ export class CompositionPanel {
     const origin = this.graph.nodes.get(this.graph.root);
     this.trail.append(button(origin.label, () => this.select(origin.id, []), origin.id));
     this.path.forEach((edge, i) => {
-      this.trail.append(document.createTextNode(' › '),
-        button(edge.label || this.graph.nodes.get(edge.ref).label,
-          () => this.select(edge.ref, this.path.slice(0, i + 1)), edge.ref));
+      this.trail.append(
+        document.createTextNode(' › '),
+        button(
+          edge.label || this.graph.nodes.get(edge.ref).label,
+          () => this.select(edge.ref, this.path.slice(0, i + 1)),
+          edge.ref
+        )
+      );
     });
     this.trail.lastElementChild.setAttribute('aria-current', 'page');
   }
@@ -178,7 +197,7 @@ export class CompositionPanel {
     if (edges.length) {
       for (const edge of edges) this.children.append(this.edgeButton(edge, true));
     } else {
-      for (const parent of new Set(this.graph.parents.get(this.part.id).map(usage => usage.parent))) {
+      for (const parent of new Set(this.graph.parents.get(this.part.id).map((usage) => usage.parent))) {
         this.children.append(button(this.graph.nodes.get(parent).label, () => this.select(parent), parent));
       }
     }
@@ -192,7 +211,7 @@ export class CompositionPanel {
     this.usageIterator = this.graph.paths(id);
     const count = this.graph.counts.get(id);
     this['use-count'].textContent = `使用位置（${count}）`;
-    const labels = [...new Set(this.graph.parents.get(id).map(({parent}) => this.graph.nodes.get(parent).label))];
+    const labels = [...new Set(this.graph.parents.get(id).map(({ parent }) => this.graph.nodes.get(parent).label))];
     this.parents.textContent = labels.length ? '直接使用者 · ' + labels.join('、') : '';
     this.more.hidden = true;
     if (this.locations.open && !this.locations.hidden) this.appendLocations();
@@ -204,12 +223,36 @@ export class CompositionPanel {
       const next = this.usageIterator.next();
       if (next.done) break;
       const path = next.value;
-      const labels = path.map(edge => edge.label || this.graph.nodes.get(edge.ref).label);
+      const labels = path.map((edge) => edge.label || this.graph.nodes.get(edge.ref).label);
       const item = document.createElement('li');
       item.append(button(labels.join(' › '), () => this.select(this.part.id, path)));
       this.uses.append(item);
     }
     this.more.hidden = BigInt(this.uses.childElementCount) >= this.graph.counts.get(this.part.id);
+  }
+
+  _collectPreviewFxKeys(preview) {
+    const keys = new Set();
+    const add = (val) => {
+      if (typeof val === 'string' && val.trim()) keys.add(val.trim());
+      else if (Array.isArray(val)) val.forEach(add);
+    };
+    add(this.part?.previewFx);
+    add(preview?.fx);
+    add(this.entry?.previewFx);
+    add(this.part?.id);
+    add(preview?.node);
+    add(this.entry?.id);
+
+    const modelRoot = this.viewer?._currentModel;
+    if (modelRoot && typeof modelRoot.getObjectByName === 'function') {
+      for (const fxType of listPreviewFx()) {
+        if (modelRoot.getObjectByName(fxType)) {
+          keys.add(fxType);
+        }
+      }
+    }
+    return [...keys];
   }
 
   async renderPreview() {
@@ -218,6 +261,8 @@ export class CompositionPanel {
     if (this.previewId === selection) return;
     this.previewId = selection;
     const rev = ++this.revision;
+    this.stopPreviewFx?.();
+    this.stopPreviewFx = null;
     this.viewer?.clearAsset();
     this.stage.hidden = this.mode === 'graph';
     this.reset.hidden = true;
@@ -248,6 +293,14 @@ export class CompositionPanel {
       const presentation = { camera: { azimuth: -38, elevation: 20, distanceFactor: 1.12 } };
       const audit = await this.viewer.loadAsset(url.href, presentation, preview);
       if (!audit || this.revision !== rev) return;
+      const fxKeys = this._collectPreviewFxKeys(preview);
+      if (fxKeys.length > 0) {
+        this.stopPreviewFx = runPreviewFx(fxKeys, this.viewer, {
+          entry: this.entry,
+          part: this.part,
+          preview,
+        });
+      }
       this.stage.dataset.state = 'ready';
       this.status.textContent = '';
       this.reset.hidden = false;

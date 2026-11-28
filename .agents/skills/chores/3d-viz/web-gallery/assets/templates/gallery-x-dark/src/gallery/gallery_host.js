@@ -1,10 +1,23 @@
+/**
+ * Registry-driven ultra-thin Gallery Host.
+ * Zero hardcoded concrete asset imports or asset-specific branches:
+ * any specialized presentation is dynamically loaded from `asset.entries.showcase`.
+ */
+import { fetchRegistry, loadActorModule } from '@viz3d/kit-registry';
+import { MeshoptDecoder } from '@viz3d/kit-tour-walkthrough';
 import { CompositionPanel } from './composition_panel.js';
 import { StudioViewer } from './studio_viewer.js';
 import { InspectorPanel } from './inspector_panel.js';
 
 const SUBCATEGORY_LABELS = {
+  'fantasy-megastructures': '幻想巨构',
+  loong: '龙形生物',
+  'earth-moon-sf': '地月科幻',
+  'photoreal-buildings': '超写实楼',
+  humanoid: '人形',
   uav: '无人机与载具',
   tracked: '履带装甲',
+  wheeled: '轮式载具',
   trees: '校园乔木',
   lawn: '草坪微生态',
   flora: '花卉灌丛',
@@ -26,6 +39,18 @@ const LIGHTING_SHORT_LABELS = {
   day: '日光',
   night: '暗夜',
 };
+
+function getAssetBytes(asset) {
+  return asset?.bytes ?? asset?.stats?.bytes ?? 0;
+}
+
+function getAssetTriangles(asset) {
+  return asset?.triangles ?? asset?.stats?.triangles ?? 0;
+}
+
+function isAssetPlayable(asset) {
+  return Boolean(asset?.capabilities || asset?.entries?.playtest);
+}
 
 function formatCompactSize(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB';
@@ -56,7 +81,7 @@ function syncDeepLink(assetId) {
   window.history.replaceState(null, '', url.toString());
 }
 
-class AssetGalleryApp {
+class AssetGalleryHost {
   constructor() {
     this.elTotalCount = document.getElementById('catalog-total-count');
     this.elTotalSize = document.getElementById('catalog-total-size');
@@ -67,6 +92,7 @@ class AssetGalleryApp {
     this.elCatalogList = document.getElementById('catalog-list');
 
     this.elViewport = document.getElementById('studio-viewport');
+    this.elStage = this.elViewport.parentElement;
     this.elVpAssetName = document.getElementById('vp-asset-name');
     this.elVpAssetId = document.getElementById('vp-asset-id');
     this.elVpScaleBadge = document.getElementById('vp-scale-badge');
@@ -95,7 +121,19 @@ class AssetGalleryApp {
     this.btnAxes = document.getElementById('btn-toggle-axes');
     this.btnHuman = document.getElementById('btn-toggle-human');
 
-    this.manifest = null;
+    // Dedicated host slots for dynamically mounted single-asset showcase actors
+    this.elShowcaseOverlay = document.createElement('div');
+    this.elShowcaseOverlay.className = 'showcase-overlay';
+    this.elShowcaseOverlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:var(--fs-z-panel, 20);';
+    this.elShowcaseOverlay.hidden = true;
+    this.elStage.appendChild(this.elShowcaseOverlay);
+
+    this.elDockActionsSlot = document.createElement('span');
+    this.elDockActionsSlot.id = 'showcase-dock-actions';
+    this.elDockActionsSlot.style.display = 'none';
+    this.elStudioDock.insertBefore(this.elDockActionsSlot, this.btnEnterPlaytest);
+
+    this.registry = null;
     this.categories = [];
     this.categoryMap = new Map();
     this.allAssets = [];
@@ -107,6 +145,12 @@ class AssetGalleryApp {
     this.selectedAssetId = null;
     this.lightingPreset = 'studio';
     this.popoverOpen = false;
+
+    this._selectToken = 0;
+    this._activeShowcase = null;
+    this._activeShowcaseCtx = null;
+    this._showcaseRafId = 0;
+    this._showcaseLastTs = 0;
 
     this.toggleState = {
       wireframe: false,
@@ -125,6 +169,9 @@ class AssetGalleryApp {
         this.inspector.updateAnimationTime(cur, dur, playing);
       },
     });
+    if (this.viewer.loader?.setMeshoptDecoder) {
+      this.viewer.loader.setMeshoptDecoder(MeshoptDecoder);
+    }
 
     this.inspector = new InspectorPanel({
       onNodeSelect: (uuid) => {
@@ -176,7 +223,6 @@ class AssetGalleryApp {
       this._applyIsolateUI(res);
     });
 
-    // 光照预设与快速循环
     this._lightButtons = [
       ['day', this.btnLightDay],
       ['studio', this.btnLightStudio],
@@ -193,12 +239,10 @@ class AssetGalleryApp {
       this._applyLightingPreset(nextKey);
     });
 
-    // 暂停 / 继续
     this.btnPause.addEventListener('click', () => {
       this._togglePause();
     });
 
-    // 工具箱向上弹出层
     this.btnDockMore.addEventListener('click', (e) => {
       e.stopPropagation();
       this._setPopoverOpen(!this.popoverOpen);
@@ -210,7 +254,6 @@ class AssetGalleryApp {
       }
     });
 
-    // 视图工具开关
     this.btnWireframe.addEventListener('click', () => {
       this.toggleState.wireframe = !this.toggleState.wireframe;
       this.viewer.setWireframe(this.toggleState.wireframe);
@@ -249,7 +292,6 @@ class AssetGalleryApp {
       this.viewer.resetView();
     });
 
-    // 键盘快捷键：↑ / ↓ 切换资产，P 暂停/继续，R 复位视角，Esc 关闭工具箱/退出孤立
     window.addEventListener('keydown', (e) => {
       const tag = document.activeElement ? document.activeElement.tagName : '';
       const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
@@ -288,6 +330,10 @@ class AssetGalleryApp {
           this._applyIsolateUI(res);
         }
       }
+    });
+
+    window.addEventListener('pagehide', () => {
+      this._disposeActiveShowcase();
     });
   }
 
@@ -337,20 +383,105 @@ class AssetGalleryApp {
     }
   }
 
-  async _init() {
-    this._setLoading(true, '正在读取 assets/manifest.json…');
-    try {
-      const resp = await fetch('./assets/manifest.json', { cache: 'no-cache' });
-      if (!resp.ok) {
-        throw new Error(`HTTP ${resp.status}`);
-      }
-      this.manifest = await resp.json();
-      this.categories = Array.isArray(this.manifest.categories) ? this.manifest.categories : [];
-      this.categoryMap = new Map(this.categories.map((c) => [c.id, c]));
-      this.allAssets = Object.values(this.manifest.assets || {});
-      this.assetMap = new Map(this.allAssets.map((a) => [a.id, a]));
+  _disposeActiveShowcase() {
+    if (this._showcaseRafId) {
+      cancelAnimationFrame(this._showcaseRafId);
+      this._showcaseRafId = 0;
+    }
+    const actor = this._activeShowcase;
+    this._activeShowcase = null;
+    this._activeShowcaseCtx = null;
 
-      const totalBytes = this.allAssets.reduce((sum, a) => sum + (a.bytes || 0), 0);
+    if (actor && typeof actor.dispose === 'function') {
+      try {
+        actor.dispose();
+      } catch (err) {
+        console.warn('[gallery-host] Showcase dispose failed:', err);
+      }
+    }
+
+    this.elDockActionsSlot.replaceChildren();
+    this.elDockActionsSlot.style.display = 'none';
+    this.elShowcaseOverlay.replaceChildren();
+    this.elShowcaseOverlay.hidden = true;
+  }
+
+  _renderShowcaseActions(actor, ctx) {
+    if (!actor || typeof actor.getActions !== 'function') {
+      if (this.elDockActionsSlot.childElementCount > 0) {
+        this.elDockActionsSlot.style.display = 'contents';
+      } else {
+        this.elDockActionsSlot.style.display = 'none';
+      }
+      return;
+    }
+
+    const actions = actor.getActions(ctx);
+    if (!Array.isArray(actions) || actions.length === 0) {
+      if (this.elDockActionsSlot.childElementCount > 0) {
+        this.elDockActionsSlot.style.display = 'contents';
+      } else {
+        this.elDockActionsSlot.style.display = 'none';
+      }
+      return;
+    }
+
+    this.elDockActionsSlot.replaceChildren();
+    this.elDockActionsSlot.style.display = 'contents';
+
+    for (const action of actions) {
+      if (!action || !action.label) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `tb-btn${action.active ? ' active' : ''}`;
+      btn.textContent = action.label;
+      if (action.id) btn.dataset.showcaseAction = action.id;
+      if (action.title) btn.title = action.title;
+      btn.addEventListener('click', () => {
+        if (typeof action.onClick === 'function') {
+          action.onClick(ctx);
+        } else if (action.modeId && typeof actor.enterMode === 'function') {
+          actor.enterMode(action.modeId, ctx);
+        }
+        if (this._activeShowcase === actor) {
+          this._renderShowcaseActions(actor, ctx);
+        }
+      });
+      this.elDockActionsSlot.appendChild(btn);
+    }
+  }
+
+  _startShowcaseUpdateLoop(actor, ctx) {
+    if (!actor || typeof actor.update !== 'function') return;
+    this._showcaseLastTs = performance.now();
+    const tick = (now) => {
+      if (this._activeShowcase !== actor) return;
+      const dt = Math.min(0.1, Math.max(0, (now - this._showcaseLastTs) / 1000));
+      this._showcaseLastTs = now;
+      if (!this.viewer.isPaused()) {
+        try {
+          actor.update(dt, ctx);
+        } catch (err) {
+          console.warn('[gallery-host] Showcase update failed:', err);
+        }
+      }
+      this._showcaseRafId = requestAnimationFrame(tick);
+    };
+    this._showcaseRafId = requestAnimationFrame(tick);
+  }
+
+  async _init() {
+    this._setLoading(true, '正在读取资产注册表…');
+    try {
+      this.registry = await fetchRegistry('./assets/registry.json', {
+        fallbackManifestUrl: './assets/manifest.json',
+      });
+      this.categories = this.registry.categories || [];
+      this.categoryMap = new Map(this.categories.map((c) => [c.id, c]));
+      this.allAssets = this.registry.assets || [];
+      this.assetMap = this.registry.byId;
+
+      const totalBytes = this.allAssets.reduce((sum, a) => sum + getAssetBytes(a), 0);
       this.elTotalCount.textContent = `${this.allAssets.length} 份原子 3D 资产`;
       this.elTotalSize.textContent = `${(totalBytes / (1024 * 1024)).toFixed(2)} MB`;
 
@@ -365,7 +496,7 @@ class AssetGalleryApp {
         this._setLoading(false);
       }
     } catch (err) {
-      this._setLoading(true, `清单加载失败：${err.message}`);
+      this._setLoading(true, `注册表加载失败：${err.message}`);
     }
   }
 
@@ -414,15 +545,31 @@ class AssetGalleryApp {
   _applyFilterAndRender() {
     const q = this.searchQuery;
     const ordered = [];
+    const seen = new Set();
 
-    // 按 manifest.categories 与 subcategories 的权威顺序组织
     for (const cat of this.categories) {
       if (this.activeCategory !== 'all' && cat.id !== this.activeCategory) continue;
       for (const sub of cat.subcategories || []) {
         for (const asset of this.allAssets) {
           if (asset.category === cat.id && asset.subcategory === sub && this._matchesSearch(asset, q)) {
             ordered.push(asset);
+            seen.add(asset.id);
           }
+        }
+      }
+      for (const asset of this.allAssets) {
+        if (!seen.has(asset.id) && asset.category === cat.id && this._matchesSearch(asset, q)) {
+          ordered.push(asset);
+          seen.add(asset.id);
+        }
+      }
+    }
+
+    if (this.activeCategory === 'all') {
+      for (const asset of this.allAssets) {
+        if (!seen.has(asset.id) && this._matchesSearch(asset, q)) {
+          ordered.push(asset);
+          seen.add(asset.id);
         }
       }
     }
@@ -443,13 +590,13 @@ class AssetGalleryApp {
       return;
     }
 
-    // 按 category + subcategory 分组
     const groups = new Map();
     for (const asset of this.filteredAssets) {
-      const key = `${asset.category}.${asset.subcategory}`;
+      const subKey = asset.subcategory || 'default';
+      const key = `${asset.category}.${subKey}`;
       if (!groups.has(key)) {
         const cat = this.categoryMap.get(asset.category);
-        const subName = SUBCATEGORY_LABELS[asset.subcategory] || asset.subcategory;
+        const subName = SUBCATEGORY_LABELS[asset.subcategory] || asset.subcategory || '其他';
         groups.set(key, {
           title: this.activeCategory === 'all' && cat ? `${cat.name} / ${subName}` : subName,
           assets: [],
@@ -473,7 +620,7 @@ class AssetGalleryApp {
         btn.className = `asset-item${asset.id === this.selectedAssetId ? ' active' : ''}`;
         btn.dataset.assetId = asset.id;
 
-        const playtestBadge = asset.capabilities
+        const playtestBadge = isAssetPlayable(asset)
           ? '<span class="mini-badge mini-badge-playtest">试玩</span>'
           : '';
 
@@ -482,8 +629,8 @@ class AssetGalleryApp {
             <span class="asset-item-name" title="${asset.name}">${asset.name}</span>
             <div class="asset-item-badges">
               ${playtestBadge}
-              <span class="mini-badge">${formatCompactTris(asset.triangles)}</span>
-              <span class="mini-badge">${formatCompactSize(asset.bytes)}</span>
+              <span class="mini-badge">${formatCompactTris(getAssetTriangles(asset))}</span>
+              <span class="mini-badge">${formatCompactSize(getAssetBytes(asset))}</span>
             </div>
           </div>
           <div class="asset-item-id">${asset.id}</div>
@@ -517,11 +664,11 @@ class AssetGalleryApp {
     const asset = this.assetMap.get(assetId);
     if (!asset) return;
 
-    this.composition.setAsset(asset);
+    const token = ++this._selectToken;
+    this._disposeActiveShowcase();
     this.selectedAssetId = asset.id;
     syncDeepLink(asset.id);
 
-    // 更新目录高亮
     for (const el of this.elCatalogList.querySelectorAll('.asset-item')) {
       const isActive = el.dataset.assetId === asset.id;
       el.classList.toggle('active', isActive);
@@ -532,30 +679,106 @@ class AssetGalleryApp {
 
     const cat = this.categoryMap.get(asset.category);
     const catName = cat ? cat.name : asset.category;
-    const subName = SUBCATEGORY_LABELS[asset.subcategory] || asset.subcategory;
+    const subName = SUBCATEGORY_LABELS[asset.subcategory] || asset.subcategory || '通用';
+    const bytes = getAssetBytes(asset);
 
     this.elVpAssetName.textContent = asset.name;
-    this.elVpAssetId.textContent = `${asset.id} · ${formatCompactSize(asset.bytes)}`;
+    this.elVpAssetId.textContent = `${asset.id} · ${formatCompactSize(bytes)}`;
     this.elVpIsolateBanner.classList.remove('visible');
 
-    const hasCaps = Boolean(asset.capabilities);
-    this.btnEnterPlaytest.hidden = !hasCaps;
-    if (hasCaps) {
+    const playable = isAssetPlayable(asset);
+    this.btnEnterPlaytest.hidden = !playable;
+    if (playable) {
       this.btnEnterPlaytest.href = `./playtest.html?asset=${encodeURIComponent(asset.id)}`;
     }
 
     this.inspector.setAssetMeta(asset, catName, subName);
-    this._setLoading(true, `正在加载 ${asset.name} (${formatCompactSize(asset.bytes)})…`);
+    if (this.inspector.elPlaytestLink) {
+      this.inspector.elPlaytestLink.hidden = !playable;
+      if (playable) {
+        this.inspector.elPlaytestLink.href = `./playtest.html?asset=${encodeURIComponent(asset.id)}`;
+      }
+    }
+
+    this._setLoading(true, `正在加载 ${asset.name} (${formatCompactSize(bytes)})…`);
+
+    // Start dynamic showcase actor import early so module-level FX/codecs register before composition/load
+    const showcaseEntry = asset.entries?.showcase || null;
+    const actorPromise = showcaseEntry
+      ? loadActorModule(new URL(showcaseEntry, document.baseURI).href, {
+          baseUrl: document.baseURI,
+          fallback: null,
+          instantiateArgs: [asset],
+        })
+      : null;
+
+    // If deep-linking straight into a composition part, await showcase registration first
+    const hasPartDeepLink = Boolean(new URL(window.location.href).searchParams.get('part'));
+    let actor = null;
+    if (actorPromise && hasPartDeepLink) {
+      actor = await actorPromise;
+      if (token !== this._selectToken) return;
+    }
+
+    this.composition.setAsset(asset);
 
     try {
-      const audit = await this.viewer.loadAsset(asset.url, asset.presentation);
-      if (!audit) return; // 已被后续快速切换取消
+      if (actorPromise && !actor) {
+        actor = await actorPromise;
+        if (token !== this._selectToken) return;
+      }
+
+      const ctx = {
+        viewer: this.viewer,
+        stageEl: this.elStage,
+        viewportEl: this.elViewport,
+        overlayEl: this.elShowcaseOverlay,
+        asset,
+        dockActionsSlot: this.elDockActionsSlot,
+        onStatus: (text) => {
+          if (token === this._selectToken && typeof text === 'string' && text) {
+            this.elVpScaleBadge.textContent = text;
+          }
+        },
+        onExitMode: () => {
+          if (token === this._selectToken && this._activeShowcase === actor) {
+            actor?.exitMode?.(ctx);
+            this._renderShowcaseActions(actor, ctx);
+          }
+        },
+      };
+
+      if (actor && typeof actor.prepare === 'function') {
+        await actor.prepare(ctx);
+        if (token !== this._selectToken) return;
+      }
+
+      const glbUrl = asset.glb || asset.url;
+      const presentation = asset.render || asset.presentation || {};
+      const audit = await this.viewer.loadAsset(glbUrl, presentation);
+      if (!audit || token !== this._selectToken) return;
+
       this.inspector.setLiveAudit(audit, asset);
+
+      if (actor && typeof actor.mount === 'function') {
+        this._activeShowcase = actor;
+        this._activeShowcaseCtx = ctx;
+        await actor.mount(ctx);
+        if (token !== this._selectToken) {
+          actor.dispose?.();
+          return;
+        }
+        this._renderShowcaseActions(actor, ctx);
+        this._startShowcaseUpdateLoop(actor, ctx);
+      }
+
       this._setLoading(false);
     } catch (err) {
-      this._setLoading(true, `模型加载失败：${err.message}`);
+      if (token === this._selectToken) {
+        this._setLoading(true, `模型加载失败：${err.message}`);
+      }
     }
   }
 }
 
-new AssetGalleryApp();
+new AssetGalleryHost();

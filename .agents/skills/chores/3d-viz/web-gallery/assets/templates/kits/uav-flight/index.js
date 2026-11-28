@@ -1,13 +1,22 @@
+/**
+ * @module @viz3d/kit-uav-flight
+ * Heavy Coaxial-8 UAV flight & stabilized gimbal controller (zero per-frame allocations).
+ * Zero coupling to host modules or specific world implementations.
+ */
 import * as THREE from 'three';
 
 const DEG2RAD = Math.PI / 180;
 const RAD2DEG = 180 / Math.PI;
 
-const DEFAULT_MAX_SPEED = 14.0;
-const DEFAULT_CLIMB_SPEED = 5.0;
-const DEFAULT_TURN_RATE = 1.6;
-const DEFAULT_HOVER_HEIGHT = 2.2;
-const ROTOR_SPIN_RAD_S = 28.0;
+export const UAV_DEFAULTS = Object.freeze({
+  maxSpeed: 14.0,
+  climbSpeed: 5.0,
+  turnRate: 1.6,
+  hoverHeight: 2.2,
+  rotorSpinRadS: 28.0,
+  minAltitudeClearance: 0.85,
+  maxAltitudeAboveGround: 120.0,
+});
 
 function wrapAngle(rad) {
   let a = rad;
@@ -17,13 +26,25 @@ function wrapAngle(rad) {
 }
 
 /**
- * Heavy Coaxial-8 UAV Controller (H-8) with zero per-frame allocations:
- * - Counter-rotating coaxial rotors (H8_Rotor_0..7)
- * - Smooth 3D flight (WASD horizontal + banking pitch/roll, Q/E yaw, Shift/Ctrl altitude)
- * - 360 deg stabilized gimbal yaw (H8_Gimbal_Yaw + H8_EO_Yaw) & pitch (H8_Gimbal_Pitch)
- * - Recoil slide animation (H8_Recoil_Slide) + 'tracer' bursts via WeaponReloadSystem + camera shake
+ * Heavy Coaxial-8 UAV Controller (zero per-frame allocations):
+ * - Counter-rotating coaxial rotors (auto-discovered by `rotorPrefix`)
+ * - Smooth 3D flight (WASD horizontal + banking pitch/roll, Q/E yaw, Shift/Ctrl altitude, hover oscillation)
+ * - 360 deg stabilized gimbal yaw & pitch tracking `cameraRig` or manual IJKL override
+ * - Recoil slide animation + `'tracer'` bursts via injected `weaponSystem` + camera shake
  */
-export class UavController {
+export class UavFlightController {
+  /**
+   * @param {{
+   *   root: THREE.Object3D,
+   *   modelRoot?: THREE.Object3D|null,
+   *   asset?: Object|null,
+   *   caps?: Object|null,
+   *   weaponSystem?: Object|null,
+   *   cameraRig?: Object|null,
+   *   world?: Object|null,
+   *   rangeStage?: Object|null,
+   * }} [options]
+   */
   constructor({
     root,
     modelRoot = null,
@@ -31,24 +52,27 @@ export class UavController {
     caps = null,
     weaponSystem = null,
     cameraRig = null,
+    world = null,
     rangeStage = null,
   } = {}) {
-    this.root = root;
-    this.modelRoot = modelRoot || root?.children?.[0] || root;
+    this.root = root || null;
+    this.modelRoot = modelRoot || this.root?.children?.[0] || this.root;
     this.asset = asset;
     this.caps = caps || asset?.capabilities || {};
     this.weaponSystem = weaponSystem;
     this.cameraRig = cameraRig;
-    this.rangeStage = rangeStage;
+    this.world = world || rangeStage || null;
+    this.rangeStage = this.world;
 
     const locoCfg = this.caps.locomotion || {};
     const turretCfg = this.caps.turret || {};
     const weaponCfg = this.caps.weapon || {};
 
-    this.maxSpeed = typeof locoCfg.maxSpeed === 'number' ? locoCfg.maxSpeed : DEFAULT_MAX_SPEED;
-    this.climbSpeed = typeof locoCfg.climbSpeed === 'number' ? locoCfg.climbSpeed : DEFAULT_CLIMB_SPEED;
-    this.turnRate = typeof locoCfg.turnRate === 'number' ? locoCfg.turnRate : DEFAULT_TURN_RATE;
-    this.hoverHeight = typeof locoCfg.hoverHeight === 'number' ? locoCfg.hoverHeight : DEFAULT_HOVER_HEIGHT;
+    this.maxSpeed = typeof locoCfg.maxSpeed === 'number' ? locoCfg.maxSpeed : UAV_DEFAULTS.maxSpeed;
+    this.climbSpeed = typeof locoCfg.climbSpeed === 'number' ? locoCfg.climbSpeed : UAV_DEFAULTS.climbSpeed;
+    this.turnRate = typeof locoCfg.turnRate === 'number' ? locoCfg.turnRate : UAV_DEFAULTS.turnRate;
+    this.hoverHeight = typeof locoCfg.hoverHeight === 'number' ? locoCfg.hoverHeight : UAV_DEFAULTS.hoverHeight;
+    this.rotorSpinRadS = typeof locoCfg.rotorSpinRadS === 'number' ? locoCfg.rotorSpinRadS : UAV_DEFAULTS.rotorSpinRadS;
 
     const pitchDeg = Array.isArray(turretCfg.pitchDeg) && turretCfg.pitchDeg.length === 2
       ? turretCfg.pitchDeg
@@ -56,7 +80,7 @@ export class UavController {
     this.minPitchRad = pitchDeg[0] * DEG2RAD;
     this.maxPitchRad = pitchDeg[1] * DEG2RAD;
 
-    // Resolve H-8 hierarchy nodes
+    // Resolve rotor & gimbal hierarchy nodes
     this.rotors = [];
     const rotorPrefix = locoCfg.rotorPrefix || 'H8_Rotor_';
     if (this.modelRoot) {
@@ -69,7 +93,7 @@ export class UavController {
 
     this.gimbalYawNode = this.root?.getObjectByName(turretCfg.yawNode || 'H8_Gimbal_Yaw') || null;
     this.gimbalPitchNode = this.root?.getObjectByName(turretCfg.pitchNode || 'H8_Gimbal_Pitch') || null;
-    this.eoYawNode = this.root?.getObjectByName('H8_EO_Yaw') || null;
+    this.eoYawNode = this.root?.getObjectByName(turretCfg.eoYawNode || 'H8_EO_Yaw') || null;
     this.muzzleNode = this.root?.getObjectByName(weaponCfg.muzzleNode || 'H8_Muzzle_Flash') || null;
     this.recoilNode = this.root?.getObjectByName(weaponCfg.recoilNode || 'H8_Recoil_Slide') || null;
 
@@ -128,13 +152,14 @@ export class UavController {
       dir: this._muzzleDir,
       speed: this._shellSpeed,
       gravity: 1.4,
-      rangeStage: this.rangeStage,
+      rangeStage: this.world,
     };
   }
 
-  // ---------------------------------------------------------------------------
-  // Standardized IActorController Interface
-  // ---------------------------------------------------------------------------
+  setWorld(world) {
+    this.world = world;
+    this.rangeStage = world;
+  }
 
   getPosition(out) {
     const target = out || this._posOut;
@@ -194,8 +219,8 @@ export class UavController {
     const x = Number.isFinite(spawn?.x) ? spawn.x : 0;
     const z = Number.isFinite(spawn?.z) ? spawn.z : 0;
     let baseGround = Number.isFinite(spawn?.y) ? spawn.y : 0;
-    if (this.rangeStage && typeof this.rangeStage.queryGroundY === 'function') {
-      const gy = this.rangeStage.queryGroundY(x, z, baseGround);
+    if (this.world && typeof this.world.queryGroundY === 'function') {
+      const gy = this.world.queryGroundY(x, z, baseGround);
       if (Number.isFinite(gy)) baseGround = gy;
     }
     const yaw = Number.isFinite(spawn?.yaw) ? wrapAngle(spawn.yaw) : 0;
@@ -208,8 +233,8 @@ export class UavController {
   resetPosition() {
     if (!this.root) return;
     let baseGround = this._spawnPos.y - this.hoverHeight;
-    if (this.rangeStage && typeof this.rangeStage.queryGroundY === 'function') {
-      const gy = this.rangeStage.queryGroundY(this._spawnPos.x, this._spawnPos.z, baseGround);
+    if (this.world && typeof this.world.queryGroundY === 'function') {
+      const gy = this.world.queryGroundY(this._spawnPos.x, this._spawnPos.z, baseGround);
       if (Number.isFinite(gy)) baseGround = gy;
     }
 
@@ -240,10 +265,6 @@ export class UavController {
     this._pushCameraAnchors();
   }
 
-  // ---------------------------------------------------------------------------
-  // Gimbal LMG Firing
-  // ---------------------------------------------------------------------------
-
   fire() {
     if (!this.root || this._cooldownTimer > 0) return false;
 
@@ -272,7 +293,7 @@ export class UavController {
       this._firePayload.origin = this._muzzleOrigin;
       this._firePayload.dir = this._muzzleDir;
       this._firePayload.speed = this._shellSpeed;
-      this._firePayload.rangeStage = this.rangeStage;
+      this._firePayload.rangeStage = this.world;
       this.weaponSystem.fireProjectile(this._firePayload);
     }
 
@@ -290,26 +311,26 @@ export class UavController {
     this._autoFireHeld = Boolean(held);
   }
 
-  // ---------------------------------------------------------------------------
-  // Main Simulation Step (Zero Allocations)
-  // ---------------------------------------------------------------------------
-
   _refreshBounds() {
-    if (this.rangeStage?.activeWorld === 'utsz') {
-      this._bounds.minX = -480;
-      this._bounds.maxX = 480;
-      this._bounds.minZ = -480;
-      this._bounds.maxZ = 480;
-    } else if (this.rangeStage?.activeWorld === 'chess') {
-      this._bounds.minX = -58;
-      this._bounds.maxX = 58;
-      this._bounds.minZ = -58;
-      this._bounds.maxZ = 58;
+    if (this.world && typeof this.world.getBounds === 'function') {
+      const b = this.world.getBounds();
+      if (b) {
+        this._bounds.minX = b.minX ?? -54;
+        this._bounds.maxX = b.maxX ?? 102;
+        this._bounds.minZ = b.minZ ?? -78;
+        this._bounds.maxZ = b.maxZ ?? 78;
+        return;
+      }
+    }
+    if (this.world?.activeWorld === 'utsz') {
+      this._bounds.minX = -480; this._bounds.maxX = 480;
+      this._bounds.minZ = -480; this._bounds.maxZ = 480;
+    } else if (this.world?.activeWorld === 'chess') {
+      this._bounds.minX = -58; this._bounds.maxX = 58;
+      this._bounds.minZ = -58; this._bounds.maxZ = 58;
     } else {
-      this._bounds.minX = -54;
-      this._bounds.maxX = 102;
-      this._bounds.minZ = -78;
-      this._bounds.maxZ = 78;
+      this._bounds.minX = -54; this._bounds.maxX = 102;
+      this._bounds.minZ = -78; this._bounds.maxZ = 78;
     }
   }
 
@@ -319,10 +340,10 @@ export class UavController {
     this._elapsedSec += step;
     this._refreshBounds();
 
-    // 1. Spin Coaxial-8 rotors (even CW, odd CCW)
+    // 1. Spin coaxial rotors (even CW, odd CCW)
     for (let i = 0; i < this.rotors.length; i++) {
       const dir = i % 2 === 0 ? 1 : -1;
-      this.rotors[i].rotation.y += dir * ROTOR_SPIN_RAD_S * step;
+      this.rotors[i].rotation.y += dir * this.rotorSpinRadS * step;
     }
 
     // 2. Parse inputs
@@ -361,9 +382,11 @@ export class UavController {
 
     const nx = THREE.MathUtils.clamp(prevX + this.vel.x * step, this._bounds.minX, this._bounds.maxX);
     const nz = THREE.MathUtils.clamp(prevZ + this.vel.z * step, this._bounds.minZ, this._bounds.maxZ);
-    const groundY = this.rangeStage ? this.rangeStage.queryGroundY(nx, nz, prevY) : 0;
-    const minAlt = groundY + 0.85;
-    const ny = THREE.MathUtils.clamp(prevY + this.vel.y * step, minAlt, minAlt + 120);
+    const groundY = this.world && typeof this.world.queryGroundY === 'function'
+      ? this.world.queryGroundY(nx, nz, prevY)
+      : 0;
+    const minAlt = groundY + UAV_DEFAULTS.minAltitudeClearance;
+    const ny = THREE.MathUtils.clamp(prevY + this.vel.y * step, minAlt, minAlt + UAV_DEFAULTS.maxAltitudeAboveGround);
 
     this.altitude = ny;
     this.speed = this.vel.length();
@@ -477,3 +500,5 @@ export class UavController {
     this.recoilNode = null;
   }
 }
+
+export { UavFlightController as UavController };

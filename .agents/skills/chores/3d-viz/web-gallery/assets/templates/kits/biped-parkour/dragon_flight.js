@@ -1,3 +1,8 @@
+/**
+ * @module @viz3d/kit-biped-parkour/dragon_flight
+ * Optional serpentine dragon flight mount plugin with 7-clip state machine
+ * (Grounded / Lift / Hover / Glide / Climb / Descend / Alight) and delayed spine steering.
+ */
 import * as THREE from 'three';
 
 const approach = (value, goal, rate, dt) => THREE.MathUtils.damp(value, goal, rate, dt);
@@ -5,11 +10,9 @@ const clamp = THREE.MathUtils.clamp;
 const Y = new THREE.Vector3(0, 1, 0);
 const smooth = (t) => t * t * (3 - 2 * t);
 
-// The original PMX hierarchy branches at the waist. The misleadingly named
-// Bip001Tail chain actually carries the head; the upper-body chain carries the tail.
 function steeringJoints(root) {
   let bones = null;
-  root.traverse((node) => {
+  root?.traverse((node) => {
     if (!bones && node.isSkinnedMesh) bones = node.skeleton.bones;
   });
   if (!bones || bones.length < 42) return [];
@@ -22,13 +25,31 @@ function steeringJoints(root) {
   return items;
 }
 
+/**
+ * Serpentine dragon flight mount controller.
+ */
 export class DragonFlight {
+  /**
+   * @param {Object} runtime Runtime adapter `{ modelRoot, actorRoot, stage, caps, input, loco, clips, modelYawOffset, setCharacterAction }`
+   */
   constructor(runtime) {
     this.r = runtime;
     this.joints = steeringJoints(runtime.modelRoot);
     this.rotation = new THREE.Quaternion();
     this.history = new Float32Array(64);
     this.reset();
+  }
+
+  _getActorRoot() {
+    return this.r.actorRoot || this.r.stage?.actorRoot || this.r.modelRoot?.parent || this.r.modelRoot;
+  }
+
+  _queryGroundY(x, z, y) {
+    if (this.r.stage && typeof this.r.stage.queryGroundY === 'function') {
+      const gy = this.r.stage.queryGroundY(x, z, y);
+      if (Number.isFinite(gy)) return gy;
+    }
+    return 0;
   }
 
   reset() {
@@ -67,9 +88,10 @@ export class DragonFlight {
 
   enter(phase) {
     const r = this.r;
+    const actor = this._getActorRoot();
     this.phase = phase;
     this.elapsed = 0;
-    this.fromY = r.stage.actorRoot.position.y;
+    this.fromY = actor ? actor.position.y : 0;
     this.landRequested = false;
     r.loco.grounded = phase === 'ground';
     this.play({ lift: 'Lift', air: 'Hover', settle: 'Alight', ground: 'Grounded' }[phase]);
@@ -90,9 +112,14 @@ export class DragonFlight {
   }
 
   update(dt, bounds) {
-    const r = this.r, cfg = r.caps.locomotion, input = r.input, loco = r.loco;
-    const actor = r.stage.actorRoot, pos = actor.position;
-    let floor = r.stage.queryGroundY(pos.x, pos.z, pos.y);
+    const r = this.r;
+    const cfg = r.caps?.locomotion || {};
+    const input = r.input;
+    const loco = r.loco;
+    const actor = this._getActorRoot();
+    if (!actor) return;
+    const pos = actor.position;
+    let floor = this._queryGroundY(pos.x, pos.z, pos.y);
     if (this.phase === 'ground' && (input.up || input.forward)) this.enter('lift');
     const inAir = this.phase === 'air';
     const axis = ((input.left || input.yawLeft) ? 1 : 0) - ((input.right || input.yawRight) ? 1 : 0);
@@ -110,12 +137,15 @@ export class DragonFlight {
     if (inAir) {
       const targetSpeed = input.forward && !input.backward && !this.landRequested ? (cfg.maxSpeed ?? 8) : 0;
       loco.speed = approach(loco.speed, targetSpeed, input.backward ? 6.5 : targetSpeed ? 2.0 : 2.7, dt);
-      const oldX = pos.x, oldZ = pos.z;
+      const oldX = pos.x;
+      const oldZ = pos.z;
       pos.x = clamp(pos.x + Math.cos(loco.yaw) * loco.speed * dt, bounds.minX, bounds.maxX);
       pos.z = clamp(pos.z - Math.sin(loco.yaw) * loco.speed * dt, bounds.minZ, bounds.maxZ);
-      const groundHere = r.stage.queryGroundY(pos.x, pos.z, pos.y);
+      const groundHere = this._queryGroundY(pos.x, pos.z, pos.y);
       if (groundHere > floor + 0.5 && groundHere > pos.y + 0.2) {
-        pos.x = oldX; pos.z = oldZ; loco.speed = 0;
+        pos.x = oldX;
+        pos.z = oldZ;
+        loco.speed = 0;
       } else {
         floor = groundHere;
       }
@@ -143,13 +173,11 @@ export class DragonFlight {
     }
     loco.altitude = pos.y;
     const measuredVy = (pos.y - oldY) / Math.max(dt, 1e-6);
-    this.pitch = approach(this.pitch, inAir && this.phase === 'air' ? clamp(measuredVy * .025, -.09, .09) : 0, 4, dt);
-    this.roll = approach(this.roll, this.turn * Math.min(1, loco.speed / 3) * -.22, 3.3, dt);
+    this.pitch = approach(this.pitch, inAir && this.phase === 'air' ? clamp(measuredVy * 0.025, -0.09, 0.09) : 0, 4, dt);
+    this.roll = approach(this.roll, this.turn * Math.min(1, loco.speed / 3) * -0.22, 3.3, dt);
     r.modelRoot.rotation.set(this.roll, r.modelYawOffset, this.pitch, 'YXZ');
   }
 
-  // Restore the previous mixer sample before the next evaluation. Three.js may
-  // skip rewriting a constant or clamped track when its sampled value is equal.
   restorePose() {
     if (!this.poseApplied) return;
     for (const joint of this.joints) joint.bone.quaternion.copy(joint.rest);

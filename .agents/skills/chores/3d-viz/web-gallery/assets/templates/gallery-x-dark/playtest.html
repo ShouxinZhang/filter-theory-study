@@ -4,12 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <title>3D 靶场试驾与动作演练 · H-8 城市飞行仿真</title>
+  <title>3D 靶场试驾与动作演练 · Viz3D Playtest Host</title>
   <script type="importmap">
     {
       "imports": {
         "three": "./vendor/package/build/three.module.js",
-        "three/addons/": "./vendor/package/examples/jsm/"
+        "three/addons/": "./vendor/package/examples/jsm/",
+        "@viz3d/kit-registry": "./kits/registry/index.js",
+        "@viz3d/kit-camera-gta": "./kits/camera-gta/index.js",
+        "@viz3d/kit-locomotion-track": "./kits/locomotion-track/index.js",
+        "@viz3d/kit-locomotion-wheel": "./kits/locomotion-wheel/index.js",
+        "@viz3d/kit-turret-weapon": "./kits/turret-weapon/index.js",
+        "@viz3d/kit-biped-parkour": "./kits/biped-parkour/index.js",
+        "@viz3d/kit-uav-flight": "./kits/uav-flight/index.js",
+        "@viz3d/kit-tour-walkthrough": "./kits/tour-walkthrough/index.js",
+        "@viz3d/kit-composition": "./kits/composition/index.js"
       }
     }
   </script>
@@ -18,7 +27,7 @@
 </head>
 <body>
   <div class="pt-shell">
-    <!-- 全屏 3D 靶场画布 -->
+    <!-- 全屏 3D 演练画布 -->
     <div id="pt-viewport" class="pt-viewport"></div>
 
     <!-- 顶部极简悬浮栏 -->
@@ -26,23 +35,20 @@
       <div class="pt-top-left">
         <a id="pt-back-link" class="pt-back-link" href="./gallery.html" title="返回 3D 资产图鉴">← 返回图鉴</a>
         <div class="pt-title-group">
-          <span id="pt-asset-name" class="pt-asset-title">正在初始化靶场…</span>
+          <span id="pt-asset-name" class="pt-asset-title">正在初始化演练宿主…</span>
           <div id="pt-cap-badges" class="pt-cap-badges"></div>
         </div>
       </div>
 
       <div class="pt-top-center">
-        <div class="pt-world-switch" role="group" aria-label="演练场景切换">
-          <button id="btn-world-arena" class="pt-world-btn active" type="button">训练广场</button>
-          <button id="btn-world-chess" class="pt-world-btn" type="button">国际象棋</button>
-          <button id="btn-world-utsz" class="pt-world-btn" type="button">大学城 106m</button>
-        </div>
+        <!-- 由 worlds/registry.json 动态填充 -->
+        <div id="pt-world-switch" class="pt-world-switch" role="group" aria-label="演练世界切换"></div>
         <label for="pt-asset-select" class="pt-select-label">演练资产</label>
-        <select id="pt-asset-select" class="pt-asset-select" aria-label="切换可交互演练资产"></select>
+        <select id="pt-asset-select" class="pt-asset-select" aria-label="切换演练资产"></select>
       </div>
 
       <div class="pt-top-right">
-        <span id="pt-chip-hits" class="pt-chip">命中 0 / 5</span>
+        <span id="pt-chip-hits" class="pt-chip">命中 0 / 0</span>
         <span id="pt-chip-speed" class="pt-chip">速度 0.0 m/s</span>
         <span id="pt-chip-state" class="pt-chip">
           <span class="pt-chip-dot"></span>
@@ -52,7 +58,7 @@
     </header>
 
     <!-- 屏幕中央战术准星（追尾视角） -->
-    <div id="pt-crosshair" class="pt-crosshair" aria-hidden="true">
+    <div id="pt-crosshair" class="pt-crosshair pt-hidden" aria-hidden="true">
       <span class="pt-ch-dot"></span>
       <span class="pt-ch-tick pt-ch-top"></span>
       <span class="pt-ch-tick pt-ch-bottom"></span>
@@ -60,7 +66,7 @@
       <span class="pt-ch-tick pt-ch-right"></span>
     </div>
 
-    <!-- 炮长 1P 光学测距瞄准镜叠层 (V 键切换) -->
+    <!-- 1P 光学测距瞄准镜叠层 (V 键切换) -->
     <div id="pt-gunner-reticle" class="pt-gunner-reticle pt-hidden" aria-hidden="true">
       <div class="pt-reticle-frame">
         <span class="pt-reticle-corner pt-rc-tl"></span>
@@ -81,17 +87,17 @@
       </div>
       <div class="pt-reticle-hud">
         <span id="pt-reticle-zoom" class="pt-reticle-tag">GPS 1P · FOV 34°</span>
-        <span id="pt-reticle-status" class="pt-reticle-tag accent">主炮就绪</span>
+        <span id="pt-reticle-status" class="pt-reticle-tag accent">就绪</span>
       </div>
     </div>
 
-    <!-- 左上轻量上下文键位提示（固定在顶栏下方，零重叠） -->
-    <div id="pt-key-hint" class="pt-key-hint">WASD 移动 · 鼠标环视 · Space 跳跃/开火 · V 视角 · M 指针锁</div>
+    <!-- 左上轻量上下文键位提示 -->
+    <div id="pt-key-hint" class="pt-key-hint">WASD 移动 · 鼠标环视 · Space 动作/开火 · V 视角 · M 指针锁</div>
 
     <!-- 加载遮罩 -->
     <div id="pt-loading" class="pt-loading visible">
       <div class="pt-spinner"></div>
-      <div id="pt-loading-text" class="pt-loading-text">正在加载靶场与 GLB 模型…</div>
+      <div id="pt-loading-text" class="pt-loading-text">正在加载注册表与 3D 场景…</div>
     </div>
 
     <!-- 顶部轻提示 -->
@@ -99,8 +105,8 @@
 
     <!-- 底部单行主操作栏 + 装填进度条 + 向上展开二级弹层 -->
     <div class="pt-dock-wrap">
-      <section id="pt-popover" class="pt-popover" aria-label="靶场控制面板">
-        <!-- 炮塔 / 云台控制 -->
+      <section id="pt-popover" class="pt-popover" aria-label="演练控制面板">
+        <!-- 炮塔 / 云台微调（由当前 actor 能力动态显隐） -->
         <div id="sec-turret" class="pt-pop-section pt-hidden">
           <div class="pt-pop-head">
             <span class="pt-pop-title">炮塔 / 云台瞄准</span>
@@ -113,15 +119,15 @@
           </label>
           <label class="pt-slider-row">
             <span>俯仰角</span>
-            <input id="slider-pitch" class="pt-range" type="range" min="-15" max="25" step="1" value="0" />
+            <input id="slider-pitch" class="pt-range" type="range" min="-15" max="45" step="1" value="0" />
             <span id="val-pitch" class="pt-slider-val">0°</span>
           </label>
         </div>
 
-        <!-- 人物 / 机器人 / 植物动作演练 -->
+        <!-- 动作 / 姿态演练（由当前 actor 声明动态填充） -->
         <div id="sec-character" class="pt-pop-section pt-hidden">
           <div class="pt-pop-head">
-            <span id="char-sec-title" class="pt-pop-title">人物姿态演练</span>
+            <span id="char-sec-title" class="pt-pop-title">动作与姿态</span>
             <span id="char-stance-label" class="pt-pop-sub">待机</span>
           </div>
           <div id="char-stance-pills" class="pt-pill-row"></div>
@@ -132,19 +138,20 @@
           </label>
         </div>
 
-        <!-- 移动 / 试驾控制 -->
-        <div id="sec-locomotion" class="pt-pop-section pt-hidden">
+        <!-- 移动与出生点复位 -->
+        <div id="sec-locomotion" class="pt-pop-section">
           <div class="pt-pop-head">
-            <span class="pt-pop-title">移动与试驾</span>
+            <span class="pt-pop-title">位姿与操控</span>
             <div class="pt-pill-row">
-              <button id="btn-uav-up" class="pt-tiny-btn pt-hidden" type="button">上升 (Shift)</button>
-              <button id="btn-uav-down" class="pt-tiny-btn pt-hidden" type="button">下降 (Ctrl)</button>
+              <button id="btn-alt-up" class="pt-tiny-btn pt-hidden" type="button">上升 (Shift)</button>
+              <button id="btn-alt-down" class="pt-tiny-btn pt-hidden" type="button">下降 (Ctrl)</button>
               <button id="btn-reset-pos" class="pt-tiny-btn" type="button">重置位置</button>
             </div>
           </div>
           <div id="locomotion-hints" class="pt-hint-grid">
-            <span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">A</kbd><kbd class="pt-kbd">S</kbd><kbd class="pt-kbd">D</kbd> 试驾 / 飞行</span>
-            <span><kbd class="pt-kbd">Q</kbd><kbd class="pt-kbd">E</kbd> 转向 / 偏航</span>
+            <span><kbd class="pt-kbd">W</kbd><kbd class="pt-kbd">A</kbd><kbd class="pt-kbd">S</kbd><kbd class="pt-kbd">D</kbd> 移动 / 试驾</span>
+            <span><kbd class="pt-kbd">V</kbd> 视角</span>
+            <span><kbd class="pt-kbd">R</kbd> 重置</span>
           </div>
         </div>
 
@@ -152,37 +159,33 @@
         <div id="sec-lighting" class="pt-pop-section">
           <div class="pt-pop-head">
             <span class="pt-pop-title">场地灯光</span>
-            <span class="pt-pop-sub">120 m 靶场</span>
+            <span id="pt-world-name-sub" class="pt-pop-sub">世界环境</span>
           </div>
           <div id="lighting-pills" class="pt-pill-row">
             <button id="btn-light-studio" class="pt-pill active" type="button" data-light="studio">中性摄影棚</button>
             <button id="btn-light-night" class="pt-pill" type="button" data-light="night">暗夜靶场</button>
-            <button id="btn-light-day" class="pt-pill" type="button" data-light="day">晴空靶场</button>
+            <button id="btn-light-day" class="pt-pill" type="button" data-light="day">晴空日照</button>
           </div>
         </div>
       </section>
 
-      <!-- 120 mm 机械装填进度条（主炮击发/装填时自动显现） -->
+      <!-- 装填 / 冷却进度条（由 actor 遥测动态显隐） -->
       <div id="pt-reload-wrap" class="pt-reload-wrap pt-hidden" aria-live="polite">
         <div class="pt-reload-head">
-          <span id="pt-reload-label" class="pt-reload-label">120 mm 机械装填中 0%</span>
+          <span id="pt-reload-label" class="pt-reload-label">装填中 0%</span>
         </div>
         <div class="pt-reload-track">
           <div id="pt-reload-fill" class="pt-reload-fill"></div>
         </div>
       </div>
 
-      <!-- 严格单行主操作栏 -->
-      <nav class="pt-primary-dock" aria-label="靶场主操作栏">
-        <button id="btn-fire" class="pt-btn pt-btn-primary" type="button" title="主武器开火 (快捷键 Space / 左键)">开火 [Space]</button>
-        <button id="btn-burst" class="pt-btn" type="button" title="连发射击 (快捷键 F)">连射 [F]</button>
-        <button id="btn-strike" class="pt-btn pt-btn-primary pt-hidden" type="button" title="近战连招出招 (左键 / J 拳击 · 右键 / K 鞭腿 · E / L 肘击)">出招 [J/左键]</button>
-        <button id="btn-char-cycle" class="pt-btn pt-hidden" type="button" title="切换下一招式 (快捷键 F 或 1-5)">切招 [F]</button>
-        <button id="btn-cam-mode" class="pt-btn pt-btn-accent" type="button" title="切换视角：GTA 追尾 / 炮长 1P / 内舱特写 (快捷键 V)">视角: 追尾 (V)</button>
-        <button id="btn-toggle-cutaway" class="pt-btn pt-btn-accent pt-hidden" type="button" title="掀开/合上炮塔顶甲透视机械装填 (快捷键 O)">掀顶透视 (O)</button>
+      <!-- 严格单行主操作栏：左侧由 actor.getActions() 动态注入 -->
+      <nav class="pt-primary-dock" aria-label="试玩主操作栏">
+        <div id="pt-actor-actions" style="display: contents;"></div>
+        <button id="btn-cam-mode" class="pt-btn pt-btn-accent" type="button" title="切换视角：追尾 / 1P 光学 / 特写 (快捷键 V)">视角: 追尾 (V)</button>
         <div class="pt-dock-sep"></div>
-        <button id="btn-toggle-pause" class="pt-btn pt-btn-warn" type="button" title="冻结当前仿真画面以便环绕检视 (快捷键 P)">暂停 (P)</button>
-        <button id="btn-reset-targets" class="pt-btn" type="button" title="重置靶标 / 刷新波次 (快捷键 R)">重置靶标 [R]</button>
+        <button id="btn-toggle-pause" class="pt-btn pt-btn-warn" type="button" title="冻结当前仿真以便环绕检视 (快捷键 P)">暂停 (P)</button>
+        <button id="btn-reset-targets" class="pt-btn" type="button" title="重置当前世界靶标 / 刷新波次 (快捷键 R)">重置靶标 [R]</button>
         <button id="btn-pointer-lock" class="pt-btn pt-btn-accent" type="button" title="切换鼠标指针锁定自由视角 (快捷键 M)">指针锁 (M)</button>
         <button id="btn-toggle-popover" class="pt-btn" type="button" aria-expanded="false" aria-controls="pt-popover">
           <span class="pt-pop-dot"></span>
@@ -192,6 +195,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/playtest/playtest_main.js"></script>
+  <script type="module" src="./src/playtest/playtest_host.js"></script>
 </body>
 </html>
