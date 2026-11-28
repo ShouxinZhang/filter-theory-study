@@ -1,0 +1,1229 @@
+import * as THREE from 'three';
+import { DragonFlight } from '../dragon_flight.js';
+import { disposeObject3D } from '../range_stage.js';
+
+const GRAVITY = 19.6;
+const JUMP_VEL = 7.4;
+
+const COMMANDO_STANCES = [
+  { id: 'idle', label: '待机' },
+  { id: 'patrol', label: '巡逻' },
+  { id: 'aim', label: '抬枪瞄准' },
+  { id: 'shoot', label: '三连发射击' },
+  { id: 'collapsed', label: '倒地' },
+];
+
+const COMMANDO_STANCE_STATUS = {
+  idle: '待机',
+  patrol: '巡逻中',
+  aim: '瞄准就绪',
+  shoot: '三连发射击',
+  collapsed: '已倒地',
+};
+
+const COMMANDO_JOINTS = [
+  'CMD_Pelvis', 'CMD_Torso', 'CMD_Head',
+  'CMD_ArmL', 'CMD_ArmR', 'CMD_ArmR_WeaponAnchor',
+  'CMD_LegL_Upper', 'CMD_LegL_Lower',
+  'CMD_LegR_Upper', 'CMD_LegR_Lower',
+];
+
+const DEFAULT_ASTER_LABELS = {
+  Boxing: '组合拳击',
+  Jump: '腾空跳跃',
+  Run: '疾速奔跑',
+  HighKick: '高鞭腿',
+  ElbowStrike: '霸王肘击',
+};
+
+function wrapAngle(rad) {
+  let a = rad;
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
+/**
+ * Unified Biped / Character Controller (zero per-frame GC allocations):
+ * - Aster 07 (gltf_clips AnimationMixer: Boxing / Jump / Run / HighKick / ElbowStrike)
+ *   with camera-relative WASD + Shift sprint, Space parabolic jump, ladder climbing,
+ *   chess-piece ledge mantling, 14.5 m/s jump-pad launch, and J/K/E + click melee combos.
+ * - Tactical Commando (articulated_commando): auto-attaches AK-47 GLB, 5 procedural stances,
+ *   and fires golden 'tracer' rounds via WeaponReloadSystem.
+ * - Dragon flight adapter (creatures.jue) preserving 7-clip DragonFlight behavior cleanly.
+ */
+export class BipedController {
+  constructor({
+    root,
+    modelRoot = null,
+    asset = null,
+    caps = null,
+    animations = [],
+    weaponSystem = null,
+    cameraRig = null,
+    rangeStage = null,
+    gltfLoader = null,
+  } = {}) {
+    this.root = root;
+    this.modelRoot = modelRoot || root?.children?.[0] || root;
+    this.asset = asset;
+    this.caps = caps || asset?.capabilities || {};
+    this.animations = Array.isArray(animations) ? animations : [];
+    this.weaponSystem = weaponSystem;
+    this.cameraRig = cameraRig;
+    this.rangeStage = rangeStage;
+    this.gltfLoader = gltfLoader;
+
+    this._spawnPos = new THREE.Vector3();
+    if (this.root) this._spawnPos.copy(this.root.position);
+    this._spawnYaw = this.root ? (this.root.rotation.y || 0) : 0;
+
+    // Locomotion & parkour state
+    this.loco = {
+      type: this.caps?.locomotion?.type || (this.caps?.character?.type === 'articulated_commando' ? 'commando' : 'biped'),
+      speed: 0,
+      vel: new THREE.Vector3(),
+      velY: 0,
+      grounded: true,
+      yaw: this._spawnYaw,
+      altitude: 0,
+      climbing: false,
+      climbTopY: 0,
+      climbBaseY: 0,
+      climbNormalX: 0,
+      climbNormalZ: 1,
+      climbAttachX: 0,
+      climbAttachZ: 0,
+      climbTopLandingX: 0,
+      climbTopLandingZ: 0,
+      climbCooldown: 0,
+      mantling: false,
+      mantleProgress: 0,
+      mantleStart: new THREE.Vector3(),
+      mantleEnd: new THREE.Vector3(),
+      jumpPadBoostTimer: 0,
+    };
+
+    // glTF skeletal clips state
+    this.clips = {
+      active: false,
+      mixer: null,
+      actions: new Map(),
+      clipNames: [],
+      clipLabels: {},
+      selectedClip: null,
+      activeClip: null,
+      moveClip: null,
+      jumpClip: null,
+      combatClips: [],
+      speed: 1.0,
+      isMovingOverride: false,
+      isAirborneOverride: false,
+      strikeFlashTimer: 0,
+      pendingStrikeTimer: 0,
+      lungeTimer: 0,
+      lungeSpeed: 0,
+    };
+
+    // Procedural articulated commando state
+    this.char = {
+      active: false,
+      stance: 'idle',
+      time: 0,
+      burstPause: 0,
+      burstShotsLeft: 0,
+      patrolAngle: 0,
+      nodes: {},
+      rest: {},
+    };
+    this.attachedWeapon = null;
+
+    // Weapon state (for Commando AK-47)
+    this._muzzleNode = null;
+    this._cooldownS = this.caps?.weapon?.cooldownS ?? this.caps?.weapon?.cooldown ?? 0.12;
+    this._shellSpeed = this.caps?.weapon?.shellSpeed ?? this.caps?.weapon?.tracerSpeed ?? 135;
+    this._cooldownTimer = 0;
+    this._burstRemaining = 0;
+    this._autoFireHeld = false;
+    this._flashTimer = 0;
+
+    // Dragon adapter state (for creatures.jue)
+    this.dragon = null;
+    this.modelYawOffset = 0;
+    this._dragonAdapter = null;
+    this._dragonInput = {
+      forward: false,
+      backward: false,
+      left: false,
+      right: false,
+      yawLeft: false,
+      yawRight: false,
+      up: false,
+      down: false,
+    };
+
+    // Edge-detection for inputState triggers
+    this._prevJumpInput = false;
+    this._prevResetInput = false;
+
+    // Pre-allocated scratch math objects (ZERO GC in update/fire)
+    this._posOut = new THREE.Vector3();
+    this._vA = new THREE.Vector3();
+    this._vB = new THREE.Vector3();
+    this._vC = new THREE.Vector3();
+    this._muzzleOrigin = new THREE.Vector3();
+    this._muzzleDir = new THREE.Vector3(1, 0, 0);
+    this._qA = new THREE.Quaternion();
+    this._xAxis = new THREE.Vector3(1, 0, 0);
+    this._bounds = { minX: -54, maxX: 102, minZ: -78, maxZ: 78 };
+    this._firePayload = {
+      type: 'tracer',
+      origin: this._muzzleOrigin,
+      dir: this._muzzleDir,
+      speed: this._shellSpeed,
+      gravity: 1.5,
+      rangeStage: this.rangeStage,
+    };
+    this._meleeResult = { hit: false, clipName: null };
+
+    this._setupRig();
+  }
+
+  _setupRig() {
+    const charCfg = this.caps?.character || {};
+    const isCommando = charCfg.type === 'articulated_commando';
+
+    if (!isCommando && this.animations.length > 0) {
+      this._setupGltfClips(charCfg);
+    } else if (isCommando) {
+      this._setupCommandoNodes();
+    }
+
+    if (this.loco.type === 'dragon' && this.modelRoot) {
+      this._dragonAdapter = {
+        modelRoot: this.modelRoot,
+        stage: this.rangeStage,
+        caps: this.caps,
+        input: this._dragonInput,
+        loco: this.loco,
+        clips: this.clips,
+        modelYawOffset: this.modelYawOffset,
+        setCharacterAction: (clipName, opts) => this.selectAction(clipName, opts),
+      };
+      this.dragon = new DragonFlight(this._dragonAdapter);
+    }
+  }
+
+  _setupGltfClips(cfg) {
+    if (!this.modelRoot) return;
+
+    const yawOffset = typeof this.caps?.modelYawOffset === 'number'
+      ? this.caps.modelYawOffset
+      : Math.PI / 2;
+    this.modelYawOffset = yawOffset;
+    this.modelRoot.rotation.y = yawOffset;
+
+    const mixer = new THREE.AnimationMixer(this.modelRoot);
+    this.clips.mixer = mixer;
+    this.clips.active = true;
+    this.clips.actions.clear();
+    this.clips.clipNames = [];
+    this.clips.clipLabels = { ...(cfg.clipLabels || {}) };
+
+    for (let i = 0; i < this.animations.length; i++) {
+      const clip = this.animations[i];
+      if (!clip || !clip.name) continue;
+      const action = mixer.clipAction(clip);
+      action.setLoop(THREE.LoopRepeat, Infinity);
+      this.clips.actions.set(clip.name, action);
+      this.clips.clipNames.push(clip.name);
+      if (!this.clips.clipLabels[clip.name]) {
+        this.clips.clipLabels[clip.name] = DEFAULT_ASTER_LABELS[clip.name] || clip.name;
+      }
+    }
+
+    // Resolve standard locomotion / combat clips cleanly for Aster 07 and custom humanoids
+    this.clips.moveClip = cfg.moveClip || (this.clips.actions.has('Run') ? 'Run' : null);
+    this.clips.jumpClip = cfg.jumpClip || (this.clips.actions.has('Jump') ? 'Jump' : null);
+    if (Array.isArray(cfg.combatClips) && cfg.combatClips.length > 0) {
+      this.clips.combatClips = cfg.combatClips.filter((n) => this.clips.actions.has(n));
+    } else {
+      const autoCombat = ['Boxing', 'HighKick', 'ElbowStrike'].filter((n) => this.clips.actions.has(n));
+      this.clips.combatClips = autoCombat.length > 0 ? autoCombat : this.clips.clipNames.slice(0, 1);
+    }
+
+    const defaultClip = (cfg.defaultClip && this.clips.actions.has(cfg.defaultClip))
+      ? cfg.defaultClip
+      : this.clips.clipNames[0];
+
+    if (defaultClip) {
+      const firstAction = this.clips.actions.get(defaultClip);
+      firstAction.reset().play();
+      this.clips.selectedClip = defaultClip;
+      this.clips.activeClip = defaultClip;
+    }
+  }
+
+  _setupCommandoNodes() {
+    if (!this.modelRoot) return;
+    this.char.active = true;
+    this.char.stance = 'idle';
+    this.char.time = 0;
+    this.char.burstPause = 0;
+    this.char.burstShotsLeft = 0;
+    this.char.patrolAngle = 0;
+    this.char.nodes = {};
+    this.char.rest = {};
+
+    for (let i = 0; i < COMMANDO_JOINTS.length; i++) {
+      const name = COMMANDO_JOINTS[i];
+      const node = this.modelRoot.getObjectByName(name);
+      if (node) {
+        this.char.nodes[name] = node;
+        this.char.rest[name] = {
+          pos: node.position.clone(),
+          rot: node.rotation.clone(),
+        };
+      }
+    }
+
+    const muzzleName = this.caps?.weapon?.muzzleNode || 'AK47_MuzzleFlash';
+    this._muzzleNode = this.modelRoot.getObjectByName(muzzleName) || null;
+  }
+
+  async init() {
+    if (!this.char.active || !this.gltfLoader) return;
+    const cfg = this.caps?.character || {};
+    const weaponUrl = cfg.weaponAssetUrl || './assets/combat/weapons/ak47_combat.glb';
+    const anchor = this.char.nodes[cfg.weaponAnchor || 'CMD_ArmR_WeaponAnchor'];
+    if (!anchor || !weaponUrl) return;
+
+    try {
+      const wGltf = await this.gltfLoader.loadAsync(weaponUrl);
+      const wRoot = wGltf.scene;
+      wRoot.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+        }
+      });
+      wRoot.position.set(0.06, -0.04, 0.0);
+      wRoot.rotation.set(0, 0, 0);
+      anchor.add(wRoot);
+      this.attachedWeapon = wRoot;
+
+      const muzzleName = this.caps?.weapon?.muzzleNode || 'AK47_MuzzleFlash';
+      this._muzzleNode = wRoot.getObjectByName(muzzleName)
+        || this.modelRoot?.getObjectByName(muzzleName)
+        || null;
+      if (this._muzzleNode && /flash/i.test(this._muzzleNode.name)) {
+        this._muzzleNode.visible = false;
+      }
+    } catch (err) {
+      console.warn('[BipedController] Failed to attach commando weapon:', err);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Standardized IActorController Interface
+  // ---------------------------------------------------------------------------
+
+  getPosition(out) {
+    const target = out || this._posOut;
+    if (this.root) target.copy(this.root.position);
+    else target.set(0, 0, 0);
+    return target;
+  }
+
+  getHeadingYaw() {
+    return this.loco.yaw;
+  }
+
+  getSpeed() {
+    return Math.abs(this.loco.speed || 0);
+  }
+
+  isDragon() {
+    return Boolean(this.dragon);
+  }
+
+  isMeleeBiped() {
+    return this.clips.active && !this.char.active && !this.dragon && !this.caps?.weapon;
+  }
+
+  getStatusText() {
+    if (this.dragon) {
+      return this.clips.clipLabels[this.clips.activeClip] || this.clips.activeClip || '栖地';
+    }
+    if (this._flashTimer > 0 || this._autoFireHeld || this._burstRemaining > 0) {
+      return '开火中';
+    }
+    if (this.clips.active) {
+      if (this.loco.climbing) return '攀爬中';
+      if (this.loco.mantling) return '扒檐登台';
+      if (this.loco.jumpPadBoostTimer > 0 && !this.loco.grounded) return '弹射腾空';
+      const label = this.clips.clipLabels[this.clips.activeClip] || this.clips.activeClip || '演练中';
+      if (this.clips.strikeFlashTimer > 0) return `出招 · ${label}`;
+      if (!this.loco.grounded) return '腾空跳跃';
+      return label;
+    }
+    if (this.char.active) {
+      return COMMANDO_STANCE_STATUS[this.char.stance] || '演练中';
+    }
+    return '就绪';
+  }
+
+  getStatusMode() {
+    if (this.dragon) return 'ready';
+    if (this._flashTimer > 0 || this._autoFireHeld || this._burstRemaining > 0) return 'firing';
+    if (this.clips.active) {
+      if (
+        this.loco.climbing
+        || this.loco.mantling
+        || (this.loco.jumpPadBoostTimer > 0 && !this.loco.grounded)
+        || this.clips.strikeFlashTimer > 0
+      ) {
+        return 'firing';
+      }
+    }
+    return 'ready';
+  }
+
+  getActionEntries() {
+    if (this.clips.active) {
+      return this.clips.clipNames.map((name) => ({
+        id: name,
+        label: this.clips.clipLabels[name] || name,
+      }));
+    }
+    if (this.char.active) {
+      return COMMANDO_STANCES;
+    }
+    return [];
+  }
+
+  getActiveActionId() {
+    if (this.clips.active) {
+      return this.clips.selectedClip || this.clips.activeClip;
+    }
+    if (this.char.active) {
+      return this.char.stance;
+    }
+    return null;
+  }
+
+  getActionLabel(id) {
+    if (this.clips.active) return this.clips.clipLabels[id] || id;
+    const found = COMMANDO_STANCES.find((s) => s.id === id);
+    return found ? found.label : id;
+  }
+
+  selectAction(actionId, { restart = false, asUserSelection = true } = {}) {
+    if (this.clips.active) {
+      if (!this.clips.actions.has(actionId)) return false;
+      const nextAction = this.clips.actions.get(actionId);
+      const prevName = this.clips.activeClip;
+      const prevAction = prevName ? this.clips.actions.get(prevName) : null;
+
+      if (asUserSelection) {
+        this.clips.selectedClip = actionId;
+      }
+
+      if (prevAction && prevAction !== nextAction) {
+        nextAction.enabled = true;
+        nextAction.reset();
+        nextAction.play();
+        prevAction.crossFadeTo(nextAction, 0.2, false);
+      } else if (restart || !prevAction) {
+        nextAction.enabled = true;
+        nextAction.reset();
+        nextAction.fadeIn(0.1);
+        nextAction.play();
+      }
+      this.clips.activeClip = actionId;
+      return true;
+    }
+
+    if (this.char.active) {
+      this.char.stance = actionId;
+      this.char.time = 0;
+      if (actionId === 'shoot') {
+        this.char.burstShotsLeft = 3;
+        this.char.burstPause = 0.08;
+      } else {
+        this.char.burstShotsLeft = 0;
+      }
+      if (actionId !== 'patrol' && this.root) {
+        const groundY = this.rangeStage
+          ? this.rangeStage.queryGroundY(this._spawnPos.x, this._spawnPos.z, this._spawnPos.y)
+          : this._spawnPos.y;
+        this.root.position.set(this._spawnPos.x, groundY, this._spawnPos.z);
+        this.loco.yaw = this._spawnYaw;
+        this.root.rotation.set(0, this.loco.yaw, 0);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  setAnimSpeed(rate) {
+    const clamped = Math.max(0.25, Math.min(2.0, Number(rate) || 1.0));
+    this.clips.speed = clamped;
+    if (this.clips.mixer) {
+      this.clips.mixer.timeScale = clamped;
+    }
+    return clamped;
+  }
+
+  toggleFlight() {
+    if (this.dragon) {
+      this.dragon.toggle();
+      return true;
+    }
+    return false;
+  }
+
+  placeAtSpawn(spawn = { x: 0, y: 0, z: 0, yaw: 0 }) {
+    if (!this.root) return;
+    const x = Number.isFinite(spawn?.x) ? spawn.x : 0;
+    const z = Number.isFinite(spawn?.z) ? spawn.z : 0;
+    let y = Number.isFinite(spawn?.y) ? spawn.y : 0;
+    if (this.rangeStage && typeof this.rangeStage.queryGroundY === 'function') {
+      const gy = this.rangeStage.queryGroundY(x, z, y);
+      if (Number.isFinite(gy)) y = gy;
+    }
+    const yaw = Number.isFinite(spawn?.yaw) ? wrapAngle(spawn.yaw) : 0;
+
+    this._spawnPos.set(x, y, z);
+    this._spawnYaw = yaw;
+    this.resetPosition();
+  }
+
+  resetPosition() {
+    if (!this.root) return;
+    let gy = this._spawnPos.y;
+    if (this.rangeStage && typeof this.rangeStage.queryGroundY === 'function') {
+      const queried = this.rangeStage.queryGroundY(this._spawnPos.x, this._spawnPos.z, gy);
+      if (Number.isFinite(queried)) gy = queried;
+    }
+
+    this.loco.speed = 0;
+    this.loco.vel.set(0, 0, 0);
+    this.loco.velY = 0;
+    this.loco.grounded = true;
+    this.loco.yaw = this._spawnYaw;
+    this.loco.altitude = gy;
+    this.loco.climbing = false;
+    this.loco.climbCooldown = 0;
+    this.loco.mantling = false;
+    this.loco.mantleProgress = 0;
+    this.loco.jumpPadBoostTimer = 0;
+
+    this.clips.lungeTimer = 0;
+    this.clips.pendingStrikeTimer = 0;
+    this.clips.strikeFlashTimer = 0;
+    this.clips.isMovingOverride = false;
+    this.clips.isAirborneOverride = false;
+
+    this.root.position.set(this._spawnPos.x, gy, this._spawnPos.z);
+    this.root.rotation.set(0, this.loco.yaw, 0);
+    if (this.modelRoot && this.modelRoot !== this.root) {
+      this.modelRoot.rotation.set(0, this.modelYawOffset, 0);
+    }
+
+    if (this.dragon) {
+      this.dragon.reset();
+    }
+    this.root.updateMatrixWorld(true);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Parkour (Jump / Ladder Climb / Ledge Mantle) & Melee Combos
+  // ---------------------------------------------------------------------------
+
+  _startMantle(targetX, targetY, targetZ) {
+    this.loco.climbing = false;
+    this.loco.mantling = true;
+    this.loco.mantleProgress = 0;
+    this.loco.grounded = false;
+    this.loco.velY = 0;
+    this.loco.vel.set(0, 0, 0);
+    this.loco.mantleStart.copy(this.root.position);
+    this.loco.mantleEnd.set(targetX, targetY, targetZ);
+
+    const jumpClip = this.clips.jumpClip;
+    if (this.clips.active && jumpClip && this.clips.actions.has(jumpClip)) {
+      this.clips.isAirborneOverride = true;
+      this.selectAction(jumpClip, { restart: true, asUserSelection: false });
+    }
+  }
+
+  _engageLadder(zone) {
+    this.loco.climbing = true;
+    this.loco.mantling = false;
+    this.loco.grounded = false;
+    this.loco.velY = 0;
+    this.loco.vel.set(0, 0, 0);
+    this.loco.climbTopY = zone.topY;
+    this.loco.climbBaseY = zone.baseY;
+    this.loco.climbNormalX = zone.normalX;
+    this.loco.climbNormalZ = zone.normalZ;
+    this.loco.climbAttachX = zone.attachX;
+    this.loco.climbAttachZ = zone.attachZ;
+    this.loco.climbTopLandingX = zone.topLandingX ?? zone.attachX;
+    this.loco.climbTopLandingZ = zone.topLandingZ ?? zone.attachZ;
+
+    this.loco.yaw = Math.atan2(zone.normalZ, -zone.normalX);
+    this.root.rotation.y = this.loco.yaw;
+
+    const climbClip = this.clips.moveClip || this.clips.jumpClip;
+    if (this.clips.active && climbClip && this.clips.actions.has(climbClip)) {
+      this.clips.isAirborneOverride = false;
+      this.clips.isMovingOverride = true;
+      this.selectAction(climbClip, { asUserSelection: false });
+    }
+  }
+
+  triggerJump() {
+    if (this.dragon) {
+      this.dragon.toggle();
+      return true;
+    }
+    if (!this.root || this.loco.type !== 'biped') return false;
+    if (this.loco.mantling) return false;
+
+    const pos = this.root.position;
+
+    // 1. Vault off top of ladder or leap backwards off ladder
+    if (this.loco.climbing) {
+      if (pos.y >= this.loco.climbTopY - 1.15) {
+        this._startMantle(this.loco.climbTopLandingX, this.loco.climbTopY, this.loco.climbTopLandingZ);
+        return true;
+      }
+      this.loco.climbing = false;
+      this.loco.climbCooldown = 0.35;
+      this.loco.grounded = false;
+      this.loco.velY = JUMP_VEL * 1.05;
+      this.loco.vel.x = this.loco.climbNormalX * 3.8;
+      this.loco.vel.z = this.loco.climbNormalZ * 3.8;
+      const jumpClip = this.clips.jumpClip;
+      if (this.clips.active && jumpClip && this.clips.actions.has(jumpClip)) {
+        this.clips.isAirborneOverride = true;
+        this.selectAction(jumpClip, { restart: true, asUserSelection: false });
+      }
+      return true;
+    }
+
+    // 2. Check nearby ladder grab or chess piece tier ledge-mantle
+    if (this.rangeStage && typeof this.rangeStage.queryClimbZone === 'function') {
+      const zone = this.rangeStage.queryClimbZone(pos.x, pos.y, pos.z);
+      if (zone && zone.canClimb) {
+        if (zone.kind === 'ladder' && this.loco.climbCooldown <= 0) {
+          this._engageLadder(zone);
+          return true;
+        }
+        if (zone.kind === 'ledge') {
+          this._startMantle(zone.topLandingX, zone.topY, zone.topLandingZ);
+          return true;
+        }
+      }
+    }
+
+    if (!this.loco.grounded) return false;
+    this.loco.velY = JUMP_VEL;
+    this.loco.grounded = false;
+    const jumpClip = this.clips.jumpClip;
+    if (this.clips.active && jumpClip && this.clips.actions.has(jumpClip)) {
+      this.clips.isAirborneOverride = true;
+      this.selectAction(jumpClip, { restart: true, asUserSelection: false });
+    }
+    return true;
+  }
+
+  triggerMeleeCombo(slot = 'active') {
+    this._meleeResult.hit = false;
+    this._meleeResult.clipName = null;
+    if (!this.clips.active || this.dragon) return this._meleeResult;
+
+    const combatClips = this.clips.combatClips;
+    const pick = (preferredName, fallbackIdx) => {
+      if (preferredName && this.clips.actions.has(preferredName)) return preferredName;
+      if (combatClips[fallbackIdx] && this.clips.actions.has(combatClips[fallbackIdx])) {
+        return combatClips[fallbackIdx];
+      }
+      return this.clips.selectedClip || this.clips.clipNames[0];
+    };
+
+    let targetClip;
+    if (slot === 'boxing') targetClip = pick('Boxing', 0);
+    else if (slot === 'kick') targetClip = pick('HighKick', 1);
+    else if (slot === 'elbow') targetClip = pick('ElbowStrike', 2);
+    else {
+      targetClip = this.clips.selectedClip || this.clips.activeClip || this.clips.clipNames[0];
+      if (targetClip === this.clips.moveClip && combatClips.length > 0 && this.clips.actions.has(combatClips[0])) {
+        targetClip = combatClips[0];
+      }
+    }
+
+    if (this.cameraRig) {
+      this.loco.yaw = this.cameraRig.yaw;
+      this.root.rotation.y = this.loco.yaw;
+    }
+    this.clips.lungeTimer = 0.18;
+    this.clips.lungeSpeed = 4.2;
+
+    if (targetClip) {
+      this.selectAction(targetClip, { restart: true, asUserSelection: true });
+    }
+    this.clips.strikeFlashTimer = 0.36;
+    this.clips.pendingStrikeTimer = 0.16;
+
+    const hit = this._performMeleeHitCheck();
+    this._meleeResult.hit = hit;
+    this._meleeResult.clipName = targetClip;
+    return this._meleeResult;
+  }
+
+  _performMeleeHitCheck() {
+    if (!this.root || !this.rangeStage || typeof this.rangeStage.checkMeleeCombatHit !== 'function') {
+      return false;
+    }
+    this.root.updateMatrixWorld(true);
+    this._vA.copy(this.root.position);
+    this._vA.y += 1.25;
+    this._vB.set(Math.cos(this.loco.yaw), 0, -Math.sin(this.loco.yaw)).normalize();
+
+    const hit = this.rangeStage.checkMeleeCombatHit(this._vA, this._vB, 3.4);
+    if (hit) {
+      const hp = hit.hitPoint || this._vA;
+      if (this.weaponSystem && typeof this.weaponSystem.spawnMeleeImpact === 'function') {
+        this.weaponSystem.spawnMeleeImpact(hp, 0xffd400);
+      }
+      if (this.cameraRig && typeof this.cameraRig.addShake === 'function') {
+        this.cameraRig.addShake(0.16);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Ranged Weapon Firing (Commando AK-47) or Melee Dispatch
+  // ---------------------------------------------------------------------------
+
+  fire() {
+    if (this.isMeleeBiped()) {
+      const res = this.triggerMeleeCombo('boxing');
+      return Boolean(res.clipName);
+    }
+    if (!this.caps?.weapon || !this.root) return false;
+    if (this._cooldownTimer > 0) return false;
+
+    this._cooldownTimer = this._cooldownS;
+    this._flashTimer = 0.065;
+    this.root.updateMatrixWorld(true);
+
+    if (this._muzzleNode) {
+      this._muzzleNode.getWorldPosition(this._muzzleOrigin);
+      this._muzzleNode.getWorldQuaternion(this._qA);
+      this._muzzleDir.copy(this._xAxis).applyQuaternion(this._qA).normalize();
+    } else {
+      this.root.getWorldPosition(this._muzzleOrigin);
+      this._muzzleOrigin.y += 1.42;
+      this.root.getWorldQuaternion(this._qA);
+      this._muzzleDir.copy(this._xAxis).applyQuaternion(this._qA).normalize();
+    }
+
+    if (this.weaponSystem && typeof this.weaponSystem.fireProjectile === 'function') {
+      this._firePayload.type = 'tracer';
+      this._firePayload.origin = this._muzzleOrigin;
+      this._firePayload.dir = this._muzzleDir;
+      this._firePayload.speed = this._shellSpeed;
+      this._firePayload.rangeStage = this.rangeStage;
+      this.weaponSystem.fireProjectile(this._firePayload);
+    }
+
+    if (this.cameraRig && typeof this.cameraRig.addShake === 'function') {
+      this.cameraRig.addShake(0.08);
+    }
+    return true;
+  }
+
+  triggerBurst(count = 3) {
+    if (!this.caps?.weapon) return;
+    this._burstRemaining = Math.max(this._burstRemaining, count);
+  }
+
+  setAutoFire(held) {
+    this._autoFireHeld = Boolean(held);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Simulation Step (Zero Allocations)
+  // ---------------------------------------------------------------------------
+
+  _refreshBounds() {
+    if (this.rangeStage?.activeWorld === 'utsz') {
+      this._bounds.minX = -480;
+      this._bounds.maxX = 480;
+      this._bounds.minZ = -480;
+      this._bounds.maxZ = 480;
+    } else if (this.rangeStage?.activeWorld === 'chess') {
+      this._bounds.minX = -58;
+      this._bounds.maxX = 58;
+      this._bounds.minZ = -58;
+      this._bounds.maxZ = 58;
+    } else {
+      this._bounds.minX = -54;
+      this._bounds.maxX = 102;
+      this._bounds.minZ = -78;
+      this._bounds.maxZ = 78;
+    }
+  }
+
+  update(dt, inputState = null) {
+    if (!this.root) return;
+    const step = Math.min(Math.max(dt || 0.016, 0.0001), 0.05);
+    this._refreshBounds();
+
+    const input = inputState || this._dragonInput;
+    const resetReq = Boolean(input.reset);
+    if (resetReq && !this._prevResetInput) {
+      this.resetPosition();
+    }
+    this._prevResetInput = resetReq;
+
+    const jumpReq = Boolean(input.jump);
+    if (jumpReq && !this._prevJumpInput) {
+      this.triggerJump();
+    }
+    this._prevJumpInput = jumpReq;
+
+    // 1. Dragon flight branch (creatures.jue)
+    if (this.dragon) {
+      this._dragonInput.forward = Boolean(input.forward);
+      this._dragonInput.backward = Boolean(input.backward);
+      this._dragonInput.left = Boolean(input.left);
+      this._dragonInput.right = Boolean(input.right);
+      this._dragonInput.yawLeft = Boolean(input.yawLeft);
+      this._dragonInput.yawRight = Boolean(input.yawRight);
+      this._dragonInput.up = Boolean(input.up);
+      this._dragonInput.down = Boolean(input.down);
+
+      this.dragon.update(step, this._bounds);
+      if (this.clips.mixer) {
+        this.clips.mixer.timeScale = this.clips.speed;
+        this.dragon.restorePose();
+        this.clips.mixer.update(step);
+        this.dragon.pose();
+      }
+      return;
+    }
+
+    // 2. Biped parkour locomotion (Aster 07 & gltf_clips humanoids)
+    if (this.loco.type === 'biped') {
+      this._updateBipedLocomotion(step, input);
+    }
+
+    // 3. Articulated Commando procedural rig + bursts
+    if (this.char.active) {
+      this._updateCommando(step);
+    }
+
+    // 4. Advance glTF AnimationMixer + delayed melee strike check
+    if (this.clips.active && this.clips.mixer) {
+      const sprintBoost = (this.loco.type === 'biped' && input.sprint && this.clips.isMovingOverride)
+        ? 1.35
+        : 1.0;
+      this.clips.mixer.timeScale = this.clips.speed * sprintBoost;
+      this.clips.mixer.update(step);
+
+      if (this.clips.strikeFlashTimer > 0) {
+        this.clips.strikeFlashTimer = Math.max(0, this.clips.strikeFlashTimer - step);
+      }
+      if (this.clips.pendingStrikeTimer > 0) {
+        this.clips.pendingStrikeTimer -= step;
+        if (this.clips.pendingStrikeTimer <= 0) {
+          this.clips.pendingStrikeTimer = 0;
+          this._performMeleeHitCheck();
+        }
+      }
+    }
+
+    // 5. Weapon cooldown / autofire / burst queue (Commando)
+    if (this._cooldownTimer > 0) {
+      this._cooldownTimer = Math.max(0, this._cooldownTimer - step);
+    }
+    if (this._flashTimer > 0) {
+      this._flashTimer = Math.max(0, this._flashTimer - step);
+    }
+    if (
+      this.caps?.weapon
+      && (this._autoFireHeld || this._burstRemaining > 0 || input.fire)
+      && this._cooldownTimer <= 0
+    ) {
+      if (this.fire() && this._burstRemaining > 0) {
+        this._burstRemaining -= 1;
+      }
+    }
+  }
+
+  _updateBipedLocomotion(dt, input) {
+    if (this.loco.climbCooldown > 0) {
+      this.loco.climbCooldown = Math.max(0, this.loco.climbCooldown - dt);
+    }
+    if (this.loco.jumpPadBoostTimer > 0) {
+      this.loco.jumpPadBoostTimer = Math.max(0, this.loco.jumpPadBoostTimer - dt);
+    }
+
+    const prevX = this.root.position.x;
+    const prevY = this.root.position.y;
+    const prevZ = this.root.position.z;
+
+    // 1) Active Ledge-Mantle / Parkour Vault interpolation
+    if (this.loco.mantling) {
+      this.loco.mantleProgress = Math.min(1, this.loco.mantleProgress + dt / 0.28);
+      const t = this.loco.mantleProgress;
+      const ease = 1 - Math.pow(1 - t, 3);
+      const mx = THREE.MathUtils.lerp(this.loco.mantleStart.x, this.loco.mantleEnd.x, ease);
+      const mz = THREE.MathUtils.lerp(this.loco.mantleStart.z, this.loco.mantleEnd.z, ease);
+      const my = THREE.MathUtils.lerp(this.loco.mantleStart.y, this.loco.mantleEnd.y, ease)
+        + Math.sin(t * Math.PI) * 0.32;
+      this.root.position.set(mx, my, mz);
+      this.loco.speed = 4.2;
+      if (t >= 1) {
+        this.loco.mantling = false;
+        this.loco.grounded = true;
+        this.loco.velY = 0;
+        this.root.position.copy(this.loco.mantleEnd);
+      }
+      return;
+    }
+
+    // 2) Active Ladder Climbing physics (4.2 m/s up, 3.6 m/s down, auto-mantle at top)
+    if (this.loco.climbing) {
+      const climbIn = (input.forward ? 1 : 0) - (input.backward ? 1 : 0);
+      const climbSpeed = climbIn > 0 ? 4.2 : (climbIn < 0 ? -3.6 : 0);
+      const ny = prevY + climbSpeed * dt;
+      const ax = prevX + (this.loco.climbAttachX - prevX) * Math.min(1, dt * 12);
+      const az = prevZ + (this.loco.climbAttachZ - prevZ) * Math.min(1, dt * 12);
+      this.root.position.set(ax, ny, az);
+      this.loco.speed = Math.abs(climbSpeed);
+
+      if (ny >= this.loco.climbTopY - 0.15 && climbIn > 0) {
+        this._startMantle(this.loco.climbTopLandingX, this.loco.climbTopY, this.loco.climbTopLandingZ);
+        return;
+      }
+      if (ny <= this.loco.climbBaseY + 0.05 && climbIn < 0) {
+        this.loco.climbing = false;
+        this.loco.climbCooldown = 0.35;
+        this.loco.grounded = true;
+        this.root.position.set(
+          this.loco.climbAttachX + this.loco.climbNormalX * 0.35,
+          this.loco.climbBaseY,
+          this.loco.climbAttachZ + this.loco.climbNormalZ * 0.35
+        );
+        return;
+      }
+
+      if (this.clips.active) {
+        const climbClip = this.clips.moveClip || this.clips.jumpClip;
+        if (climbClip && this.clips.actions.has(climbClip)) {
+          if (Math.abs(climbSpeed) > 0.1 && this.clips.activeClip !== climbClip) {
+            this.selectAction(climbClip, { asUserSelection: false });
+          }
+        }
+      }
+      return;
+    }
+
+    // 3) Camera-relative WASD running + Shift sprint + melee micro-lunge + parabolic jump
+    if (this.cameraRig) {
+      this.cameraRig.getForwardXZ(this._vA);
+      this.cameraRig.getRightXZ(this._vB);
+    } else {
+      this._vA.set(1, 0, 0);
+      this._vB.set(0, 0, 1);
+    }
+
+    const fwdIn = (input.forward ? 1 : 0) - (input.backward ? 1 : 0);
+    const rightIn = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+
+    this._vC.set(0, 0, 0)
+      .addScaledVector(this._vA, fwdIn)
+      .addScaledVector(this._vB, rightIn);
+
+    const hasMoveInput = this._vC.lengthSq() > 0.001;
+    const baseMax = this.caps?.locomotion?.maxSpeed ?? 5.2;
+    const sprintMult = input.sprint ? 1.5 : 1.0;
+
+    if (hasMoveInput) {
+      this._vC.normalize();
+      const targetYaw = Math.atan2(-this._vC.z, this._vC.x);
+      const diff = wrapAngle(targetYaw - this.loco.yaw);
+      this.loco.yaw = wrapAngle(this.loco.yaw + diff * Math.min(1, dt * 11));
+      const accel = Math.min(1, dt * 12);
+      this.loco.vel.x += (this._vC.x * baseMax * sprintMult - this.loco.vel.x) * accel;
+      this.loco.vel.z += (this._vC.z * baseMax * sprintMult - this.loco.vel.z) * accel;
+    } else {
+      const stopDamp = Math.exp(-12 * dt);
+      this.loco.vel.x *= stopDamp;
+      this.loco.vel.z *= stopDamp;
+      if (Math.hypot(this.loco.vel.x, this.loco.vel.z) < 0.04) {
+        this.loco.vel.x = 0;
+        this.loco.vel.z = 0;
+      }
+    }
+
+    // Forward micro-lunge during melee combo
+    let lungeVx = 0;
+    let lungeVz = 0;
+    if (this.clips.lungeTimer > 0) {
+      this.clips.lungeTimer = Math.max(0, this.clips.lungeTimer - dt);
+      const k = this.clips.lungeTimer / 0.18;
+      lungeVx = Math.cos(this.loco.yaw) * this.clips.lungeSpeed * k;
+      lungeVz = -Math.sin(this.loco.yaw) * this.clips.lungeSpeed * k;
+    }
+
+    this.root.rotation.y = this.loco.yaw;
+    let nx = THREE.MathUtils.clamp(prevX + (this.loco.vel.x + lungeVx) * dt, this._bounds.minX, this._bounds.maxX);
+    let nz = THREE.MathUtils.clamp(prevZ + (this.loco.vel.z + lungeVz) * dt, this._bounds.minZ, this._bounds.maxZ);
+
+    if (this.rangeStage && typeof this.rangeStage.resolveHorizontalCollision === 'function') {
+      const horizCol = this.rangeStage.resolveHorizontalCollision(nx, nz, prevY, 0.45);
+      if (horizCol && horizCol.collided) {
+        nx = horizCol.x;
+        nz = horizCol.z;
+      }
+    }
+
+    const groundY = this.rangeStage
+      ? this.rangeStage.queryGroundY(nx, nz, prevY)
+      : 0;
+    let ny = prevY;
+    if (!this.loco.grounded || prevY > groundY + 0.06) {
+      this.loco.grounded = false;
+      this.loco.velY -= GRAVITY * dt;
+      ny = prevY + this.loco.velY * dt;
+      if (ny <= groundY && this.loco.velY <= 0) {
+        ny = groundY;
+        this.loco.velY = 0;
+        this.loco.grounded = true;
+      }
+    } else {
+      ny = groundY;
+      this.loco.velY = 0;
+      this.loco.grounded = true;
+    }
+
+    this.root.position.set(nx, ny, nz);
+    this.loco.speed = Math.hypot(this.loco.vel.x, this.loco.vel.z);
+
+    // 4) Jump Pad Launch (14.5 m/s + glowing blue/gold shockwave burst)
+    let pad = null;
+    if (this.rangeStage && typeof this.rangeStage.queryJumpPad === 'function') {
+      pad = this.rangeStage.queryJumpPad(nx, ny, nz);
+      if (pad) {
+        this.loco.velY = pad.vy;
+        this.loco.grounded = false;
+        this.loco.jumpPadBoostTimer = 1.1;
+        this._vA.set(pad.padX, ny + 0.2, pad.padZ);
+        if (this.weaponSystem && typeof this.weaponSystem.spawnMeleeImpact === 'function') {
+          this.weaponSystem.spawnMeleeImpact(this._vA, 0x1d9bf0);
+        }
+        if (this.cameraRig && typeof this.cameraRig.addShake === 'function') {
+          this.cameraRig.addShake(0.22);
+        }
+        const jumpClip = this.clips.jumpClip;
+        if (this.clips.active && jumpClip && this.clips.actions.has(jumpClip)) {
+          this.clips.isAirborneOverride = true;
+          this.selectAction(jumpClip, { restart: true, asUserSelection: false });
+        }
+      }
+    }
+
+    // 5) Automatic Ladder Grab or Airborne Chess-Piece Ledge Mantle
+    if (
+      this.loco.climbCooldown <= 0
+      && !pad
+      && this.rangeStage
+      && typeof this.rangeStage.queryClimbZone === 'function'
+    ) {
+      const zone = this.rangeStage.queryClimbZone(nx, ny, nz);
+      if (zone && zone.canClimb) {
+        if (zone.kind === 'ladder' && input.forward && ny < zone.topY - 0.35) {
+          this._engageLadder(zone);
+          return;
+        }
+        if (
+          zone.kind === 'ledge'
+          && !this.loco.grounded
+          && input.forward
+          && this.loco.velY > -5.5
+          && this.loco.velY < 6.5
+        ) {
+          this._startMantle(zone.topLandingX, zone.topY, zone.topLandingZ);
+          return;
+        }
+      }
+    }
+
+    // 6) Animation state machine: Airborne (Jump) > Moving (Run) > User Selected Clip
+    if (this.clips.active) {
+      const moveClip = this.clips.moveClip;
+      const jumpClip = this.clips.jumpClip;
+      if (!this.loco.grounded) {
+        if (jumpClip && this.clips.actions.has(jumpClip) && this.clips.activeClip !== jumpClip) {
+          this.clips.isAirborneOverride = true;
+          this.selectAction(jumpClip, { restart: true, asUserSelection: false });
+        }
+      } else if (this.clips.isAirborneOverride) {
+        this.clips.isAirborneOverride = false;
+        const resume = (hasMoveInput && moveClip && this.clips.actions.has(moveClip))
+          ? moveClip
+          : (this.clips.selectedClip || this.clips.clipNames[0]);
+        if (resume && this.clips.actions.has(resume)) {
+          this.clips.isMovingOverride = resume === moveClip && hasMoveInput;
+          this.selectAction(resume, { asUserSelection: false });
+        }
+      } else if (moveClip && this.clips.actions.has(moveClip)) {
+        const moving = hasMoveInput || this.loco.speed > 0.45;
+        if (moving && !this.clips.isMovingOverride && this.clips.strikeFlashTimer <= 0) {
+          this.clips.isMovingOverride = true;
+          this.selectAction(moveClip, { asUserSelection: false });
+        } else if (!moving && this.clips.isMovingOverride) {
+          this.clips.isMovingOverride = false;
+          const restore = this.clips.selectedClip || this.clips.clipNames[0];
+          if (restore && this.clips.actions.has(restore)) {
+            this.selectAction(restore, { asUserSelection: false });
+          }
+        }
+      }
+    }
+  }
+
+  _smoothJointRot(name, rx, ry, rz, lerp) {
+    const node = this.char.nodes[name];
+    const base = this.char.rest[name];
+    if (!node || !base) return;
+    node.rotation.x += (base.rot.x + rx - node.rotation.x) * lerp;
+    node.rotation.y += (base.rot.y + ry - node.rotation.y) * lerp;
+    node.rotation.z += (base.rot.z + rz - node.rotation.z) * lerp;
+  }
+
+  _smoothJointPos(name, px, py, pz, lerp) {
+    const node = this.char.nodes[name];
+    const base = this.char.rest[name];
+    if (!node || !base) return;
+    node.position.x += (base.pos.x + px - node.position.x) * lerp;
+    node.position.y += (base.pos.y + py - node.position.y) * lerp;
+    node.position.z += (base.pos.z + pz - node.position.z) * lerp;
+  }
+
+  _updateCommando(dt) {
+    this.char.time += dt;
+    const t = this.char.time;
+    const lerp = Math.min(1, dt * 10);
+    const stance = this.char.stance;
+
+    if (stance === 'idle') {
+      const breath = Math.sin(t * 2.2);
+      this._smoothJointPos('CMD_Pelvis', 0, breath * 0.015, 0, lerp);
+      this._smoothJointRot('CMD_Pelvis', 0, 0, 0, lerp);
+      this._smoothJointRot('CMD_Torso', 0, Math.sin(t * 0.7) * 0.06, breath * 0.02, lerp);
+      this._smoothJointRot('CMD_Head', 0, Math.sin(t * 0.9) * 0.16, 0, lerp);
+      this._smoothJointRot('CMD_ArmR', 0, 0, -0.05 + breath * 0.02, lerp);
+      this._smoothJointRot('CMD_ArmL', 0, 0, 0.05, lerp);
+      this._smoothJointRot('CMD_LegL_Upper', 0, 0, 0, lerp);
+      this._smoothJointRot('CMD_LegL_Lower', 0, 0, 0, lerp);
+      this._smoothJointRot('CMD_LegR_Upper', 0, 0, 0, lerp);
+      this._smoothJointRot('CMD_LegR_Lower', 0, 0, 0, lerp);
+      this.loco.speed = 0;
+    } else if (stance === 'patrol') {
+      this.char.patrolAngle += dt * 0.65;
+      const radius = 3.2;
+      const px = this._spawnPos.x + Math.cos(this.char.patrolAngle) * radius - radius;
+      const pz = this._spawnPos.z + Math.sin(this.char.patrolAngle) * radius;
+      const py = this.rangeStage ? this.rangeStage.queryGroundY(px, pz, this.root.position.y) : 0;
+      this.root.position.set(px, py, pz);
+      this.loco.yaw = wrapAngle(-this.char.patrolAngle - Math.PI * 0.5);
+      this.root.rotation.y = this.loco.yaw;
+      this.loco.speed = radius * 0.65;
+
+      const stride = Math.sin(t * 5.8);
+      const liftL = Math.max(0, -Math.cos(t * 5.8));
+      const liftR = Math.max(0, Math.cos(t * 5.8));
+      this._smoothJointPos('CMD_Pelvis', 0, Math.abs(stride) * 0.035, 0, lerp);
+      this._smoothJointRot('CMD_Pelvis', 0, 0, -0.04, lerp);
+      this._smoothJointRot('CMD_Torso', 0, stride * 0.12, -0.05, lerp);
+      this._smoothJointRot('CMD_Head', 0, -stride * 0.08, 0, lerp);
+      this._smoothJointRot('CMD_LegL_Upper', 0, 0, stride * 0.42, lerp);
+      this._smoothJointRot('CMD_LegL_Lower', 0, 0, -liftL * 0.55, lerp);
+      this._smoothJointRot('CMD_LegR_Upper', 0, 0, -stride * 0.42, lerp);
+      this._smoothJointRot('CMD_LegR_Lower', 0, 0, -liftR * 0.55, lerp);
+      this._smoothJointRot('CMD_ArmL', 0, 0, -stride * 0.35, lerp);
+      this._smoothJointRot('CMD_ArmR', 0, 0, 0.12, lerp);
+    } else if (stance === 'aim' || stance === 'shoot') {
+      this.loco.speed = 0;
+      const kick = this._flashTimer > 0 ? 0.07 : 0;
+      this._smoothJointPos('CMD_Pelvis', 0, -0.06, 0, lerp);
+      this._smoothJointRot('CMD_Pelvis', 0, -0.18, 0, lerp);
+      this._smoothJointRot('CMD_Torso', 0, 0.18, -0.08 + kick * 0.5, lerp);
+      this._smoothJointRot('CMD_Head', 0, 0.0, 0.04, lerp);
+      this._smoothJointRot('CMD_ArmR', 0, 0.05, 0.14 + kick, lerp);
+      this._smoothJointRot('CMD_ArmL', 0, -0.22, 0.28 + kick * 0.6, lerp);
+      this._smoothJointRot('CMD_LegL_Upper', 0, 0, 0.22, lerp);
+      this._smoothJointRot('CMD_LegL_Lower', 0, 0, -0.22, lerp);
+      this._smoothJointRot('CMD_LegR_Upper', 0, 0, -0.26, lerp);
+      this._smoothJointRot('CMD_LegR_Lower', 0, 0, -0.18, lerp);
+
+      if (stance === 'shoot') {
+        this.char.burstPause -= dt;
+        if (this.char.burstPause <= 0) {
+          if (this.char.burstShotsLeft > 0) {
+            if (this.fire()) {
+              this.char.burstShotsLeft -= 1;
+              this.char.burstPause = 0.14;
+            }
+          } else {
+            this.char.burstShotsLeft = 3;
+            this.char.burstPause = 1.15;
+          }
+        }
+      }
+    } else if (stance === 'collapsed') {
+      this.loco.speed = 0;
+      this._smoothJointPos('CMD_Pelvis', -0.2, -0.78, 0, lerp);
+      this._smoothJointRot('CMD_Pelvis', 0, 0.15, Math.PI * 0.48, lerp);
+      this._smoothJointRot('CMD_Torso', 0, 0, 0.15, lerp);
+      this._smoothJointRot('CMD_Head', 0, 0.25, -0.12, lerp);
+      this._smoothJointRot('CMD_ArmL', 0.3, 0, 0.45, lerp);
+      this._smoothJointRot('CMD_ArmR', -0.25, 0, -0.35, lerp);
+      this._smoothJointRot('CMD_LegL_Upper', 0, 0, 0.18, lerp);
+      this._smoothJointRot('CMD_LegL_Lower', 0, 0, -0.32, lerp);
+      this._smoothJointRot('CMD_LegR_Upper', 0, 0, -0.12, lerp);
+      this._smoothJointRot('CMD_LegR_Lower', 0, 0, -0.22, lerp);
+    }
+  }
+
+  dispose() {
+    this.dragon = null;
+    this._dragonAdapter = null;
+    if (this.clips.mixer) {
+      this.clips.mixer.stopAllAction();
+      if (this.modelRoot) this.clips.mixer.uncacheRoot(this.modelRoot);
+      this.clips.mixer = null;
+    }
+    this.clips.actions.clear();
+    if (this.attachedWeapon) {
+      if (this.attachedWeapon.parent) {
+        this.attachedWeapon.parent.remove(this.attachedWeapon);
+      }
+      disposeObject3D(this.attachedWeapon);
+      this.attachedWeapon = null;
+    }
+    this.char.nodes = {};
+    this.char.rest = {};
+    this._muzzleNode = null;
+  }
+}

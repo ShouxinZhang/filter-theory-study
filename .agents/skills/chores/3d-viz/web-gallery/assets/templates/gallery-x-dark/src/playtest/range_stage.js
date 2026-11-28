@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ThirdPersonCamera } from './third_person_cam.js';
+import { GTACameraRig } from './camera/gta_camera_rig.js';
 
 const TEXTURE_KEYS = [
   'map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap',
@@ -70,6 +70,26 @@ const LIGHTING_PRESETS = {
     rimColor: 0xe0f2fe,
     rimIntensity: 0.55,
     rimPos: [0, 30, -60],
+  },
+  chess: {
+    bg: 0xc9d7e3,
+    fogColor: 0xe2d5be,
+    fogNear: 120,
+    fogFar: 380,
+    exposure: 1.08,
+    envIntensity: 1.0,
+    hemiSky: 0xfff7e8,
+    hemiGround: 0x3b3126,
+    hemiIntensity: 0.92,
+    keyColor: 0xfff1d6,
+    keyIntensity: 2.55,
+    keyPos: [44, 68, 38],
+    fillColor: 0x9ec5e8,
+    fillIntensity: 0.72,
+    fillPos: [-36, 26, -28],
+    rimColor: 0xffe4b5,
+    rimIntensity: 0.62,
+    rimPos: [-18, 22, -48],
   },
 };
 
@@ -208,7 +228,7 @@ function createBullseyeTexture(distanceLabel, isMeleeDummy = false) {
 }
 
 export class RangeStage {
-  constructor(container, { onHitChange, onPointerLockChange } = {}) {
+  constructor(container, { onHitChange, onPointerLockChange, onModeChange } = {}) {
     this.container = container;
     this.onHitChange = onHitChange || (() => {});
 
@@ -218,7 +238,7 @@ export class RangeStage {
 
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 2400);
+    this.camera = new THREE.PerspectiveCamera(52, w / h, 0.1, 2400);
     this.camera.position.set(-9, 4.5, 0);
 
     this.renderer = new THREE.WebGLRenderer({
@@ -239,10 +259,18 @@ export class RangeStage {
     this.scene.environment = this.envRT.texture;
     this.scene.environmentIntensity = 0.85;
 
-    // Third-person action chase camera
-    this.cameraRig = new ThirdPersonCamera(this.camera, this.renderer.domElement, {
+    // Multi-mode GTA camera rig (chase / gunner 1P / interior close-up)
+    this.cameraRig = new GTACameraRig(this.camera, this.renderer.domElement, {
+      onModeChange,
       onPointerLockChange,
     });
+    this._queryGroundYBound = (x, z, y) => this.queryGroundY(x, z, y);
+    this._camTargetOpts = {
+      targetHeight: 1.65,
+      minDist: 3.5,
+      maxDist: 28.0,
+      defaultDist: 9.5,
+    };
 
     // Lights
     this.hemiLight = new THREE.HemisphereLight(0xe7e9ea, 0x16181c, 0.72);
@@ -288,10 +316,12 @@ export class RangeStage {
     this.vfxGroup.name = '__Range_VFX';
     this.scene.add(this.vfxGroup);
 
-    // Dual world state
+    // Multi-world state ('arena' | 'chess' | 'utsz')
     this.activeWorld = 'arena';
     this.utszWorld = null;
     this.utszLoading = false;
+    this.chessWorld = null;
+    this.chessLoading = false;
     this.arenaSurfaces = [];
 
     this.targets = [];
@@ -472,6 +502,12 @@ export class RangeStage {
   }
 
   queryGroundY(x, z, currentY = 0) {
+    if (this.activeWorld === 'chess') {
+      if (this.chessWorld) {
+        return this.chessWorld.queryGroundY(x, z, currentY);
+      }
+      return 0;
+    }
     if (this.activeWorld === 'utsz') {
       if (this.utszWorld && typeof this.utszWorld.sampleLawnY === 'function') {
         const y = this.utszWorld.sampleLawnY(x, -z);
@@ -506,6 +542,27 @@ export class RangeStage {
     const hB = this.queryGroundY(x, z - eps, currentY);
     const hF = this.queryGroundY(x, z + eps, currentY);
     return outNormal.set(hL - hR, 2 * eps, hB - hF).normalize();
+  }
+
+  resolveHorizontalCollision(x, z, y, radius = 0.45) {
+    if (this.activeWorld === 'chess' && this.chessWorld) {
+      return this.chessWorld.resolveHorizontalCollision(x, z, y, radius);
+    }
+    return null;
+  }
+
+  queryClimbZone(x, y, z) {
+    if (this.activeWorld === 'chess' && this.chessWorld) {
+      return this.chessWorld.queryClimbZone(x, y, z);
+    }
+    return null;
+  }
+
+  queryJumpPad(x, y, z) {
+    if (this.activeWorld === 'chess' && this.chessWorld) {
+      return this.chessWorld.queryJumpPad(x, y, z);
+    }
+    return null;
   }
 
   configureTargets(distances = null, forwardAxis = '+x') {
@@ -623,18 +680,44 @@ export class RangeStage {
   }
 
   async setWorld(worldId, gltfLoader, onStatus = () => {}) {
-    const targetWorld = worldId === 'utsz' ? 'utsz' : 'arena';
+    const targetWorld = worldId === 'utsz' ? 'utsz' : (worldId === 'chess' ? 'chess' : 'arena');
 
     if (targetWorld === 'arena') {
       this.activeWorld = 'arena';
       this.environmentGroup.visible = true;
       this.targetsGroup.visible = true;
-      if (this.utszWorld) {
-        this.utszWorld.setVisible(false);
-      }
+      if (this.utszWorld) this.utszWorld.setVisible(false);
+      if (this.chessWorld) this.chessWorld.setVisible(false);
+      this.keyLight.target.position.set(0, 0, 0);
       this.setLightingPreset('studio');
       this.onHitChange(this.hitCount, this.targets.length, 'arena');
       return { x: 0, y: 0, z: 0, yaw: 0 };
+    }
+
+    if (targetWorld === 'chess') {
+      if (!this.chessWorld) {
+        this.chessLoading = true;
+        onStatus('正在加载 64m 巨型国际象棋广场与 32 枚大理石棋子…');
+        const { ChessWorld } = await import('./chess_world.js');
+        const world = new ChessWorld(this.scene);
+        await world.load(gltfLoader, onStatus);
+        this.chessWorld = world;
+        this.chessLoading = false;
+      }
+
+      this.activeWorld = 'chess';
+      this.environmentGroup.visible = false;
+      this.targetsGroup.visible = false;
+      if (this.utszWorld) this.utszWorld.setVisible(false);
+      this.chessWorld.setVisible(true);
+      this.keyLight.target.position.set(0, 0, 0);
+      this.setLightingPreset('chess');
+
+      const stats = this.chessWorld.getTargetStats();
+      this.onHitChange(stats.hits, stats.total, 'chess');
+
+      // Spawn at center of grand chessboard (x=0, y=0, z=4), facing -Z (yaw=+PI/2) toward royal pieces & Jump Pads
+      return { x: 0, y: 0, z: 4, yaw: Math.PI / 2 };
     }
 
     // Lazy-load Shenzhen UTSZ 106m Lianhuashan world
@@ -656,6 +739,7 @@ export class RangeStage {
     this.activeWorld = 'utsz';
     this.environmentGroup.visible = false;
     this.targetsGroup.visible = false;
+    if (this.chessWorld) this.chessWorld.setVisible(false);
     this.utszWorld.setVisible(true);
     this.setLightingPreset('day');
 
@@ -672,6 +756,15 @@ export class RangeStage {
   }
 
   checkCombatHit(p0, p1) {
+    if (this.activeWorld === 'chess' && this.chessWorld) {
+      const chessHit = this.chessWorld.checkTargetHit(p0, p1);
+      if (chessHit) {
+        const stats = this.chessWorld.getTargetStats();
+        this.onHitChange(stats.hits, stats.total, 'chess');
+        return chessHit;
+      }
+      return null;
+    }
     if (this.activeWorld === 'utsz' && this.utszWorld) {
       const enemyHit = this.utszWorld.checkEnemyHit(p0, p1);
       if (enemyHit) {
@@ -698,6 +791,15 @@ export class RangeStage {
   }
 
   checkMeleeCombatHit(origin, forwardDir, maxRange = 3.4) {
+    if (this.activeWorld === 'chess' && this.chessWorld) {
+      const chessHit = this.chessWorld.checkMeleeTargetHit(origin, forwardDir, maxRange);
+      if (chessHit) {
+        const stats = this.chessWorld.getTargetStats();
+        this.onHitChange(stats.hits, stats.total, 'chess');
+        return chessHit;
+      }
+      return null;
+    }
     if (this.activeWorld === 'utsz' && this.utszWorld) {
       this._meleeEnd.copy(origin).addScaledVector(forwardDir, maxRange);
       const enemyHit = this.utszWorld.checkEnemyHit(origin, this._meleeEnd);
@@ -791,6 +893,12 @@ export class RangeStage {
   }
 
   resetTargets() {
+    if (this.activeWorld === 'chess' && this.chessWorld) {
+      this.chessWorld.resetTargets();
+      const stats = this.chessWorld.getTargetStats();
+      this.onHitChange(stats.hits, stats.total, 'chess');
+      return;
+    }
     if (this.activeWorld === 'utsz' && this.utszWorld) {
       this.utszWorld.resetEnemyWave?.();
       const stats = this.utszWorld.getEnemyStats?.();
@@ -818,6 +926,14 @@ export class RangeStage {
   }
 
   updateWorld(dt, elapsedSec, actorPos = null) {
+    if (this.activeWorld === 'chess' && this.chessWorld) {
+      this.chessWorld.update(dt, elapsedSec);
+      if (actorPos) {
+        this.keyLight.position.set(actorPos.x + 36, actorPos.y + 56, actorPos.z + 32);
+        this.keyLight.target.position.copy(actorPos);
+      }
+      return;
+    }
     if (this.activeWorld === 'utsz' && this.utszWorld) {
       this.utszWorld.update(dt, elapsedSec, actorPos);
       // Keep directional sun shadow centered around player
@@ -880,27 +996,47 @@ export class RangeStage {
 
     const isTracked = caps?.locomotion?.type === 'tracked';
     const isBiped = caps?.locomotion?.type === 'biped' || caps?.character;
-    const distance = isTracked ? 12.5 : isBiped ? 5.2 : Math.max(maxDim * 2.2, 4.2);
-    const heightOffset = isTracked ? 2.65 : isBiped ? 1.48 : Math.max(size.y * 0.65, 1.2);
+    if (caps?.locomotion?.type === 'dragon') {
+      const dist = Math.max(12, maxDim * 1.12);
+      const heightOffset = size.y * 0.52;
+      this._camTargetOpts.targetHeight = heightOffset;
+      this._camTargetOpts.minDist = 4.5;
+      this._camTargetOpts.maxDist = Math.max(36, dist * 2.4);
+      this._camTargetOpts.defaultDist = dist;
+      this.cameraRig.setTarget(object3D.position, yaw, 0, this._camTargetOpts);
+      this.cameraRig.setView({
+        yaw: yaw - 1.85,
+        pitch: -0.20,
+        distance: dist,
+        heightOffset,
+      });
+      this.cameraRig.snapTo(object3D.position, this._queryGroundYBound);
+      return;
+    }
+
+    const distance = isTracked ? 12.2 : isBiped ? 5.2 : Math.max(maxDim * 2.2, 4.2);
+    const heightOffset = isTracked ? 2.55 : isBiped ? 1.48 : Math.max(size.y * 0.65, 1.2);
     const pitch = isTracked ? -0.14 : -0.16;
 
+    this._camTargetOpts.targetHeight = heightOffset;
+    this._camTargetOpts.minDist = isTracked ? 4.2 : 2.6;
+    this._camTargetOpts.maxDist = Math.max(28.0, distance * 2.4);
+    this._camTargetOpts.defaultDist = distance;
+
+    this.cameraRig.setTarget(this.actorRoot.position, yaw, 0, this._camTargetOpts);
     this.cameraRig.setView({
       yaw,
       pitch,
       distance,
       heightOffset,
-      shoulderOffset: isBiped ? 0.35 : 0.0,
     });
-    this.cameraRig.snapTo(this.actorRoot.position, (x, z, y) => this.queryGroundY(x, z, y));
+    this.cameraRig.snapTo(this.actorRoot.position, this._queryGroundYBound);
   }
 
-  updateCamera(dt, paused = false) {
-    this.cameraRig.update(
-      dt,
-      this.actorRoot.position,
-      (x, z, y) => this.queryGroundY(x, z, y),
-      paused
-    );
+  updateCamera(dt, paused = false, headingYaw = 0, speedMps = 0) {
+    this.cameraRig.setPaused(paused);
+    this.cameraRig.setTarget(this.actorRoot.position, headingYaw, speedMps, null);
+    this.cameraRig.update(dt, this._queryGroundYBound);
   }
 
   resize() {
@@ -921,6 +1057,10 @@ export class RangeStage {
     if (this.utszWorld) {
       this.utszWorld.dispose();
       this.utszWorld = null;
+    }
+    if (this.chessWorld) {
+      this.chessWorld.dispose();
+      this.chessWorld = null;
     }
     disposeObject3D(this.actorRoot);
     disposeObject3D(this.targetsGroup);

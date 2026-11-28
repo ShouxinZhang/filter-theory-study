@@ -34,6 +34,7 @@
       <div class="pt-top-center">
         <div class="pt-world-switch" role="group" aria-label="演练场景切换">
           <button id="btn-world-arena" class="pt-world-btn active" type="button">训练广场</button>
+          <button id="btn-world-chess" class="pt-world-btn" type="button">国际象棋</button>
           <button id="btn-world-utsz" class="pt-world-btn" type="button">大学城 106m</button>
         </div>
         <label for="pt-asset-select" class="pt-select-label">演练资产</label>
@@ -50,7 +51,7 @@
       </div>
     </header>
 
-    <!-- 屏幕中央战术准星 -->
+    <!-- 屏幕中央战术准星（追尾视角） -->
     <div id="pt-crosshair" class="pt-crosshair" aria-hidden="true">
       <span class="pt-ch-dot"></span>
       <span class="pt-ch-tick pt-ch-top"></span>
@@ -59,8 +60,33 @@
       <span class="pt-ch-tick pt-ch-right"></span>
     </div>
 
-    <!-- 左下角上下文键位提示 -->
-    <div id="pt-key-hint" class="pt-key-hint">WASD 移动 · 鼠标环视 · Space 跳跃/开火 · M 指针锁</div>
+    <!-- 炮长 1P 光学测距瞄准镜叠层 (V 键切换) -->
+    <div id="pt-gunner-reticle" class="pt-gunner-reticle pt-hidden" aria-hidden="true">
+      <div class="pt-reticle-frame">
+        <span class="pt-reticle-corner pt-rc-tl"></span>
+        <span class="pt-reticle-corner pt-rc-tr"></span>
+        <span class="pt-reticle-corner pt-rc-bl"></span>
+        <span class="pt-reticle-corner pt-rc-br"></span>
+      </div>
+      <div class="pt-reticle-center">
+        <span class="pt-reticle-ring"></span>
+        <span class="pt-reticle-dot"></span>
+        <span class="pt-reticle-line pt-rl-left"></span>
+        <span class="pt-reticle-line pt-rl-right"></span>
+        <span class="pt-reticle-line pt-rl-top"></span>
+        <span class="pt-reticle-line pt-rl-bottom"></span>
+        <span class="pt-reticle-stadia pt-rs-1"></span>
+        <span class="pt-reticle-stadia pt-rs-2"></span>
+        <span class="pt-reticle-stadia pt-rs-3"></span>
+      </div>
+      <div class="pt-reticle-hud">
+        <span id="pt-reticle-zoom" class="pt-reticle-tag">GPS 1P · FOV 34°</span>
+        <span id="pt-reticle-status" class="pt-reticle-tag accent">主炮就绪</span>
+      </div>
+    </div>
+
+    <!-- 左上轻量上下文键位提示（固定在顶栏下方，零重叠） -->
+    <div id="pt-key-hint" class="pt-key-hint">WASD 移动 · 鼠标环视 · Space 跳跃/开火 · V 视角 · M 指针锁</div>
 
     <!-- 加载遮罩 -->
     <div id="pt-loading" class="pt-loading visible">
@@ -71,7 +97,7 @@
     <!-- 顶部轻提示 -->
     <div id="pt-toast" class="pt-toast" role="status" aria-live="polite"></div>
 
-    <!-- 底部单行主操作栏 + 向上展开二级弹层 -->
+    <!-- 底部单行主操作栏 + 装填进度条 + 向上展开二级弹层 -->
     <div class="pt-dock-wrap">
       <section id="pt-popover" class="pt-popover" aria-label="靶场控制面板">
         <!-- 炮塔 / 云台控制 -->
@@ -92,7 +118,7 @@
           </label>
         </div>
 
-        <!-- 人物 / 机器人动作演练 -->
+        <!-- 人物 / 机器人 / 植物动作演练 -->
         <div id="sec-character" class="pt-pop-section pt-hidden">
           <div class="pt-pop-head">
             <span id="char-sec-title" class="pt-pop-title">人物姿态演练</span>
@@ -136,12 +162,24 @@
         </div>
       </section>
 
-      <!-- 单行主操作栏 -->
+      <!-- 120 mm 机械装填进度条（主炮击发/装填时自动显现） -->
+      <div id="pt-reload-wrap" class="pt-reload-wrap pt-hidden" aria-live="polite">
+        <div class="pt-reload-head">
+          <span id="pt-reload-label" class="pt-reload-label">120 mm 机械装填中 0%</span>
+        </div>
+        <div class="pt-reload-track">
+          <div id="pt-reload-fill" class="pt-reload-fill"></div>
+        </div>
+      </div>
+
+      <!-- 严格单行主操作栏 -->
       <nav class="pt-primary-dock" aria-label="靶场主操作栏">
         <button id="btn-fire" class="pt-btn pt-btn-primary" type="button" title="主武器开火 (快捷键 Space / 左键)">开火 [Space]</button>
         <button id="btn-burst" class="pt-btn" type="button" title="连发射击 (快捷键 F)">连射 [F]</button>
         <button id="btn-strike" class="pt-btn pt-btn-primary pt-hidden" type="button" title="近战连招出招 (左键 / J 拳击 · 右键 / K 鞭腿 · E / L 肘击)">出招 [J/左键]</button>
         <button id="btn-char-cycle" class="pt-btn pt-hidden" type="button" title="切换下一招式 (快捷键 F 或 1-5)">切招 [F]</button>
+        <button id="btn-cam-mode" class="pt-btn pt-btn-accent" type="button" title="切换视角：GTA 追尾 / 炮长 1P / 内舱特写 (快捷键 V)">视角: 追尾 (V)</button>
+        <button id="btn-toggle-cutaway" class="pt-btn pt-btn-accent pt-hidden" type="button" title="掀开/合上炮塔顶甲透视机械装填 (快捷键 O)">掀顶透视 (O)</button>
         <div class="pt-dock-sep"></div>
         <button id="btn-toggle-pause" class="pt-btn pt-btn-warn" type="button" title="冻结当前仿真画面以便环绕检视 (快捷键 P)">暂停 (P)</button>
         <button id="btn-reset-targets" class="pt-btn" type="button" title="重置靶标 / 刷新波次 (快捷键 R)">重置靶标 [R]</button>

@@ -328,7 +328,7 @@ body {
   transform: translateX(-50%) translateY(0);
 }
 
-/* 底部单行主操作栏 + 向上展开控制弹层 */
+/* 底部单行主操作栏 + 装填进度条 + 向上展开控制弹层 */
 .pt-dock-wrap {
   position: fixed;
   bottom: 16px;
@@ -339,6 +339,51 @@ body {
   flex-direction: column;
   align-items: center;
   max-width: calc(100vw - 24px);
+}
+
+/* 120 mm 机械装填细长进度条 */
+.pt-reload-wrap {
+  width: min(320px, 82vw);
+  margin-bottom: 8px;
+  padding: 6px 12px 7px;
+  border-radius: var(--fs-r-md);
+  border: 1px solid var(--fs-border);
+  background: var(--fs-bg-dock);
+  backdrop-filter: blur(var(--fs-blur-header));
+  -webkit-backdrop-filter: blur(var(--fs-blur-header));
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pt-reload-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pt-reload-label {
+  font-family: var(--fs-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fs-fg);
+  letter-spacing: 0.02em;
+}
+
+.pt-reload-track {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--fs-r-pill);
+  background: var(--fs-bg-subtle);
+  overflow: hidden;
+}
+
+.pt-reload-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: var(--fs-r-pill);
+  background: var(--fs-accent);
+  transition: width 0.07s linear;
 }
 
 .pt-primary-dock {
@@ -580,7 +625,7 @@ body {
   display: none !important;
 }
 
-/* 屏幕中央战术准星 */
+/* 屏幕中央战术准星（追尾视角） */
 .pt-crosshair {
   position: fixed;
   top: 50%;
@@ -641,7 +686,184 @@ body {
   transform: translateY(-50%);
 }
 
-/* 左下角轻量键位提示芯片 */
+/* 炮长 1P 光学测距瞄准镜叠层 */
+.pt-gunner-reticle {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fs-z-hud);
+  pointer-events: none;
+}
+
+.pt-reticle-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(72vw, 760px);
+  height: min(64vh, 480px);
+  transform: translate(-50%, -50%);
+}
+
+.pt-reticle-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: var(--fs-accent);
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.72;
+}
+
+.pt-rc-tl {
+  top: 0;
+  left: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.pt-rc-tr {
+  top: 0;
+  right: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.pt-rc-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.pt-rc-br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+.pt-reticle-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 260px;
+  height: 200px;
+  transform: translate(-50%, -50%);
+}
+
+.pt-reticle-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  border-radius: var(--fs-r-pill);
+  border: 1px solid var(--fs-accent);
+  opacity: 0.78;
+}
+
+.pt-reticle-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translate(-50%, -50%);
+  border-radius: var(--fs-r-pill);
+  background: var(--fs-warn);
+}
+
+.pt-reticle-line {
+  position: absolute;
+  background: var(--fs-accent);
+  opacity: 0.85;
+}
+
+.pt-rl-left {
+  top: 50%;
+  left: 0;
+  width: 102px;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.pt-rl-right {
+  top: 50%;
+  right: 0;
+  width: 102px;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.pt-rl-top {
+  left: 50%;
+  top: 12px;
+  width: 1px;
+  height: 62px;
+  transform: translateX(-50%);
+}
+
+.pt-rl-bottom {
+  left: 50%;
+  bottom: 6px;
+  width: 1px;
+  height: 68px;
+  transform: translateX(-50%);
+}
+
+.pt-reticle-stadia {
+  position: absolute;
+  left: 50%;
+  height: 1px;
+  transform: translateX(-50%);
+  background: var(--fs-fg);
+  opacity: 0.78;
+}
+
+.pt-rs-1 {
+  top: 128px;
+  width: 36px;
+}
+
+.pt-rs-2 {
+  top: 150px;
+  width: 24px;
+}
+
+.pt-rs-3 {
+  top: 172px;
+  width: 14px;
+}
+
+.pt-reticle-hud {
+  position: absolute;
+  top: calc(50% + 124px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pt-reticle-tag {
+  padding: 3px 10px;
+  border-radius: var(--fs-r-pill);
+  border: 1px solid var(--fs-border);
+  background: var(--fs-bg-header);
+  color: var(--fs-fg);
+  font-family: var(--fs-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pt-reticle-tag.accent {
+  border-color: var(--fs-accent);
+  background: var(--fs-accent-bg);
+  color: var(--fs-accent);
+}
+
+/* 左上轻量键位提示芯片（固定在顶栏下方，零重叠） */
 .pt-key-hint {
   position: fixed;
   left: 16px;

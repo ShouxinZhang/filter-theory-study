@@ -78,8 +78,10 @@ def scaffold(
         write_checked(target_dir / "playtest.html", (TPL_GAL / "playtest.html").read_text(encoding="utf-8"))
         pt_dst = target_dir / "src" / "playtest"
         pt_dst.mkdir(parents=True, exist_ok=True)
-        for js_file in sorted((TPL_GAL / "src" / "playtest").glob("*.js")):
-            write_checked(pt_dst / js_file.name, js_file.read_text(encoding="utf-8"))
+        for js_file in sorted((TPL_GAL / "src" / "playtest").rglob("*.js")):
+            rel_js = js_file.relative_to(TPL_GAL / "src" / "playtest")
+            (pt_dst / rel_js).parent.mkdir(parents=True, exist_ok=True)
+            write_checked(pt_dst / rel_js, js_file.read_text(encoding="utf-8"))
 
     # 3. Gallery ES Modules
     for js_file in sorted((TPL_GAL / "src" / "gallery").glob("*.js")):
