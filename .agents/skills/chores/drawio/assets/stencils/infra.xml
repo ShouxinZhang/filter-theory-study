@@ -1,0 +1,60 @@
+<mxlibrary>
+[
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;Service Module&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:11px;color:#475569;'&amp;gt;无状态业务服务 / API 模块&amp;lt;/font&amp;gt;\" style=\"rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#FFFFFF;strokeColor=#4F46E5;strokeWidth=1.8;fontColor=#1E1B4B;align=left;spacingLeft=12;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"200\" height=\"68\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 200,
+    "h": 68,
+    "aspect": "fixed",
+    "title": "service-module | 服务模块"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;Microkernel Core&amp;lt;/b&amp;gt;\" style=\"swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=10;startSize=32;fillColor=#EEF2FF;swimlaneFillColor=#EEF2FF;strokeColor=#4F46E5;strokeWidth=2;fontColor=#1E1B4B;container=1;collapsible=0;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"260\" height=\"140\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 260,
+    "h": 140,
+    "aspect": "fixed",
+    "title": "microkernel | 微内核容器"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;Database / Store&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:10px;color:#0F766E;'&amp;gt;持久化存储&amp;lt;/font&amp;gt;\" style=\"shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"150\" height=\"84\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 150,
+    "h": 84,
+    "aspect": "fixed",
+    "title": "database | 数据库与存储"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;Message Queue&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:10px;color:#B45309;'&amp;gt;异步事件总线 / 缓冲队列&amp;lt;/font&amp;gt;\" style=\"shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;size=0.1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"190\" height=\"64\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 190,
+    "h": 64,
+    "aspect": "fixed",
+    "title": "message-queue | 消息队列"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;Browser Client (Web UI)&amp;lt;/b&amp;gt;\" style=\"swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=10;startSize=26;fillColor=#F0F9FF;swimlaneFillColor=#FFFFFF;strokeColor=#0284C7;strokeWidth=1.8;fontColor=#0C4A6E;container=1;collapsible=0;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"220\" height=\"110\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 220,
+    "h": 110,
+    "aspect": "fixed",
+    "title": "browser-client | 浏览器端"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;$ local-cli&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:10px;color:#94A3B8;'&amp;gt;本地命令行 / 自动化脚本&amp;lt;/font&amp;gt;\" style=\"rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#0F172A;strokeColor=#334155;strokeWidth=1.8;fontColor=#F8FAFC;fontFamily=monospace;align=left;spacingLeft=12;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"196\" height=\"64\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 196,
+    "h": 64,
+    "aspect": "fixed",
+    "title": "local-cli | 本地 CLI"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;GPU Compute Node&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:10px;color:#6D28D9;'&amp;gt;CUDA / Colab 远端算力&amp;lt;/font&amp;gt;\" style=\"shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fixedSize=1;size=16;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.8;fontColor=#4C1D95;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"190\" height=\"76\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 190,
+    "h": 76,
+    "aspect": "fixed",
+    "title": "gpu-node | GPU 算力节点"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;External Read-Only Mount&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:10px;color:#475569;'&amp;gt;只读资产卷 / 外部契约挂载&amp;lt;/font&amp;gt;\" style=\"rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;arcSize=12;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.8;fontColor=#0F172A;align=left;spacingLeft=12;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"210\" height=\"72\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 210,
+    "h": 72,
+    "aspect": "fixed",
+    "title": "external-mount | 外部只读挂载点"
+  }
+]
+</mxlibrary>

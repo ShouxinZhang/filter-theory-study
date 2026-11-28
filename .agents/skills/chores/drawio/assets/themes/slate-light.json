@@ -1,0 +1,195 @@
+{
+  "name": "slate-light",
+  "display_name": "Slate Light",
+  "description": "现代清爽浅色工程架构图主题，高对比石板灰文字配柔和语义泳道色，兼顾浅色与暗色 Markdown 预览。",
+  "mode": "light",
+  "canvas": {
+    "bg": "#F8FAFC",
+    "accent_bar": "#4F46E5",
+    "accent_bar_height": 5,
+    "title_color": "#0F172A",
+    "subtitle_color": "#475569",
+    "border_color": "#CBD5E1",
+    "divider_color": "#E2E8F0",
+    "legend_fill": "#FFFFFF",
+    "legend_text": "#334155",
+    "legend_muted": "#64748B",
+    "label_bg": "#FFFFFF",
+    "label_border": "#CBD5E1",
+    "label_text": "#334155"
+  },
+  "fonts": {
+    "sans": "'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Inter', 'Segoe UI', sans-serif",
+    "mono": "'JetBrains Mono', 'Fira Code', 'SFMono-Regular', 'Consolas', 'Noto Sans CJK SC', monospace",
+    "serif": "'Source Serif 4', 'Noto Serif CJK SC', 'STSong', 'Times New Roman', serif"
+  },
+  "radii": {
+    "lane": 14,
+    "group": 10,
+    "card": 10,
+    "pill": 12,
+    "badge": 10
+  },
+  "shadows": {
+    "enabled": true,
+    "card_color": "#0F172A",
+    "card_opacity": 0.06,
+    "card_dy": 2,
+    "card_blur": 3,
+    "lane_color": "#0F172A",
+    "lane_opacity": 0.05,
+    "lane_dy": 3,
+    "lane_blur": 5
+  },
+  "edges": {
+    "solid": {
+      "stroke": "#475569",
+      "stroke_width": 1.7,
+      "dash": "",
+      "label_bg": "#FFFFFF",
+      "label_border": "#CBD5E1",
+      "label_text": "#334155"
+    },
+    "subtle": {
+      "stroke": "#94A3B8",
+      "stroke_width": 1.4,
+      "dash": "",
+      "label_bg": "#F8FAFC",
+      "label_border": "#CBD5E1",
+      "label_text": "#475569"
+    },
+    "async": {
+      "stroke": "#2563EB",
+      "stroke_width": 1.9,
+      "dash": "6 4",
+      "label_bg": "#EFF6FF",
+      "label_border": "#93C5FD",
+      "label_text": "#1D4ED8"
+    },
+    "danger": {
+      "stroke": "#DC2626",
+      "stroke_width": 2.0,
+      "dash": "6 4",
+      "label_bg": "#FEF2F2",
+      "label_border": "#FCA5A5",
+      "label_text": "#B91C1C"
+    },
+    "success": {
+      "stroke": "#059669",
+      "stroke_width": 1.8,
+      "dash": "",
+      "label_bg": "#ECFDF5",
+      "label_border": "#6EE7B7",
+      "label_text": "#047857"
+    },
+    "wall": {
+      "stroke": "#DC2626",
+      "stroke_width": 2.4,
+      "dash": "8 6",
+      "label_bg": "#FEF2F2",
+      "label_border": "#DC2626",
+      "label_text": "#991B1B"
+    }
+  },
+  "palettes": {
+    "indigo": {
+      "fill": "#EEF2FF",
+      "card_fill": "#FFFFFF",
+      "stroke": "#6366F1",
+      "stroke_soft": "#818CF8",
+      "header_fill": "#4F46E5",
+      "header_text": "#FFFFFF",
+      "title": "#1E1B4B",
+      "text": "#475569",
+      "muted": "#4338CA"
+    },
+    "teal": {
+      "fill": "#F0FDFA",
+      "card_fill": "#FFFFFF",
+      "stroke": "#0D9488",
+      "stroke_soft": "#14B8A6",
+      "header_fill": "#0F766E",
+      "header_text": "#FFFFFF",
+      "title": "#134E4A",
+      "text": "#334155",
+      "muted": "#0F766E"
+    },
+    "blue": {
+      "fill": "#F0F9FF",
+      "card_fill": "#FFFFFF",
+      "stroke": "#0284C7",
+      "stroke_soft": "#38BDF8",
+      "header_fill": "#0369A1",
+      "header_text": "#FFFFFF",
+      "title": "#0C4A6E",
+      "text": "#334155",
+      "muted": "#0369A1"
+    },
+    "amber": {
+      "fill": "#FFFBEB",
+      "card_fill": "#FFFFFF",
+      "stroke": "#D97706",
+      "stroke_soft": "#F59E0B",
+      "header_fill": "#B45309",
+      "header_text": "#FFFFFF",
+      "title": "#78350F",
+      "text": "#475569",
+      "muted": "#B45309"
+    },
+    "slate": {
+      "fill": "#F1F5F9",
+      "card_fill": "#FFFFFF",
+      "stroke": "#475569",
+      "stroke_soft": "#64748B",
+      "header_fill": "#334155",
+      "header_text": "#FFFFFF",
+      "title": "#0F172A",
+      "text": "#475569",
+      "muted": "#64748B"
+    },
+    "purple": {
+      "fill": "#F5F3FF",
+      "card_fill": "#FFFFFF",
+      "stroke": "#7C3AED",
+      "stroke_soft": "#A78BFA",
+      "header_fill": "#6D28D9",
+      "header_text": "#FFFFFF",
+      "title": "#4C1D95",
+      "text": "#475569",
+      "muted": "#6D28D9"
+    },
+    "emerald": {
+      "fill": "#ECFDF5",
+      "card_fill": "#FFFFFF",
+      "stroke": "#059669",
+      "stroke_soft": "#34D399",
+      "header_fill": "#047857",
+      "header_text": "#FFFFFF",
+      "title": "#064E3B",
+      "text": "#334155",
+      "muted": "#047857"
+    },
+    "danger": {
+      "fill": "#FEF2F2",
+      "card_fill": "#FFF5F5",
+      "stroke": "#DC2626",
+      "stroke_soft": "#FCA5A5",
+      "header_fill": "#DC2626",
+      "header_text": "#FFFFFF",
+      "title": "#991B1B",
+      "text": "#7F1D1D",
+      "muted": "#B91C1C"
+    },
+    "neutral": {
+      "fill": "#F8FAFC",
+      "card_fill": "#FFFFFF",
+      "stroke": "#CBD5E1",
+      "stroke_soft": "#94A3B8",
+      "header_fill": "#475569",
+      "header_text": "#FFFFFF",
+      "title": "#0F172A",
+      "text": "#475569",
+      "muted": "#64748B"
+    }
+  }
+}

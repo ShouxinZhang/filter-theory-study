@@ -1,0 +1,60 @@
+<mxlibrary>
+[
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;Coordinator Agent&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:11px;color:#4338CA;'&amp;gt;任务拆解 · 派发 · 终审合并&amp;lt;/font&amp;gt;\" style=\"rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#EEF2FF;strokeColor=#4F46E5;strokeWidth=2.0;fontColor=#1E1B4B;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"220\" height=\"74\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 220,
+    "h": 74,
+    "aspect": "fixed",
+    "title": "coordinator | 主代理 Coordinator"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;Subagent Worker&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:11px;color:#0369A1;'&amp;gt;独立上下文并发执行单元&amp;lt;/font&amp;gt;\" style=\"rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.8;fontColor=#0C4A6E;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"200\" height=\"68\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 200,
+    "h": 68,
+    "aspect": "fixed",
+    "title": "subagent | 子代理 Subagent"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;Skill Router&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:11px;color:#0F766E;'&amp;gt;渐进披露 · SKILL.md 路由&amp;lt;/font&amp;gt;\" style=\"shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fixedSize=1;size=14;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"196\" height=\"68\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 196,
+    "h": 68,
+    "aspect": "fixed",
+    "title": "skill-router | Skill 路由"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;MCP Server&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:11px;color:#6D28D9;'&amp;gt;标准化外部工具与资源协议&amp;lt;/font&amp;gt;\" style=\"shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;size=0.1;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.8;fontColor=#4C1D95;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"200\" height=\"68\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 200,
+    "h": 68,
+    "aspect": "fixed",
+    "title": "mcp-server | MCP Server"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;Deterministic Tool&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:10px;color:#B45309;'&amp;gt;CLI / 脚本 / 校验器&amp;lt;/font&amp;gt;\" style=\"rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.6;fontColor=#78350F;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"184\" height=\"62\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 184,
+    "h": 62,
+    "aspect": "fixed",
+    "title": "tool-node | 确定性工具 Tool"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;Memory / Manifest&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:10px;color:#0F766E;'&amp;gt;manifest.json / 日志索引&amp;lt;/font&amp;gt;\" style=\"shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=11;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.8;fontColor=#064E3B;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"180\" height=\"78\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 180,
+    "h": 78,
+    "aspect": "fixed",
+    "title": "session-memory | 会话记忆与清单"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;Human Gate&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:10px;color:#B45309;'&amp;gt;计划审批 / 确认&amp;lt;/font&amp;gt;\" style=\"rhombus;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=2.0;fontColor=#78350F;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"144\" height=\"88\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 144,
+    "h": 88,
+    "aspect": "fixed",
+    "title": "human-gate | 人类审批门禁"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;Visual QA Gate&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:11px;color:#047857;'&amp;gt;2x Chrome 截图 · 溢出检测&amp;lt;/font&amp;gt;\" style=\"rounded=1;whiteSpace=wrap;html=1;arcSize=14;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.8;fontColor=#064E3B;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"200\" height=\"66\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 200,
+    "h": 66,
+    "aspect": "fixed",
+    "title": "visual-qa | 视觉 QA 校验"
+  }
+]
+</mxlibrary>

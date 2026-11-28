@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""
+Dual-state .drawio.svg diagram generator scaffold.
+Reference example: {{EXAMPLE_REF}}
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+# Locate chores/drawio/scripts/drawio_lib.py (works both inside repo and standalone)
+def _resolve_drawio_scripts() -> Path:
+    for start in (Path(__file__).resolve().parent, Path.cwd().resolve()):
+        cur = start
+        while True:
+            cand = cur / ".agents/skills/chores/drawio/scripts"
+            if cand.is_dir():
+                return cand
+            if cur == cur.parent:
+                break
+            cur = cur.parent
+    return Path("{{DRAWIO_SCRIPTS_DIR}}")
+
+
+_DRAWIO_SCRIPTS = _resolve_drawio_scripts()
+if str(_DRAWIO_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_DRAWIO_SCRIPTS))
+
+from drawio_lib import Diagram  # noqa: E402
+
+
+def build_diagram(theme: str = "{{THEME}}") -> Diagram:
+    d = Diagram(
+        width=1280,
+        height=760,
+        title="{{TITLE}}",
+        subtitle="双态单源架构图（Markdown 直显 · VS Code Draw.io / diagrams.net 可编辑）",
+        theme=theme,
+        page_name="{{TITLE}}",
+    )
+
+    # Layer 1: Swimlane container
+    d.add_swimlane(
+        "layer_input", 46, 92, 1188, 170,
+        title="1. 入口与契约层",
+        subtitle="API / CLI / Manifest",
+        palette="indigo",
+    )
+    d.add_card(
+        "node_cli", 72, 150, 320, 86,
+        title="cli_entry.py",
+        lines=["统一命令行入口与参数校验", "触发下游构建流水线"],
+        palette="indigo", parent="layer_input", mono_title=True, accent_stripe=True,
+    )
+    d.add_stencil(
+        "node_store", "infra/database", 460, 152, w=200, h=84,
+        title="Contract Store",
+        lines=["manifest.json 契约真源"],
+        palette="teal", parent="layer_input",
+    )
+    d.add_card(
+        "node_gate", 730, 150, 476, 86,
+        title="Quality Gate",
+        lines=["双态 XML 一致性校验 + 文本溢出检测", "通过后发布下游消费产物"],
+        palette="emerald", parent="layer_input", status_tag="PASS",
+    )
+
+    # Layer 2: Execution layer
+    d.add_swimlane(
+        "layer_exec", 46, 316, 1188, 340,
+        title="2. 核心执行与消费层",
+        subtitle="Runtime Modules",
+        palette="blue",
+    )
+    d.add_card(
+        "node_core", 72, 378, 520, 112,
+        title="Core Engine",
+        lines=["核心计算与状态流转模块", "零外部重依赖 · 纯标准库确定性输出"],
+        palette="blue", parent="layer_exec", accent_stripe=True,
+    )
+    d.add_card(
+        "node_ext", 660, 378, 546, 112,
+        title="Plugin / Extension Host",
+        lines=["正交扩展槽位，按能力契约热插拔", "隔离实验性模块与主干核心"],
+        palette="amber", parent="layer_exec", dashed=True, badge_text="可扩展边界", badge_palette="amber",
+    )
+    d.add_card(
+        "node_out", 72, 532, 1134, 96,
+        title="Dual-State Output Artifacts",
+        lines=["单源 .drawio.svg 同时服务静态预览与交互式拖拽编辑"],
+        palette="slate", parent="layer_exec", align="center",
+    )
+
+    # Edges
+    d.add_edge("e_cli_store", "node_cli", "node_store", kind="solid", label="读取契约")
+    d.add_edge("e_store_gate", "node_store", "node_gate", kind="async", label="schema lint")
+    d.add_edge(
+        "e_in_core", "node_cli", "node_core",
+        points=[(232, 236), (232, 288), (420, 288), (420, 378)],
+        kind="solid", label="触发构建", label_pos=(326, 288),
+    )
+    d.add_edge("e_core_ext", "node_core", "node_ext", kind="async", label="能力注册")
+    d.add_edge("e_core_out", "node_core", "node_out", kind="success", source_side="bottom", target_side="top", label="渲染落盘")
+
+    # Legend
+    d.add_legend([
+        {"kind": "solid", "label": "同步调用 / 强依赖"},
+        {"kind": "async", "label": "契约读取 / 动态注册"},
+        {"kind": "success", "label": "校验通过输出"},
+    ])
+    return d
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Generate dual-state .drawio.svg diagram")
+    ap.add_argument("-o", "--output", default="{{OUTPUT_SVG}}", help="Output .drawio.svg path")
+    ap.add_argument("--theme", default="{{THEME}}", help="Theme name or JSON path")
+    args = ap.parse_args()
+
+    diagram = build_diagram(theme=args.theme)
+    result = diagram.save(args.output)
+    print(f"Wrote {args.output}: ok={result['ok']}, mx={result['mx_vertices']}v/{result['mx_edges']}e, overflows={len(result['overflow_warnings'])}")
+    return 0 if result["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

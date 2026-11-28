@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{GALLERY_TITLE}}</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/gallery.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">DX</div>
+          <div class="brand-text">
+            <h1 class="brand-title" id="page-title">{{GALLERY_TITLE}}</h1>
+            <p class="brand-sub" id="page-sub">Dual-state .drawio.svg · 外层 SVG 1.1 高保真直显 · 内嵌 mxfile 原生可编辑</p>
+          </div>
+        </div>
+        <div class="topbar-stats" id="topbar-stats"></div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="图鉴分区切换">
+        <button class="tab is-active" type="button" role="tab" data-tab="all" aria-selected="true">
+          全部总览 <span class="tab-count" id="count-all"></span>
+        </button>
+        <button class="tab" type="button" role="tab" data-tab="examples" aria-selected="false">
+          范例图鉴 <span class="tab-count" id="count-examples"></span>
+        </button>
+        <button class="tab" type="button" role="tab" data-tab="themes" aria-selected="false">
+          主题色板 <span class="tab-count" id="count-themes"></span>
+        </button>
+        <button class="tab" type="button" role="tab" data-tab="stencils" aria-selected="false">
+          素材库 <span class="tab-count" id="count-stencils"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- 全局搜索与筛选工具条 -->
+    <section class="toolbar" aria-label="检索与筛选">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          placeholder="搜索范例 ID、标题、标签、主题或图元名称..."
+          autocomplete="off"
+        >
+        <button id="search-clear" class="search-clear" type="button" title="清空搜索" hidden>✕</button>
+      </div>
+      <div class="filter-groups">
+        <div class="filter-group" id="category-filters" role="group" aria-label="按类别筛选"></div>
+        <div class="filter-group" id="theme-filters" role="group" aria-label="按主题筛选"></div>
+      </div>
+    </section>
+
+    <!-- 分区 1：范例图鉴 -->
+    <section class="section" id="sec-examples" data-section="examples">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">双态架构范例图鉴</h2>
+          <p class="section-desc">点击任意缩略图打开高清大图放大检查，支持缩放、复制相对路径与一键生成 <code>drawio_cli.py init</code> 复刻命令。</p>
+        </div>
+        <span class="badge badge--muted" id="examples-match-badge"></span>
+      </div>
+      <div class="example-grid" id="example-grid"></div>
+    </section>
+
+    <!-- 分区 2：3 套主题色板预览 -->
+    <section class="section" id="sec-themes" data-section="themes">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">主题令牌色板预览</h2>
+          <p class="section-desc">每套主题含画布底色、顶栏强调条与 9 组语义色板；点击色板胶囊复制语义名，点击按钮复制主题路径或 <code>init</code> 命令。</p>
+        </div>
+        <span class="badge badge--muted" id="themes-match-badge"></span>
+      </div>
+      <div class="theme-grid" id="theme-grid"></div>
+    </section>
+
+    <!-- 分区 3：3 套原生 <mxlibrary> 素材库 -->
+    <section class="section" id="sec-stencils" data-section="stencils">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">原生 &lt;mxlibrary&gt; 素材库目录</h2>
+          <p class="section-desc">人机共用标准 draw.io 库（VS Code Draw.io 中「打开库」直接拖拽，或编程调用 <code>Diagram.add_stencil()</code>）；点击图元复制 ID。</p>
+        </div>
+        <div class="filter-group" id="stencil-lib-filters" role="group" aria-label="按素材库筛选"></div>
+      </div>
+      <div class="stencil-libs" id="stencil-libs"></div>
+    </section>
+  </main>
+
+  <!-- 高清大图放大模态框 -->
+  <div class="modal-scrim" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h3 class="modal-title" id="modal-title"></h3>
+          <span class="badge badge--accent" id="modal-theme"></span>
+          <span class="badge badge--muted" id="modal-stats"></span>
+        </div>
+        <div class="modal-controls">
+          <button class="btn btn--sm btn--icon" type="button" id="zoom-out" title="缩小 (-)">−</button>
+          <span class="zoom-label" id="zoom-label">100%</span>
+          <button class="btn btn--sm btn--icon" type="button" id="zoom-in" title="放大 (+)">+</button>
+          <button class="btn btn--sm" type="button" id="zoom-fit">适应</button>
+          <a class="btn btn--sm" id="modal-open-raw" target="_blank" rel="noopener">新标签打开</a>
+          <button class="btn btn--sm btn--icon" type="button" id="modal-close" title="关闭 (Esc)">✕</button>
+        </div>
+      </div>
+      <div class="modal-viewport" id="modal-viewport">
+        <div class="modal-canvas" id="modal-canvas">
+          <img id="modal-img" alt="">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <code class="modal-cmd" id="modal-cmd"></code>
+        <div class="modal-actions">
+          <button class="btn btn--sm" type="button" id="modal-copy-svg">复制 SVG 路径</button>
+          <button class="btn btn--sm" type="button" id="modal-copy-script">复制脚本路径</button>
+          <button class="btn btn--sm btn--primary" type="button" id="modal-copy-init">复制 init 命令</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window.__DRAWIO_GALLERY_DATA__ = /*__GALLERY_DATA__*/;
+    (function () {
+      "use strict";
+
+      const DATA = window.__DRAWIO_GALLERY_DATA__ || {
+        title: "Draw.io 双态架构图鉴与素材库",
+        skill_path: ".agents/skills/chores/drawio",
+        examples: [],
+        themes: [],
+        stencils: []
+      };
+
+      const state = {
+        tab: "all",
+        query: "",
+        category: "all",
+        theme: "all",
+        stencilLib: "all",
+        modalExample: null,
+        zoom: 1.0
+      };
+
+      const el = {
+        topbarStats: document.getElementById("topbar-stats"),
+        countAll: document.getElementById("count-all"),
+        countExamples: document.getElementById("count-examples"),
+        countThemes: document.getElementById("count-themes"),
+        countStencils: document.getElementById("count-stencils"),
+        searchInput: document.getElementById("search-input"),
+        searchClear: document.getElementById("search-clear"),
+        categoryFilters: document.getElementById("category-filters"),
+        themeFilters: document.getElementById("theme-filters"),
+        stencilLibFilters: document.getElementById("stencil-lib-filters"),
+        examplesMatchBadge: document.getElementById("examples-match-badge"),
+        themesMatchBadge: document.getElementById("themes-match-badge"),
+        exampleGrid: document.getElementById("example-grid"),
+        themeGrid: document.getElementById("theme-grid"),
+        stencilLibs: document.getElementById("stencil-libs"),
+        secExamples: document.getElementById("sec-examples"),
+        secThemes: document.getElementById("sec-themes"),
+        secStencils: document.getElementById("sec-stencils"),
+        lightbox: document.getElementById("lightbox"),
+        modalTitle: document.getElementById("modal-title"),
+        modalTheme: document.getElementById("modal-theme"),
+        modalStats: document.getElementById("modal-stats"),
+        modalImg: document.getElementById("modal-img"),
+        modalCanvas: document.getElementById("modal-canvas"),
+        modalOpenRaw: document.getElementById("modal-open-raw"),
+        modalCmd: document.getElementById("modal-cmd"),
+        zoomLabel: document.getElementById("zoom-label"),
+        toast: document.getElementById("toast")
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("is-visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.toast.classList.remove("is-visible");
+        }, 2000);
+      }
+
+      function copyText(text, label) {
+        if (!text) return;
+        const done = function () {
+          showToast("已复制" + (label ? "：" + label : ""));
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            fallbackCopy(text, done);
+          });
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+        } catch (_err) {
+          // ignore
+        }
+        document.body.removeChild(ta);
+        onDone();
+      }
+
+      function initCommandForExample(ex) {
+        const cli = (DATA.skill_path || ".agents/skills/chores/drawio") + "/scripts/drawio_cli.py";
+        const outName = "build_" + (ex.id || "diagram").replace(/[^a-z0-9_]/gi, "_") + ".py";
+        return "python3 " + cli + " init " + outName + " --theme " + (ex.theme || "slate-light") + " --example " + ex.id;
+      }
+
+      function initCommandForTheme(theme) {
+        const cli = (DATA.skill_path || ".agents/skills/chores/drawio") + "/scripts/drawio_cli.py";
+        return "python3 " + cli + " init build_diagram.py --theme " + theme.name;
+      }
+
+      function svgDataSrc(ex) {
+        if (ex.local_svg) return ex.local_svg;
+        if (ex.svg_inline) {
+          return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ex.svg_inline);
+        }
+        return "";
+      }
+
+      function makeBadge(text, extraClass) {
+        const span = document.createElement("span");
+        span.className = "badge" + (extraClass ? " " + extraClass : "");
+        span.textContent = text;
+        return span;
+      }
+
+      function makeStencilGlyphSvg(item) {
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 40 28");
+        const fill = item.fill || "none";
+        const stroke = item.stroke || "currentColor";
+        const shape = item.shape || "rect";
+
+        function addEl(tag, attrs) {
+          const node = document.createElementNS(ns, tag);
+          Object.keys(attrs).forEach(function (k) {
+            node.setAttribute(k, String(attrs[k]));
+          });
+          svg.appendChild(node);
+        }
+
+        if (shape === "cylinder") {
+          addEl("path", {
+            d: "M 6 7 C 6 4 34 4 34 7 L 34 21 C 34 24 6 24 6 21 Z",
+            fill: fill,
+            stroke: stroke,
+            "stroke-width": "1.6"
+          });
+          addEl("ellipse", {
+            cx: 20,
+            cy: 7,
+            rx: 14,
+            ry: 3,
+            fill: fill,
+            stroke: stroke,
+            "stroke-width": "1.4"
+          });
+        } else if (shape === "hexagon") {
+          addEl("polygon", {
+            points: "11,4 29,4 36,14 29,24 11,24 4,14",
+            fill: fill,
+            stroke: stroke,
+            "stroke-width": "1.6"
+          });
+        } else if (shape === "rhombus") {
+          addEl("polygon", {
+            points: "20,3 36,14 20,25 4,14",
+            fill: fill,
+            stroke: stroke,
+            "stroke-width": "1.6"
+          });
+        } else if (shape === "process") {
+          addEl("rect", {
+            x: 4,
+            y: 5,
+            width: 32,
+            height: 18,
+            rx: 3,
+            fill: fill,
+            stroke: stroke,
+            "stroke-width": "1.6"
+          });
+          addEl("line", { x1: 10, y1: 5, x2: 10, y2: 23, stroke: stroke, "stroke-width": "1.4" });
+          addEl("line", { x1: 30, y1: 5, x2: 30, y2: 23, stroke: stroke, "stroke-width": "1.4" });
+        } else if (shape === "window") {
+          addEl("rect", {
+            x: 4,
+            y: 4,
+            width: 32,
+            height: 20,
+            rx: 3,
+            fill: fill,
+            stroke: stroke,
+            "stroke-width": "1.6"
+          });
+          addEl("line", { x1: 4, y1: 10, x2: 36, y2: 10, stroke: stroke, "stroke-width": "1.4" });
+          addEl("circle", { cx: 8, cy: 7, r: 1.1, fill: stroke });
+          addEl("circle", { cx: 12, cy: 7, r: 1.1, fill: stroke });
+          addEl("circle", { cx: 16, cy: 7, r: 1.1, fill: stroke });
+        } else {
+          addEl("rect", {
+            x: 4,
+            y: 5,
+            width: 32,
+            height: 18,
+            rx: 4,
+            fill: fill,
+            stroke: stroke,
+            "stroke-width": "1.6"
+          });
+        }
+        return svg;
+      }
+
+      function renderHeaderStats() {
+        const exCount = (DATA.examples || []).length;
+        const themeCount = (DATA.themes || []).length;
+        const stencilCount = (DATA.stencils || []).reduce(function (acc, lib) {
+          return acc + (lib.count || (lib.items ? lib.items.length : 0));
+        }, 0);
+
+        el.topbarStats.innerHTML = "";
+        el.topbarStats.appendChild(makeBadge(exCount + " 范例", "badge--accent"));
+        el.topbarStats.appendChild(makeBadge(themeCount + " 主题", ""));
+        el.topbarStats.appendChild(makeBadge(stencilCount + " 图元", ""));
+        el.topbarStats.appendChild(makeBadge("X Dark · 0 Lint", "badge--success"));
+
+        el.countAll.textContent = "(" + (exCount + themeCount + stencilCount) + ")";
+        el.countExamples.textContent = "(" + exCount + ")";
+        el.countThemes.textContent = "(" + themeCount + ")";
+        el.countStencils.textContent = "(" + stencilCount + ")";
+      }
+
+      function renderFilters() {
+        const categories = ["all"];
+        (DATA.examples || []).forEach(function (ex) {
+          if (ex.category && categories.indexOf(ex.category) === -1) {
+            categories.push(ex.category);
+          }
+        });
+        const themes = ["all"];
+        (DATA.themes || []).forEach(function (t) {
+          if (t.name && themes.indexOf(t.name) === -1) {
+            themes.push(t.name);
+          }
+        });
+
+        el.categoryFilters.innerHTML = "";
+        const catLabel = document.createElement("span");
+        catLabel.className = "filter-label";
+        catLabel.textContent = "类别";
+        el.categoryFilters.appendChild(catLabel);
+        categories.forEach(function (cat) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn--sm" + (state.category === cat ? " is-active" : "");
+          btn.textContent = cat === "all" ? "全部" : cat;
+          btn.addEventListener("click", function () {
+            state.category = cat;
+            renderAll();
+          });
+          el.categoryFilters.appendChild(btn);
+        });
+
+        el.themeFilters.innerHTML = "";
+        const thLabel = document.createElement("span");
+        thLabel.className = "filter-label";
+        thLabel.textContent = "主题";
+        el.themeFilters.appendChild(thLabel);
+        themes.forEach(function (th) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn--sm" + (state.theme === th ? " is-active" : "");
+          btn.textContent = th === "all" ? "全部主题" : th;
+          btn.addEventListener("click", function () {
+            state.theme = th;
+            renderAll();
+          });
+          el.themeFilters.appendChild(btn);
+        });
+
+        el.stencilLibFilters.innerHTML = "";
+        const allCount = (DATA.stencils || []).reduce(function (a, b) {
+          return a + (b.count || 0);
+        }, 0);
+        const libs = [{ key: "all", label: "全部 (" + allCount + ")" }];
+        (DATA.stencils || []).forEach(function (lib) {
+          libs.push({ key: lib.library, label: lib.library + " (" + (lib.count || 0) + ")" });
+        });
+        libs.forEach(function (entry) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn--sm" + (state.stencilLib === entry.key ? " is-active" : "");
+          btn.textContent = entry.label;
+          btn.addEventListener("click", function () {
+            state.stencilLib = entry.key;
+            renderStencils();
+            renderFilters();
+          });
+          el.stencilLibFilters.appendChild(btn);
+        });
+      }
+
+      function renderExamples() {
+        const q = state.query.trim().toLowerCase();
+        const filtered = (DATA.examples || []).filter(function (ex) {
+          if (state.category !== "all" && ex.category !== state.category) return false;
+          if (state.theme !== "all" && ex.theme !== state.theme) return false;
+          if (!q) return true;
+          const hay = [
+            ex.id,
+            ex.title,
+            ex.category,
+            ex.theme,
+            ex.description,
+            ex.summary || "",
+            (ex.tags || []).join(" "),
+            (ex.stencils_used || []).join(" ")
+          ].join(" ").toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        el.examplesMatchBadge.textContent = "显示 " + filtered.length + " / " + (DATA.examples || []).length;
+        el.exampleGrid.innerHTML = "";
+
+        if (!filtered.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "未匹配到符合当前筛选条件的架构范例，请放宽关键词或重置筛选胶囊。";
+          el.exampleGrid.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (ex) {
+          const card = document.createElement("article");
+          card.className = "example-card";
+          card.dataset.exampleId = ex.id;
+
+          const meta = document.createElement("div");
+          meta.className = "example-meta";
+          const badges = document.createElement("div");
+          badges.className = "example-badges";
+          badges.appendChild(makeBadge(ex.id, "badge--accent"));
+          badges.appendChild(makeBadge(ex.category || "general", ""));
+          badges.appendChild(makeBadge(ex.theme || "slate-light", "badge--muted"));
+          meta.appendChild(badges);
+
+          const dims = document.createElement("span");
+          dims.className = "example-dims";
+          dims.textContent = Math.round(ex.width || 0) + "×" + Math.round(ex.height || 0) + " · " + (ex.mx_vertices || 0) + "v/" + (ex.mx_edges || 0) + "e";
+          meta.appendChild(dims);
+          card.appendChild(meta);
+
+          const stage = document.createElement("div");
+          stage.className = "example-stage";
+          stage.setAttribute("role", "button");
+          stage.setAttribute("tabindex", "0");
+          stage.setAttribute("aria-label", "放大查看 " + (ex.title || ex.id));
+          const img = document.createElement("img");
+          img.src = svgDataSrc(ex);
+          img.alt = ex.title || ex.id;
+          img.loading = "eager";
+          stage.appendChild(img);
+          const hint = document.createElement("span");
+          hint.className = "stage-hint";
+          hint.textContent = "点击放大";
+          stage.appendChild(hint);
+          stage.addEventListener("click", function () {
+            openModal(ex);
+          });
+          stage.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              openModal(ex);
+            }
+          });
+          card.appendChild(stage);
+
+          const title = document.createElement("h3");
+          title.className = "example-title";
+          title.textContent = ex.title || ex.id;
+          card.appendChild(title);
+
+          const desc = document.createElement("p");
+          desc.className = "example-desc";
+          desc.textContent = ex.description || ex.summary || "";
+          card.appendChild(desc);
+
+          if (ex.tags && ex.tags.length) {
+            const tagRow = document.createElement("div");
+            tagRow.className = "tag-row";
+            ex.tags.forEach(function (t) {
+              const chip = document.createElement("span");
+              chip.className = "tag-chip";
+              chip.textContent = "#" + t;
+              tagRow.appendChild(chip);
+            });
+            card.appendChild(tagRow);
+          }
+
+          const pathBox = document.createElement("div");
+          pathBox.className = "example-path";
+          pathBox.title = ex.svg_repo_path || ex.local_svg || "";
+          pathBox.textContent = ex.svg_repo_path || ex.local_svg || "";
+          card.appendChild(pathBox);
+
+          const actions = document.createElement("div");
+          actions.className = "example-actions";
+
+          const btnZoom = document.createElement("button");
+          btnZoom.type = "button";
+          btnZoom.className = "btn btn--sm btn--primary";
+          btnZoom.textContent = "放大预览";
+          btnZoom.addEventListener("click", function () {
+            openModal(ex);
+          });
+          actions.appendChild(btnZoom);
+
+          const btnCopySvg = document.createElement("button");
+          btnCopySvg.type = "button";
+          btnCopySvg.className = "btn btn--sm";
+          btnCopySvg.textContent = "复制 SVG 路径";
+          btnCopySvg.addEventListener("click", function () {
+            copyText(ex.svg_repo_path || ex.local_svg || "", ex.id + " SVG 路径");
+          });
+          actions.appendChild(btnCopySvg);
+
+          const btnCopyInit = document.createElement("button");
+          btnCopyInit.type = "button";
+          btnCopyInit.className = "btn btn--sm";
+          btnCopyInit.textContent = "复制 init 命令";
+          btnCopyInit.addEventListener("click", function () {
+            copyText(initCommandForExample(ex), ex.id + " init 命令");
+          });
+          actions.appendChild(btnCopyInit);
+
+          card.appendChild(actions);
+          el.exampleGrid.appendChild(card);
+        });
+      }
+
+      function renderThemes() {
+        const q = state.query.trim().toLowerCase();
+        const filtered = (DATA.themes || []).filter(function (th) {
+          if (state.theme !== "all" && th.name !== state.theme) return false;
+          if (!q) return true;
+          const hay = [
+            th.name,
+            th.display_name,
+            th.mode,
+            th.description,
+            Object.keys(th.palettes || {}).join(" ")
+          ].join(" ").toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        el.themesMatchBadge.textContent = "共 " + filtered.length + " / " + (DATA.themes || []).length + " 套";
+        el.themeGrid.innerHTML = "";
+
+        if (!filtered.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "未匹配到符合条件的主题包。";
+          el.themeGrid.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (th) {
+          const card = document.createElement("article");
+          card.className = "theme-card";
+
+          const head = document.createElement("div");
+          head.className = "theme-head";
+          const titleBox = document.createElement("div");
+          const h3 = document.createElement("h3");
+          h3.className = "theme-name";
+          h3.textContent = th.display_name || th.name;
+          const slug = document.createElement("div");
+          slug.className = "theme-slug";
+          slug.textContent = th.name;
+          titleBox.appendChild(h3);
+          titleBox.appendChild(slug);
+          head.appendChild(titleBox);
+          head.appendChild(makeBadge(th.mode || "light", th.mode === "dark" ? "badge--accent" : ""));
+          card.appendChild(head);
+
+          const desc = document.createElement("p");
+          desc.className = "theme-desc";
+          desc.textContent = th.description || "";
+          card.appendChild(desc);
+
+          const canvas = th.canvas || {};
+          const bar = document.createElement("div");
+          bar.className = "theme-canvas-bar";
+          if (canvas.bg) bar.style.background = canvas.bg;
+          if (canvas.border_color) bar.style.borderColor = canvas.border_color;
+          const barTitle = document.createElement("span");
+          barTitle.className = "theme-canvas-title";
+          barTitle.textContent = "Canvas · " + (canvas.bg || "");
+          if (canvas.title_color) barTitle.style.color = canvas.title_color;
+          const barAccent = document.createElement("span");
+          barAccent.className = "theme-canvas-accent";
+          if (canvas.accent_bar) barAccent.style.background = canvas.accent_bar;
+          bar.appendChild(barTitle);
+          bar.appendChild(barAccent);
+          card.appendChild(bar);
+
+          const palGrid = document.createElement("div");
+          palGrid.className = "palette-grid";
+          const palettes = th.palettes || {};
+          Object.keys(palettes).forEach(function (pName) {
+            const pal = palettes[pName] || {};
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "palette-chip";
+            chip.title = "点击复制语义色板名：" + pName;
+            const swRow = document.createElement("div");
+            swRow.className = "palette-swatches";
+            ["header_fill", "fill", "stroke"].forEach(function (key) {
+              const dot = document.createElement("span");
+              dot.className = "swatch-dot";
+              if (pal[key]) dot.style.background = pal[key];
+              swRow.appendChild(dot);
+            });
+            const lbl = document.createElement("span");
+            lbl.className = "palette-label";
+            lbl.textContent = pName;
+            chip.appendChild(swRow);
+            chip.appendChild(lbl);
+            chip.addEventListener("click", function () {
+              copyText(pName, th.name + " / " + pName);
+            });
+            palGrid.appendChild(chip);
+          });
+          card.appendChild(palGrid);
+
+          const actions = document.createElement("div");
+          actions.className = "theme-actions";
+
+          const btnPath = document.createElement("button");
+          btnPath.type = "button";
+          btnPath.className = "btn btn--sm";
+          btnPath.textContent = "复制主题 JSON 路径";
+          btnPath.addEventListener("click", function () {
+            copyText(th.path || "", th.name + ".json");
+          });
+          actions.appendChild(btnPath);
+
+          const btnInit = document.createElement("button");
+          btnInit.type = "button";
+          btnInit.className = "btn btn--sm";
+          btnInit.textContent = "复制 init 命令";
+          btnInit.addEventListener("click", function () {
+            copyText(initCommandForTheme(th), "theme=" + th.name);
+          });
+          actions.appendChild(btnInit);
+
+          card.appendChild(actions);
+          el.themeGrid.appendChild(card);
+        });
+      }
+
+      function renderStencils() {
+        const q = state.query.trim().toLowerCase();
+        el.stencilLibs.innerHTML = "";
+        let totalShown = 0;
+
+        (DATA.stencils || []).forEach(function (lib) {
+          if (state.stencilLib !== "all" && lib.library !== state.stencilLib) return;
+          const items = (lib.items || []).filter(function (it) {
+            if (!q) return true;
+            const hay = [lib.library, it.slug, it.full_id, it.title, it.shape].join(" ").toLowerCase();
+            return hay.indexOf(q) !== -1;
+          });
+          if (!items.length) return;
+          totalShown += items.length;
+
+          const libCard = document.createElement("article");
+          libCard.className = "stencil-lib-card";
+
+          const head = document.createElement("div");
+          head.className = "stencil-lib-head";
+          const info = document.createElement("div");
+          info.className = "stencil-lib-info";
+          const h3 = document.createElement("h3");
+          h3.className = "stencil-lib-title";
+          h3.textContent = lib.library + ".xml";
+          info.appendChild(h3);
+          info.appendChild(makeBadge(items.length + " 图元", "badge--accent"));
+          info.appendChild(makeBadge(lib.path || "", "badge--muted"));
+          head.appendChild(info);
+
+          const btnCopyLib = document.createElement("button");
+          btnCopyLib.type = "button";
+          btnCopyLib.className = "btn btn--sm";
+          btnCopyLib.textContent = "复制 mxlibrary 路径";
+          btnCopyLib.addEventListener("click", function () {
+            copyText(lib.path || "", lib.library + ".xml 路径");
+          });
+          head.appendChild(btnCopyLib);
+          libCard.appendChild(head);
+
+          const grid = document.createElement("div");
+          grid.className = "stencil-grid";
+          items.forEach(function (it) {
+            const tile = document.createElement("button");
+            tile.type = "button";
+            tile.className = "stencil-item";
+            tile.title = "点击复制图元 ID：" + it.full_id;
+
+            const top = document.createElement("div");
+            top.className = "stencil-top";
+            const glyph = document.createElement("span");
+            glyph.className = "stencil-glyph";
+            glyph.appendChild(makeStencilGlyphSvg(it));
+            top.appendChild(glyph);
+
+            const labelBox = document.createElement("div");
+            const idEl = document.createElement("div");
+            idEl.className = "stencil-id";
+            idEl.textContent = it.full_id;
+            const nameEl = document.createElement("div");
+            nameEl.className = "stencil-name";
+            nameEl.textContent = it.title || it.slug;
+            labelBox.appendChild(idEl);
+            labelBox.appendChild(nameEl);
+            top.appendChild(labelBox);
+            tile.appendChild(top);
+
+            const foot = document.createElement("div");
+            foot.className = "stencil-foot";
+            const dimSpan = document.createElement("span");
+            dimSpan.textContent = Math.round(it.w || 0) + "×" + Math.round(it.h || 0) + " · " + (it.shape || "rect");
+            const copyHint = document.createElement("span");
+            copyHint.textContent = "点击复制 ID";
+            foot.appendChild(dimSpan);
+            foot.appendChild(copyHint);
+            tile.appendChild(foot);
+
+            tile.addEventListener("click", function () {
+              copyText(it.full_id, it.full_id);
+            });
+            grid.appendChild(tile);
+          });
+
+          libCard.appendChild(grid);
+          el.stencilLibs.appendChild(libCard);
+        });
+
+        if (!totalShown) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "未匹配到符合关键词的 <mxlibrary> 图元。";
+          el.stencilLibs.appendChild(empty);
+        }
+      }
+
+      function applyTabVisibility() {
+        el.secExamples.hidden = state.tab !== "all" && state.tab !== "examples";
+        el.secThemes.hidden = state.tab !== "all" && state.tab !== "themes";
+        el.secStencils.hidden = state.tab !== "all" && state.tab !== "stencils";
+        document.querySelectorAll(".tab[data-tab]").forEach(function (tabBtn) {
+          const active = tabBtn.dataset.tab === state.tab;
+          tabBtn.classList.toggle("is-active", active);
+          tabBtn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+      }
+
+      function setZoom(nextZoom) {
+        state.zoom = Math.max(0.5, Math.min(3.0, Math.round(nextZoom * 100) / 100));
+        el.zoomLabel.textContent = Math.round(state.zoom * 100) + "%";
+        el.modalCanvas.style.transform = "scale(" + state.zoom + ")";
+      }
+
+      function openModal(ex) {
+        state.modalExample = ex;
+        el.modalTitle.textContent = ex.title || ex.id;
+        el.modalTheme.textContent = ex.theme || "slate-light";
+        el.modalStats.textContent =
+          Math.round(ex.width || 0) + "×" + Math.round(ex.height || 0) + " · " + (ex.mx_vertices || 0) + "v/" + (ex.mx_edges || 0) + "e";
+        const src = svgDataSrc(ex);
+        el.modalImg.src = src;
+        el.modalImg.alt = ex.title || ex.id;
+        el.modalOpenRaw.href = src;
+        el.modalCmd.textContent = initCommandForExample(ex);
+        setZoom(1.0);
+        el.lightbox.hidden = false;
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal() {
+        el.lightbox.hidden = true;
+        document.body.style.overflow = "";
+        state.modalExample = null;
+      }
+
+      function renderAll() {
+        applyTabVisibility();
+        renderFilters();
+        renderExamples();
+        renderThemes();
+        renderStencils();
+      }
+
+      document.querySelectorAll(".tab[data-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.tab = btn.dataset.tab;
+          applyTabVisibility();
+        });
+      });
+
+      el.searchInput.addEventListener("input", function () {
+        state.query = el.searchInput.value;
+        el.searchClear.hidden = !state.query;
+        renderExamples();
+        renderThemes();
+        renderStencils();
+      });
+
+      el.searchClear.addEventListener("click", function () {
+        state.query = "";
+        el.searchInput.value = "";
+        el.searchClear.hidden = true;
+        renderExamples();
+        renderThemes();
+        renderStencils();
+        el.searchInput.focus();
+      });
+
+      document.getElementById("zoom-in").addEventListener("click", function () {
+        setZoom(state.zoom + 0.25);
+      });
+      document.getElementById("zoom-out").addEventListener("click", function () {
+        setZoom(state.zoom - 0.25);
+      });
+      document.getElementById("zoom-fit").addEventListener("click", function () {
+        setZoom(1.0);
+      });
+      document.getElementById("modal-close").addEventListener("click", closeModal);
+      el.lightbox.addEventListener("click", function (ev) {
+        if (ev.target === el.lightbox) closeModal();
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (el.lightbox.hidden) return;
+        if (ev.key === "Escape") closeModal();
+        if (ev.key === "+" || ev.key === "=") setZoom(state.zoom + 0.25);
+        if (ev.key === "-") setZoom(state.zoom - 0.25);
+        if (ev.key === "0") setZoom(1.0);
+      });
+
+      document.getElementById("modal-copy-svg").addEventListener("click", function () {
+        if (!state.modalExample) return;
+        copyText(state.modalExample.svg_repo_path || state.modalExample.local_svg || "", "SVG 路径");
+      });
+      document.getElementById("modal-copy-script").addEventListener("click", function () {
+        if (!state.modalExample) return;
+        copyText(state.modalExample.script_repo_path || "", "脚本路径");
+      });
+      document.getElementById("modal-copy-init").addEventListener("click", function () {
+        if (!state.modalExample) return;
+        copyText(initCommandForExample(state.modalExample), "init 命令");
+      });
+
+      renderHeaderStats();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

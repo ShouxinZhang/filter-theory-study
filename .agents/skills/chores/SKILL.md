@@ -1,6 +1,6 @@
 ---
 name: chores
-description: '杂务总入口: 本机运维、工具排障、Google Colab 远程 GPU/TPU 实验闭环（colab-run，默认 colab --auth adc + gdrive 零残留断点同步，colab-mcp 备选）、前端风格体系（frontend-style）、3D 可视化与资产工程（3d-viz）、PDF 视觉 OCR 重建 TeX（pdf-tex-rebuild）、HTML+TeX 无页混合排版（html-tex-doc）与开发工具维护，按场景路由到对应子技能。'
+description: '杂务总入口: 本机运维、工具排障、Google Colab 远程 GPU/TPU 实验闭环（colab-run，默认 colab --auth adc + gdrive 零残留断点同步，colab-mcp 备选）、前端风格体系（frontend-style）、3D 可视化与资产工程（3d-viz）、Draw.io 双态架构图与图鉴素材库（drawio）、PDF 视觉 OCR 重建 TeX（pdf-tex-rebuild）、HTML+TeX 无页混合排版（html-tex-doc）与开发工具维护，按场景路由到对应子技能。'
 ---
 
 # chores
@@ -9,6 +9,7 @@ description: '杂务总入口: 本机运维、工具排障、Google Colab 远程
 
 | 场景 | 子技能 | 入口 |
 | --- | --- | --- |
+| 面向架构/流程/拓扑/论文框图的图鉴式 Draw.io 子技能：双态单源 .drawio.svg 引擎（外层 SVG + 内嵌可编辑 mxfile）、3 套主题令牌包、原生 mxlibrary 素材库、双态与溢出 lint 及 2x 无头 Chrome 视觉验收 CLI。 | drawio | [drawio/SKILL.md](drawio/SKILL.md) |
 | 面向 Google Colab 远程 GPU/TPU 实验的全自动 bash 运维子技能：默认以 colab --auth adc 完成开机、上传、后台执行、孤儿会话接管与停机闭环，配合 gdrive 流式同步断点至 Google Drive（本机零残留）应对 12-24h 回收，并以 colab-mcp 作为交互式 Notebook 备选。 | colab-run | [colab-run/SKILL.md](colab-run/SKILL.md) |
 | 分层解耦的前端风格体系（内置 X Dark 等主题令牌包、正交布局骨架、原子组件与 Canvas 令牌桥接），附脚手架生成与硬编码字面量自动体检 CLI。 | frontend-style | [frontend-style/SKILL.md](frontend-style/SKILL.md) |
 | 无分页 HTML/受控 Markdown + TeX standalone 出图与算法的混合排版工作流，内置 import-tex/export-tex 毫秒级 TeX 双向互换与最小差异回写，支持可折叠目录、Web 双栏编辑器、全文搜索及 Ctrl+Click 双向高亮对齐。 | html-tex-doc | [html-tex-doc/SKILL.md](html-tex-doc/SKILL.md) |
@@ -39,5 +40,11 @@ chores/
 │   └── scripts/             # html_tex_doc.py (init/build/serve/import-tex/export-tex), htd/texsync/
 ├── pdf-tex-rebuild/         # PDF 视觉 OCR 逆向重建可编辑 TeX 工作流
 ├── 3d-viz/                  # 四层 3D 可视化子技能（L1 Blender 须先询问用户 + L2 原子 GLB 管线 + L3 X Dark 资产图鉴）
+├── drawio/                  # 图鉴式双态 .drawio.svg 子技能（3 套主题包 + 原生 mxlibrary 素材库 + lint/render/gallery CLI）
+│   ├── SKILL.md
+│   ├── assets/              # themes/{slate-light,x-dark,academic-mono}.json, stencils/{infra,agent,badges}.xml
+│   ├── references/          # spec.md, templates/, examples/{manifest.json, layered-arch, plugin-kernel, pipeline-flow, paper-overview}
+│   ├── scripts/             # drawio_lib.py (双态引擎), drawio_cli.py (themes/stencils/list/search/init/lint/render/gallery)
+│   └── tests/               # test_drawio_skill.py
 └── dev-tool-maintenance/    # 本机开发工具维护（agy-update / latex-workshop-build-fix / codex-imported-chats）
 ```

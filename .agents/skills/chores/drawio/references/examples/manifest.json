@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "examples": [
+    {
+      "id": "layered-arch",
+      "title": "3D 资产图鉴与试玩系统 · 三层架构与模块依赖图",
+      "category": "architecture",
+      "theme": "slate-light",
+      "tags": [
+        "layered",
+        "dependency",
+        "tech-debt",
+        "fault-wall",
+        "3d-viz",
+        "swimlane"
+      ],
+      "description": "展示离线资产生产层、单一事实源资产契约层与三大并列前端入口（3A 图鉴 / 3B 试玩 / 3C 外部大世界）的依赖关系，并用红虚线、痛点徽章与零共享断层墙精准标注 4 处典型结构债。",
+      "summary": "三层系统架构、跨层契约数据流、4 处结构债与 3B↔3C 零共享断层标注范例（slate-light）。",
+      "svg": "layered-arch/layered-arch.drawio.svg",
+      "script": "layered-arch/build.py",
+      "stencils_used": [
+        "infra/local-cli",
+        "agent/visual-qa",
+        "infra/database"
+      ]
+    },
+    {
+      "id": "plugin-kernel",
+      "title": "试玩微内核 + 正交能力插件 + 外部只读挂载目标架构",
+      "category": "architecture",
+      "theme": "x-dark",
+      "tags": [
+        "microkernel",
+        "plugin",
+        "read-only-mount",
+        "x-dark",
+        "event-bus",
+        "composable"
+      ],
+      "description": "基于 X Dark 纯黑高对比主题，展示外部只读挂载层（本体资产池与大世界适配契约 IWorldMount）、PlaytestKernel 微内核宿主、5 个正交可插拔能力插件槽及私有隔离资产空间的目标架构。",
+      "summary": "微内核宿主、正交能力插件槽、只读外部挂载契约与私有资产隔离目标架构范例（x-dark）。",
+      "svg": "plugin-kernel/plugin-kernel.drawio.svg",
+      "script": "plugin-kernel/build.py",
+      "stencils_used": [
+        "infra/external-mount",
+        "infra/browser-client",
+        "infra/message-queue",
+        "agent/skill-router",
+        "infra/database"
+      ]
+    },
+    {
+      "id": "pipeline-flow",
+      "title": "多 Agent 协作与质量门禁工程流水线",
+      "category": "workflow",
+      "theme": "slate-light",
+      "tags": [
+        "pipeline",
+        "multi-agent",
+        "quality-gate",
+        "rework-loop",
+        "visual-qa",
+        "ci"
+      ],
+      "description": "完整呈现人类审批门禁、主代理计划统筹、三路子代理接力实现、自动化静态体检 + 无头 Chrome 2x 视觉复核门禁、不通过打回返工红虚线闭环及底部共享工作区记忆的工程流水线。",
+      "summary": "多 Agent 分工协作、双层质量门禁、不通过返工闭环与持久化记忆底座流水线范例（slate-light）。",
+      "svg": "pipeline-flow/pipeline-flow.drawio.svg",
+      "script": "pipeline-flow/build.py",
+      "stencils_used": [
+        "agent/human-gate",
+        "agent/coordinator",
+        "agent/skill-router",
+        "agent/subagent",
+        "agent/tool-node",
+        "agent/visual-qa",
+        "agent/session-memory"
+      ]
+    },
+    {
+      "id": "paper-overview",
+      "title": "科研论文方法总览框图 · 自适应非线性滤波与多源融合",
+      "category": "academic",
+      "theme": "academic-mono",
+      "tags": [
+        "paper",
+        "academic",
+        "nonlinear-filtering",
+        "particle-filter",
+        "pcrlb",
+        "feedback"
+      ],
+      "description": "采用印刷级 academic-mono 黑白灰与克制石板蓝/砖红强调色，展示多源量测门控（Stage I）、状态预测与重采样核心（Stage II）及 PCRLB 误差界评估与在线自适应反馈（Stage III）的三阶段学术方法总览。",
+      "summary": "印刷级三阶段科研论文方法总览框图，含编号模块 (a)(b)(c)、Unicode 数学符号与在线自适应反馈回路（academic-mono）。",
+      "svg": "paper-overview/paper-overview.drawio.svg",
+      "script": "paper-overview/build.py",
+      "stencils_used": []
+    }
+  ]
+}

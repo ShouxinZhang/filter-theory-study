@@ -1,0 +1,46 @@
+<mxlibrary>
+[
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;结构债 · 硬耦合&amp;lt;/b&amp;gt;\" style=\"rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#DC2626;strokeColor=#991B1B;strokeWidth=1.2;fontColor=#FFFFFF;fontSize=11;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"132\" height=\"28\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 132,
+    "h": 28,
+    "aspect": "fixed",
+    "title": "pain-badge | 痛点警示红标"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;✕ 零共享&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style='font-size:10px;color:#991B1B;'&amp;gt;架构断层&amp;lt;br&amp;gt;不可直连&amp;lt;/font&amp;gt;\" style=\"rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;arcSize=16;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2.2;fontColor=#DC2626;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"108\" height=\"136\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 108,
+    "h": 136,
+    "aspect": "fixed",
+    "title": "fault-wall | 架构断层零共享"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;fetch manifest.json&amp;lt;/b&amp;gt;\" style=\"rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.2;fontColor=#1D4ED8;fontSize=11;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"148\" height=\"26\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 148,
+    "h": 26,
+    "aspect": "fixed",
+    "title": "contract-pill | 契约胶囊"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;PASS · 0 违规&amp;lt;/b&amp;gt;\" style=\"rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#059669;strokeColor=#047857;strokeWidth=1.2;fontColor=#FFFFFF;fontSize=11;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"108\" height=\"26\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 108,
+    "h": 26,
+    "aspect": "fixed",
+    "title": "status-badge | 状态徽章"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"&amp;lt;b&amp;gt;1. 离线生产层&amp;lt;/b&amp;gt;\" style=\"rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#4F46E5;strokeColor=#4338CA;strokeWidth=1.2;fontColor=#FFFFFF;fontSize=12;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"200\" height=\"30\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 200,
+    "h": 30,
+    "aspect": "fixed",
+    "title": "swimlane-header | 分组泳道头"
+  },
+  {
+    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" value=\"图例：  ──▶ 同步依赖    - -▶ 异步契约    - -▶(红) 结构债 / 痛点    ✕ 架构隔离断层\" style=\"rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.4;fontColor=#334155;fontSize=12;\" vertex=\"1\" parent=\"1\"&gt;&lt;mxGeometry width=\"720\" height=\"44\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
+    "w": 720,
+    "h": 44,
+    "aspect": "fixed",
+    "title": "legend-bar | 底部图例条"
+  }
+]
+</mxlibrary>

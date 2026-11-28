@@ -1,0 +1,195 @@
+{
+  "name": "x-dark",
+  "display_name": "X Dark (Lights Out)",
+  "description": "对齐 frontend-style X Dark 的纯黑扁平深色架构图主题（#000000 底板、#16181C 浮层、#1D9BF0 品牌蓝、#F4212E 警示红），无重阴影。",
+  "mode": "dark",
+  "canvas": {
+    "bg": "#000000",
+    "accent_bar": "#1D9BF0",
+    "accent_bar_height": 4,
+    "title_color": "#E7E9EA",
+    "subtitle_color": "#8B98A5",
+    "border_color": "#2F3336",
+    "divider_color": "#2F3336",
+    "legend_fill": "#16181C",
+    "legend_text": "#E7E9EA",
+    "legend_muted": "#71767B",
+    "label_bg": "#16181C",
+    "label_border": "#3E4144",
+    "label_text": "#E7E9EA"
+  },
+  "fonts": {
+    "sans": "'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Inter', 'Segoe UI', sans-serif",
+    "mono": "'JetBrains Mono', 'Fira Code', 'SFMono-Regular', 'Consolas', 'Noto Sans CJK SC', monospace",
+    "serif": "'Source Serif 4', 'Noto Serif CJK SC', 'STSong', 'Times New Roman', serif"
+  },
+  "radii": {
+    "lane": 16,
+    "group": 12,
+    "card": 12,
+    "pill": 12,
+    "badge": 10
+  },
+  "shadows": {
+    "enabled": false,
+    "card_color": "#000000",
+    "card_opacity": 0.0,
+    "card_dy": 0,
+    "card_blur": 0,
+    "lane_color": "#000000",
+    "lane_opacity": 0.0,
+    "lane_dy": 0,
+    "lane_blur": 0
+  },
+  "edges": {
+    "solid": {
+      "stroke": "#8B98A5",
+      "stroke_width": 1.7,
+      "dash": "",
+      "label_bg": "#16181C",
+      "label_border": "#3E4144",
+      "label_text": "#E7E9EA"
+    },
+    "subtle": {
+      "stroke": "#536471",
+      "stroke_width": 1.4,
+      "dash": "",
+      "label_bg": "#0D1014",
+      "label_border": "#2F3336",
+      "label_text": "#8B98A5"
+    },
+    "async": {
+      "stroke": "#1D9BF0",
+      "stroke_width": 1.9,
+      "dash": "6 4",
+      "label_bg": "#0A1B2A",
+      "label_border": "#1D9BF0",
+      "label_text": "#78C5F8"
+    },
+    "danger": {
+      "stroke": "#F4212E",
+      "stroke_width": 2.0,
+      "dash": "6 4",
+      "label_bg": "#2B0C10",
+      "label_border": "#F4212E",
+      "label_text": "#FF8A93"
+    },
+    "success": {
+      "stroke": "#00BA7C",
+      "stroke_width": 1.8,
+      "dash": "",
+      "label_bg": "#08221A",
+      "label_border": "#00BA7C",
+      "label_text": "#5EEAD4"
+    },
+    "wall": {
+      "stroke": "#F4212E",
+      "stroke_width": 2.4,
+      "dash": "8 6",
+      "label_bg": "#2B0C10",
+      "label_border": "#F4212E",
+      "label_text": "#FF8A93"
+    }
+  },
+  "palettes": {
+    "indigo": {
+      "fill": "#101326",
+      "card_fill": "#16181C",
+      "stroke": "#6366F1",
+      "stroke_soft": "#4F46E5",
+      "header_fill": "#4F46E5",
+      "header_text": "#FFFFFF",
+      "title": "#E0E7FF",
+      "text": "#B7BEC4",
+      "muted": "#818CF8"
+    },
+    "teal": {
+      "fill": "#091E1D",
+      "card_fill": "#16181C",
+      "stroke": "#14B8A6",
+      "stroke_soft": "#0D9488",
+      "header_fill": "#0D9488",
+      "header_text": "#FFFFFF",
+      "title": "#CCFBF1",
+      "text": "#B7BEC4",
+      "muted": "#2DD4BF"
+    },
+    "blue": {
+      "fill": "#0A1926",
+      "card_fill": "#16181C",
+      "stroke": "#1D9BF0",
+      "stroke_soft": "#1A8CD8",
+      "header_fill": "#1D9BF0",
+      "header_text": "#FFFFFF",
+      "title": "#E7E9EA",
+      "text": "#B7BEC4",
+      "muted": "#78C5F8"
+    },
+    "amber": {
+      "fill": "#221A08",
+      "card_fill": "#16181C",
+      "stroke": "#FFD400",
+      "stroke_soft": "#D97706",
+      "header_fill": "#B45309",
+      "header_text": "#FFFFFF",
+      "title": "#FEF3C7",
+      "text": "#C8CED4",
+      "muted": "#FCD34D"
+    },
+    "slate": {
+      "fill": "#121417",
+      "card_fill": "#16181C",
+      "stroke": "#536471",
+      "stroke_soft": "#2F3336",
+      "header_fill": "#2F3336",
+      "header_text": "#E7E9EA",
+      "title": "#E7E9EA",
+      "text": "#B7BEC4",
+      "muted": "#8B98A5"
+    },
+    "purple": {
+      "fill": "#1B1228",
+      "card_fill": "#16181C",
+      "stroke": "#A855F7",
+      "stroke_soft": "#7E22CE",
+      "header_fill": "#7E22CE",
+      "header_text": "#FFFFFF",
+      "title": "#F3E8FF",
+      "text": "#B7BEC4",
+      "muted": "#C084FC"
+    },
+    "emerald": {
+      "fill": "#082018",
+      "card_fill": "#16181C",
+      "stroke": "#00BA7C",
+      "stroke_soft": "#059669",
+      "header_fill": "#00BA7C",
+      "header_text": "#0F1419",
+      "title": "#D1FAE5",
+      "text": "#B7BEC4",
+      "muted": "#34D399"
+    },
+    "danger": {
+      "fill": "#260B0F",
+      "card_fill": "#1B0D10",
+      "stroke": "#F4212E",
+      "stroke_soft": "#991B1B",
+      "header_fill": "#F4212E",
+      "header_text": "#FFFFFF",
+      "title": "#FFD6DA",
+      "text": "#FCA5A5",
+      "muted": "#FF6B77"
+    },
+    "neutral": {
+      "fill": "#0E1013",
+      "card_fill": "#16181C",
+      "stroke": "#2F3336",
+      "stroke_soft": "#3E4144",
+      "header_fill": "#2F3336",
+      "header_text": "#EFF3F4",
+      "title": "#E7E9EA",
+      "text": "#B7BEC4",
+      "muted": "#71767B"
+    }
+  }
+}
