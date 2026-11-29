@@ -64,6 +64,7 @@ class WebGalleryTests(unittest.TestCase):
         self.assertTrue((web_dir / "src" / "playtest" / "playtest_host.js").is_file())
         self.assertTrue((web_dir / "src" / "core" / "asset_registry.js").is_file())
         self.assertTrue((web_dir / "kits" / "importmap.json").is_file())
+        self.assertTrue((web_dir / "kits" / "biped-parkour" / "anim_fsm.js").is_file())
 
         # Single source of truth: directly copied from sibling chores/frontend-style
         self.assertEqual(
@@ -166,6 +167,10 @@ class WebGalleryTests(unittest.TestCase):
             content = hf.read_text(encoding="utf-8")
             hits = FORBIDDEN_HOST_TOKENS.findall(content)
             self.assertEqual(hits, [], f"Hardcoded concrete asset/legacy controller token in {hf.name}: {hits}")
+
+        anim_fsm_tpl = TPL_KITS / "biped-parkour" / "anim_fsm.js"
+        self.assertTrue(anim_fsm_tpl.is_file(), f"Missing template kit file: {anim_fsm_tpl}")
+        self.assertIn("LayeredBipedAnimFSM", anim_fsm_tpl.read_text(encoding="utf-8"))
 
         for kf in sorted(TPL_KITS.rglob("*.js")):
             content = kf.read_text(encoding="utf-8")

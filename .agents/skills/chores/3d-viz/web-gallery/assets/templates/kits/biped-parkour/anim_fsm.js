@@ -1,0 +1,1401 @@
+/**
+ * @module @viz3d/kit-biped-parkour/anim_fsm
+ * AAA Layered Biped Animation State Machine:
+ * - Layer 0 (Base Locomotion): idle / walk / run / sprint / airborne / land / climb
+ *   Guaranteed sum(weight) === 1.0 on every bone — mathematically eliminates bind T-Pose.
+ * - Layer 1 (Upper / Full One-Shot Melee + Combo Input Buffer):
+ *   Auto-derived Upper-Body masked clips (UE5 89-bone + legacy 46-bone compatible),
+ *   move-while-punching lower/upper split, windup/active/recovery phases, 0.38s combo buffer,
+ *   and dual-slot ping-pong crossfade for same-clip rapid fire with zero weight drop.
+ * - Layer 2 (Zero-GC Procedural Bone Post-Overlay):
+ *   Spine/Neck/Head camera aim offset, turning dynamic bank lean, landing pelvis compression,
+ *   and 3-phalanx 5-finger fist clench / ladder rung grip refinement.
+ */
+import * as THREE from 'three';
+
+export const DEFAULT_BIPED_CLIP_LABELS = Object.freeze({
+  Idle: '战斗待机',
+  Walk: '战术行进',
+  Run: '疾速奔跑',
+  Jump: '腾空跳跃',
+  Climb: '梯子攀爬',
+  Land: '落地缓冲',
+  Boxing: '组合拳击',
+  ElbowStrike: '霸王肘击',
+  HighKick: '高鞭腿',
+});
+
+const BASE_STATE_LABELS = Object.freeze({
+  idle: '战斗待机',
+  walk: '行进',
+  run: '奔跑',
+  sprint: '冲刺',
+  airborne: '腾空跳跃',
+  land: '落地缓冲',
+  climb: '梯子攀爬',
+});
+
+const COMBO_DEFAULT_SEQUENCE = Object.freeze(['Boxing', 'ElbowStrike', 'HighKick']);
+const UPPER_MASK_ELIGIBLE = new Set(['Boxing', 'ElbowStrike']);
+const FULL_BODY_ONLY_COMBAT = new Set(['HighKick']);
+
+/**
+ * Matches all upper-body skeleton joints for both UE5 89-bone and legacy 46-bone rigs,
+ * including Three.js GLTFLoader sanitized names (dots removed, e.g. `UpperArmL`, `Index1R`)
+ * as well as raw `.L`/`.R` or `_L`/`_R` names.
+ * Lower-body joints (`Root`, `Pelvis`, `Thigh*`, `KneePlate*`, `Shin*`, `Calf*`, `Foot*`, `Toe*`, `Heel*`)
+ * are strictly excluded so Layer 0 retains full control over legs and root motion.
+ */
+const UPPER_BODY_BONE_RE = /^(Spine\d*|Chest|Neck\d*|Head|Clavicle|Shoulder(?:Plate)?|UpperArm(?:Twist\d*)?|Forearm(?:Twist\d*)?|Hand|WeaponAnchor|(?:Thumb|Index|Middle|Ring|Pinky)(?:Meta|\d+)?)(?:[._-]?(?:L|R|Left|Right))?(?:_\d+)?$/i;
+
+const FINGER_BONE_RE = /^(Thumb|Index|Middle|Ring|Pinky)([123])(?:[._-]?(L|R|Left|Right))?(?:_\d+)?$/i;
+
+const KNOWN_TRACK_PROPS = new Set(['position', 'quaternion', 'scale', 'morphTargetInfluences']);
+
+/**
+ * Extract the target bone/node name from a Three.js KeyframeTrack name.
+ * Handles both `UpperArmL.quaternion`, `UpperArm.L.quaternion`, and `Armature/UpperArm.L.position`.
+ * @param {string} trackName
+ * @returns {string}
+ */
+export function extractTrackBoneName(trackName) {
+  if (!trackName || typeof trackName !== 'string') return '';
+  let name = trackName;
+  const lastDot = name.lastIndexOf('.');
+  if (lastDot > 0) {
+    const prop = name.slice(lastDot + 1);
+    if (KNOWN_TRACK_PROPS.has(prop)) {
+      name = name.slice(0, lastDot);
+    }
+  }
+  const slashIdx = name.lastIndexOf('/');
+  if (slashIdx >= 0) {
+    name = name.slice(slashIdx + 1);
+  }
+  const bracketIdx = name.indexOf('[');
+  if (bracketIdx >= 0) {
+    name = name.slice(0, bracketIdx);
+  }
+  return name.trim();
+}
+
+/**
+ * Test whether a bone/node name belongs to the upper-body mask set.
+ * @param {string} boneName
+ * @returns {boolean}
+ */
+export function isUpperBodyBone(boneName) {
+  if (!boneName) return false;
+  return UPPER_BODY_BONE_RE.test(boneName);
+}
+
+/**
+ * Derive a masked AnimationClip sharing source KeyframeTrack buffers (zero keyframe copy).
+ * @param {THREE.AnimationClip} sourceClip
+ * @param {string} suffix
+ * @param {(track: THREE.KeyframeTrack) => boolean} predicate
+ * @returns {THREE.AnimationClip|null}
+ */
+function deriveMaskedClip(sourceClip, suffix, predicate) {
+  if (!sourceClip || !Array.isArray(sourceClip.tracks)) return null;
+  const tracks = [];
+  for (let i = 0; i < sourceClip.tracks.length; i++) {
+    const tr = sourceClip.tracks[i];
+    if (predicate(tr)) tracks.push(tr);
+  }
+  if (tracks.length === 0) return null;
+  return new THREE.AnimationClip(
+    `${sourceClip.name}${suffix}`,
+    sourceClip.duration,
+    tracks,
+    sourceClip.blendMode
+  );
+}
+
+/**
+ * Clone an AnimationClip wrapper with a unique UUID so AnimationMixer creates an independent
+ * AnimationAction instance for ping-pong crossfading of the exact same clip.
+ * @param {THREE.AnimationClip} sourceClip
+ * @param {string} suffix
+ * @returns {THREE.AnimationClip}
+ */
+function cloneClipWrapper(sourceClip, suffix) {
+  return new THREE.AnimationClip(
+    `${sourceClip.name}${suffix}`,
+    sourceClip.duration,
+    sourceClip.tracks,
+    sourceClip.blendMode
+  );
+}
+
+function wrapAngle(rad) {
+  let a = rad;
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
+function clamp(v, lo, hi) {
+  return v < lo ? lo : (v > hi ? hi : v);
+}
+
+function damp(current, target, lambda, dt) {
+  return current + (target - current) * (1 - Math.exp(-lambda * dt));
+}
+
+function normalizeBoneKey(name) {
+  return String(name || '').replace(/[._-]/g, '').toLowerCase();
+}
+
+/**
+ * Determine transition fade duration (seconds) between Layer 0 locomotion states.
+ * @param {string} fromState
+ * @param {string} toState
+ * @returns {number}
+ */
+function getBaseFadeDuration(fromState, toState) {
+  if (toState === 'airborne') return 0.08;
+  if (fromState === 'airborne' && toState === 'land') return 0.06;
+  if (toState === 'land') return 0.06;
+  if (fromState === 'land') return 0.14;
+  if (fromState === 'climb' || toState === 'climb') return 0.12;
+  if (
+    (fromState === 'idle' && toState === 'walk')
+    || (fromState === 'walk' && toState === 'idle')
+  ) {
+    return 0.16;
+  }
+  if (
+    (fromState === 'walk' && (toState === 'run' || toState === 'sprint'))
+    || ((fromState === 'run' || fromState === 'sprint') && toState === 'walk')
+    || (fromState === 'run' && toState === 'sprint')
+    || (fromState === 'sprint' && toState === 'run')
+  ) {
+    return 0.14;
+  }
+  return 0.15;
+}
+
+/**
+ * Layered Biped Animation Finite State Machine.
+ */
+export class LayeredBipedAnimFSM {
+  /**
+   * @param {{
+   *   modelRoot: THREE.Object3D,
+   *   animations: Array<THREE.AnimationClip>,
+   *   cfg?: Object,
+   *   onMeleeHitFrame?: (clipName: string, comboStep: number) => void,
+   * }} options
+   */
+  constructor({ modelRoot, animations = [], cfg = {}, onMeleeHitFrame = null } = {}) {
+    this.modelRoot = modelRoot || null;
+    this.cfg = cfg || {};
+    this.onMeleeHitFrame = typeof onMeleeHitFrame === 'function' ? onMeleeHitFrame : null;
+
+    this.mixer = this.modelRoot ? new THREE.AnimationMixer(this.modelRoot) : null;
+    this.animSpeed = 1.0;
+
+    /** @type {Map<string, THREE.AnimationClip>} */
+    this.sourceClips = new Map();
+    /** @type {string[]} */
+    this.clipNames = [];
+    /** @type {Record<string, string>} */
+    this.clipLabels = { ...(this.cfg.clipLabels || {}) };
+
+    /** @type {Map<string, { clipName: string, lowerAction: THREE.AnimationAction, upperAction: THREE.AnimationAction|null, weight: number, targetWeight: number, fadeRate: number, isLoopOnce: boolean }>} */
+    this._baseEntries = new Map();
+    /** @type {Record<string, string|null>} */
+    this._stateClipMap = {
+      idle: null,
+      walk: null,
+      run: null,
+      sprint: null,
+      airborne: null,
+      land: null,
+      climb: null,
+    };
+    this.supportsUpperSplit = false;
+
+    /** @type {Map<string, { upperA: THREE.AnimationAction|null, upperB: THREE.AnimationAction|null, fullA: THREE.AnimationAction, fullB: THREE.AnimationAction, duration: number }>} */
+    this._combatBank = new Map();
+    /** @type {string[]} */
+    this.combatClips = [];
+
+    // Layer 0 state
+    this.baseState = 'idle';
+    this.activeBaseClip = null;
+    this.manualBaseClip = null;
+    this._landTimer = 0;
+    this._landDuration = 0.28;
+    this._wasGrounded = true;
+
+    // Layer 1 ping-pong slots (zero-GC pre-allocated objects)
+    this._slots = [
+      this._createSlot('A'),
+      this._createSlot('B'),
+    ];
+    this._activeSlotIdx = -1;
+    this._comboSequence = [];
+    this._comboStep = 0; // 0 = none, 1..N = current combo hit index
+    this._comboChainResetTimer = 0;
+    this._buffer = {
+      clipName: null,
+      slotHint: null,
+      expiresIn: 0,
+      forceFull: false,
+    };
+
+    // Layer 2 procedural bone post-overlay (zero-GC)
+    this._procBones = [];
+    this._pelvisProc = null;
+    this._spineAimChain = [];
+    this._leanBones = [];
+    this._fingerBones = [];
+    this._procApplied = false;
+
+    this._aimYaw = 0;
+    this._aimPitch = 0;
+    this._bankAngle = 0;
+    this._landSquash = 0;
+    this._landSquashVel = 0;
+    this._fistAlpha = 0.2;
+    this._climbGripAlpha = 0;
+    this._prevActorYaw = null;
+
+    // Pre-allocated scratch math objects (zero GC)
+    this._qDelta = new THREE.Quaternion();
+    this._eTmp = new THREE.Euler(0, 0, 0, 'YXZ');
+    this._triggerResult = {
+      accepted: false,
+      buffered: false,
+      started: false,
+      clipName: null,
+      mode: 'full',
+      comboStep: 0,
+    };
+    this._debugWeights = {
+      lowerBaseWeight: 1,
+      upperBaseWeight: 1,
+      fullActionWeight: 0,
+      upperActionWeight: 0,
+      totalLowerWeight: 1,
+      totalUpperWeight: 1,
+      baseState: 'idle',
+      activeActionClip: null,
+      activeActionMode: null,
+      activeActionPhase: null,
+      activeActionProgress: 0,
+      comboStep: 0,
+      bufferedClip: null,
+    };
+
+    this._initClips(animations);
+    this._initProceduralBones();
+  }
+
+  _createSlot(key) {
+    return {
+      key,
+      active: false,
+      clipName: null,
+      mode: 'full', // 'upper' | 'full'
+      action: null,
+      duration: 1.0,
+      elapsed: 0,
+      progress: 0,
+      phase: 'windup', // 'windup' | 'active' | 'recovery'
+      weight: 0,
+      targetWeight: 0,
+      fadeRate: 1 / 0.07,
+      hitFired: false,
+      comboStep: 0,
+    };
+  }
+
+  _initClips(animations) {
+    if (!this.mixer || !Array.isArray(animations) || animations.length === 0) return;
+
+    for (let i = 0; i < animations.length; i++) {
+      const clip = animations[i];
+      if (!clip || !clip.name) continue;
+      if (this.sourceClips.has(clip.name)) continue;
+      this.sourceClips.set(clip.name, clip);
+      this.clipNames.push(clip.name);
+      if (!this.clipLabels[clip.name]) {
+        this.clipLabels[clip.name] = DEFAULT_BIPED_CLIP_LABELS[clip.name] || clip.name;
+      }
+    }
+
+    if (this.clipNames.length === 0) return;
+
+    // Detect if this skeleton has a valid upper/lower track partition
+    let hasUpperTracks = false;
+    let hasLowerTracks = false;
+    for (const clip of this.sourceClips.values()) {
+      for (let i = 0; i < clip.tracks.length; i++) {
+        const bone = extractTrackBoneName(clip.tracks[i].name);
+        if (isUpperBodyBone(bone)) hasUpperTracks = true;
+        else hasLowerTracks = true;
+        if (hasUpperTracks && hasLowerTracks) break;
+      }
+      if (hasUpperTracks && hasLowerTracks) break;
+    }
+    this.supportsUpperSplit = hasUpperTracks && hasLowerTracks;
+
+    const pickClip = (...candidates) => {
+      for (let i = 0; i < candidates.length; i++) {
+        const name = candidates[i];
+        if (name && this.sourceClips.has(name)) return name;
+      }
+      return this.clipNames[0] || null;
+    };
+
+    // Resolve Layer 0 state-to-clip mapping with graceful fallbacks for partial rigs
+    const cfgDefault = this.cfg.defaultClip;
+    const cfgMove = this.cfg.moveClip;
+    const cfgJump = this.cfg.jumpClip;
+    const cfgClimb = this.cfg.climbClip;
+    const cfgLand = this.cfg.landClip;
+    const cfgWalk = this.cfg.walkClip;
+
+    this._stateClipMap.idle = pickClip('Idle', cfgDefault, 'Walk', 'Boxing', 'Run');
+    this._stateClipMap.walk = pickClip(cfgWalk, 'Walk', cfgMove, 'Run', 'Idle');
+    this._stateClipMap.run = pickClip(cfgMove, 'Run', 'Walk', 'Idle');
+    this._stateClipMap.sprint = pickClip(cfgMove, 'Run', 'Walk', 'Idle');
+    this._stateClipMap.airborne = pickClip(cfgJump, 'Jump', 'Run', 'Idle');
+    this._stateClipMap.land = pickClip(cfgLand, 'Land', 'Idle', 'Walk', 'Boxing');
+    this._stateClipMap.climb = pickClip(cfgClimb, 'Climb', 'Walk', cfgMove, 'Run', 'Jump');
+
+    // Build Layer 0 base entries for EVERY clip (so manual showcase can also run on Layer 0 cleanly)
+    for (const [name, clip] of this.sourceClips.entries()) {
+      const isLandClip = name === 'Land';
+      let lowerAction = null;
+      let upperAction = null;
+
+      if (this.supportsUpperSplit) {
+        const lowerClip = deriveMaskedClip(clip, '__Lower', (tr) => !isUpperBodyBone(extractTrackBoneName(tr.name)));
+        const upperClip = deriveMaskedClip(clip, '__UpperBase', (tr) => isUpperBodyBone(extractTrackBoneName(tr.name)));
+
+        if (lowerClip && upperClip) {
+          lowerAction = this.mixer.clipAction(lowerClip);
+          upperAction = this.mixer.clipAction(upperClip);
+        } else {
+          lowerAction = this.mixer.clipAction(clip);
+          upperAction = null;
+        }
+      } else {
+        lowerAction = this.mixer.clipAction(clip);
+      }
+
+      const loopMode = isLandClip ? THREE.LoopOnce : THREE.LoopRepeat;
+      const loopReps = isLandClip ? 1 : Infinity;
+      lowerAction.setLoop(loopMode, loopReps);
+      lowerAction.clampWhenFinished = isLandClip;
+      lowerAction.enabled = true;
+      lowerAction.setEffectiveWeight(0);
+      lowerAction.play();
+
+      if (upperAction) {
+        upperAction.setLoop(loopMode, loopReps);
+        upperAction.clampWhenFinished = isLandClip;
+        upperAction.enabled = true;
+        upperAction.setEffectiveWeight(0);
+        upperAction.play();
+      }
+
+      this._baseEntries.set(name, {
+        clipName: name,
+        lowerAction,
+        upperAction,
+        weight: 0,
+        targetWeight: 0,
+        fadeRate: 1 / 0.16,
+        isLoopOnce: isLandClip,
+      });
+    }
+
+    // Resolve combat clips & build Layer 1 ping-pong bank (full + upper-masked)
+    if (Array.isArray(this.cfg.combatClips) && this.cfg.combatClips.length > 0) {
+      this.combatClips = this.cfg.combatClips.filter((n) => this.sourceClips.has(n));
+    } else {
+      const auto = COMBO_DEFAULT_SEQUENCE.filter((n) => this.sourceClips.has(n));
+      this.combatClips = auto.length > 0 ? auto : this.clipNames.slice(0, 1);
+    }
+
+    this._comboSequence = COMBO_DEFAULT_SEQUENCE.filter((n) => this.sourceClips.has(n));
+    if (this._comboSequence.length === 0) {
+      this._comboSequence = this.combatClips.slice();
+    }
+
+    for (let i = 0; i < this.combatClips.length; i++) {
+      const name = this.combatClips[i];
+      const src = this.sourceClips.get(name);
+      if (!src) continue;
+
+      const fullClipA = cloneClipWrapper(src, '__FullA');
+      const fullClipB = cloneClipWrapper(src, '__FullB');
+      const fullA = this._configureOneShotAction(this.mixer.clipAction(fullClipA));
+      const fullB = this._configureOneShotAction(this.mixer.clipAction(fullClipB));
+
+      let upperA = null;
+      let upperB = null;
+      if (this.supportsUpperSplit && !FULL_BODY_ONLY_COMBAT.has(name)) {
+        const upperMaskA = deriveMaskedClip(src, '__Upper', (tr) => isUpperBodyBone(extractTrackBoneName(tr.name)));
+        const upperMaskB = deriveMaskedClip(src, '__UpperB', (tr) => isUpperBodyBone(extractTrackBoneName(tr.name)));
+        if (upperMaskA && upperMaskB) {
+          upperA = this._configureOneShotAction(this.mixer.clipAction(upperMaskA));
+          upperB = this._configureOneShotAction(this.mixer.clipAction(upperMaskB));
+        }
+      }
+
+      this._combatBank.set(name, {
+        upperA,
+        upperB,
+        fullA,
+        fullB,
+        duration: Math.max(src.duration || 0.8, 0.2),
+      });
+    }
+
+    // Activate initial idle base clip at full weight 1.0 (instantaneous, never T-Pose on frame 0)
+    const initialClip = this._stateClipMap.idle || this.clipNames[0];
+    if (initialClip && this._baseEntries.has(initialClip)) {
+      const entry = this._baseEntries.get(initialClip);
+      entry.weight = 1.0;
+      entry.targetWeight = 1.0;
+      entry.lowerAction.reset().setEffectiveWeight(1.0).play();
+      if (entry.upperAction) entry.upperAction.reset().setEffectiveWeight(1.0).play();
+      this.activeBaseClip = initialClip;
+      this.baseState = 'idle';
+      this.mixer.update(0);
+    }
+  }
+
+  _configureOneShotAction(action) {
+    action.setLoop(THREE.LoopOnce, 1);
+    // Keep final recovery pose held during any final milliseconds of FSM fade-out
+    // so Three.js never auto-disables the action early and flashes T-Pose;
+    // the FSM explicitly fades weight to 0 and calls stop() once finished.
+    action.clampWhenFinished = true;
+    action.enabled = false;
+    action.setEffectiveWeight(0);
+    return action;
+  }
+
+  _initProceduralBones() {
+    if (!this.modelRoot) return;
+    /** @type {Map<string, THREE.Object3D>} */
+    const byKey = new Map();
+    const seen = new Set();
+
+    this.modelRoot.traverse((node) => {
+      if (!node || !node.name) return;
+      const key = normalizeBoneKey(node.name);
+      if (!byKey.has(key)) {
+        byKey.set(key, node);
+      }
+      // Register fingers for Layer 2 fist/climb grip
+      const fMatch = FINGER_BONE_RE.exec(node.name);
+      if (fMatch) {
+        const fingerKind = fMatch[1].toLowerCase();
+        const phalanx = Number(fMatch[2]) || 1;
+        const sideRaw = (fMatch[3] || '').toLowerCase();
+        const side = sideRaw.startsWith('r') ? -1 : 1;
+        const rec = this._registerProcBone(node, seen);
+        this._fingerBones.push({
+          rec,
+          isThumb: fingerKind === 'thumb',
+          phalanx,
+          side,
+        });
+      }
+    });
+
+    const findBone = (...candidates) => {
+      for (let i = 0; i < candidates.length; i++) {
+        const b = byKey.get(normalizeBoneKey(candidates[i]));
+        if (b) return b;
+      }
+      return null;
+    };
+
+    const pelvis = findBone('Pelvis');
+    if (pelvis) {
+      this._pelvisProc = this._registerProcBone(pelvis, seen);
+      this._leanBones.push({ rec: this._pelvisProc, weight: 0.4 });
+    }
+
+    // Aim Offset distribution: UE5 89-bone chain (Spine02 18%, Spine03 22%, Chest 25%, Neck/Head 35%)
+    const spine02 = findBone('Spine02');
+    const spine03 = findBone('Spine03');
+    const chest = findBone('Chest');
+    const neck01 = findBone('Neck01');
+    const neck02 = findBone('Neck02');
+    const head = findBone('Head');
+
+    if (spine02 && spine03) {
+      const s2Rec = this._registerProcBone(spine02, seen);
+      const s3Rec = this._registerProcBone(spine03, seen);
+      this._spineAimChain.push({ rec: s2Rec, weight: 0.18 });
+      this._spineAimChain.push({ rec: s3Rec, weight: 0.22 });
+      this._leanBones.push({ rec: s2Rec, weight: 0.6 });
+      if (chest) {
+        this._spineAimChain.push({ rec: this._registerProcBone(chest, seen), weight: 0.25 });
+      }
+      if (neck01 && neck02 && head) {
+        this._spineAimChain.push({ rec: this._registerProcBone(neck01, seen), weight: 0.10 });
+        this._spineAimChain.push({ rec: this._registerProcBone(neck02, seen), weight: 0.10 });
+        this._spineAimChain.push({ rec: this._registerProcBone(head, seen), weight: 0.15 });
+      } else if (neck01 && head) {
+        this._spineAimChain.push({ rec: this._registerProcBone(neck01, seen), weight: 0.15 });
+        this._spineAimChain.push({ rec: this._registerProcBone(head, seen), weight: 0.20 });
+      } else if (head) {
+        this._spineAimChain.push({ rec: this._registerProcBone(head, seen), weight: 0.35 });
+      }
+    } else {
+      // Legacy 46-bone fallback: Spine / Chest / Neck / Head
+      const spine = findBone('Spine', 'Spine01');
+      const neck = findBone('Neck', 'Neck01');
+      if (spine) {
+        const sRec = this._registerProcBone(spine, seen);
+        this._spineAimChain.push({ rec: sRec, weight: 0.35 });
+        this._leanBones.push({ rec: sRec, weight: 0.6 });
+      }
+      if (chest) this._spineAimChain.push({ rec: this._registerProcBone(chest, seen), weight: 0.30 });
+      if (neck) this._spineAimChain.push({ rec: this._registerProcBone(neck, seen), weight: 0.15 });
+      if (head) this._spineAimChain.push({ rec: this._registerProcBone(head, seen), weight: 0.20 });
+    }
+  }
+
+  _registerProcBone(bone, seenSet) {
+    for (let i = 0; i < this._procBones.length; i++) {
+      if (this._procBones[i].bone === bone) return this._procBones[i];
+    }
+    const rec = {
+      bone,
+      restPos: bone.position.clone(),
+      restQuat: bone.quaternion.clone(),
+    };
+    this._procBones.push(rec);
+    if (seenSet) seenSet.add(bone);
+    return rec;
+  }
+
+  /**
+   * Global animation playback speed multiplier (UI slider).
+   * @param {number} rate
+   * @returns {number}
+   */
+  setAnimSpeed(rate) {
+    this.animSpeed = clamp(Number(rate) || 1.0, 0.25, 2.0);
+    return this.animSpeed;
+  }
+
+  /**
+   * Get label for a clip name.
+   * @param {string} clipName
+   * @returns {string}
+   */
+  getClipLabel(clipName) {
+    return this.clipLabels[clipName] || DEFAULT_BIPED_CLIP_LABELS[clipName] || clipName || '待机';
+  }
+
+  /**
+   * Whether any Layer 1 melee action is actively playing (weight > 0.05).
+   * @returns {boolean}
+   */
+  isMeleeActive() {
+    for (let i = 0; i < this._slots.length; i++) {
+      if (this._slots[i].active && this._slots[i].weight > 0.05) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Currently primary Layer 1 slot (if any).
+   */
+  _getPrimarySlot() {
+    if (this._activeSlotIdx < 0) return null;
+    const s = this._slots[this._activeSlotIdx];
+    return s && s.active ? s : null;
+  }
+
+  /**
+   * Resolve which combat clip name should play next for a given input slot.
+   * @param {string} slot
+   * @param {boolean} advanceCombo
+   * @returns {string|null}
+   */
+  _resolveCombatClip(slot, advanceCombo) {
+    if (slot === 'kick') {
+      if (this._combatBank.has('HighKick')) return 'HighKick';
+    } else if (slot === 'elbow') {
+      if (this._combatBank.has('ElbowStrike')) return 'ElbowStrike';
+    } else if (slot === 'boxing_only') {
+      if (this._combatBank.has('Boxing')) return 'Boxing';
+    } else if (this._combatBank.has(slot)) {
+      return slot;
+    }
+
+    // Default / 'boxing' / 'combo' / 'active' -> smooth 3-hit combo progression
+    const seq = this._comboSequence;
+    if (seq.length === 0) return this.combatClips[0] || this.clipNames[0] || null;
+    if (!advanceCombo) return seq[0];
+    const nextIdx = this._comboStep % seq.length;
+    return seq[nextIdx];
+  }
+
+  /**
+   * Trigger or buffer a melee combo strike.
+   * - Never resets frame 0 during windup/active; queues into 0.38s input buffer instead.
+   * - In recovery (>= 55% progress), immediately ping-pong crossfades into the next move.
+   * @param {string} [slot='boxing'] - 'boxing' | 'combo' | 'active' | 'elbow' | 'kick' | clipName
+   * @param {{ isMoving?: boolean, forceFull?: boolean }} [opts]
+   * @returns {{ accepted: boolean, buffered: boolean, started: boolean, clipName: string|null, mode: string, comboStep: number }}
+   */
+  triggerCombo(slot = 'boxing', { isMoving = false, forceFull = false } = {}) {
+    const out = this._triggerResult;
+    out.accepted = false;
+    out.buffered = false;
+    out.started = false;
+    out.clipName = null;
+    out.mode = 'full';
+    out.comboStep = this._comboStep;
+
+    if (!this.mixer || this._combatBank.size === 0) return out;
+    // Release any manual base showcase when player actively attacks
+    this.manualBaseClip = null;
+
+    const primary = this._getPrimarySlot();
+
+    // Case 1: Active melee strike is currently in windup/active (< 55% progress) -> BUFFER IT!
+    if (primary && primary.targetWeight > 0.5 && primary.progress < 0.55) {
+      const explicitMove = slot === 'kick' || slot === 'elbow' || slot === 'boxing_only' || this._combatBank.has(slot);
+      const nextClip = this._resolveCombatClip(slot, !explicitMove);
+      if (!nextClip || !this._combatBank.has(nextClip)) return out;
+
+      this._buffer.clipName = nextClip;
+      this._buffer.slotHint = slot;
+      this._buffer.expiresIn = 0.38;
+      this._buffer.forceFull = Boolean(forceFull);
+
+      out.accepted = true;
+      out.buffered = true;
+      out.started = false;
+      out.clipName = nextClip;
+      out.mode = primary.mode;
+      out.comboStep = this._comboStep;
+      return out;
+    }
+
+    // Case 2: Either idle/moving OR currently inside recovery cancel window (>= 55%) -> LAUNCH IMMEDIATELY!
+    const isChaining = Boolean(primary && primary.targetWeight > 0.5 && primary.progress >= 0.55)
+      || this._comboChainResetTimer > 0;
+    const explicitMove = slot === 'kick' || slot === 'elbow' || slot === 'boxing_only' || this._combatBank.has(slot);
+    const clipName = this._resolveCombatClip(slot, isChaining && !explicitMove);
+    if (!clipName || !this._combatBank.has(clipName)) return out;
+
+    const nextStep = isChaining ? (this._comboStep + 1) : 1;
+    const crossfadeFromActive = Boolean(primary && primary.weight > 0.02);
+    const fadeDuration = crossfadeFromActive ? 0.08 : 0.07;
+
+    this._launchCombatSlot(clipName, {
+      isMoving,
+      forceFull,
+      fadeDuration,
+      comboStep: nextStep,
+    });
+
+    out.accepted = true;
+    out.buffered = false;
+    out.started = true;
+    out.clipName = clipName;
+    out.mode = this._slots[this._activeSlotIdx].mode;
+    out.comboStep = this._comboStep;
+    return out;
+  }
+
+  _launchCombatSlot(clipName, { isMoving = false, forceFull = false, fadeDuration = 0.07, comboStep = 1 } = {}) {
+    const bank = this._combatBank.get(clipName);
+    if (!bank) return;
+
+    // Pick opposite ping-pong slot so even same-clip rapid fire crossfades smoothly with sum === 1.0!
+    const prevIdx = this._activeSlotIdx;
+    const nextIdx = prevIdx === 0 ? 1 : 0;
+    const prevSlot = prevIdx >= 0 ? this._slots[prevIdx] : null;
+    const nextSlot = this._slots[nextIdx];
+
+    const wantUpper = !forceFull
+      && isMoving
+      && this.supportsUpperSplit
+      && UPPER_MASK_ELIGIBLE.has(clipName)
+      && Boolean(bank.upperA && bank.upperB);
+
+    const mode = wantUpper ? 'upper' : 'full';
+    const action = mode === 'upper'
+      ? (nextIdx === 0 ? bank.upperA : bank.upperB)
+      : (nextIdx === 0 ? bank.fullA : bank.fullB);
+
+    // Stop any stale action that might have been living on nextSlot
+    if (nextSlot.action && nextSlot.action !== action) {
+      nextSlot.action.setEffectiveWeight(0);
+      nextSlot.action.enabled = false;
+      nextSlot.action.stop();
+    }
+
+    // Fade out outgoing slot cleanly over exact same duration
+    const fadeRate = 1 / Math.max(fadeDuration, 0.02);
+    if (prevSlot && prevSlot.active) {
+      prevSlot.targetWeight = 0;
+      prevSlot.fadeRate = fadeRate;
+    }
+
+    action.reset();
+    action.setLoop(THREE.LoopOnce, 1);
+    action.clampWhenFinished = true;
+    action.enabled = true;
+    action.timeScale = this.animSpeed;
+    action.setEffectiveWeight(0.0001);
+    action.play();
+
+    nextSlot.active = true;
+    nextSlot.clipName = clipName;
+    nextSlot.mode = mode;
+    nextSlot.action = action;
+    nextSlot.duration = bank.duration;
+    nextSlot.elapsed = 0;
+    nextSlot.progress = 0;
+    nextSlot.phase = 'windup';
+    nextSlot.weight = 0;
+    nextSlot.targetWeight = 1;
+    nextSlot.fadeRate = fadeRate;
+    nextSlot.hitFired = false;
+    nextSlot.comboStep = comboStep;
+
+    this._activeSlotIdx = nextIdx;
+    this._comboStep = comboStep;
+    this._comboChainResetTimer = 0.85;
+    this._buffer.clipName = null;
+    this._buffer.slotHint = null;
+    this._buffer.expiresIn = 0;
+  }
+
+  /**
+   * Manually trigger/preview any clip from the UI stance panel without breaking invariants.
+   * @param {string} clipName
+   * @param {{ restart?: boolean, isMoving?: boolean }} [opts]
+   * @returns {boolean}
+   */
+  selectManualAction(clipName, { restart = false, isMoving = false } = {}) {
+    if (!this.sourceClips.has(clipName)) return false;
+
+    if (this._combatBank.has(clipName)) {
+      // Combat showcase: launch immediately cleanly via Layer 1 ping-pong (never T-Pose!)
+      this.manualBaseClip = null;
+      const primary = this._getPrimarySlot();
+      const fadeDuration = primary && primary.weight > 0.02 ? 0.08 : 0.07;
+      this._launchCombatSlot(clipName, {
+        isMoving: false,
+        forceFull: true,
+        fadeDuration,
+        comboStep: 1,
+      });
+      return true;
+    }
+
+    // Locomotion / base clip preview on Layer 0
+    this.manualBaseClip = clipName;
+    // Fade out any running Layer 1 melee slot cleanly
+    for (let i = 0; i < this._slots.length; i++) {
+      if (this._slots[i].active) {
+        this._slots[i].targetWeight = 0;
+        this._slots[i].fadeRate = 1 / 0.12;
+      }
+    }
+    this._buffer.clipName = null;
+    this._buffer.expiresIn = 0;
+
+    if (restart) {
+      const entry = this._baseEntries.get(clipName);
+      if (entry) {
+        entry.lowerAction.time = 0;
+        if (entry.upperAction) entry.upperAction.time = 0;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Explicitly trigger landing state (e.g. when controller detects touchdown).
+   * @param {number} [impactSpeed=5.0]
+   */
+  notifyLanded(impactSpeed = 5.0) {
+    this._landTimer = this._landDuration;
+    const intensity = clamp(Math.abs(impactSpeed) / 10.0, 0.25, 1.0);
+    this._landSquashVel = -intensity * 1.65;
+
+    const landClip = this._stateClipMap.land;
+    if (landClip === 'Land' && this._baseEntries.has('Land')) {
+      const entry = this._baseEntries.get('Land');
+      entry.lowerAction.reset().play();
+      if (entry.upperAction) entry.upperAction.reset().play();
+    }
+  }
+
+  /**
+   * Reset all FSM state cleanly back to Idle (used on respawn / resetPosition).
+   */
+  reset() {
+    this._restoreProceduralPose();
+    this.manualBaseClip = null;
+    this._landTimer = 0;
+    this._wasGrounded = true;
+    this._comboStep = 0;
+    this._comboChainResetTimer = 0;
+    this._buffer.clipName = null;
+    this._buffer.slotHint = null;
+    this._buffer.expiresIn = 0;
+
+    for (let i = 0; i < this._slots.length; i++) {
+      const s = this._slots[i];
+      if (s.action) {
+        s.action.setEffectiveWeight(0);
+        s.action.enabled = false;
+        s.action.stop();
+      }
+      s.active = false;
+      s.clipName = null;
+      s.action = null;
+      s.weight = 0;
+      s.targetWeight = 0;
+      s.elapsed = 0;
+      s.progress = 0;
+    }
+    this._activeSlotIdx = -1;
+
+    const idleClip = this._stateClipMap.idle || this.clipNames[0];
+    for (const [name, entry] of this._baseEntries.entries()) {
+      const isIdle = name === idleClip;
+      entry.weight = isIdle ? 1.0 : 0.0;
+      entry.targetWeight = isIdle ? 1.0 : 0.0;
+      entry.lowerAction.setEffectiveWeight(entry.weight);
+      if (entry.upperAction) entry.upperAction.setEffectiveWeight(entry.weight);
+      if (isIdle) {
+        entry.lowerAction.reset().setEffectiveWeight(1.0).play();
+        if (entry.upperAction) entry.upperAction.reset().setEffectiveWeight(1.0).play();
+      }
+    }
+    this.baseState = 'idle';
+    this.activeBaseClip = idleClip;
+
+    this._aimYaw = 0;
+    this._aimPitch = 0;
+    this._bankAngle = 0;
+    this._landSquash = 0;
+    this._landSquashVel = 0;
+    this._fistAlpha = 0.2;
+    this._climbGripAlpha = 0;
+    this._prevActorYaw = null;
+
+    if (this.mixer) this.mixer.update(0);
+  }
+
+  /**
+   * Advance Layer 0, Layer 1, AnimationMixer, and Layer 2 procedural bones for one frame.
+   * @param {number} dt
+   * @param {{
+   *   speed?: number,
+   *   maxSpeed?: number,
+   *   hasMoveInput?: boolean,
+   *   sprint?: boolean,
+   *   grounded?: boolean,
+   *   velY?: number,
+   *   climbing?: boolean,
+   *   climbSpeed?: number,
+   *   mantling?: boolean,
+   *   actorYaw?: number,
+   *   cameraYaw?: number,
+   *   cameraPitch?: number,
+   * }} [motion]
+   */
+  update(dt, motion = {}) {
+    if (!this.mixer) return;
+    const step = clamp(dt || 0.016, 0.0001, 0.05);
+
+    const speed = Number.isFinite(motion.speed) ? motion.speed : 0;
+    const hasMoveInput = Boolean(motion.hasMoveInput);
+    const sprint = Boolean(motion.sprint);
+    const grounded = motion.grounded !== false;
+    const velY = Number.isFinite(motion.velY) ? motion.velY : 0;
+    const climbing = Boolean(motion.climbing);
+    const climbSpeed = Number.isFinite(motion.climbSpeed) ? motion.climbSpeed : 0;
+    const mantling = Boolean(motion.mantling);
+    const actorYaw = Number.isFinite(motion.actorYaw) ? motion.actorYaw : 0;
+    const cameraYaw = Number.isFinite(motion.cameraYaw) ? motion.cameraYaw : actorYaw;
+    const cameraPitch = Number.isFinite(motion.cameraPitch) ? motion.cameraPitch : -0.16;
+
+    const isMoving = hasMoveInput || speed > 0.45;
+
+    // Auto-release manual showcase override as soon as player moves, jumps, or climbs
+    if (this.manualBaseClip && (hasMoveInput || !grounded || climbing || mantling)) {
+      this.manualBaseClip = null;
+    }
+
+    // Detect automatic touchdown if controller didn't explicitly call notifyLanded
+    if (!this._wasGrounded && grounded && !climbing && !mantling) {
+      if (this._landTimer <= 0) {
+        this.notifyLanded(Math.max(3.5, Math.abs(velY)));
+      }
+    }
+    this._wasGrounded = grounded;
+
+    // -----------------------------------------------------------------------
+    // 1. Update Layer 0 Base State Machine
+    // -----------------------------------------------------------------------
+    if (this._landTimer > 0) {
+      this._landTimer = Math.max(0, this._landTimer - step);
+      if (speed > 1.8 || !grounded || climbing || mantling) {
+        this._landTimer = 0;
+      }
+    }
+
+    const prevBaseState = this.baseState;
+    let nextBaseState = 'idle';
+    if (climbing) {
+      nextBaseState = 'climb';
+    } else if (!grounded || mantling) {
+      nextBaseState = 'airborne';
+    } else if (this._landTimer > 0) {
+      nextBaseState = 'land';
+    } else if (speed > 0.28 || hasMoveInput) {
+      if (sprint && speed >= 5.2) nextBaseState = 'sprint';
+      else if (speed < 3.35) nextBaseState = 'walk';
+      else nextBaseState = 'run';
+    } else {
+      nextBaseState = 'idle';
+    }
+
+    this.baseState = nextBaseState;
+    const targetBaseClip = this.manualBaseClip || this._stateClipMap[nextBaseState] || this.clipNames[0];
+    const fadeDur = getBaseFadeDuration(prevBaseState, nextBaseState);
+    const baseFadeRate = 1 / Math.max(fadeDur, 0.02);
+
+    if (targetBaseClip !== this.activeBaseClip && targetBaseClip && this._baseEntries.has(targetBaseClip)) {
+      const targetEntry = this._baseEntries.get(targetBaseClip);
+      if (targetEntry.isLoopOnce) {
+        targetEntry.lowerAction.reset().play();
+        if (targetEntry.upperAction) targetEntry.upperAction.reset().play();
+      }
+      this.activeBaseClip = targetBaseClip;
+    }
+
+    // Smoothly ramp Layer 0 clip weights and normalize so sum === 1.0 ALWAYS
+    let baseSum = 0;
+    for (const [name, entry] of this._baseEntries.entries()) {
+      const isTarget = name === this.activeBaseClip;
+      entry.targetWeight = isTarget ? 1.0 : 0.0;
+      if (entry.weight !== entry.targetWeight) {
+        const delta = baseFadeRate * step;
+        if (entry.weight < entry.targetWeight) {
+          entry.weight = Math.min(entry.targetWeight, entry.weight + delta);
+        } else {
+          entry.weight = Math.max(entry.targetWeight, entry.weight - delta);
+        }
+      }
+      if (entry.weight < 1e-4 && !isTarget) {
+        entry.weight = 0;
+      }
+      baseSum += entry.weight;
+    }
+
+    // Hard guardrail: NEVER let Layer 0 total weight drop below 1.0!
+    if (baseSum <= 1e-5) {
+      const fallback = this._baseEntries.get(this.activeBaseClip)
+        || this._baseEntries.values().next().value;
+      if (fallback) {
+        fallback.weight = 1.0;
+        baseSum = 1.0;
+      }
+    } else if (Math.abs(baseSum - 1.0) > 1e-5) {
+      const inv = 1.0 / baseSum;
+      for (const entry of this._baseEntries.values()) {
+        entry.weight *= inv;
+      }
+    }
+
+    // Dynamic ground-speed timeScale matching (anti-foot-sliding)
+    for (const [name, entry] of this._baseEntries.entries()) {
+      let ts = this.animSpeed;
+      if (!this.manualBaseClip) {
+        if (name === 'Walk') {
+          ts = this.animSpeed * clamp(speed / 2.35, 0.55, 1.45);
+        } else if (name === 'Run') {
+          if (nextBaseState === 'walk' && !this.sourceClips.has('Walk')) {
+            ts = this.animSpeed * clamp(speed / 4.2, 0.5, 1.1);
+          } else if (nextBaseState === 'sprint') {
+            ts = this.animSpeed * clamp(speed / 5.2, 1.15, 1.65);
+          } else {
+            ts = this.animSpeed * clamp(speed / 5.2, 0.65, 1.55);
+          }
+        } else if (name === 'Climb') {
+          ts = Math.abs(climbSpeed) > 0.08 ? this.animSpeed * clamp(climbSpeed / 3.6, -1.35, 1.35) : 0;
+        }
+      }
+      entry.lowerAction.timeScale = ts;
+      if (entry.upperAction) {
+        entry.upperAction.timeScale = ts;
+        // Keep split upper/lower base actions strictly phase-locked
+        if (Math.abs(entry.upperAction.time - entry.lowerAction.time) > 0.005) {
+          entry.upperAction.time = entry.lowerAction.time;
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. Update Layer 1 Melee Actions + Input Buffer + Ping-Pong Crossfade
+    // -----------------------------------------------------------------------
+    if (this._buffer.expiresIn > 0) {
+      this._buffer.expiresIn -= step;
+      if (this._buffer.expiresIn <= 0) {
+        this._buffer.expiresIn = 0;
+        this._buffer.clipName = null;
+        this._buffer.slotHint = null;
+      }
+    }
+
+    const primary = this._getPrimarySlot();
+    if (!primary && this._comboChainResetTimer > 0) {
+      this._comboChainResetTimer = Math.max(0, this._comboChainResetTimer - step);
+      if (this._comboChainResetTimer === 0) {
+        this._comboStep = 0;
+      }
+    }
+
+    // Advance slot clocks, phases, hit events, and auto-consume buffered combo at recovery (>= 55%)
+    for (let i = 0; i < this._slots.length; i++) {
+      const s = this._slots[i];
+      if (!s.active) continue;
+
+      if (s.action) {
+        s.action.timeScale = this.animSpeed;
+      }
+
+      s.elapsed += step * this.animSpeed;
+      s.progress = clamp(s.elapsed / Math.max(s.duration, 0.05), 0, 1);
+
+      if (s.progress < 0.22) s.phase = 'windup';
+      else if (s.progress < 0.58) s.phase = 'active';
+      else s.phase = 'recovery';
+
+      // Fire exact active-frame hit callback once at 32%
+      if (!s.hitFired && s.targetWeight > 0.5 && s.progress >= 0.32) {
+        s.hitFired = true;
+        if (this.onMeleeHitFrame) {
+          this.onMeleeHitFrame(s.clipName, s.comboStep);
+        }
+      }
+    }
+
+    // Check buffered combo trigger on primary slot when entering recovery window (>= 55%)
+    const activePrimary = this._getPrimarySlot();
+    if (activePrimary && activePrimary.targetWeight > 0.5) {
+      if (activePrimary.progress >= 0.55 && this._buffer.clipName) {
+        const nextClip = this._buffer.clipName;
+        const forceFull = this._buffer.forceFull;
+        this._launchCombatSlot(nextClip, {
+          isMoving,
+          forceFull,
+          fadeDuration: 0.08,
+          comboStep: this._comboStep + 1,
+        });
+      } else {
+        // Begin natural smooth recovery fade-out near end of clip (or slightly earlier if moving out of standing full-body punch)
+        const baseFadeOutStart = clamp(1.0 - 0.14 / Math.max(activePrimary.duration, 0.25), 0.65, 0.85);
+        const fadeOutStart = (activePrimary.mode === 'full' && isMoving && activePrimary.clipName !== 'HighKick')
+          ? Math.min(baseFadeOutStart, 0.72)
+          : baseFadeOutStart;
+        if (activePrimary.progress >= fadeOutStart) {
+          activePrimary.targetWeight = 0;
+          activePrimary.fadeRate = 1 / 0.14;
+        }
+      }
+    }
+
+    // Update Layer 1 slot weights & prevent combined Layer 1 weight from exceeding 1.0
+    let sumFull = 0;
+    let sumUpper = 0;
+    for (let i = 0; i < this._slots.length; i++) {
+      const s = this._slots[i];
+      if (!s.active) continue;
+
+      const delta = s.fadeRate * step;
+      if (s.weight < s.targetWeight) {
+        s.weight = Math.min(s.targetWeight, s.weight + delta);
+      } else if (s.weight > s.targetWeight) {
+        s.weight = Math.max(s.targetWeight, s.weight - delta);
+      }
+
+      if (s.targetWeight === 0 && s.weight <= 1e-4) {
+        s.weight = 0;
+        s.active = false;
+        if (s.action) {
+          s.action.setEffectiveWeight(0);
+          s.action.enabled = false;
+          s.action.stop();
+        }
+        if (this._activeSlotIdx === i) {
+          this._activeSlotIdx = -1;
+        }
+        continue;
+      }
+
+      if (s.mode === 'upper') sumUpper += s.weight;
+      else sumFull += s.weight;
+    }
+
+    const totalLayer1 = sumFull + sumUpper;
+    if (totalLayer1 > 1.0) {
+      const inv = 1.0 / totalLayer1;
+      sumFull *= inv;
+      sumUpper *= inv;
+      for (let i = 0; i < this._slots.length; i++) {
+        if (this._slots[i].active) {
+          this._slots[i].weight *= inv;
+        }
+      }
+    }
+
+    // Apply exact Layer 1 action weights
+    for (let i = 0; i < this._slots.length; i++) {
+      const s = this._slots[i];
+      if (s.active && s.action) {
+        s.action.enabled = true;
+        s.action.setEffectiveWeight(s.weight);
+      }
+    }
+
+    // Apply exact complementary weights to Layer 0 Base actions
+    const lowerBaseScale = Math.max(0, 1.0 - sumFull);
+    const upperBaseScale = Math.max(0, 1.0 - Math.min(1.0, sumFull + sumUpper));
+
+    let dbgLowerBase = 0;
+    let dbgUpperBase = 0;
+    for (const entry of this._baseEntries.values()) {
+      if (entry.upperAction) {
+        const lw = entry.weight * lowerBaseScale;
+        const uw = entry.weight * upperBaseScale;
+        entry.lowerAction.enabled = lw > 1e-5;
+        entry.lowerAction.setEffectiveWeight(lw);
+        entry.upperAction.enabled = uw > 1e-5;
+        entry.upperAction.setEffectiveWeight(uw);
+        dbgLowerBase += lw;
+        dbgUpperBase += uw;
+      } else {
+        const fw = entry.weight * upperBaseScale;
+        entry.lowerAction.enabled = fw > 1e-5;
+        entry.lowerAction.setEffectiveWeight(fw);
+        dbgLowerBase += fw;
+        dbgUpperBase += fw;
+      }
+    }
+
+    // Record live telemetry / invariant snapshot
+    const curPrimary = this._getPrimarySlot();
+    this._debugWeights.lowerBaseWeight = dbgLowerBase;
+    this._debugWeights.upperBaseWeight = dbgUpperBase;
+    this._debugWeights.fullActionWeight = sumFull;
+    this._debugWeights.upperActionWeight = sumUpper;
+    this._debugWeights.totalLowerWeight = dbgLowerBase + sumFull;
+    this._debugWeights.totalUpperWeight = dbgUpperBase + sumFull + sumUpper;
+    this._debugWeights.baseState = this.baseState;
+    this._debugWeights.activeActionClip = curPrimary ? curPrimary.clipName : null;
+    this._debugWeights.activeActionMode = curPrimary ? curPrimary.mode : null;
+    this._debugWeights.activeActionPhase = curPrimary ? curPrimary.phase : null;
+    this._debugWeights.activeActionProgress = curPrimary ? curPrimary.progress : 0;
+    this._debugWeights.comboStep = this._comboStep;
+    this._debugWeights.bufferedClip = this._buffer.clipName;
+
+    // -----------------------------------------------------------------------
+    // 3. Restore Layer 2 Pose -> Step AnimationMixer -> Apply Layer 2 Overlay
+    // -----------------------------------------------------------------------
+    this._restoreProceduralPose();
+    this.mixer.update(step);
+    this._applyProceduralOverlay(step, {
+      speed,
+      grounded,
+      climbing,
+      actorYaw,
+      cameraYaw,
+      cameraPitch,
+      meleeWeight: Math.min(1, sumFull + sumUpper),
+    });
+  }
+
+  _restoreProceduralPose() {
+    if (!this._procApplied) return;
+    for (let i = 0; i < this._procBones.length; i++) {
+      const rec = this._procBones[i];
+      rec.bone.position.copy(rec.restPos);
+      rec.bone.quaternion.copy(rec.restQuat);
+    }
+    this._procApplied = false;
+  }
+
+  _applyProceduralOverlay(dt, { speed, grounded, climbing, actorYaw, cameraYaw, cameraPitch, meleeWeight }) {
+    if (this._procBones.length === 0) return;
+
+    // Snapshot post-mixer bone transforms before applying procedural deltas
+    for (let i = 0; i < this._procBones.length; i++) {
+      const rec = this._procBones[i];
+      rec.restPos.copy(rec.bone.position);
+      rec.restQuat.copy(rec.bone.quaternion);
+    }
+
+    // 1. Camera Aim Offset (Spine02 18% / Spine03 22% / Chest 25% / Neck+Head 35%)
+    let relYaw = wrapAngle(cameraYaw - actorYaw);
+    // Fade aim offset smoothly if camera looks behind the character (> ~105 deg)
+    const absRelYaw = Math.abs(relYaw);
+    let aimFade = 1.0;
+    if (climbing) {
+      aimFade = 0.25;
+    } else if (absRelYaw > 1.75) {
+      aimFade = clamp(1 - (absRelYaw - 1.75) / 0.9, 0, 1);
+    }
+    const targetAimYaw = clamp(relYaw, -0.95, 0.95) * aimFade;
+    const targetAimPitch = clamp(cameraPitch + 0.14, -0.45, 0.45) * aimFade;
+
+    this._aimYaw = damp(this._aimYaw, targetAimYaw, 9.5, dt);
+    this._aimPitch = damp(this._aimPitch, targetAimPitch, 9.5, dt);
+
+    if (Math.abs(this._aimYaw) > 1e-4 || Math.abs(this._aimPitch) > 1e-4) {
+      for (let i = 0; i < this._spineAimChain.length; i++) {
+        const item = this._spineAimChain[i];
+        this._eTmp.set(-this._aimPitch * item.weight, this._aimYaw * item.weight, 0, 'YXZ');
+        this._qDelta.setFromEuler(this._eTmp);
+        item.rec.bone.quaternion.multiply(this._qDelta);
+      }
+    }
+
+    // 2. Dynamic Turning Bank Lean
+    let yawRate = 0;
+    if (this._prevActorYaw !== null) {
+      yawRate = wrapAngle(actorYaw - this._prevActorYaw) / Math.max(dt, 0.001);
+    }
+    this._prevActorYaw = actorYaw;
+
+    const speedFactor = grounded && !climbing ? clamp(speed / 5.2, 0, 1.35) : 0;
+    const targetBank = clamp(-yawRate * speedFactor * 0.042, -0.18, 0.18);
+    this._bankAngle = damp(this._bankAngle, targetBank, 8.5, dt);
+
+    if (Math.abs(this._bankAngle) > 1e-4) {
+      for (let i = 0; i < this._leanBones.length; i++) {
+        const item = this._leanBones[i];
+        this._eTmp.set(0, 0, this._bankAngle * item.weight, 'YXZ');
+        this._qDelta.setFromEuler(this._eTmp);
+        item.rec.bone.quaternion.multiply(this._qDelta);
+      }
+    }
+
+    // 3. Landing Pelvis Micro-Compression (spring-damped dip)
+    const springK = 140.0;
+    const springDamp = 22.0;
+    const acc = -springK * this._landSquash - springDamp * this._landSquashVel;
+    this._landSquashVel += acc * dt;
+    this._landSquash += this._landSquashVel * dt;
+    this._landSquash = clamp(this._landSquash, -0.14, 0.04);
+    if (Math.abs(this._landSquash) < 1e-4 && Math.abs(this._landSquashVel) < 1e-4) {
+      this._landSquash = 0;
+      this._landSquashVel = 0;
+    }
+
+    if (this._pelvisProc && Math.abs(this._landSquash) > 1e-4) {
+      this._pelvisProc.bone.position.y += this._landSquash;
+    }
+
+    // 4. 3-Phalanx 5-Finger Fist Clench & Ladder Grip Refinement
+    const targetFist = climbing ? 0 : (meleeWeight > 0.08 ? 1.0 : (this.baseState === 'idle' ? 0.22 : 0.0));
+    const targetClimbGrip = climbing ? 1.0 : 0.0;
+    this._fistAlpha = damp(this._fistAlpha, targetFist, 14.0, dt);
+    this._climbGripAlpha = damp(this._climbGripAlpha, targetClimbGrip, 14.0, dt);
+
+    if (this._fingerBones.length > 0 && (this._fistAlpha > 1e-3 || this._climbGripAlpha > 1e-3)) {
+      for (let i = 0; i < this._fingerBones.length; i++) {
+        const f = this._fingerBones[i];
+        let curlX = 0;
+        let curlZ = 0;
+        if (f.isThumb) {
+          const fistCurl = f.phalanx === 1 ? 0.16 : (f.phalanx === 2 ? 0.22 : 0.18);
+          const climbCurl = f.phalanx === 1 ? 0.20 : 0.24;
+          curlX = fistCurl * this._fistAlpha + climbCurl * this._climbGripAlpha;
+          curlZ = f.side * (0.12 * this._fistAlpha + 0.08 * this._climbGripAlpha);
+        } else {
+          const fistCurl = f.phalanx === 1 ? 0.22 : (f.phalanx === 2 ? 0.28 : 0.24);
+          const climbCurl = f.phalanx === 1 ? 0.34 : (f.phalanx === 2 ? 0.42 : 0.30);
+          curlX = fistCurl * this._fistAlpha + climbCurl * this._climbGripAlpha;
+        }
+        this._eTmp.set(curlX, 0, curlZ, 'XYZ');
+        this._qDelta.setFromEuler(this._eTmp);
+        f.rec.bone.quaternion.multiply(this._qDelta);
+      }
+    }
+
+    this._procApplied = true;
+  }
+
+  /**
+   * Human-readable telemetry status combining Layer 0 locomotion + Layer 1 melee combo.
+   * @returns {string}
+   */
+  getStatusText() {
+    const primary = this._getPrimarySlot();
+    const baseLabel = this.manualBaseClip
+      ? this.getClipLabel(this.manualBaseClip)
+      : (BASE_STATE_LABELS[this.baseState] || '战斗待机');
+
+    if (primary && primary.weight > 0.1) {
+      const actionLabel = this.getClipLabel(primary.clipName);
+      const comboTag = primary.comboStep >= 2 ? ` (${primary.comboStep}连)` : '';
+      if (primary.mode === 'upper' && (this.baseState === 'walk' || this.baseState === 'run' || this.baseState === 'sprint')) {
+        return `${baseLabel} + ${actionLabel}${comboTag}`;
+      }
+      return `${actionLabel}${comboTag}`;
+    }
+    return baseLabel;
+  }
+
+  /**
+   * Active clip ID for UI stance pill highlighting.
+   * @returns {string|null}
+   */
+  getActiveDisplayClipId() {
+    const primary = this._getPrimarySlot();
+    if (primary && primary.weight > 0.15) return primary.clipName;
+    if (this.manualBaseClip) return this.manualBaseClip;
+    return this.activeBaseClip || this.clipNames[0] || null;
+  }
+
+  /**
+   * Zero-GC debug/telemetry snapshot of current layer weights and FSM state.
+   */
+  getDebugState() {
+    return this._debugWeights;
+  }
+
+  dispose() {
+    this._restoreProceduralPose();
+    if (this.mixer) {
+      this.mixer.stopAllAction();
+      if (this.modelRoot) this.mixer.uncacheRoot(this.modelRoot);
+      this.mixer = null;
+    }
+    this._baseEntries.clear();
+    this._combatBank.clear();
+    this.sourceClips.clear();
+    this._procBones.length = 0;
+    this._spineAimChain.length = 0;
+    this._leanBones.length = 0;
+    this._fingerBones.length = 0;
+    this._pelvisProc = null;
+  }
+}

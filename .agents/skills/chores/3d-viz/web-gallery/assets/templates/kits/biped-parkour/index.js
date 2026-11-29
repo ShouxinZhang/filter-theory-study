@@ -7,8 +7,9 @@
 import * as THREE from 'three';
 import { disposeObject3D } from '@viz3d/kit-registry';
 import { DragonFlight } from './dragon_flight.js';
+import { LayeredBipedAnimFSM, DEFAULT_BIPED_CLIP_LABELS } from './anim_fsm.js';
 
-export { DragonFlight };
+export { DragonFlight, LayeredBipedAnimFSM };
 
 const GRAVITY = 19.6;
 const JUMP_VEL = 7.4;
@@ -36,13 +37,7 @@ const COMMANDO_JOINTS = [
   'CMD_LegR_Upper', 'CMD_LegR_Lower',
 ];
 
-const DEFAULT_CLIP_LABELS = {
-  Boxing: '组合拳击',
-  Jump: '腾空跳跃',
-  Run: '疾速奔跑',
-  HighKick: '高鞭腿',
-  ElbowStrike: '霸王肘击',
-};
+const DEFAULT_CLIP_LABELS = DEFAULT_BIPED_CLIP_LABELS;
 
 function wrapAngle(rad) {
   let a = rad;
@@ -80,6 +75,7 @@ export class BipedParkourController {
     world = null,
     rangeStage = null,
     gltfLoader = null,
+    onMeleeHit = null,
   } = {}) {
     this.root = root || null;
     this.modelRoot = modelRoot || this.root?.children?.[0] || this.root;
@@ -91,6 +87,7 @@ export class BipedParkourController {
     this.world = world || rangeStage || null;
     this.rangeStage = this.world;
     this.gltfLoader = gltfLoader;
+    this._onMeleeHit = typeof onMeleeHit === 'function' ? onMeleeHit : null;
 
     this._spawnPos = new THREE.Vector3();
     if (this.root) this._spawnPos.copy(this.root.position);
@@ -105,6 +102,7 @@ export class BipedParkourController {
       yaw: this._spawnYaw,
       altitude: 0,
       climbing: false,
+      climbSpeed: 0,
       climbTopY: 0,
       climbBaseY: 0,
       climbNormalX: 0,
@@ -119,6 +117,24 @@ export class BipedParkourController {
       mantleStart: new THREE.Vector3(),
       mantleEnd: new THREE.Vector3(),
       jumpPadBoostTimer: 0,
+    };
+
+    this.fsm = null;
+    this._hitstopTimer = 0;
+    this._hasMoveInput = false;
+    this._motionScratch = {
+      speed: 0,
+      maxSpeed: 5.2,
+      hasMoveInput: false,
+      sprint: false,
+      grounded: true,
+      velY: 0,
+      climbing: false,
+      climbSpeed: 0,
+      mantling: false,
+      actorYaw: 0,
+      cameraYaw: 0,
+      cameraPitch: -0.16,
     };
 
     this.clips = {
@@ -196,7 +212,7 @@ export class BipedParkourController {
       gravity: 1.5,
       world: this.world,
     };
-    this._meleeResult = { hit: false, clipName: null };
+    this._meleeResult = { hit: false, clipName: null, buffered: false, started: false, comboStep: 0, mode: 'full' };
 
     this._setupRig();
   }
@@ -213,7 +229,9 @@ export class BipedParkourController {
     const charCfg = this.caps?.character || {};
     const isCommando = charCfg.type === 'articulated_commando';
 
-    if (!isCommando && this.animations.length > 0) {
+    if (!isCommando && this.loco.type !== 'dragon' && this.animations.length > 0) {
+      this._setupLayeredFsm(charCfg);
+    } else if (!isCommando && this.animations.length > 0) {
       this._setupGltfClips(charCfg);
     } else if (isCommando) {
       this._setupCommandoNodes();
@@ -233,6 +251,38 @@ export class BipedParkourController {
       };
       this.dragon = new DragonFlight(this._dragonAdapter);
     }
+  }
+
+  _setupLayeredFsm(cfg) {
+    if (!this.modelRoot) return;
+    const yawOffset = typeof this.caps?.modelYawOffset === 'number'
+      ? this.caps.modelYawOffset
+      : Math.PI / 2;
+    this.modelYawOffset = yawOffset;
+    this.modelRoot.rotation.y = yawOffset;
+
+    this.fsm = new LayeredBipedAnimFSM({
+      modelRoot: this.modelRoot,
+      animations: this.animations,
+      cfg,
+      onMeleeHitFrame: (clipName, comboStep) => {
+        const hit = this._performMeleeHitCheck();
+        if (hit) {
+          this._hitstopTimer = 0.048;
+          if (this._onMeleeHit) this._onMeleeHit(clipName, comboStep);
+        }
+      },
+    });
+
+    this.clips.active = true;
+    this.clips.mixer = this.fsm.mixer;
+    this.clips.clipNames = this.fsm.clipNames;
+    this.clips.clipLabels = this.fsm.clipLabels;
+    this.clips.combatClips = this.fsm.combatClips;
+    this.clips.moveClip = this.fsm.sourceClips.has('Run') ? 'Run' : (this.fsm.sourceClips.has('Walk') ? 'Walk' : null);
+    this.clips.jumpClip = this.fsm.sourceClips.has('Jump') ? 'Jump' : null;
+    this.clips.activeClip = this.fsm.getActiveDisplayClipId();
+    this.clips.selectedClip = this.clips.activeClip;
   }
 
   _setupGltfClips(cfg) {
@@ -377,6 +427,11 @@ export class BipedParkourController {
     if (this._flashTimer > 0 || this._autoFireHeld || this._burstRemaining > 0) {
       return '开火中';
     }
+    if (this.fsm) {
+      if (this.loco.mantling) return '扒檐登台';
+      if (this.loco.jumpPadBoostTimer > 0 && !this.loco.grounded) return '弹射腾空';
+      return this.fsm.getStatusText();
+    }
     if (this.clips.active) {
       if (this.loco.climbing) return '攀爬中';
       if (this.loco.mantling) return '扒檐登台';
@@ -395,6 +450,17 @@ export class BipedParkourController {
   getStatusMode() {
     if (this.dragon) return 'ready';
     if (this._flashTimer > 0 || this._autoFireHeld || this._burstRemaining > 0) return 'firing';
+    if (this.fsm) {
+      if (
+        this.loco.climbing
+        || this.loco.mantling
+        || (this.loco.jumpPadBoostTimer > 0 && !this.loco.grounded)
+        || this.fsm.isMeleeActive()
+      ) {
+        return 'firing';
+      }
+      return 'ready';
+    }
     if (this.clips.active) {
       if (
         this.loco.climbing
@@ -422,18 +488,36 @@ export class BipedParkourController {
   }
 
   getActiveActionId() {
+    if (this.fsm) return this.fsm.getActiveDisplayClipId();
     if (this.clips.active) return this.clips.selectedClip || this.clips.activeClip;
     if (this.char.active) return this.char.stance;
     return null;
   }
 
   getActionLabel(id) {
+    if (this.fsm) return this.fsm.getClipLabel(id);
     if (this.clips.active) return this.clips.clipLabels[id] || id;
     const found = COMMANDO_STANCES.find((s) => s.id === id);
     return found ? found.label : id;
   }
 
+  getFsmDebugState() {
+    return this.fsm ? this.fsm.getDebugState() : null;
+  }
+
   selectAction(actionId, { restart = false, asUserSelection = true } = {}) {
+    if (this.fsm) {
+      const ok = this.fsm.selectManualAction(actionId, {
+        restart,
+        isMoving: this._hasMoveInput || this.loco.speed > 0.45,
+      });
+      if (ok) {
+        if (asUserSelection) this.clips.selectedClip = actionId;
+        this.clips.activeClip = this.fsm.getActiveDisplayClipId();
+      }
+      return ok;
+    }
+
     if (this.clips.active) {
       if (!this.clips.actions.has(actionId)) return false;
       const nextAction = this.clips.actions.get(actionId);
@@ -481,7 +565,11 @@ export class BipedParkourController {
   setAnimSpeed(rate) {
     const clamped = Math.max(0.25, Math.min(2.0, Number(rate) || 1.0));
     this.clips.speed = clamped;
-    if (this.clips.mixer) this.clips.mixer.timeScale = clamped;
+    if (this.fsm) {
+      this.fsm.setAnimSpeed(clamped);
+    } else if (this.clips.mixer) {
+      this.clips.mixer.timeScale = clamped;
+    }
     return clamped;
   }
 
@@ -523,6 +611,7 @@ export class BipedParkourController {
     this.loco.yaw = this._spawnYaw;
     this.loco.altitude = gy;
     this.loco.climbing = false;
+    this.loco.climbSpeed = 0;
     this.loco.climbCooldown = 0;
     this.loco.mantling = false;
     this.loco.mantleProgress = 0;
@@ -533,6 +622,8 @@ export class BipedParkourController {
     this.clips.strikeFlashTimer = 0;
     this.clips.isMovingOverride = false;
     this.clips.isAirborneOverride = false;
+    this._hitstopTimer = 0;
+    this._hasMoveInput = false;
 
     this.root.position.set(this._spawnPos.x, gy, this._spawnPos.z);
     this.root.rotation.set(0, this.loco.yaw, 0);
@@ -540,12 +631,18 @@ export class BipedParkourController {
       this.modelRoot.rotation.set(0, this.modelYawOffset, 0);
     }
 
+    if (this.fsm) {
+      this.fsm.reset();
+      this.clips.activeClip = this.fsm.getActiveDisplayClipId();
+      this.clips.selectedClip = this.clips.activeClip;
+    }
     if (this.dragon) this.dragon.reset();
     this.root.updateMatrixWorld(true);
   }
 
   _startMantle(targetX, targetY, targetZ) {
     this.loco.climbing = false;
+    this.loco.climbSpeed = 0;
     this.loco.mantling = true;
     this.loco.mantleProgress = 0;
     this.loco.grounded = false;
@@ -554,15 +651,18 @@ export class BipedParkourController {
     this.loco.mantleStart.copy(this.root.position);
     this.loco.mantleEnd.set(targetX, targetY, targetZ);
 
-    const jumpClip = this.clips.jumpClip;
-    if (this.clips.active && jumpClip && this.clips.actions.has(jumpClip)) {
-      this.clips.isAirborneOverride = true;
-      this.selectAction(jumpClip, { restart: true, asUserSelection: false });
+    if (!this.fsm) {
+      const jumpClip = this.clips.jumpClip;
+      if (this.clips.active && jumpClip && this.clips.actions.has(jumpClip)) {
+        this.clips.isAirborneOverride = true;
+        this.selectAction(jumpClip, { restart: true, asUserSelection: false });
+      }
     }
   }
 
   _engageLadder(zone) {
     this.loco.climbing = true;
+    this.loco.climbSpeed = 0;
     this.loco.mantling = false;
     this.loco.grounded = false;
     this.loco.velY = 0;
@@ -579,11 +679,13 @@ export class BipedParkourController {
     this.loco.yaw = Math.atan2(zone.normalZ, -zone.normalX);
     this.root.rotation.y = this.loco.yaw;
 
-    const climbClip = this.clips.moveClip || this.clips.jumpClip;
-    if (this.clips.active && climbClip && this.clips.actions.has(climbClip)) {
-      this.clips.isAirborneOverride = false;
-      this.clips.isMovingOverride = true;
-      this.selectAction(climbClip, { asUserSelection: false });
+    if (!this.fsm) {
+      const climbClip = this.clips.moveClip || this.clips.jumpClip;
+      if (this.clips.active && climbClip && this.clips.actions.has(climbClip)) {
+        this.clips.isAirborneOverride = false;
+        this.clips.isMovingOverride = true;
+        this.selectAction(climbClip, { asUserSelection: false });
+      }
     }
   }
 
@@ -602,15 +704,18 @@ export class BipedParkourController {
         return true;
       }
       this.loco.climbing = false;
+      this.loco.climbSpeed = 0;
       this.loco.climbCooldown = 0.35;
       this.loco.grounded = false;
       this.loco.velY = JUMP_VEL * 1.05;
       this.loco.vel.x = this.loco.climbNormalX * 3.8;
       this.loco.vel.z = this.loco.climbNormalZ * 3.8;
-      const jumpClip = this.clips.jumpClip;
-      if (this.clips.active && jumpClip && this.clips.actions.has(jumpClip)) {
-        this.clips.isAirborneOverride = true;
-        this.selectAction(jumpClip, { restart: true, asUserSelection: false });
+      if (!this.fsm) {
+        const jumpClip = this.clips.jumpClip;
+        if (this.clips.active && jumpClip && this.clips.actions.has(jumpClip)) {
+          this.clips.isAirborneOverride = true;
+          this.selectAction(jumpClip, { restart: true, asUserSelection: false });
+        }
       }
       return true;
     }
@@ -632,10 +737,12 @@ export class BipedParkourController {
     if (!this.loco.grounded) return false;
     this.loco.velY = JUMP_VEL;
     this.loco.grounded = false;
-    const jumpClip = this.clips.jumpClip;
-    if (this.clips.active && jumpClip && this.clips.actions.has(jumpClip)) {
-      this.clips.isAirborneOverride = true;
-      this.selectAction(jumpClip, { restart: true, asUserSelection: false });
+    if (!this.fsm) {
+      const jumpClip = this.clips.jumpClip;
+      if (this.clips.active && jumpClip && this.clips.actions.has(jumpClip)) {
+        this.clips.isAirborneOverride = true;
+        this.selectAction(jumpClip, { restart: true, asUserSelection: false });
+      }
     }
     return true;
   }
@@ -643,7 +750,40 @@ export class BipedParkourController {
   triggerMeleeCombo(slot = 'active') {
     this._meleeResult.hit = false;
     this._meleeResult.clipName = null;
+    this._meleeResult.buffered = false;
+    this._meleeResult.started = false;
+    this._meleeResult.comboStep = 0;
+    this._meleeResult.mode = 'full';
     if (!this.clips.active || this.dragon) return this._meleeResult;
+
+    if (this.fsm) {
+      const isMoving = this._hasMoveInput || this.loco.speed > 0.45;
+      const res = this.fsm.triggerCombo(slot, { isMoving });
+      if (!res.accepted) return this._meleeResult;
+
+      if (res.started) {
+        // Align to camera yaw when standing or performing full-body strike;
+        // when running + upper-body strike, keep locomotion smooth and let Aim Offset track camera.
+        if (this.cameraRig && (!isMoving || res.mode === 'full')) {
+          this.loco.yaw = this.cameraRig.yaw;
+          this.root.rotation.y = this.loco.yaw;
+        }
+        if (!isMoving || res.mode === 'full') {
+          this.clips.lungeTimer = 0.16;
+          this.clips.lungeSpeed = res.clipName === 'HighKick' ? 3.2 : 3.6;
+        }
+        this.clips.activeClip = res.clipName;
+        this.clips.selectedClip = res.clipName;
+      }
+
+      this._meleeResult.hit = false; // Hit check fires precisely at 32% active frame via onMeleeHitFrame
+      this._meleeResult.clipName = res.clipName;
+      this._meleeResult.buffered = res.buffered;
+      this._meleeResult.started = res.started;
+      this._meleeResult.comboStep = res.comboStep;
+      this._meleeResult.mode = res.mode;
+      return this._meleeResult;
+    }
 
     const combatClips = this.clips.combatClips;
     const pick = (preferredName, fallbackIdx) => {
@@ -681,6 +821,7 @@ export class BipedParkourController {
     const hit = this._performMeleeHitCheck();
     this._meleeResult.hit = hit;
     this._meleeResult.clipName = targetClip;
+    this._meleeResult.started = Boolean(targetClip);
     return this._meleeResult;
   }
 
@@ -819,7 +960,29 @@ export class BipedParkourController {
       this._updateCommando(step);
     }
 
-    if (this.clips.active && this.clips.mixer) {
+    if (this.fsm) {
+      let animStep = step;
+      if (this._hitstopTimer > 0) {
+        this._hitstopTimer = Math.max(0, this._hitstopTimer - step);
+        animStep = step * 0.15;
+      }
+      const m = this._motionScratch;
+      m.speed = this.loco.speed;
+      m.maxSpeed = this.caps?.locomotion?.maxSpeed ?? 5.2;
+      m.hasMoveInput = this._hasMoveInput;
+      m.sprint = Boolean(input.sprint);
+      m.grounded = this.loco.grounded;
+      m.velY = this.loco.velY;
+      m.climbing = this.loco.climbing;
+      m.climbSpeed = this.loco.climbSpeed;
+      m.mantling = this.loco.mantling;
+      m.actorYaw = this.loco.yaw;
+      m.cameraYaw = this.cameraRig ? this.cameraRig.yaw : this.loco.yaw;
+      m.cameraPitch = this.cameraRig ? this.cameraRig.pitch : -0.16;
+
+      this.fsm.update(animStep, m);
+      this.clips.activeClip = this.fsm.getActiveDisplayClipId();
+    } else if (this.clips.active && this.clips.mixer) {
       const sprintBoost = (this.loco.type === 'biped' && input.sprint && this.clips.isMovingOverride) ? 1.35 : 1.0;
       this.clips.mixer.timeScale = this.clips.speed * sprintBoost;
       this.clips.mixer.update(step);
@@ -882,7 +1045,9 @@ export class BipedParkourController {
       const ax = prevX + (this.loco.climbAttachX - prevX) * Math.min(1, dt * 12);
       const az = prevZ + (this.loco.climbAttachZ - prevZ) * Math.min(1, dt * 12);
       this.root.position.set(ax, ny, az);
+      this.loco.climbSpeed = climbSpeed;
       this.loco.speed = Math.abs(climbSpeed);
+      this._hasMoveInput = Math.abs(climbIn) > 0;
 
       if (ny >= this.loco.climbTopY - 0.15 && climbIn > 0) {
         this._startMantle(this.loco.climbTopLandingX, this.loco.climbTopY, this.loco.climbTopLandingZ);
@@ -890,6 +1055,7 @@ export class BipedParkourController {
       }
       if (ny <= this.loco.climbBaseY + 0.05 && climbIn < 0) {
         this.loco.climbing = false;
+        this.loco.climbSpeed = 0;
         this.loco.climbCooldown = 0.35;
         this.loco.grounded = true;
         this.root.position.set(
@@ -900,7 +1066,7 @@ export class BipedParkourController {
         return;
       }
 
-      if (this.clips.active) {
+      if (!this.fsm && this.clips.active) {
         const climbClip = this.clips.moveClip || this.clips.jumpClip;
         if (climbClip && this.clips.actions.has(climbClip) && Math.abs(climbSpeed) > 0.1 && this.clips.activeClip !== climbClip) {
           this.selectAction(climbClip, { asUserSelection: false });
@@ -909,6 +1075,7 @@ export class BipedParkourController {
       return;
     }
 
+    this.loco.climbSpeed = 0;
     if (this.cameraRig) {
       this.cameraRig.getForwardXZ(this._vA);
       this.cameraRig.getRightXZ(this._vB);
@@ -923,8 +1090,9 @@ export class BipedParkourController {
     this._vC.set(0, 0, 0).addScaledVector(this._vA, fwdIn).addScaledVector(this._vB, rightIn);
 
     const hasMoveInput = this._vC.lengthSq() > 0.001;
+    this._hasMoveInput = hasMoveInput;
     const baseMax = this.caps?.locomotion?.maxSpeed ?? 5.2;
-    const sprintMult = input.sprint ? 1.5 : 1.0;
+    const speedMult = input.sprint ? 1.5 : (input.down ? 0.46 : 1.0);
 
     if (hasMoveInput) {
       this._vC.normalize();
@@ -932,8 +1100,8 @@ export class BipedParkourController {
       const diff = wrapAngle(targetYaw - this.loco.yaw);
       this.loco.yaw = wrapAngle(this.loco.yaw + diff * Math.min(1, dt * 11));
       const accel = Math.min(1, dt * 12);
-      this.loco.vel.x += (this._vC.x * baseMax * sprintMult - this.loco.vel.x) * accel;
-      this.loco.vel.z += (this._vC.z * baseMax * sprintMult - this.loco.vel.z) * accel;
+      this.loco.vel.x += (this._vC.x * baseMax * speedMult - this.loco.vel.x) * accel;
+      this.loco.vel.z += (this._vC.z * baseMax * speedMult - this.loco.vel.z) * accel;
     } else {
       const stopDamp = Math.exp(-12 * dt);
       this.loco.vel.x *= stopDamp;
@@ -965,6 +1133,8 @@ export class BipedParkourController {
       }
     }
 
+    const wasGrounded = this.loco.grounded;
+    const preLandVelY = this.loco.velY;
     const groundY = this.world && typeof this.world.queryGroundY === 'function'
       ? this.world.queryGroundY(nx, nz, prevY)
       : 0;
@@ -974,9 +1144,13 @@ export class BipedParkourController {
       this.loco.velY -= GRAVITY * dt;
       ny = prevY + this.loco.velY * dt;
       if (ny <= groundY && this.loco.velY <= 0) {
+        const impactVy = Math.abs(this.loco.velY);
         ny = groundY;
         this.loco.velY = 0;
         this.loco.grounded = true;
+        if (!wasGrounded && this.fsm && (impactVy > 2.0 || preLandVelY < -2.0)) {
+          this.fsm.notifyLanded(Math.max(impactVy, Math.abs(preLandVelY)));
+        }
       }
     } else {
       ny = groundY;
@@ -1001,10 +1175,12 @@ export class BipedParkourController {
         if (this.cameraRig && typeof this.cameraRig.addShake === 'function') {
           this.cameraRig.addShake(0.22);
         }
-        const jumpClip = this.clips.jumpClip;
-        if (this.clips.active && jumpClip && this.clips.actions.has(jumpClip)) {
-          this.clips.isAirborneOverride = true;
-          this.selectAction(jumpClip, { restart: true, asUserSelection: false });
+        if (!this.fsm) {
+          const jumpClip = this.clips.jumpClip;
+          if (this.clips.active && jumpClip && this.clips.actions.has(jumpClip)) {
+            this.clips.isAirborneOverride = true;
+            this.selectAction(jumpClip, { restart: true, asUserSelection: false });
+          }
         }
       }
     }
@@ -1034,7 +1210,7 @@ export class BipedParkourController {
       }
     }
 
-    if (this.clips.active) {
+    if (!this.fsm && this.clips.active) {
       const moveClip = this.clips.moveClip;
       const jumpClip = this.clips.jumpClip;
       if (!this.loco.grounded) {
@@ -1176,7 +1352,11 @@ export class BipedParkourController {
   dispose() {
     this.dragon = null;
     this._dragonAdapter = null;
-    if (this.clips.mixer) {
+    if (this.fsm) {
+      this.fsm.dispose();
+      this.fsm = null;
+      this.clips.mixer = null;
+    } else if (this.clips.mixer) {
       this.clips.mixer.stopAllAction();
       if (this.modelRoot) this.clips.mixer.uncacheRoot(this.modelRoot);
       this.clips.mixer = null;

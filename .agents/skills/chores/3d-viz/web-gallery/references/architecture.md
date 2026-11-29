@@ -46,10 +46,18 @@
 | `@viz3d/kit-locomotion-track` | `./kits/locomotion-track/index.js` | `DifferentialTrackDrive`、`TorsionBarSuspension`、`TrackedVehicleController`（154 节点差速履带与扭杆悬架） |
 | `@viz3d/kit-locomotion-wheel` | `./kits/locomotion-wheel/index.js` | `discoverWheels`、`computeAckermannAngles`、`WheeledVehicleController`（4×4/6×6/8×8 自动车轮探测、`-Z`/`+X` 自适应、前双轴阿克曼转向、$\omega = v/R$ 差速滚动与后坐悬架） |
 | `@viz3d/kit-turret-weapon` | `./kits/turret-weapon/index.js` | `WeaponVfxSystem`（0-GC 对象池，`apfsds`/`he155`/`pea`/`tracer`/`pistol50` 与地面弹坑）+ `TurretWeaponRig`（兼容 `+X`/`-Z` 炮管与机械装填状态机） |
-| `@viz3d/kit-biped-parkour` | `./kits/biped-parkour/index.js` | `BipedParkourController`（跑跳/冲刺/攀爬/翻越/跳板/连招/战术姿态）+ `DragonFlight` |
+| `@viz3d/kit-biped-parkour` | `./kits/biped-parkour/index.js` | `BipedParkourController`（跑跳/冲刺/攀爬/翻越/跳板/连招/战术姿态）+ `LayeredBipedAnimFSM`（`anim_fsm.js` 三层分层状态机）+ `DragonFlight` |
 | `@viz3d/kit-uav-flight` | `./kits/uav-flight/index.js` | `UavFlightController`（共轴多旋翼 3D 飞控、悬停微颤、360° 稳定光电云台） |
 | `@viz3d/kit-tour-walkthrough` | `./kits/tour-walkthrough/index.js` | `MeshoptDecoder`、`BuildingTour`、`PalaceTour`、`TaiheTour`、`CameraWaypointTour` |
 | `@viz3d/kit-composition` | `./kits/composition/index.js` | `CompositionGraph` + 可插拔预览特效注册表 `registerPreviewFx` / `runPreviewFx`（彻底消除具体资产硬耦合） |
+
+### `@viz3d/kit-biped-parkour` 三层分层骨骼动画架构（`kits/biped-parkour/anim_fsm.js`）
+
+`LayeredBipedAnimFSM` 通过严格互补权重守恒彻底根除 Three.js `PropertyMixer` 权重跌破 `1.0` 导致的 T-Pose 闪烁，兼容 **89 骨 UE5 人形骨架**（自动按上下半身拆分 67 上半身骨 / 22 下半身骨，兼容去点与 `.L/.R` 命名）并向下兼容 **46 骨 / 5 剪辑**旧模型与无遮罩全身模型：
+
+- **Layer 0 — Base 满权重基础运动层（`idle / walk / run / sprint / airborne / land / climb`）**：轨道无拷贝拆分 `__Lower` 与 `__UpperBase` 且严格相位锁定，每帧归一化保证 `sum(baseWeight) === 1.0`，并按地面速率自适应 `timeScale` 防滑步。
+- **Layer 1 — Upper / Full 遮罩连招缓冲层**：基于 `slotA / slotB` 双实例 Ping-Pong 交叉淡化与 `LoopOnce + clampWhenFinished` 规避同招连发权重归零；近战按 `windup → active（精确命中帧）→ recovery（55% 取消窗）` 推进，输入缓冲槽无缝串联多段连招，移动出招优先 `upper` 遮罩实现边跑边打，互补方程保证上下半身有效权重恒为 `1.0`。
+- **Layer 2 — 0-GC 程序化后置叠加层**：遵循 `restore → mixer.update → snapshot → applyOverlay` 防静态轨道漂移，零每帧分配叠加脊柱/头颈镜头跟随（89 骨按 `Spine02/Spine03/Chest/Neck+Head` 分配，46 骨回退 `Spine/Chest/Neck/Head`）、转弯倾身、落地骨盆弹簧微压与五指三节握拳/攀爬抓握弯曲。
 
 ## Layer 2 & Layer 3：单资产自治入口契约与极薄宿主
 
