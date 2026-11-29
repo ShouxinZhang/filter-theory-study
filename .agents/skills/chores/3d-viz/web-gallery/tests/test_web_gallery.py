@@ -9,10 +9,13 @@ from pathlib import Path
 
 SUB_ROOT = Path(__file__).resolve().parents[1]
 SCAFFOLD_CLI = SUB_ROOT / "scripts" / "scaffold_gallery.py"
-FS_LINT_CLI = SUB_ROOT.parents[1] / "frontend-style" / "scripts" / "frontend_style.py"
+FS_ROOT = SUB_ROOT.parents[1] / "frontend-style"
+FS_LINT_CLI = FS_ROOT / "scripts" / "frontend_style.py"
 TPL_ROOT = SUB_ROOT / "assets" / "templates"
 TPL_GAL = TPL_ROOT / "gallery-x-dark"
 TPL_KITS = TPL_ROOT / "kits"
+
+FORBIDDEN_CHEAP_UNICODE = re.compile(r"[←→↑↓↗△⌃]")
 
 FORBIDDEN_HOST_TOKENS = re.compile(
     r"\b("
@@ -53,21 +56,104 @@ class WebGalleryTests(unittest.TestCase):
         self.assertTrue((web_dir / "gallery.html").is_file())
         self.assertTrue((web_dir / "playtest.html").is_file())
         self.assertTrue((web_dir / "styles" / "tokens.css").is_file())
+        self.assertTrue((web_dir / "styles" / "components.css").is_file())
         self.assertTrue((web_dir / "styles" / "gallery.css").is_file())
         self.assertTrue((web_dir / "styles" / "playtest.css").is_file())
+        self.assertTrue((web_dir / "icons" / "fs-icon.js").is_file())
         self.assertTrue((web_dir / "src" / "gallery" / "gallery_host.js").is_file())
         self.assertTrue((web_dir / "src" / "playtest" / "playtest_host.js").is_file())
         self.assertTrue((web_dir / "src" / "core" / "asset_registry.js").is_file())
         self.assertTrue((web_dir / "kits" / "importmap.json").is_file())
 
-        lint = subprocess.run([sys.executable, str(FS_LINT_CLI), "lint", str(web_dir / "styles")], capture_output=True, text=True)
+        # Single source of truth: directly copied from sibling chores/frontend-style
+        self.assertEqual(
+            (web_dir / "styles" / "components.css").read_text(encoding="utf-8"),
+            (FS_ROOT / "assets" / "core" / "components.css").read_text(encoding="utf-8"),
+        )
+        self.assertEqual(
+            (web_dir / "icons" / "fs-icon.js").read_text(encoding="utf-8"),
+            (FS_ROOT / "assets" / "icons" / "fs-icon.js").read_text(encoding="utf-8"),
+        )
+
+        # Full directory CSS + JS lint with --check-js must pass with 0 violations
+        lint = subprocess.run(
+            [sys.executable, str(FS_LINT_CLI), "lint", "--check-js", str(web_dir)],
+            capture_output=True, text=True,
+        )
         self.assertEqual(lint.returncode, 0, lint.stdout + lint.stderr)
 
-        js_files = list((web_dir / "src").rglob("*.js")) + list((web_dir / "kits").rglob("*.js"))
-        self.assertGreaterEqual(len(js_files), 15)
+        # Every --fs-* token referenced by scaffolded CSS must be defined in styles/tokens.css
+        defined_tokens = set(
+            re.findall(r"(--fs-[a-z0-9-]+)\s*:", (web_dir / "styles" / "tokens.css").read_text(encoding="utf-8"))
+        )
+        for css_name in ("components.css", "gallery.css", "playtest.css"):
+            used_tokens = set(
+                re.findall(r"var\((--fs-[a-z0-9-]+)", (web_dir / "styles" / css_name).read_text(encoding="utf-8"))
+            )
+            missing_tokens = sorted(used_tokens - defined_tokens)
+            self.assertEqual(missing_tokens, [], f"Undefined CSS tokens in {css_name}: {missing_tokens}")
+
+        js_files = (
+            [web_dir / "icons" / "fs-icon.js"]
+            + list((web_dir / "src").rglob("*.js"))
+            + list((web_dir / "kits").rglob("*.js"))
+        )
+        self.assertGreaterEqual(len(js_files), 16)
         for jf in js_files:
             chk = subprocess.run(["node", "--check", str(jf)], capture_output=True, text=True)
             self.assertEqual(chk.returncode, 0, f"{jf}: {chk.stderr}")
+
+        # Verify every referenced <fs-icon> name exists in icons/fs-icon.js ICONS registry
+        icon_check = subprocess.run(
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                (
+                    f"import {{ ICONS }} from {json.dumps((web_dir / 'icons' / 'fs-icon.js').as_uri())};"
+                    "console.log(JSON.stringify(Object.keys(ICONS)));"
+                ),
+            ],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(icon_check.returncode, 0, icon_check.stderr)
+        valid_icons = set(json.loads(icon_check.stdout))
+        self.assertGreaterEqual(len(valid_icons), 48)
+        referenced_icons = set()
+        for src_file in [web_dir / "gallery.html", web_dir / "playtest.html"] + list((web_dir / "src").rglob("*.js")):
+            txt = src_file.read_text(encoding="utf-8")
+            referenced_icons.update(re.findall(r'<fs-icon[^>]*\bname="([a-z0-9-]+)"', txt))
+            referenced_icons.update(re.findall(r"createFsIcon\(\s*['\"]([a-z0-9-]+)['\"]", txt))
+            referenced_icons.update(re.findall(r"setAttribute\(\s*['\"]name['\"]\s*,\s*['\"]([a-z0-9-]+)['\"]", txt))
+        self.assertTrue(referenced_icons, "Expected scaffolded gallery/playtest to reference <fs-icon> icons")
+        unknown_icons = sorted(referenced_icons - valid_icons)
+        self.assertEqual(unknown_icons, [], f"Unknown <fs-icon> names: {unknown_icons}")
+
+    def test_templates_and_scaffold_have_zero_cheap_unicode_symbols(self):
+        # No duplicated SVG icon files inside web-gallery (single source of truth in frontend-style)
+        self.assertEqual(list(SUB_ROOT.rglob("*.svg")), [])
+
+        template_files = sorted(TPL_GAL.glob("*.html")) + sorted((TPL_GAL / "src").rglob("*.js"))
+        self.assertGreaterEqual(len(template_files), 8)
+        for tf in template_files:
+            content = tf.read_text(encoding="utf-8")
+            hits = FORBIDDEN_CHEAP_UNICODE.findall(content)
+            self.assertEqual(hits, [], f"Forbidden cheap Unicode arrow/triangle in {tf.relative_to(TPL_GAL)}: {hits}")
+
+        web_dir = self.root / "web-unicode-check"
+        res = subprocess.run(
+            [sys.executable, str(SCAFFOLD_CLI), str(web_dir), "--theme", "x-dark"],
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        for page in ("gallery.html", "playtest.html"):
+            html = (web_dir / page).read_text(encoding="utf-8")
+            hits = FORBIDDEN_CHEAP_UNICODE.findall(html)
+            self.assertEqual(hits, [], f"Forbidden cheap Unicode arrow/triangle in scaffolded {page}: {hits}")
+            self.assertIn("./styles/components.css", html)
+            self.assertIn("./icons/fs-icon.js", html)
+            self.assertIn("fs-icon-btn", html)
+            self.assertIn("data-fs-tooltip=", html)
 
     def test_hosts_have_zero_concrete_asset_hardcoding_and_kits_no_reverse_deps(self):
         host_files = [

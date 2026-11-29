@@ -6,8 +6,14 @@
 
 ## 与 `chores/frontend-style` 的正交协作
 
-- 样式严格遵守 `frontend-style` 四层护栏：所有色值、圆角、阴影、层级全部收敛在 `styles/tokens.css`（由 `scaffold_gallery.py` 从 `chores/frontend-style/assets/themes/<theme>/tokens.css` 自动生成，默认 `x-dark` Lights Out 纯黑风）。
-- `styles/gallery.css` 与 `styles/playtest.css` 严禁出现硬编码 `#hex`、`rgba()`、`border-radius: Npx` 或 `z-index: N`，必须通过 `viz3d.py lint <web>/styles` 零违规门禁。
+- **单一真源跨技能联动**：`scaffold_gallery.py` 直接从同级 `chores/frontend-style` 拷贝三项底座资产（`3d-viz` 内绝不冗余拷贝 SVG）：
+  - `assets/themes/<theme>/tokens.css` → `<target>/styles/tokens.css`（默认 `x-dark` Lights Out 纯黑风，并追加 `3d-viz` 语义补充令牌）；
+  - `assets/core/components.css` → `<target>/styles/components.css`（提供 `.fs-icon-btn`、`[data-fs-tooltip]`、`.fs-kbd` 等 L3 原子组件）；
+  - `assets/icons/fs-icon.js` → `<target>/icons/fs-icon.js`（提供 ChatGPT Minimal 48 枚零构建 `<fs-icon>` 运行时）。
+- **图标与纯图标导航悬浮提示铁律**（详见 [ChatGPT Minimal 图标与纯图标导航规范](../../../frontend-style/references/icons.md)）：
+  - 3D 资产图鉴与试玩界面**严禁使用廉价 Unicode 箭头或几何字符**（禁止 `←`/`→`/`↑`/`↓`/`↗`/`△`/`⌃` 等），统一改用 `<fs-icon>` 矢量图标（如 `arrow-left`、`triangle-mesh`、`graph-nodes`、`sliders`、`chevron-up`、`chevron-right`、`play`、`search`、`close`、`reset`、`cube-3d`）。
+  - 顶栏返回按钮与弹窗关闭按钮一律采用 `.fs-icon-btn` + `[data-fs-tooltip]` + `aria-label` 纯图标悬浮提示形态，严禁方向箭头与中文文字硬挤在同一按钮内。
+- **零硬编码样式与脚本体检**：`styles/gallery.css`、`styles/playtest.css` 与 `styles/components.css` 严禁出现硬编码 `#hex`、`rgba()`、`border-radius: Npx` 或 `z-index: N`，生成目录须通过 `frontend_style.py lint --check-js <target-web-dir>` 0 违规门禁。
 
 ## 内置质检与动态挂载能力
 

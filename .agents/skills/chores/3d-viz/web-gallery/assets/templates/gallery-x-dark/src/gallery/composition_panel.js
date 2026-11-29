@@ -1,6 +1,14 @@
 import { CompositionGraph, listPreviewFx, runPreviewFx } from '@viz3d/kit-composition';
 import { StudioViewer } from './studio_viewer.js';
 
+function createFsIcon(name, size, className = '') {
+  const icon = document.createElement('fs-icon');
+  icon.setAttribute('name', name);
+  icon.setAttribute('size', String(size));
+  if (className) icon.className = className;
+  return icon;
+}
+
 function button(label, action, partId) {
   const item = document.createElement('button');
   item.type = 'button';
@@ -151,7 +159,7 @@ export class CompositionPanel {
     this.trail.append(button(origin.label, () => this.select(origin.id, []), origin.id));
     this.path.forEach((edge, i) => {
       this.trail.append(
-        document.createTextNode(' › '),
+        createFsIcon('chevron-right', 13, 'comp-trail-sep'),
         button(
           edge.label || this.graph.nodes.get(edge.ref).label,
           () => this.select(edge.ref, this.path.slice(0, i + 1)),
@@ -225,7 +233,14 @@ export class CompositionPanel {
       const path = next.value;
       const labels = path.map((edge) => edge.label || this.graph.nodes.get(edge.ref).label);
       const item = document.createElement('li');
-      item.append(button(labels.join(' › '), () => this.select(this.part.id, path)));
+      const useBtn = button('', () => this.select(this.part.id, path));
+      labels.forEach((lbl, idx) => {
+        if (idx > 0) useBtn.append(createFsIcon('chevron-right', 12, 'comp-use-sep'));
+        const span = document.createElement('span');
+        span.textContent = lbl;
+        useBtn.append(span);
+      });
+      item.append(useBtn);
       this.uses.append(item);
     }
     this.more.hidden = BigInt(this.uses.childElementCount) >= this.graph.counts.get(this.part.id);

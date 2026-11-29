@@ -15,11 +15,11 @@ description: 独立 Web 3D 资产图鉴、试玩宿主与四层正交前端架�
 W=.agents/skills/chores/3d-viz/web-gallery/scripts/scaffold_gallery.py
 F=.agents/skills/chores/frontend-style/scripts/frontend_style.py
 
-# 1. 一键生成 X Dark 四层正交图鉴/试玩宿主 + kits/ 行为包库（含可选 L0 core/）
+# 1. 一键生成 X Dark 四层正交图鉴/试玩宿主 + kits/ 行为包库（自动注入 frontend-style tokens/components/fs-icon）
 python3 $W <target-web-dir> --theme x-dark --with-core --title "My 3D Gallery"
 
-# 2. 运行 frontend-style 架构护栏体检（确保非 tokens.css 零硬编码字面量）
-python3 $F lint <target-web-dir>/styles
+# 2. 运行 frontend-style 架构护栏体检（确保非 tokens.css 与 JS 零硬编码字面量）
+python3 $F lint --check-js <target-web-dir>
 ```
 
 ## 按需读取

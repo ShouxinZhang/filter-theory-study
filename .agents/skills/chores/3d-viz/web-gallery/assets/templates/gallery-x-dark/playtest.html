@@ -23,7 +23,9 @@
     }
   </script>
   <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
   <link rel="stylesheet" href="./styles/playtest.css" />
+  <script type="module" src="./icons/fs-icon.js"></script>
 </head>
 <body>
   <div class="pt-shell">
@@ -33,7 +35,16 @@
     <!-- 顶部极简悬浮栏 -->
     <header class="pt-topbar">
       <div class="pt-top-left">
-        <a id="pt-back-link" class="pt-back-link" href="./gallery.html" title="返回 3D 资产图鉴">← 返回图鉴</a>
+        <a
+          id="pt-back-link"
+          class="fs-icon-btn fs-icon-btn--round pt-back-btn"
+          href="./gallery.html"
+          data-fs-tooltip="返回资产图鉴"
+          data-fs-tooltip-pos="bottom"
+          aria-label="返回资产图鉴"
+        >
+          <fs-icon name="arrow-left" size="18"></fs-icon>
+        </a>
         <div class="pt-title-group">
           <span id="pt-asset-name" class="pt-asset-title">正在初始化演练宿主…</span>
           <div id="pt-cap-badges" class="pt-cap-badges"></div>
@@ -189,7 +200,9 @@
         <button id="btn-pointer-lock" class="pt-btn pt-btn-accent" type="button" title="切换鼠标指针锁定自由视角 (快捷键 M)">指针锁 (M)</button>
         <button id="btn-toggle-popover" class="pt-btn" type="button" aria-expanded="false" aria-controls="pt-popover">
           <span class="pt-pop-dot"></span>
-          <span>控制面板 ⌃</span>
+          <fs-icon name="sliders" size="14"></fs-icon>
+          <span>控制面板</span>
+          <span class="pt-pop-caret" aria-hidden="true"><fs-icon name="chevron-up" size="13"></fs-icon></span>
         </button>
       </nav>
     </div>

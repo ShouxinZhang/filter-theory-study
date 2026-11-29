@@ -82,26 +82,15 @@ body {
   justify-content: flex-end;
 }
 
-.pt-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 12px;
-  border-radius: var(--fs-r-pill);
-  border: 1px solid var(--fs-border);
-  background: var(--fs-bg-subtle);
-  color: var(--fs-fg);
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: background var(--fs-t-fast), border-color var(--fs-t-fast), color var(--fs-t-fast);
+.pt-back-btn[data-fs-tooltip]::after {
+  left: 0;
+  transform: translateY(-4px);
 }
 
-.pt-back-link:hover {
-  background: var(--fs-hover);
-  border-color: var(--fs-border-strong);
+.pt-back-btn[data-fs-tooltip]:hover::after,
+.pt-back-btn[data-fs-tooltip]:focus-visible::after,
+.pt-back-btn[data-fs-tooltip].is-tooltip-open::after {
+  transform: translateY(0);
 }
 
 .pt-title-group {
@@ -467,6 +456,18 @@ body {
 
 .pt-btn.active .pt-pop-dot {
   background: var(--fs-accent);
+}
+
+.pt-pop-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: transform var(--fs-t-fast);
+}
+
+.pt-btn.active .pt-pop-caret {
+  transform: rotate(180deg);
 }
 
 /* 向上展开的二级控制弹层 */

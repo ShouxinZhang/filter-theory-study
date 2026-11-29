@@ -228,7 +228,12 @@ export class InspectorPanel {
       if (node.isMesh) {
         const trisEl = document.createElement('span');
         trisEl.className = 'node-tris';
-        trisEl.textContent = `${node.triangles >= 1000 ? `${(node.triangles / 1000).toFixed(1)}k` : node.triangles}△`;
+        const iconEl = document.createElement('fs-icon');
+        iconEl.setAttribute('name', 'triangle-mesh');
+        iconEl.setAttribute('size', '12');
+        const valEl = document.createElement('span');
+        valEl.textContent = node.triangles >= 1000 ? `${(node.triangles / 1000).toFixed(1)}k` : String(node.triangles);
+        trisEl.append(iconEl, valEl);
         right.appendChild(trisEl);
       }
 

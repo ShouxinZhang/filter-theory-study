@@ -29,6 +29,8 @@ body {
 
 /* 左侧目录栏 290px */
 .catalog-sidebar {
+  position: relative;
+  z-index: var(--fs-z-header);
   flex: 0 0 290px;
   width: 290px;
   height: 100%;
@@ -36,7 +38,7 @@ body {
   border-right: 1px solid var(--fs-border);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .catalog-header {
@@ -62,8 +64,8 @@ body {
 }
 
 .brand-mark {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--fs-r-sm);
   flex-shrink: 0;
   display: grid;
@@ -71,9 +73,6 @@ body {
   background: var(--fs-accent-bg);
   border: 1px solid var(--fs-accent);
   color: var(--fs-accent);
-  font-family: var(--fs-font-mono);
-  font-size: 11px;
-  font-weight: 700;
 }
 
 .catalog-title {
@@ -82,28 +81,6 @@ body {
   color: var(--fs-fg);
   letter-spacing: -0.01em;
   white-space: nowrap;
-}
-
-/* 主 CTA：对标 X Post 白底黑字大胶囊 */
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 12px;
-  border-radius: var(--fs-r-pill);
-  border: 1px solid var(--fs-primary);
-  background: var(--fs-primary);
-  color: var(--fs-primary-fg);
-  text-decoration: none;
-  font-size: 11.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  transition: background var(--fs-t-fast), border-color var(--fs-t-fast);
-}
-
-.back-link:hover {
-  background: var(--fs-primary-hover);
-  border-color: var(--fs-primary-hover);
 }
 
 .catalog-summary {
@@ -122,10 +99,17 @@ body {
   align-items: center;
 }
 
+.search-icon {
+  position: absolute;
+  left: 11px;
+  color: var(--fs-fg-muted);
+  pointer-events: none;
+}
+
 .search-input {
   width: 100%;
   height: 34px;
-  padding: 0 30px 0 12px;
+  padding: 0 30px 0 32px;
   border-radius: var(--fs-r-pill);
   border: 1px solid var(--fs-border);
   background: var(--fs-bg-subtle);
@@ -148,14 +132,13 @@ body {
 .search-clear {
   position: absolute;
   right: 7px;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border: none;
   border-radius: var(--fs-r-pill);
   background: transparent;
   color: var(--fs-fg-muted);
   cursor: pointer;
-  font-size: 13px;
   display: none;
   place-items: center;
   transition: background var(--fs-t-fast), color var(--fs-t-fast);
@@ -216,13 +199,16 @@ body {
 }
 
 .kbd-hint {
-  font-family: var(--fs-font-mono);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--fs-fg-muted);
 }
 
 /* 资产分组列表 */
 .catalog-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 8px 10px 16px;
 }
@@ -323,6 +309,12 @@ body {
   color: var(--fs-fg-code);
   border: 1px solid var(--fs-border);
   white-space: nowrap;
+}
+
+.mini-badge-tris {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 
 .asset-item.active .mini-badge {
@@ -650,8 +642,9 @@ body {
 }
 
 .dock-more-caret {
-  display: inline-block;
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   line-height: 1;
   transition: transform var(--fs-t-fast);
 }
@@ -689,7 +682,7 @@ body {
 .dock-cta-playtest {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   margin-left: 2px;
   padding: 5px 13px;
   border-radius: var(--fs-r-pill);
@@ -1046,6 +1039,9 @@ body {
 }
 
 .node-tris {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-family: var(--fs-font-mono);
   font-size: 9.5px;
   color: var(--fs-fg-muted);
@@ -1196,6 +1192,7 @@ body {
 
 /* Composed assets use an independent, lazy studio. Native dialog traps focus. */
 .comp-open {
+  display: inline-flex; align-items: center; gap: 7px;
   width: 100%; margin: 10px 0 3px; padding: 9px 12px; text-align: left;
   color: var(--fs-fg); background: var(--fs-bg-subtle); border: 1px solid var(--fs-border-strong);
   border-radius: var(--fs-r-sm); font-weight: 650; cursor: pointer;
@@ -1213,16 +1210,22 @@ body {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
 .comp-header { padding: 16px 20px; border-bottom: 1px solid var(--fs-border); }
+.comp-header-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.comp-heading-row { display: inline-flex; align-items: center; gap: 8px; color: var(--fs-fg); }
 .comp-header h2 { font-size: 18px; }
 .comp-header span, #composition-id { color: var(--fs-fg-muted); font-size: 12px; overflow-wrap: anywhere; }
 .comp-trail {
+  display: flex; align-items: center; gap: 2px;
   padding: 8px 16px; min-height: 36px; border-bottom: 1px solid var(--fs-border);
   color: var(--fs-fg-muted); overflow-x: auto; white-space: nowrap;
 }
+.comp-trail-sep, .comp-use-sep { color: var(--fs-fg-muted); flex-shrink: 0; }
 .comp-trail button, #composition-uses button {
   appearance: none; border: 0; background: transparent; color: var(--fs-fg-muted);
   padding: 3px 4px; font: inherit; text-align: left; cursor: pointer;
 }
+#composition-uses button { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; }
+.comp-reset-btn { display: inline-flex; align-items: center; gap: 5px; }
 .comp-trail [aria-current] { font-weight: 650; color: var(--fs-fg); }
 .comp-workspace { display: grid; grid-template-columns: minmax(175px, 27%) 1fr; min-height: 0; flex: 1; }
 .comp-sidebar { overflow: auto; padding: 14px; border-right: 1px solid var(--fs-border); }

@@ -59,9 +59,9 @@ function formatCompactSize(bytes) {
 }
 
 function formatCompactTris(tris) {
-  if (!Number.isFinite(tris)) return '0△';
-  if (tris >= 1000) return `${(tris / 1000).toFixed(1)}k△`;
-  return `${tris}△`;
+  if (!Number.isFinite(tris)) return '0';
+  if (tris >= 1000) return `${(tris / 1000).toFixed(1)}k`;
+  return `${tris}`;
 }
 
 function getDeepLinkAssetId() {
@@ -629,7 +629,7 @@ class AssetGalleryHost {
             <span class="asset-item-name" title="${asset.name}">${asset.name}</span>
             <div class="asset-item-badges">
               ${playtestBadge}
-              <span class="mini-badge">${formatCompactTris(getAssetTriangles(asset))}</span>
+              <span class="mini-badge mini-badge-tris" title="三角面数"><fs-icon name="triangle-mesh" size="13"></fs-icon><span>${formatCompactTris(getAssetTriangles(asset))}</span></span>
               <span class="mini-badge">${formatCompactSize(getAssetBytes(asset))}</span>
             </div>
           </div>

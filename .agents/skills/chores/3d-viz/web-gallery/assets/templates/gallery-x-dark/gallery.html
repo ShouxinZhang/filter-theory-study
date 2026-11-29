@@ -23,7 +23,9 @@
     }
   </script>
   <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
   <link rel="stylesheet" href="./styles/gallery.css" />
+  <script type="module" src="./icons/fs-icon.js"></script>
 </head>
 <body>
   <div class="studio-shell">
@@ -32,18 +34,38 @@
       <div class="catalog-header">
         <div class="catalog-title-row">
           <div class="catalog-brand">
-            <span class="brand-mark">3D</span>
+            <span class="brand-mark" aria-hidden="true">
+              <fs-icon name="cube-3d" size="18"></fs-icon>
+            </span>
             <h1 class="catalog-title">资产图鉴</h1>
           </div>
-          <a href="__HOME_URL__" class="back-link" title="返回主场景">__HOME_LABEL__</a>
+          <a
+            href="__HOME_URL__"
+            class="fs-icon-btn fs-icon-btn--round"
+            data-fs-tooltip="__HOME_LABEL__"
+            data-fs-tooltip-pos="bottom"
+            aria-label="__HOME_LABEL__"
+          >
+            <fs-icon name="arrow-left" size="18"></fs-icon>
+          </a>
         </div>
         <div class="catalog-summary">
           <span id="catalog-total-count">加载清单中…</span>
           <span id="catalog-total-size">-- MB</span>
         </div>
         <div class="search-wrap">
+          <fs-icon name="search" size="15" class="search-icon"></fs-icon>
           <input id="catalog-search" class="search-input" type="text" placeholder="搜索名称 / ID / 标签 / 描述…" autocomplete="off" />
-          <button id="btn-search-clear" class="search-clear" type="button" title="清除搜索">×</button>
+          <button
+            id="btn-search-clear"
+            class="search-clear"
+            type="button"
+            data-fs-tooltip="清除搜索"
+            data-fs-tooltip-pos="bottom"
+            aria-label="清除搜索"
+          >
+            <fs-icon name="close" size="14"></fs-icon>
+          </button>
         </div>
       </div>
 
@@ -51,7 +73,11 @@
 
       <div class="catalog-meta-bar">
         <span id="catalog-count">显示 0 / 0</span>
-        <span class="kbd-hint">↑ / ↓ 切换</span>
+        <span class="kbd-hint">
+          <kbd class="fs-kbd" aria-label="上箭头"><fs-icon name="arrow-up" size="12"></fs-icon></kbd>
+          <kbd class="fs-kbd" aria-label="下箭头"><fs-icon name="arrow-down" size="12"></fs-icon></kbd>
+          <span>切换</span>
+        </span>
       </div>
 
       <div id="catalog-list" class="catalog-list"></div>
@@ -107,11 +133,15 @@
           <button id="btn-toggle-turntable" class="tb-btn" type="button" title="自动转台环绕预览">自动旋转</button>
           <button id="btn-reset-cam" class="tb-btn" type="button" title="复位至自动取景视角 (快捷键 R)">复位 (R)</button>
           <button id="btn-dock-more" class="tb-btn dock-more-btn" type="button" aria-expanded="false" aria-controls="studio-popover" title="展开光照与检视辅助工具箱">
+            <fs-icon name="sliders" size="14"></fs-icon>
             <span>工具箱</span>
             <span id="dock-more-badge" class="dock-more-badge" hidden>0</span>
-            <span class="dock-more-caret" aria-hidden="true">⌃</span>
+            <span class="dock-more-caret" aria-hidden="true"><fs-icon name="chevron-up" size="13"></fs-icon></span>
           </button>
-          <a id="btn-enter-playtest" class="dock-cta-playtest" href="./playtest.html" hidden>进入试玩 →</a>
+          <a id="btn-enter-playtest" class="dock-cta-playtest" href="./playtest.html" hidden>
+            <fs-icon name="play" size="14"></fs-icon>
+            <span>进入试玩</span>
+          </a>
         </div>
       </div>
     </main>
@@ -127,7 +157,10 @@
           <div id="insp-name" class="insp-asset-title">--</div>
           <div class="insp-meta-row">
             <div id="insp-cat-badge" class="insp-cat-badge">--</div>
-            <a id="insp-playtest-link" class="insp-playtest-btn" href="./playtest.html" hidden>进入独立试玩场 →</a>
+            <a id="insp-playtest-link" class="insp-playtest-btn" href="./playtest.html" hidden>
+              <fs-icon name="play" size="13"></fs-icon>
+              <span>进入独立试玩场</span>
+            </a>
           </div>
           <div class="copy-row">
             <span id="insp-id" class="copy-val">--</span>
@@ -137,7 +170,10 @@
             <span id="insp-url" class="copy-val">--</span>
             <button id="btn-copy-url" class="copy-btn" type="button">复制 URL</button>
           </div>
-          <button id="btn-composition" class="comp-open" type="button" hidden>模型依赖图 ↗</button>
+          <button id="btn-composition" class="comp-open" type="button" hidden>
+            <fs-icon name="graph-nodes" size="15"></fs-icon>
+            <span>模型依赖图</span>
+          </button>
           <p id="insp-desc" class="insp-desc">--</p>
           <div id="insp-tags" class="tag-list"></div>
           <div id="insp-pipeline" class="pipeline-row">管线脚本：--</div>
@@ -230,13 +266,32 @@
 
   <dialog id="composition-dialog" aria-labelledby="composition-heading">
     <header class="comp-header">
-      <div><h2 id="composition-heading">模型依赖图</h2><span id="composition-asset"></span></div>
-      <button id="composition-close" class="tb-btn" type="button" autofocus>返回图鉴</button>
+      <div class="comp-header-title">
+        <div class="comp-heading-row">
+          <fs-icon name="graph-nodes" size="18"></fs-icon>
+          <h2 id="composition-heading">模型依赖图</h2>
+        </div>
+        <span id="composition-asset"></span>
+      </div>
+      <button
+        id="composition-close"
+        class="fs-icon-btn fs-icon-btn--round"
+        type="button"
+        autofocus
+        data-fs-tooltip="关闭并返回图鉴"
+        data-fs-tooltip-pos="left"
+        aria-label="关闭并返回图鉴"
+      >
+        <fs-icon name="close" size="18"></fs-icon>
+      </button>
     </header>
     <nav id="composition-trail" class="comp-trail" aria-label="装配路径"></nav>
     <div class="comp-workspace">
       <aside class="comp-sidebar">
-        <input id="composition-search" class="search-input" type="search" placeholder="搜索部件名称或 ID" aria-label="搜索部件" />
+        <div class="search-wrap">
+          <fs-icon name="search" size="15" class="search-icon"></fs-icon>
+          <input id="composition-search" class="search-input" type="search" placeholder="搜索部件名称或 ID" aria-label="搜索部件" />
+        </div>
         <h3 id="composition-list-label"></h3>
         <div id="composition-children" class="comp-tree"></div>
       </aside>
@@ -250,7 +305,10 @@
           <div id="composition-stage" aria-label="独立 3D 预览"></div>
           <div id="composition-summary"></div>
           <div id="composition-status" role="status"></div>
-          <button id="composition-reset" class="tb-btn" type="button" hidden>复位视角</button>
+          <button id="composition-reset" class="tb-btn comp-reset-btn" type="button" hidden>
+            <fs-icon name="reset" size="14"></fs-icon>
+            <span>复位视角</span>
+          </button>
         </div>
         <details id="composition-locations">
           <summary id="composition-use-count">使用位置</summary>
