@@ -1121,9 +1121,10 @@ async function selectAsset(assetId, { requestedWorldId = null } = {}) {
 
     // Align base foot minY cleanly unless actor opts out of ground snapping
     if (!actor?.skipAutoGroundSnap) {
-      const box = new THREE.Box3().setFromObject(modelRoot);
-      const minY = Number.isFinite(box.min.y) ? box.min.y : 0;
-      if (minY < -0.02 || minY > 0.05) {
+      // Assets with below-ground geometry may declare their planting plane in scene extras.
+      const datum = modelRoot.userData.groundLevel;
+      const minY = Number.isFinite(datum) ? datum : new THREE.Box3().setFromObject(modelRoot).min.y;
+      if (Number.isFinite(minY) && (minY < -0.02 || minY > 0.05)) {
         modelRoot.position.y = -minY;
       }
     }
