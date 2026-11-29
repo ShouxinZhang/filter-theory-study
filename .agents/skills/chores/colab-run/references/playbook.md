@@ -42,12 +42,13 @@ Colab 单次 VM 运行时存在 12 至 24 小时回收上限，临时盘 `/conte
 1. **原子断点**：训练脚本每隔固定周期先写 `checkpoint.pt.tmp` 再 `os.replace(..., checkpoint.pt)`，启动时检测断点存在则自动恢复模型、优化器与回放池。
 2. **Drive 流式覆盖备份（本机 0 常驻占用）**：开工 30 分钟后做首次云端备份，此后每 1 小时由本机保活守护进程调用 `colab_ops.py sync-drive` 逐文件执行：
    `colab download` 到临时目录 `/tmp/colab_drive_sync_*` → 首次 `gdrive mutate upload --parent <CKPT_FOLDER_ID>` 记录 `file_id` 到轻量 `state.json`，后续一律 `gdrive mutate update <file_id>` 原地覆盖（Drive 不堆积副本）→ 单文件传完立即 `unlink()` 并清空临时目录。
-3. **断线自动恢复**：巡检发现 `colab exec` 因 VM 回收失败时，重新 `colab new` 分配新机器、安装依赖，调用 `colab_ops.py restore-drive` 从 Drive 经 `/tmp` 推回全部断点后直接重启训练脚本无缝续跑。
+3. **断线自动恢复（选择性续跑 + CSV 去重）**：巡检发现 `colab exec` 因 VM 回收失败时，重新 `colab new`（若 G4 持续 503 且任务总显存 `< 40 GB`，优先切 `--gpu A100` 仅 8.16 CU/h 更省算力）分配新机器、安装依赖，先拉回轻量 `metrics.csv` 检查哪些任务已达目标回合；仅对未完结任务调用 `colab_ops.py restore-drive` 推回 GB 级断点续训，并在续训前截断 `metrics.csv` 中 `episode > start_ep` 的重叠行防止曲线折返。
 4. **完工收敛与停机**：全部任务完成后，在远程将轻量结果（CSV、配置 JSON、图表 PNG、日志，排除 `.pt`）打成 `results.tar.gz` 拉回本机并同步备份至 Drive，随后立即执行 `colab_ops.py stop --session <name>` 释停机器。
 
-## 5. 定时巡检节奏建议
+## 5. 定时巡检与子代理盯盘规范
 
-- 超过 2 小时的实验统一用 `schedule` 设为 `0 */2 * * *`（每 2 小时唤醒一次，兼顾进度检查、Drive 断点同步与 VM 存活探测），避免 15–20 分钟高频巡检消耗主会话上下文。
+- 长于 2 小时的实验建议派遣独立子代理托管，避免巡检消耗主对话上下文；子代理所有远程查询与保活命令须封装为独立 `.py` 脚本调用，严禁在 `run_command` 中手拼多行嵌套引号的复杂 shell 字符串导致阻塞卡死。
+- 本机保活守护进程每 10 分钟向 kernel 发一次轻量心跳，主对话或子代理层巡检按需 20 分钟至 2 小时执行一次即可。
 
 ## 6. 备选：官方 `colab-mcp` 交互式 Notebook 接入
 
