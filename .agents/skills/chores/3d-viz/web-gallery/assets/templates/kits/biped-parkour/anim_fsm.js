@@ -23,6 +23,12 @@ export const DEFAULT_BIPED_CLIP_LABELS = Object.freeze({
   Boxing: '组合拳击',
   ElbowStrike: '霸王肘击',
   HighKick: '高鞭腿',
+  PistolAim: '手枪瞄准',
+  PistolFire: '手枪开火',
+  RifleAim: 'AK-47 抵肩瞄准',
+  RifleFire: 'AK-47 连发开火',
+  StaffIdle: '金箍棒持棍架势',
+  StaffSwing: '挥舞如意金箍棒',
 });
 
 const BASE_STATE_LABELS = Object.freeze({
@@ -36,8 +42,10 @@ const BASE_STATE_LABELS = Object.freeze({
 });
 
 const COMBO_DEFAULT_SEQUENCE = Object.freeze(['Boxing', 'ElbowStrike', 'HighKick']);
-const UPPER_MASK_ELIGIBLE = new Set(['Boxing', 'ElbowStrike']);
-const FULL_BODY_ONLY_COMBAT = new Set(['HighKick']);
+const UPPER_MASK_ELIGIBLE = new Set(['Boxing', 'ElbowStrike', 'PistolFire', 'RifleFire']);
+const FULL_BODY_ONLY_COMBAT = new Set(['HighKick', 'StaffSwing']);
+const WEAPON_HOLD_CLIPS = new Set(['PistolAim', 'RifleAim', 'StaffIdle']);
+const WEAPON_ATTACK_CLIPS = new Set(['PistolFire', 'RifleFire', 'StaffSwing']);
 const DEFAULT_CLIP_REF_SPEEDS = Object.freeze({
   Walk: 2.35,
   Run: 5.2,
@@ -246,6 +254,13 @@ export class LayeredBipedAnimFSM {
     /** @type {string[]} */
     this.combatClips = [];
 
+    // Layer 1A persistent upper-body hold pose bank (e.g. PistolAim__Upper / RifleAim__Upper / StaffIdle__Upper)
+    /** @type {Map<string, { clipName: string, upperClip: THREE.AnimationClip, upperAction: THREE.AnimationAction, weight: number, targetWeight: number, fadeRate: number, duration: number }>} */
+    this._upperHoldBank = new Map();
+    /** @type {string|null} */
+    this.upperHoldClip = null;
+    this._upperHoldFadeDuration = 0.14;
+
     // Layer 0 state
     this.baseState = 'idle';
     this.activeBaseClip = null;
@@ -268,6 +283,12 @@ export class LayeredBipedAnimFSM {
       slotHint: null,
       expiresIn: 0,
       forceFull: false,
+      isWeaponAction: false,
+      layer: 'auto',
+      hitPhase: null,
+      fadeIn: null,
+      fadeOut: null,
+      onHit: null,
     };
 
     // Layer 2 procedural bone post-overlay (zero-GC)
@@ -301,6 +322,8 @@ export class LayeredBipedAnimFSM {
     this._debugWeights = {
       lowerBaseWeight: 1,
       upperBaseWeight: 1,
+      upperHoldClip: null,
+      upperHoldWeight: 0,
       fullActionWeight: 0,
       upperActionWeight: 0,
       totalLowerWeight: 1,
@@ -316,6 +339,7 @@ export class LayeredBipedAnimFSM {
       activeActionProgress: 0,
       comboStep: 0,
       bufferedClip: null,
+      fistAlpha: 0.2,
       externalClips: this._externalClipNames,
       clipSources: this._clipSources,
     };
@@ -338,7 +362,14 @@ export class LayeredBipedAnimFSM {
       weight: 0,
       targetWeight: 0,
       fadeRate: 1 / 0.07,
+      fadeOutDuration: 0.14,
       hitFired: false,
+      hitPhases: [0.32, 0, 0, 0],
+      hitPhaseCount: 1,
+      hitFiredMask: 0,
+      onHit: null,
+      isWeaponAction: false,
+      allowInterrupt: false,
       comboStep: 0,
     };
   }
@@ -537,8 +568,69 @@ export class LayeredBipedAnimFSM {
       upperB,
       fullA,
       fullB,
-      duration: Math.max(src.duration || 0.8, 0.2),
+      duration: Math.max(src.duration || 0.8, 0.05),
     };
+  }
+
+  _ensureCombatBankEntry(name) {
+    if (!name || !this.mixer) return null;
+    const existing = this._combatBank.get(name);
+    if (existing) return existing;
+    const src = this.sourceClips.get(name);
+    if (!src) return null;
+    const entry = this._createCombatBankEntry(name, src);
+    this._combatBank.set(name, entry);
+    return entry;
+  }
+
+  _createUpperHoldEntry(name, src) {
+    let upperClip = null;
+    if (this.supportsUpperSplit) {
+      upperClip = deriveMaskedClip(src, '__Upper', (tr) => isUpperBodyBone(extractTrackBoneName(tr.name)));
+    }
+    if (!upperClip) {
+      upperClip = cloneClipWrapper(src, '__Upper');
+    }
+    const upperAction = this.mixer.clipAction(upperClip);
+    upperAction.setLoop(THREE.LoopRepeat, Infinity);
+    upperAction.clampWhenFinished = false;
+    upperAction.enabled = false;
+    upperAction.setEffectiveWeight(0);
+    upperAction.play();
+
+    return {
+      clipName: name,
+      upperClip,
+      upperAction,
+      weight: 0,
+      targetWeight: 0,
+      fadeRate: 1 / this._upperHoldFadeDuration,
+      duration: Math.max(src.duration || 1.0, 0.05),
+    };
+  }
+
+  _ensureUpperHoldEntry(name) {
+    if (!name || !this.mixer) return null;
+    const existing = this._upperHoldBank.get(name);
+    if (existing) return existing;
+    const src = this.sourceClips.get(name);
+    if (!src) return null;
+    const entry = this._createUpperHoldEntry(name, src);
+    this._upperHoldBank.set(name, entry);
+    return entry;
+  }
+
+  _disposeUpperHoldEntry(entry) {
+    if (!entry || !this.mixer) return;
+    if (entry.upperAction) {
+      entry.upperAction.setEffectiveWeight(0);
+      entry.upperAction.enabled = false;
+      entry.upperAction.stop();
+    }
+    if (entry.upperClip) {
+      this.mixer.uncacheAction(entry.upperClip, this.modelRoot);
+      this.mixer.uncacheClip(entry.upperClip);
+    }
   }
 
   _disposeCombatBankEntry(bank) {
@@ -571,10 +663,14 @@ export class LayeredBipedAnimFSM {
       this.combatClips = auto.length > 0 ? auto : this.clipNames.slice(0, 1);
     }
 
-    // Include any external clip explicitly tagged for Layer 1 combat
+    // Include weapon one-shot attacks and any clip explicitly tagged for Layer 1 combat
     for (let i = 0; i < this.clipNames.length; i++) {
       const name = this.clipNames[i];
-      if (this.clipMeta[name]?.layer === 1 && !this.combatClips.includes(name)) {
+      const meta = this.clipMeta[name];
+      const isTaggedAttack = meta?.layer === 1
+        || WEAPON_ATTACK_CLIPS.has(name)
+        || ((meta?.layer === 'upper' || meta?.layer === 'full') && meta?.loop === false);
+      if (isTaggedAttack && !this.combatClips.includes(name)) {
         this.combatClips.push(name);
       }
     }
@@ -801,6 +897,30 @@ export class LayeredBipedAnimFSM {
         nextAction.setEffectiveWeight(info.weight);
         nextAction.play();
       }
+    }
+
+    // 3. Hot-swap any active Upper Hold bank entries while preserving weight & phase
+    for (const [name, oldHold] of Array.from(this._upperHoldBank.entries())) {
+      if (!splitChanged && !changedNames.has(name)) continue;
+      const src = this.sourceClips.get(name);
+      if (!src) continue;
+      const prevWeight = oldHold.weight;
+      const prevTarget = oldHold.targetWeight;
+      const prevFade = oldHold.fadeRate;
+      const oldDur = Math.max(oldHold.duration || 1.0, 0.05);
+      const curTime = oldHold.upperAction ? oldHold.upperAction.time : 0;
+      const prevPhase = ((curTime % oldDur) + oldDur) % oldDur / oldDur;
+      this._disposeUpperHoldEntry(oldHold);
+
+      const nextHold = this._createUpperHoldEntry(name, src);
+      nextHold.weight = prevWeight;
+      nextHold.targetWeight = prevTarget;
+      nextHold.fadeRate = prevFade;
+      nextHold.upperAction.time = prevPhase * nextHold.duration;
+      nextHold.upperAction.timeScale = this.animSpeed;
+      nextHold.upperAction.enabled = prevWeight > 1e-5;
+      nextHold.upperAction.setEffectiveWeight(prevWeight);
+      this._upperHoldBank.set(name, nextHold);
     }
 
     this._rebuildClipTelemetryLists();
@@ -1033,6 +1153,179 @@ export class LayeredBipedAnimFSM {
   }
 
   /**
+   * Set or clear the persistent Upper-Body Hold Pose sub-layer (e.g. PistolAim / RifleAim / StaffIdle).
+   * Automatically derives an upper-body masked clip (`<clipName>__Upper`) and crossfades smoothly
+   * over `fadeDuration` (default `0.14s`) while Layer 0 retains 100% control over lower-body locomotion.
+   *
+   * @param {string|null} clipName
+   * @param {{ fadeDuration?: number, restart?: boolean }} [opts]
+   * @returns {boolean}
+   */
+  setUpperHoldPose(clipName, { fadeDuration = 0.14, restart = false } = {}) {
+    const dur = Math.max(Number(fadeDuration) || 0.14, 0.02);
+    const rate = 1 / dur;
+
+    if (!clipName) {
+      this.upperHoldClip = null;
+      this._upperHoldFadeDuration = dur;
+      for (const hEntry of this._upperHoldBank.values()) {
+        hEntry.targetWeight = 0;
+        hEntry.fadeRate = rate;
+      }
+      this._debugWeights.upperHoldClip = null;
+      return true;
+    }
+
+    if (!this.mixer || !this.sourceClips.has(clipName)) {
+      return false;
+    }
+
+    const entry = this._ensureUpperHoldEntry(clipName);
+    if (!entry) return false;
+
+    this.upperHoldClip = clipName;
+    this._upperHoldFadeDuration = dur;
+    if (this.manualBaseClip && WEAPON_HOLD_CLIPS.has(this.manualBaseClip)) {
+      this.manualBaseClip = null;
+    }
+
+    for (const [name, hEntry] of this._upperHoldBank.entries()) {
+      hEntry.fadeRate = rate;
+      if (name === clipName) {
+        hEntry.targetWeight = 1.0;
+        hEntry.upperAction.enabled = true;
+        if (restart || hEntry.weight <= 1e-4) {
+          hEntry.upperAction.reset().play();
+        }
+      } else {
+        hEntry.targetWeight = 0.0;
+      }
+    }
+
+    this._debugWeights.upperHoldClip = clipName;
+    return true;
+  }
+
+  /**
+   * Current persistent upper-body hold pose clip name (or `null` when unarmed).
+   * @returns {string|null}
+   */
+  getUpperHoldPose() {
+    return this.upperHoldClip;
+  }
+
+  /**
+   * Trigger a one-shot weapon or custom action clip on Layer 1 using dual-slot ping-pong crossfade.
+   * - `layer: 'upper'`: plays `<clipName>__Upper` over lower-body locomotion; supports rapid-fire ping-pong
+   *   interrupts (zero weight drop, zero T-Pose) and blends seamlessly back into `upperHoldClip` on completion.
+   * - `layer: 'full'`: plays full-body clip (e.g. `StaffSwing`) with optional multi-phase `hitPhase` callbacks,
+   *   and blends smoothly back into locomotion + `upperHoldClip` on completion.
+   *
+   * @param {string} clipName
+   * @param {{
+   *   layer?: 'upper'|'full'|'auto',
+   *   hitPhase?: number|number[]|null,
+   *   fadeIn?: number|null,
+   *   fadeOut?: number|null,
+   *   allowInterrupt?: boolean|null,
+   *   comboStep?: number,
+   *   onHit?: ((clipName: string, hitIndex: number, phase: number) => void)|null,
+   * }} [opts]
+   * @returns {{ accepted: boolean, buffered: boolean, started: boolean, clipName: string|null, mode: string, comboStep: number }}
+   */
+  triggerActionClip(
+    clipName,
+    {
+      layer = 'auto',
+      hitPhase = null,
+      fadeIn = null,
+      fadeOut = null,
+      allowInterrupt = null,
+      comboStep = 1,
+      onHit = null,
+    } = {}
+  ) {
+    const out = this._triggerResult;
+    out.accepted = false;
+    out.buffered = false;
+    out.started = false;
+    out.clipName = null;
+    out.mode = 'full';
+    out.comboStep = comboStep;
+
+    if (!this.mixer || !clipName || !this.sourceClips.has(clipName)) return out;
+    const bank = this._ensureCombatBankEntry(clipName);
+    if (!bank) return out;
+
+    this.manualBaseClip = null;
+
+    let resolvedLayer = 'full';
+    if (layer === 'upper') {
+      resolvedLayer = (this.supportsUpperSplit && bank.upperA && bank.upperB) ? 'upper' : 'full';
+    } else if (layer === 'full') {
+      resolvedLayer = 'full';
+    } else {
+      resolvedLayer = (this.supportsUpperSplit && !FULL_BODY_ONLY_COMBAT.has(clipName) && bank.upperA && bank.upperB)
+        ? 'upper'
+        : 'full';
+    }
+
+    const canInterrupt = typeof allowInterrupt === 'boolean'
+      ? allowInterrupt
+      : resolvedLayer === 'upper';
+
+    const primary = this._getPrimarySlot();
+    if (primary && !canInterrupt && primary.targetWeight > 0.5 && primary.progress < 0.82) {
+      this._buffer.clipName = clipName;
+      this._buffer.slotHint = clipName;
+      this._buffer.expiresIn = 0.45;
+      this._buffer.forceFull = resolvedLayer === 'full';
+      this._buffer.isWeaponAction = true;
+      this._buffer.layer = resolvedLayer;
+      this._buffer.hitPhase = hitPhase;
+      this._buffer.fadeIn = fadeIn;
+      this._buffer.fadeOut = fadeOut;
+      this._buffer.onHit = typeof onHit === 'function' ? onHit : null;
+
+      out.accepted = true;
+      out.buffered = true;
+      out.started = false;
+      out.clipName = clipName;
+      out.mode = primary.mode;
+      out.comboStep = comboStep;
+      return out;
+    }
+
+    const resolvedFadeIn = Number.isFinite(fadeIn) && fadeIn > 0
+      ? fadeIn
+      : (resolvedLayer === 'upper' ? 0.035 : 0.08);
+    const resolvedFadeOut = Number.isFinite(fadeOut) && fadeOut > 0
+      ? fadeOut
+      : (resolvedLayer === 'upper' ? Math.min(0.08, Math.max(0.04, bank.duration * 0.24)) : 0.16);
+
+    this._launchCombatSlot(clipName, {
+      isMoving: resolvedLayer === 'upper',
+      forceFull: resolvedLayer === 'full',
+      forcedMode: resolvedLayer,
+      fadeDuration: resolvedFadeIn,
+      fadeOutDuration: resolvedFadeOut,
+      comboStep,
+      hitPhase,
+      onHit: typeof onHit === 'function' ? onHit : null,
+      isWeaponAction: true,
+      allowInterrupt: canInterrupt,
+    });
+
+    out.accepted = true;
+    out.buffered = false;
+    out.started = true;
+    out.clipName = clipName;
+    out.mode = this._slots[this._activeSlotIdx].mode;
+    out.comboStep = comboStep;
+    return out;
+  }
+
+  /**
    * Trigger or buffer a melee combo strike.
    * - Never resets frame 0 during windup/active; queues into 0.38s input buffer instead.
    * - In recovery (>= 55% progress), immediately ping-pong crossfades into the next move.
@@ -1065,6 +1358,12 @@ export class LayeredBipedAnimFSM {
       this._buffer.slotHint = slot;
       this._buffer.expiresIn = 0.38;
       this._buffer.forceFull = Boolean(forceFull);
+      this._buffer.isWeaponAction = false;
+      this._buffer.layer = 'auto';
+      this._buffer.hitPhase = null;
+      this._buffer.fadeIn = null;
+      this._buffer.fadeOut = null;
+      this._buffer.onHit = null;
 
       out.accepted = true;
       out.buffered = true;
@@ -1090,7 +1389,12 @@ export class LayeredBipedAnimFSM {
       isMoving,
       forceFull,
       fadeDuration,
+      fadeOutDuration: 0.14,
       comboStep: nextStep,
+      hitPhase: 0.32,
+      onHit: null,
+      isWeaponAction: false,
+      allowInterrupt: false,
     });
 
     out.accepted = true;
@@ -1102,8 +1406,22 @@ export class LayeredBipedAnimFSM {
     return out;
   }
 
-  _launchCombatSlot(clipName, { isMoving = false, forceFull = false, fadeDuration = 0.07, comboStep = 1 } = {}) {
-    const bank = this._combatBank.get(clipName);
+  _launchCombatSlot(
+    clipName,
+    {
+      isMoving = false,
+      forceFull = false,
+      forcedMode = null,
+      fadeDuration = 0.07,
+      fadeOutDuration = 0.14,
+      comboStep = 1,
+      hitPhase = 0.32,
+      onHit = null,
+      isWeaponAction = false,
+      allowInterrupt = false,
+    } = {}
+  ) {
+    const bank = this._ensureCombatBankEntry(clipName);
     if (!bank) return;
 
     // Pick opposite ping-pong slot so even same-clip rapid fire crossfades smoothly with sum === 1.0!
@@ -1112,13 +1430,20 @@ export class LayeredBipedAnimFSM {
     const prevSlot = prevIdx >= 0 ? this._slots[prevIdx] : null;
     const nextSlot = this._slots[nextIdx];
 
-    const wantUpper = !forceFull
-      && isMoving
-      && this.supportsUpperSplit
-      && UPPER_MASK_ELIGIBLE.has(clipName)
-      && Boolean(bank.upperA && bank.upperB);
+    let mode = 'full';
+    if (forcedMode === 'upper') {
+      mode = (this.supportsUpperSplit && bank.upperA && bank.upperB) ? 'upper' : 'full';
+    } else if (forcedMode === 'full') {
+      mode = 'full';
+    } else {
+      const wantUpper = !forceFull
+        && isMoving
+        && this.supportsUpperSplit
+        && UPPER_MASK_ELIGIBLE.has(clipName)
+        && Boolean(bank.upperA && bank.upperB);
+      mode = wantUpper ? 'upper' : 'full';
+    }
 
-    const mode = wantUpper ? 'upper' : 'full';
     const action = mode === 'upper'
       ? (nextIdx === 0 ? bank.upperA : bank.upperB)
       : (nextIdx === 0 ? bank.fullA : bank.fullB);
@@ -1145,6 +1470,20 @@ export class LayeredBipedAnimFSM {
     action.setEffectiveWeight(0.0001);
     action.play();
 
+    // Populate zero-GC hitPhase slots
+    let hitCount = 0;
+    if (Array.isArray(hitPhase)) {
+      for (let i = 0; i < hitPhase.length && hitCount < nextSlot.hitPhases.length; i++) {
+        const p = Number(hitPhase[i]);
+        if (Number.isFinite(p) && p >= 0 && p <= 1) {
+          nextSlot.hitPhases[hitCount++] = p;
+        }
+      }
+    } else if (typeof hitPhase === 'number' && Number.isFinite(hitPhase) && hitPhase >= 0 && hitPhase <= 1) {
+      nextSlot.hitPhases[0] = hitPhase;
+      hitCount = 1;
+    }
+
     nextSlot.active = true;
     nextSlot.clipName = clipName;
     nextSlot.mode = mode;
@@ -1156,15 +1495,23 @@ export class LayeredBipedAnimFSM {
     nextSlot.weight = 0;
     nextSlot.targetWeight = 1;
     nextSlot.fadeRate = fadeRate;
+    nextSlot.fadeOutDuration = Math.max(Number(fadeOutDuration) || 0.14, 0.02);
     nextSlot.hitFired = false;
+    nextSlot.hitPhaseCount = hitCount;
+    nextSlot.hitFiredMask = 0;
+    nextSlot.onHit = typeof onHit === 'function' ? onHit : null;
+    nextSlot.isWeaponAction = Boolean(isWeaponAction);
+    nextSlot.allowInterrupt = Boolean(allowInterrupt);
     nextSlot.comboStep = comboStep;
 
     this._activeSlotIdx = nextIdx;
-    this._comboStep = comboStep;
-    this._comboChainResetTimer = 0.85;
+    this._comboStep = isWeaponAction ? 0 : comboStep;
+    this._comboChainResetTimer = isWeaponAction ? 0 : 0.85;
     this._buffer.clipName = null;
     this._buffer.slotHint = null;
     this._buffer.expiresIn = 0;
+    this._buffer.isWeaponAction = false;
+    this._buffer.onHit = null;
   }
 
   /**
@@ -1176,7 +1523,12 @@ export class LayeredBipedAnimFSM {
   selectManualAction(clipName, { restart = false, isMoving = false } = {}) {
     if (!this.sourceClips.has(clipName)) return false;
 
-    if (this._combatBank.has(clipName)) {
+    if (this._combatBank.has(clipName) || WEAPON_ATTACK_CLIPS.has(clipName)) {
+      if (WEAPON_ATTACK_CLIPS.has(clipName)) {
+        const layer = FULL_BODY_ONLY_COMBAT.has(clipName) ? 'full' : 'upper';
+        this.triggerActionClip(clipName, { layer, allowInterrupt: true });
+        return true;
+      }
       // Combat showcase: launch immediately cleanly via Layer 1 ping-pong (never T-Pose!)
       this.manualBaseClip = null;
       const primary = this._getPrimarySlot();
@@ -1201,6 +1553,8 @@ export class LayeredBipedAnimFSM {
     }
     this._buffer.clipName = null;
     this._buffer.expiresIn = 0;
+    this._buffer.isWeaponAction = false;
+    this._buffer.onHit = null;
 
     if (restart) {
       const entry = this._baseEntries.get(clipName);
@@ -1242,6 +1596,8 @@ export class LayeredBipedAnimFSM {
     this._buffer.clipName = null;
     this._buffer.slotHint = null;
     this._buffer.expiresIn = 0;
+    this._buffer.isWeaponAction = false;
+    this._buffer.onHit = null;
 
     for (let i = 0; i < this._slots.length; i++) {
       const s = this._slots[i];
@@ -1257,19 +1613,41 @@ export class LayeredBipedAnimFSM {
       s.targetWeight = 0;
       s.elapsed = 0;
       s.progress = 0;
+      s.hitFired = false;
+      s.hitFiredMask = 0;
+      s.onHit = null;
+      s.isWeaponAction = false;
     }
     this._activeSlotIdx = -1;
+
+    // Preserve equipped Upper Hold pose cleanly across respawn/reset
+    let hasActiveHold = false;
+    for (const [name, hEntry] of this._upperHoldBank.entries()) {
+      const isHold = name === this.upperHoldClip;
+      hEntry.weight = isHold ? 1.0 : 0.0;
+      hEntry.targetWeight = isHold ? 1.0 : 0.0;
+      hEntry.upperAction.enabled = isHold;
+      hEntry.upperAction.setEffectiveWeight(isHold ? 1.0 : 0.0);
+      if (isHold) {
+        hEntry.upperAction.reset().setEffectiveWeight(1.0).play();
+        hasActiveHold = true;
+      }
+    }
 
     const idleClip = this._stateClipMap.idle || this.clipNames[0];
     for (const [name, entry] of this._baseEntries.entries()) {
       const isIdle = name === idleClip;
       entry.weight = isIdle ? 1.0 : 0.0;
       entry.targetWeight = isIdle ? 1.0 : 0.0;
+      const upperIdleW = isIdle ? (hasActiveHold ? 0.0 : 1.0) : 0.0;
       entry.lowerAction.setEffectiveWeight(entry.weight);
-      if (entry.upperAction) entry.upperAction.setEffectiveWeight(entry.weight);
+      if (entry.upperAction) {
+        entry.upperAction.enabled = upperIdleW > 1e-5;
+        entry.upperAction.setEffectiveWeight(upperIdleW);
+      }
       if (isIdle) {
         entry.lowerAction.reset().setEffectiveWeight(1.0).play();
-        if (entry.upperAction) entry.upperAction.reset().setEffectiveWeight(1.0).play();
+        if (entry.upperAction) entry.upperAction.reset().setEffectiveWeight(upperIdleW).play();
       }
     }
     this.baseState = 'idle';
@@ -1280,7 +1658,7 @@ export class LayeredBipedAnimFSM {
     this._bankAngle = 0;
     this._landSquash = 0;
     this._landSquashVel = 0;
-    this._fistAlpha = 0.2;
+    this._fistAlpha = hasActiveHold ? 0.0 : 0.2;
     this._climbGripAlpha = 0;
     this._prevActorYaw = null;
 
@@ -1454,7 +1832,7 @@ export class LayeredBipedAnimFSM {
     }
 
     // -----------------------------------------------------------------------
-    // 2. Update Layer 1 Melee Actions + Input Buffer + Ping-Pong Crossfade
+    // 2. Update Layer 1 Melee / Weapon Actions + Input Buffer + Ping-Pong Crossfade
     // -----------------------------------------------------------------------
     if (this._buffer.expiresIn > 0) {
       this._buffer.expiresIn -= step;
@@ -1462,6 +1840,8 @@ export class LayeredBipedAnimFSM {
         this._buffer.expiresIn = 0;
         this._buffer.clipName = null;
         this._buffer.slotHint = null;
+        this._buffer.isWeaponAction = false;
+        this._buffer.onHit = null;
       }
     }
 
@@ -1473,7 +1853,7 @@ export class LayeredBipedAnimFSM {
       }
     }
 
-    // Advance slot clocks, phases, hit events, and auto-consume buffered combo at recovery (>= 55%)
+    // Advance slot clocks, phases, multi-phase hit events
     for (let i = 0; i < this._slots.length; i++) {
       const s = this._slots[i];
       if (!s.active) continue;
@@ -1489,36 +1869,75 @@ export class LayeredBipedAnimFSM {
       else if (s.progress < 0.58) s.phase = 'active';
       else s.phase = 'recovery';
 
-      // Fire exact active-frame hit callback once at 32%
-      if (!s.hitFired && s.targetWeight > 0.5 && s.progress >= 0.32) {
-        s.hitFired = true;
-        if (this.onMeleeHitFrame) {
-          this.onMeleeHitFrame(s.clipName, s.comboStep);
+      // Fire exact active-frame hit callbacks (supports single & multi-phase hitPhases)
+      if (s.targetWeight > 0.5 && s.hitPhaseCount > 0) {
+        for (let h = 0; h < s.hitPhaseCount; h++) {
+          const bit = 1 << h;
+          if ((s.hitFiredMask & bit) === 0 && s.progress >= s.hitPhases[h]) {
+            s.hitFiredMask |= bit;
+            s.hitFired = true;
+            if (typeof s.onHit === 'function') {
+              s.onHit(s.clipName, h, s.hitPhases[h]);
+            } else if (!s.isWeaponAction && this.onMeleeHitFrame) {
+              this.onMeleeHitFrame(s.clipName, s.comboStep);
+            }
+          }
         }
       }
     }
 
-    // Check buffered combo trigger on primary slot when entering recovery window (>= 55%)
+    // Check buffered trigger on primary slot when entering recovery window
     const activePrimary = this._getPrimarySlot();
     if (activePrimary && activePrimary.targetWeight > 0.5) {
-      if (activePrimary.progress >= 0.55 && this._buffer.clipName) {
+      const cancelThreshold = activePrimary.isWeaponAction ? 0.84 : 0.55;
+      if (activePrimary.progress >= cancelThreshold && this._buffer.clipName) {
         const nextClip = this._buffer.clipName;
-        const forceFull = this._buffer.forceFull;
-        this._launchCombatSlot(nextClip, {
-          isMoving,
-          forceFull,
-          fadeDuration: 0.08,
-          comboStep: this._comboStep + 1,
-        });
+        const isWeaponBuf = this._buffer.isWeaponAction;
+        if (isWeaponBuf) {
+          const bufLayer = this._buffer.layer;
+          const bufHitPhase = this._buffer.hitPhase;
+          const bufFadeIn = this._buffer.fadeIn;
+          const bufFadeOut = this._buffer.fadeOut;
+          const bufOnHit = this._buffer.onHit;
+          this.triggerActionClip(nextClip, {
+            layer: bufLayer,
+            hitPhase: bufHitPhase,
+            fadeIn: bufFadeIn,
+            fadeOut: bufFadeOut,
+            allowInterrupt: true,
+            onHit: bufOnHit,
+          });
+        } else {
+          const forceFull = this._buffer.forceFull;
+          this._launchCombatSlot(nextClip, {
+            isMoving,
+            forceFull,
+            fadeDuration: 0.08,
+            fadeOutDuration: 0.14,
+            comboStep: this._comboStep + 1,
+            hitPhase: 0.32,
+            onHit: null,
+            isWeaponAction: false,
+            allowInterrupt: false,
+          });
+        }
       } else {
-        // Begin natural smooth recovery fade-out near end of clip (or slightly earlier if moving out of standing full-body punch)
-        const baseFadeOutStart = clamp(1.0 - 0.14 / Math.max(activePrimary.duration, 0.25), 0.65, 0.85);
-        const fadeOutStart = (activePrimary.mode === 'full' && isMoving && activePrimary.clipName !== 'HighKick')
+        // Begin natural smooth recovery fade-out near end of clip
+        const fadeOutDur = activePrimary.fadeOutDuration || 0.14;
+        const baseFadeOutStart = activePrimary.isWeaponAction
+          ? clamp(1.0 - fadeOutDur / Math.max(activePrimary.duration, 0.08), 0.60, 0.92)
+          : clamp(1.0 - fadeOutDur / Math.max(activePrimary.duration, 0.25), 0.65, 0.85);
+        const fadeOutStart = (
+          activePrimary.mode === 'full'
+          && isMoving
+          && !activePrimary.isWeaponAction
+          && activePrimary.clipName !== 'HighKick'
+        )
           ? Math.min(baseFadeOutStart, 0.72)
           : baseFadeOutStart;
         if (activePrimary.progress >= fadeOutStart) {
           activePrimary.targetWeight = 0;
-          activePrimary.fadeRate = 1 / 0.14;
+          activePrimary.fadeRate = 1 / Math.max(fadeOutDur, 0.02);
         }
       }
     }
@@ -1526,6 +1945,7 @@ export class LayeredBipedAnimFSM {
     // Update Layer 1 slot weights & prevent combined Layer 1 weight from exceeding 1.0
     let sumFull = 0;
     let sumUpper = 0;
+    let weaponActionWeight = 0;
     for (let i = 0; i < this._slots.length; i++) {
       const s = this._slots[i];
       if (!s.active) continue;
@@ -1540,6 +1960,7 @@ export class LayeredBipedAnimFSM {
       if (s.targetWeight === 0 && s.weight <= 1e-4) {
         s.weight = 0;
         s.active = false;
+        s.onHit = null;
         if (s.action) {
           s.action.setEffectiveWeight(0);
           s.action.enabled = false;
@@ -1553,6 +1974,9 @@ export class LayeredBipedAnimFSM {
 
       if (s.mode === 'upper') sumUpper += s.weight;
       else sumFull += s.weight;
+      if (s.isWeaponAction || WEAPON_ATTACK_CLIPS.has(s.clipName)) {
+        weaponActionWeight += s.weight;
+      }
     }
 
     const totalLayer1 = sumFull + sumUpper;
@@ -1560,6 +1984,7 @@ export class LayeredBipedAnimFSM {
       const inv = 1.0 / totalLayer1;
       sumFull *= inv;
       sumUpper *= inv;
+      weaponActionWeight *= inv;
       for (let i = 0; i < this._slots.length; i++) {
         if (this._slots[i].active) {
           this._slots[i].weight *= inv;
@@ -1576,9 +2001,56 @@ export class LayeredBipedAnimFSM {
       }
     }
 
+    // -----------------------------------------------------------------------
+    // 2B. Update Layer 1A Persistent Upper-Body Hold Pose Sub-layer
+    //     Suppressed cleanly during climbing/mantling; auto-resumes on landing.
+    //     Always strictly complements Layer 1 one-shots & Layer 0 upper base -> sum === 1.0!
+    // -----------------------------------------------------------------------
+    const suppressUpperHold = climbing
+      || mantling
+      || (this.manualBaseClip !== null && (WEAPON_HOLD_CLIPS.has(this.manualBaseClip) || this.manualBaseClip === 'Climb'));
+
+    let rawHoldSum = 0;
+    for (const [name, hEntry] of this._upperHoldBank.entries()) {
+      const isTarget = !suppressUpperHold && name === this.upperHoldClip;
+      hEntry.targetWeight = isTarget ? 1.0 : 0.0;
+      const rate = hEntry.fadeRate || (1 / this._upperHoldFadeDuration);
+      if (hEntry.weight !== hEntry.targetWeight) {
+        const delta = rate * step;
+        if (hEntry.weight < hEntry.targetWeight) {
+          hEntry.weight = Math.min(hEntry.targetWeight, hEntry.weight + delta);
+        } else {
+          hEntry.weight = Math.max(hEntry.targetWeight, hEntry.weight - delta);
+        }
+      }
+      if (hEntry.weight < 1e-4 && !isTarget) {
+        hEntry.weight = 0;
+      }
+      hEntry.upperAction.timeScale = this.animSpeed;
+      rawHoldSum += hEntry.weight;
+    }
+
+    if (rawHoldSum > 1.0) {
+      const invH = 1.0 / rawHoldSum;
+      for (const hEntry of this._upperHoldBank.values()) {
+        hEntry.weight *= invH;
+      }
+      rawHoldSum = 1.0;
+    }
+
+    const layer1UpperCov = Math.min(1.0, sumFull + sumUpper);
+    const remainingUpper = Math.max(0.0, 1.0 - layer1UpperCov);
+    let dbgUpperHold = 0;
+    for (const hEntry of this._upperHoldBank.values()) {
+      const effW = hEntry.weight * remainingUpper;
+      hEntry.upperAction.enabled = effW > 1e-5;
+      hEntry.upperAction.setEffectiveWeight(effW);
+      dbgUpperHold += effW;
+    }
+
     // Apply exact complementary weights to Layer 0 Base actions
-    const lowerBaseScale = Math.max(0, 1.0 - sumFull);
-    const upperBaseScale = Math.max(0, 1.0 - Math.min(1.0, sumFull + sumUpper));
+    const lowerBaseScale = Math.max(0.0, 1.0 - sumFull);
+    const upperBaseScale = Math.max(0.0, remainingUpper - dbgUpperHold);
 
     let dbgLowerBase = 0;
     let dbgUpperBase = 0;
@@ -1606,10 +2078,12 @@ export class LayeredBipedAnimFSM {
     const activeBaseEntry = this.activeBaseClip ? this._baseEntries.get(this.activeBaseClip) : null;
     this._debugWeights.lowerBaseWeight = dbgLowerBase;
     this._debugWeights.upperBaseWeight = dbgUpperBase;
+    this._debugWeights.upperHoldClip = this.upperHoldClip;
+    this._debugWeights.upperHoldWeight = dbgUpperHold;
     this._debugWeights.fullActionWeight = sumFull;
     this._debugWeights.upperActionWeight = sumUpper;
     this._debugWeights.totalLowerWeight = dbgLowerBase + sumFull;
-    this._debugWeights.totalUpperWeight = dbgUpperBase + sumFull + sumUpper;
+    this._debugWeights.totalUpperWeight = dbgUpperBase + dbgUpperHold + sumFull + sumUpper;
     this._debugWeights.baseState = this.baseState;
     this._debugWeights.activeBaseClip = this.activeBaseClip;
     this._debugWeights.activeBaseSource = this.getClipSource(this.activeBaseClip);
@@ -1631,11 +2105,16 @@ export class LayeredBipedAnimFSM {
       speed,
       grounded,
       climbing,
+      mantling,
       actorYaw,
       cameraYaw,
       cameraPitch,
       meleeWeight: Math.min(1, sumFull + sumUpper),
+      upperHoldWeight: dbgUpperHold,
+      weaponActionWeight: Math.min(1, weaponActionWeight),
+      fullActionWeight: sumFull,
     });
+    this._debugWeights.fistAlpha = this._fistAlpha;
   }
 
   _restoreProceduralPose() {
@@ -1648,7 +2127,22 @@ export class LayeredBipedAnimFSM {
     this._procApplied = false;
   }
 
-  _applyProceduralOverlay(dt, { speed, grounded, climbing, actorYaw, cameraYaw, cameraPitch, meleeWeight }) {
+  _applyProceduralOverlay(
+    dt,
+    {
+      speed,
+      grounded,
+      climbing,
+      mantling = false,
+      actorYaw,
+      cameraYaw,
+      cameraPitch,
+      meleeWeight,
+      upperHoldWeight = 0,
+      weaponActionWeight = 0,
+      fullActionWeight = 0,
+    }
+  ) {
     if (this._procBones.length === 0) return;
 
     // Snapshot post-mixer bone transforms before applying procedural deltas
@@ -1667,6 +2161,10 @@ export class LayeredBipedAnimFSM {
       aimFade = 0.25;
     } else if (absRelYaw > 1.75) {
       aimFade = clamp(1 - (absRelYaw - 1.75) / 0.9, 0, 1);
+    }
+    // Preserve full-body weapon swing clearances (e.g. StaffSwing 180-deg sweep & overhead smash)
+    if (weaponActionWeight > 0.05 && fullActionWeight > 0.05) {
+      aimFade *= clamp(1 - fullActionWeight * 0.85, 0.15, 1.0);
     }
     const targetAimYaw = clamp(relYaw, -0.95, 0.95) * aimFade;
     const targetAimPitch = clamp(cameraPitch + 0.14, -0.45, 0.45) * aimFade;
@@ -1720,9 +2218,24 @@ export class LayeredBipedAnimFSM {
     }
 
     // 4. 3-Phalanx 5-Finger Fist Clench & Ladder Grip Refinement
-    const targetFist = climbing ? 0 : (meleeWeight > 0.08 ? 1.0 : (this.baseState === 'idle' ? 0.22 : 0.0));
+    //    Strictly disabled whenever Upper Hold Pose or weapon attack is active so hand-crafted
+    //    trigger finger, thumbs-forward pistol/rifle grip, and 5-finger staff grip stay 100% intact!
+    const weaponPoseActive = upperHoldWeight > 0.02
+      || weaponActionWeight > 0.02
+      || Boolean(this.upperHoldClip && !climbing && !mantling)
+      || (this.manualBaseClip !== null && WEAPON_HOLD_CLIPS.has(this.manualBaseClip));
+
+    const targetFist = (climbing || weaponPoseActive)
+      ? 0
+      : (meleeWeight > 0.08 ? 1.0 : (this.baseState === 'idle' ? 0.22 : 0.0));
     const targetClimbGrip = climbing ? 1.0 : 0.0;
-    this._fistAlpha = damp(this._fistAlpha, targetFist, 14.0, dt);
+
+    if (weaponPoseActive && !climbing) {
+      this._fistAlpha = 0;
+    } else {
+      this._fistAlpha = damp(this._fistAlpha, targetFist, 14.0, dt);
+      if (this._fistAlpha < 1e-4) this._fistAlpha = 0;
+    }
     this._climbGripAlpha = damp(this._climbGripAlpha, targetClimbGrip, 14.0, dt);
 
     if (this._fingerBones.length > 0 && (this._fistAlpha > 1e-3 || this._climbGripAlpha > 1e-3)) {
@@ -1750,7 +2263,7 @@ export class LayeredBipedAnimFSM {
   }
 
   /**
-   * Human-readable telemetry status combining Layer 0 locomotion + Layer 1 melee combo.
+   * Human-readable telemetry status combining Layer 0 locomotion + Layer 1A hold + Layer 1 action.
    * @returns {string}
    */
   getStatusText() {
@@ -1761,12 +2274,23 @@ export class LayeredBipedAnimFSM {
 
     if (primary && primary.weight > 0.1) {
       const actionLabel = this.getClipLabel(primary.clipName);
-      const comboTag = primary.comboStep >= 2 ? ` (${primary.comboStep}连)` : '';
+      const comboTag = !primary.isWeaponAction && primary.comboStep >= 2 ? ` (${primary.comboStep}连)` : '';
       if (primary.mode === 'upper' && (this.baseState === 'walk' || this.baseState === 'run' || this.baseState === 'sprint')) {
         return `${baseLabel} + ${actionLabel}${comboTag}`;
       }
       return `${actionLabel}${comboTag}`;
     }
+
+    if (this.upperHoldClip && this._debugWeights.upperHoldWeight > 0.25) {
+      const holdLabel = this.getClipLabel(this.upperHoldClip);
+      if (this.baseState === 'walk' || this.baseState === 'run' || this.baseState === 'sprint') {
+        return `${baseLabel} · ${holdLabel}`;
+      }
+      if (this.baseState === 'idle') {
+        return holdLabel;
+      }
+    }
+
     return baseLabel;
   }
 
@@ -1778,6 +2302,9 @@ export class LayeredBipedAnimFSM {
     const primary = this._getPrimarySlot();
     if (primary && primary.weight > 0.15) return primary.clipName;
     if (this.manualBaseClip) return this.manualBaseClip;
+    if (this.upperHoldClip && this.baseState === 'idle' && this._debugWeights.upperHoldWeight > 0.3) {
+      return this.upperHoldClip;
+    }
     return this.activeBaseClip || this.clipNames[0] || null;
   }
 
@@ -1797,6 +2324,8 @@ export class LayeredBipedAnimFSM {
     }
     this._baseEntries.clear();
     this._combatBank.clear();
+    this._upperHoldBank.clear();
+    this.upperHoldClip = null;
     this.sourceClips.clear();
     this.clipMeta = {};
     this._externalClipNames.length = 0;

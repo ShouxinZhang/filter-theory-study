@@ -906,6 +906,111 @@ export class BipedParkourController {
     return true;
   }
 
+  /**
+   * Set or clear persistent upper-body weapon hold pose (`PistolAim` / `RifleAim` / `StaffIdle` / `null`).
+   * @param {string|null} clipName
+   * @param {{ fadeDuration?: number, restart?: boolean }} [opts]
+   * @returns {boolean}
+   */
+  setUpperHoldPose(clipName, opts) {
+    if (!this.fsm) return false;
+    const ok = this.fsm.setUpperHoldPose(clipName, opts);
+    if (ok) {
+      this.clips.activeClip = this.fsm.getActiveDisplayClipId();
+    }
+    return ok;
+  }
+
+  /**
+   * Currently equipped persistent upper-body hold pose clip name, or `null`.
+   * @returns {string|null}
+   */
+  getUpperHoldPose() {
+    return this.fsm ? this.fsm.getUpperHoldPose() : null;
+  }
+
+  /**
+   * Trigger a one-shot weapon or custom action clip via Layer 1 ping-pong slots.
+   * @param {string} clipName
+   * @param {{
+   *   layer?: 'upper'|'full'|'auto',
+   *   hitPhase?: number|number[]|null,
+   *   lungeSpeed?: number,
+   *   lungeDuration?: number,
+   *   faceCamera?: boolean,
+   *   fadeIn?: number|null,
+   *   fadeOut?: number|null,
+   *   allowInterrupt?: boolean|null,
+   *   onHit?: ((clipName: string, hitIndex: number, phase: number) => void)|null,
+   * }} [opts]
+   */
+  triggerActionClip(
+    clipName,
+    {
+      layer = 'auto',
+      hitPhase = null,
+      lungeSpeed = 0,
+      lungeDuration = 0.16,
+      faceCamera = true,
+      fadeIn = null,
+      fadeOut = null,
+      allowInterrupt = null,
+      onHit = null,
+    } = {}
+  ) {
+    this._meleeResult.hit = false;
+    this._meleeResult.clipName = null;
+    this._meleeResult.buffered = false;
+    this._meleeResult.started = false;
+    this._meleeResult.comboStep = 0;
+    this._meleeResult.mode = 'full';
+    if (!this.clips.active || this.dragon || !this.fsm) return this._meleeResult;
+
+    const isMoving = this._hasMoveInput || this.loco.speed > 0.45;
+    const res = this.fsm.triggerActionClip(clipName, {
+      layer,
+      hitPhase,
+      fadeIn,
+      fadeOut,
+      allowInterrupt,
+      onHit,
+    });
+    if (!res.accepted) return this._meleeResult;
+
+    if (res.started) {
+      if (faceCamera && this.cameraRig && (!isMoving || res.mode === 'full' || layer === 'upper')) {
+        this.loco.yaw = this.cameraRig.yaw;
+        this.root.rotation.y = this.loco.yaw;
+      }
+      if (lungeSpeed > 0) {
+        this.clips.lungeTimer = Math.max(lungeDuration || 0.16, 0.04);
+        this.clips.lungeSpeed = lungeSpeed;
+      }
+      this.clips.activeClip = res.clipName;
+    }
+
+    this._meleeResult.hit = false;
+    this._meleeResult.clipName = res.clipName;
+    this._meleeResult.buffered = res.buffered;
+    this._meleeResult.started = res.started;
+    this._meleeResult.comboStep = res.comboStep;
+    this._meleeResult.mode = res.mode;
+    return this._meleeResult;
+  }
+
+  /**
+   * Perform a forward melee hit check with configurable range, spark color, hitstop, and camera shake.
+   * @param {{ range?: number, impactColor?: number, hitstop?: number, shake?: number }} [opts]
+   * @returns {boolean}
+   */
+  performMeleeHitCheck({ range = 3.4, impactColor = 0xffd400, hitstop = 0.048, shake = 0.16 } = {}) {
+    const hit = this._performMeleeHitCheck(range, impactColor, shake);
+    if (hit && hitstop > 0) {
+      this._hitstopTimer = Math.max(this._hitstopTimer, hitstop);
+    }
+    return hit;
+  }
+
   triggerMeleeCombo(slot = 'active') {
     this._meleeResult.hit = false;
     this._meleeResult.clipName = null;
@@ -984,7 +1089,7 @@ export class BipedParkourController {
     return this._meleeResult;
   }
 
-  _performMeleeHitCheck() {
+  _performMeleeHitCheck(range = 3.4, impactColor = 0xffd400, shake = 0.16) {
     if (!this.root || !this.world || typeof this.world.checkMeleeCombatHit !== 'function') {
       return false;
     }
@@ -993,14 +1098,14 @@ export class BipedParkourController {
     this._vA.y += 1.25;
     this._vB.set(Math.cos(this.loco.yaw), 0, -Math.sin(this.loco.yaw)).normalize();
 
-    const hit = this.world.checkMeleeCombatHit(this._vA, this._vB, 3.4);
+    const hit = this.world.checkMeleeCombatHit(this._vA, this._vB, range);
     if (hit) {
       const hp = hit.hitPoint || this._vA;
       if (this.weaponSystem && typeof this.weaponSystem.spawnMeleeImpact === 'function') {
-        this.weaponSystem.spawnMeleeImpact(hp, 0xffd400);
+        this.weaponSystem.spawnMeleeImpact(hp, impactColor);
       }
-      if (this.cameraRig && typeof this.cameraRig.addShake === 'function') {
-        this.cameraRig.addShake(0.16);
+      if (this.cameraRig && typeof this.cameraRig.addShake === 'function' && shake > 0) {
+        this.cameraRig.addShake(shake);
       }
       return true;
     }
