@@ -24,4 +24,5 @@ bib_order: file
 <!--include 07_讨论.md-->
 <!--include 08_附录A至J.md-->
 <!--include 09_参考文献.md-->
+<!--include 10_独立复现实验报告.md-->
 <!--include 99_审核与校勘附录.md-->
