@@ -5,6 +5,7 @@
  */
 import { fetchRegistry, loadActorModule } from '@viz3d/kit-registry';
 import { MeshoptDecoder } from '@viz3d/kit-tour-walkthrough';
+import { loadRigAnimations, mergeAnimationClips } from '@viz3d/kit-anim-library';
 import { CompositionPanel } from './composition_panel.js';
 import { StudioViewer } from './studio_viewer.js';
 import { InspectorPanel } from './inspector_panel.js';
@@ -757,6 +758,28 @@ class AssetGalleryHost {
       const presentation = asset.render || asset.presentation || {};
       const audit = await this.viewer.loadAsset(glbUrl, presentation);
       if (!audit || token !== this._selectToken) return;
+
+      // Optional decoupled external animation library hot-mount for rigged characters
+      const rigId = asset.rigId
+        || asset.capabilities?.character?.rigId
+        || (asset.capabilities?.mode === 'humanoid_clips' && asset.stats?.joints === 87 ? 'humanoid-87' : null);
+      if (rigId && this.viewer._currentModel) {
+        try {
+          const ext = await loadRigAnimations({
+            rigId,
+            gltfLoader: this.viewer.loader,
+            registryUrl: './animations/registry.json',
+            targetRoot: this.viewer._currentModel,
+          });
+          if (token !== this._selectToken) return;
+          if (ext && ext.loadedCount > 0) {
+            const merged = mergeAnimationClips(this.viewer._clips || [], ext.clips, ext.metaByName);
+            audit.animations = this.viewer.replaceAnimations(merged.clips, merged.clipMeta);
+          }
+        } catch (err) {
+          console.warn(`[GalleryHost] External anim library fallback (${rigId}):`, err);
+        }
+      }
 
       this.inspector.setLiveAudit(audit, asset);
 

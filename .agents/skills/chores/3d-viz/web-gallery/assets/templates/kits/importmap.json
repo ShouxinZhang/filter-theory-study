@@ -10,6 +10,7 @@
     "@viz3d/kit-biped-parkour": "./kits/biped-parkour/index.js",
     "@viz3d/kit-uav-flight": "./kits/uav-flight/index.js",
     "@viz3d/kit-tour-walkthrough": "./kits/tour-walkthrough/index.js",
-    "@viz3d/kit-composition": "./kits/composition/index.js"
+    "@viz3d/kit-composition": "./kits/composition/index.js",
+    "@viz3d/kit-anim-library": "./kits/anim-library/index.js"
   }
 }

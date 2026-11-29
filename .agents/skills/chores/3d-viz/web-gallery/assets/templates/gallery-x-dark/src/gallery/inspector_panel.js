@@ -312,14 +312,18 @@ export class InspectorPanel {
       return;
     }
 
-    this.elAnimStatusBadge.textContent = `检测到 ${clips.length} 段内嵌动画，已自动循环播放`;
+    const externalCount = clips.filter((c) => c && c.source === 'external').length;
+    this.elAnimStatusBadge.textContent = externalCount > 0
+      ? `检测到 ${clips.length} 段骨骼动画（含 ${externalCount} 段独立动画库热挂载）`
+      : `检测到 ${clips.length} 段内嵌动画，已自动循环播放`;
     this.elAnimStatusBadge.classList.add('has-clips');
     this.elAnimControls.classList.add('visible');
 
     for (const clip of clips) {
       const opt = document.createElement('option');
       opt.value = String(clip.index);
-      opt.textContent = `${clip.name} (${clip.duration.toFixed(2)}s)`;
+      const extTag = clip.source === 'external' ? ' [动画库]' : '';
+      opt.textContent = `${clip.name}${extTag} (${clip.duration.toFixed(2)}s)`;
       this.elAnimSelect.appendChild(opt);
     }
 

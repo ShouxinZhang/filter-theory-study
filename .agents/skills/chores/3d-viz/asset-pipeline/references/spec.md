@@ -63,3 +63,52 @@ python3 .agents/skills/chores/3d-viz/scripts/viz3d.py sync \
 
 - **批量参数化资产**：修改对应原子 `.py` 脚本并单独重跑（默认跳过 Cycles 全图，1–3 秒覆盖导出 `.glb`，传 `--render` 按需出图）。
 - **主角模型局部精修**：可保留 `.blend` 工程文件，局部精修目标网格/材质后重新导出同名 `.glb`，保持 `requiredNodes` 不变即可前端零改动生效。
+
+## 独立纯骨骼动画库（`animations/` 与 `viz3d.anim-registry/1.0`）
+
+将角色重型网格本体（10–30 MB `.glb`）与高频迭代的骨骼动画彻底解耦：每段动作独立导出为零网格 `<id>.anim.glb`（`< 300 KB`）+ 伴随侧车 `<id>.anim.json`（`schema: "viz3d.anim-clip/1.0"`），运行时由 `@viz3d/kit-anim-library` 按需拉取并零中断热挂载，改动画无需重导角色本体。
+
+```text
+<web-dir>/animations/
+├── registry.json                    # 只读自动聚合总表（schema: "viz3d.anim-registry/1.0"）
+└── <rig-id>/                        # 按标准骨架族归类（例如 humanoid-87）
+    ├── rig_spec.json                # 可选：骨架层级与 Rest Pose 契约（viz3d.rig-spec/1.0）
+    └── clips/
+        ├── walk.anim.glb            # 0 meshes，仅骨架通道，含首尾闭合校验
+        ├── walk.anim.json           # 侧车元数据（refSpeed / fps / loop / layer / rev）
+        └── ...
+```
+
+### `viz3d.anim-registry/1.0` 路径与字段契约
+
+- **相对路径基准（防双前缀铁律）**：`registry.json` 内每条剪辑的 `file` 与骨架 `spec` **必须相对 `animations/` 目录**（即 `./<rig-id>/clips/<id>.anim.glb` 与 `./<rig-id>/rig_spec.json`），以便前端通过 `new URL(entry.file, registryUrl)`（`registryUrl = './animations/registry.json'`）精确解析为 `./animations/<rig-id>/clips/<id>.anim.glb`，严禁再拼重复的 `animations/` 前缀。
+- **核心字段**：
+  - 顶层：`schema`（`"viz3d.anim-registry/1.0"`）、`readOnly: true`、`generatedAt`（UTC ISO-8601）、`rigs`（按 `rigId` 索引的字典）。
+  - 剪辑条目：`id`、`name`、`label`、`file`、`rev`（`.anim.glb` 真实 SHA256 前 12 位，供 `?rev=` 缓存失效）、`bytes`、`duration`、`fps`、`loop`、`layer`（`base`/`upper`/`full`）、`refSpeed`（标称移速 m/s，供前端 1:1 防滑步缩放 `timeScale`）、`overrideEmbedded`、`source`、`tags`。
+
+### 离线工具链（`asset-pipeline/scripts/`）
+
+```bash
+P=.agents/skills/chores/3d-viz/asset-pipeline/scripts
+V=.agents/skills/chores/3d-viz/scripts/viz3d.py
+
+# 1. 从骨架母版 + 动作脚本导出单段零网格 .anim.glb（调用 Blender 须先询问用户）
+python3 $P/export_anim_clip.py \
+  --rig <pipeline>/animations/<rig-id>/rig_template.blend \
+  --script <pipeline>/animations/<rig-id>/walk.py \
+  --out-dir <web>/animations/<rig-id>/clips \
+  [--armature <ArmatureName>] [--ref-glb <web>/assets/<char>.glb]
+
+# 2. 将 Mixamo / CMU / UE5 标准 BVH / FBX 动捕重定向至骨架母版并导出（调用 Blender 须先询问用户）
+python3 $P/retarget_bvh_to_rig.py \
+  --rig <pipeline>/animations/<rig-id>/rig_template.blend \
+  --input <mocap.bvh|mocap.fbx> \
+  --out-dir <web>/animations/<rig-id>/clips \
+  --name WalkMocap --id walk_mocap --label "动捕步行" --loop --in-place --ref-speed 1.65
+
+# 3. 扫描 animations/*/clips/*.anim.json 聚合只读 animations/registry.json 并做门禁校验（无需 Blender）
+python3 $V anims --web-dir <web> --verify
+python3 $V anims --web-dir <web> --check        # 仅校验不覆写 registry.json
+```
+
+> 门禁标准：`export_anim_clip.py` / `build_anim_registry.py --verify` 强制校验 0 meshes、体积 `< 300 KB`（`--max-bytes` 可配）、动画名命中、`0 NaN/Inf`、循环动作首尾闭合误差 `< 1e-5` 及可选参考角色 GLB 关节集 100% 覆盖。

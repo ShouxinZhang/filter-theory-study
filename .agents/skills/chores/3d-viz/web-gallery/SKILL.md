@@ -5,7 +5,7 @@ description: 独立 Web 3D 资产图鉴、试玩宿主与四层正交前端架�
 
 # 3d-viz / web-gallery
 
-在任意 Web 3D 项目中一键生成基于**四层正交架构**的 **X Dark（Lights Out）3D 资产图鉴宿主**（`gallery.html` + `gallery_host.js`）、**试玩微内核宿主**（`playtest.html` + `playtest_host.js`）、9 个浏览器原生 `importmap` **`@viz3d/kit-*` 行为包**（`kits/`）及可选 L0 `core/` 底座，直接运行无需 Blender 授权。
+在任意 Web 3D 项目中一键生成基于**四层正交架构**的 **X Dark（Lights Out）3D 资产图鉴宿主**（`gallery.html` + `gallery_host.js`）、**试玩微内核宿主**（`playtest.html` + `playtest_host.js`）、10 个浏览器原生 `importmap` **`@viz3d/kit-*` 行为包**（`kits/`，含独立骨骼动画库 `@viz3d/kit-anim-library`）及可选 L0 `core/` 底座，直接运行无需 Blender 授权。
 
 组合资产通过 `@viz3d/kit-composition` 的 `CompositionGraph` 与可插拔 `registerPreviewFx()` 展示依赖、独立部件预览与全部使用位置。详见 [组合模型检视](references/web-gallery.md#组合模型检视)。
 

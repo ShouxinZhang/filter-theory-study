@@ -22,6 +22,7 @@ python3 $V run --script <job.py> --work-dir <d> --user-confirmed  # -> blender/s
 python3 $V split-glb --spec <s.json> --assets-dir <d> --user-confirmed  # -> asset-pipeline
 python3 $V sync                                        # 默认校验 .agents/assets/3d-viz/ 挂载仓
 python3 $V registry --web-dir <target-web> --sync      # -> asset-pipeline/scripts/build_registry.py
+python3 $V anims --web-dir <target-web> --verify       # -> asset-pipeline/scripts/build_anim_registry.py
 python3 $V scaffold-gallery <target-web> --with-core   # -> web-gallery/scripts/scaffold_gallery.py
 python3 $V lint <target-web>/styles                    # -> chores/frontend-style lint
 ```

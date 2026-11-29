@@ -143,6 +143,7 @@ export class BipedParkourController {
       actions: new Map(),
       clipNames: [],
       clipLabels: {},
+      clipMeta: {},
       selectedClip: null,
       activeClip: null,
       moveClip: null,
@@ -278,11 +279,160 @@ export class BipedParkourController {
     this.clips.mixer = this.fsm.mixer;
     this.clips.clipNames = this.fsm.clipNames;
     this.clips.clipLabels = this.fsm.clipLabels;
+    this.clips.clipMeta = this.fsm.clipMeta;
     this.clips.combatClips = this.fsm.combatClips;
     this.clips.moveClip = this.fsm.sourceClips.has('Run') ? 'Run' : (this.fsm.sourceClips.has('Walk') ? 'Walk' : null);
     this.clips.jumpClip = this.fsm.sourceClips.has('Jump') ? 'Jump' : null;
     this.clips.activeClip = this.fsm.getActiveDisplayClipId();
     this.clips.selectedClip = this.clips.activeClip;
+  }
+
+  _syncClipsFromFsm() {
+    if (!this.fsm) return;
+    this.clips.active = true;
+    this.clips.mixer = this.fsm.mixer;
+    this.clips.clipNames = this.fsm.clipNames;
+    this.clips.clipLabels = this.fsm.clipLabels;
+    this.clips.clipMeta = this.fsm.clipMeta;
+    this.clips.combatClips = this.fsm.combatClips;
+    this.clips.moveClip = this.fsm.sourceClips.has('Run') ? 'Run' : (this.fsm.sourceClips.has('Walk') ? 'Walk' : null);
+    this.clips.jumpClip = this.fsm.sourceClips.has('Jump') ? 'Jump' : null;
+    this.clips.activeClip = this.fsm.getActiveDisplayClipId();
+    if (!this.clips.selectedClip || !this.fsm.sourceClips.has(this.clips.selectedClip)) {
+      this.clips.selectedClip = this.clips.activeClip;
+    }
+  }
+
+  /**
+   * Zero-interruption hot-mounting of external skeleton `.anim.glb` clips onto this controller.
+   * Syncs `refSpeed` anti-foot-sliding metadata and external/embedded source telemetry.
+   *
+   * @param {Array<THREE.AnimationClip>} clips
+   * @param {Map<string, Object>|Record<string, Object>} [metaByName={}]
+   * @returns {{ mountedCount: number, overriddenNames: string[], appendedNames: string[], clipNames: string[] }}
+   */
+  mountExternalClips(clips = [], metaByName = {}) {
+    const emptyRes = {
+      mountedCount: 0,
+      overriddenNames: [],
+      appendedNames: [],
+      clipNames: this.clips.clipNames.slice(),
+    };
+    if (!Array.isArray(clips) || clips.length === 0) return emptyRes;
+
+    const readMeta = (name) => {
+      if (!metaByName || !name) return null;
+      if (metaByName instanceof Map) return metaByName.get(name) || null;
+      return metaByName[name] || null;
+    };
+
+    if (this.fsm) {
+      const res = this.fsm.mountExternalClips(clips, metaByName);
+      this._syncClipsFromFsm();
+      return res;
+    }
+
+    // Character started without embedded animations -> bootstrap LayeredBipedAnimFSM directly
+    const charCfg = this.caps?.character || {};
+    if (!this.char.active && this.loco.type !== 'dragon' && this.modelRoot) {
+      const nextMeta = { ...(charCfg.clipMeta || {}) };
+      const nextLabels = { ...(charCfg.clipLabels || {}) };
+      const appendedNames = [];
+      for (let i = 0; i < clips.length; i++) {
+        const c = clips[i];
+        if (!c || !c.name) continue;
+        const m = readMeta(c.name) || {};
+        nextMeta[c.name] = { ...m, name: c.name, source: m.source || 'external' };
+        if (m.label) nextLabels[c.name] = m.label;
+        appendedNames.push(c.name);
+      }
+      this.animations = clips.slice();
+      this._setupLayeredFsm({ ...charCfg, clipLabels: nextLabels, clipMeta: nextMeta });
+      return {
+        mountedCount: appendedNames.length,
+        overriddenNames: [],
+        appendedNames,
+        clipNames: this.clips.clipNames.slice(),
+      };
+    }
+
+    // Legacy non-FSM clip mixer (e.g. Dragon)
+    if (this.clips.active && this.clips.mixer) {
+      const overriddenNames = [];
+      const appendedNames = [];
+      for (let i = 0; i < clips.length; i++) {
+        const clip = clips[i];
+        if (!clip || !clip.name) continue;
+        const name = clip.name;
+        const meta = readMeta(name);
+        const existed = this.clips.actions.has(name);
+        if (existed && meta?.overrideEmbedded === false) continue;
+
+        const wasActive = this.clips.activeClip === name;
+        let prevTime = 0;
+        if (existed) {
+          const oldAction = this.clips.actions.get(name);
+          prevTime = oldAction ? oldAction.time : 0;
+          if (oldAction) {
+            oldAction.stop();
+            const oldClip = oldAction.getClip?.();
+            if (oldClip) {
+              this.clips.mixer.uncacheAction(oldClip, this.modelRoot);
+              this.clips.mixer.uncacheClip(oldClip);
+            }
+          }
+          overriddenNames.push(name);
+        } else {
+          this.clips.clipNames.push(name);
+          appendedNames.push(name);
+        }
+
+        const nextAction = this.clips.mixer.clipAction(clip);
+        nextAction.setLoop(meta?.loop === false ? THREE.LoopOnce : THREE.LoopRepeat, meta?.loop === false ? 1 : Infinity);
+        this.clips.actions.set(name, nextAction);
+        this.clips.clipLabels[name] = meta?.label || this.clips.clipLabels[name] || DEFAULT_CLIP_LABELS[name] || name;
+        this.clips.clipMeta[name] = {
+          ...(meta || {}),
+          name,
+          source: meta?.source || 'external',
+          duration: clip.duration,
+        };
+        if (wasActive) {
+          nextAction.reset();
+          nextAction.time = clip.duration > 0 ? (prevTime % clip.duration) : 0;
+          nextAction.play();
+        }
+      }
+      this.clips.mixer.update(0);
+      return {
+        mountedCount: overriddenNames.length + appendedNames.length,
+        overriddenNames,
+        appendedNames,
+        clipNames: this.clips.clipNames.slice(),
+      };
+    }
+
+    return emptyRes;
+  }
+
+  getClipMeta(clipName) {
+    if (this.fsm) return this.fsm.getClipMeta(clipName);
+    return clipName ? (this.clips.clipMeta[clipName] || null) : null;
+  }
+
+  getClipSources() {
+    if (this.fsm) return this.fsm.getClipSources();
+    const out = {};
+    for (let i = 0; i < this.clips.clipNames.length; i++) {
+      const n = this.clips.clipNames[i];
+      out[n] = this.clips.clipMeta[n]?.source || 'embedded';
+    }
+    return out;
+  }
+
+  getExternalClipNames() {
+    if (this.fsm) return this.fsm.getExternalClipNames();
+    return this.clips.clipNames.filter((n) => this.clips.clipMeta[n]?.source === 'external');
   }
 
   _setupGltfClips(cfg) {
@@ -299,6 +449,8 @@ export class BipedParkourController {
     this.clips.actions.clear();
     this.clips.clipNames = [];
     this.clips.clipLabels = { ...(cfg.clipLabels || {}) };
+    this.clips.clipMeta = {};
+    const initialMeta = cfg.clipMeta || null;
 
     for (let i = 0; i < this.animations.length; i++) {
       const clip = this.animations[i];
@@ -307,9 +459,16 @@ export class BipedParkourController {
       action.setLoop(THREE.LoopRepeat, Infinity);
       this.clips.actions.set(clip.name, action);
       this.clips.clipNames.push(clip.name);
+      const m = initialMeta instanceof Map ? initialMeta.get(clip.name) : initialMeta?.[clip.name];
       if (!this.clips.clipLabels[clip.name]) {
-        this.clips.clipLabels[clip.name] = DEFAULT_CLIP_LABELS[clip.name] || clip.name;
+        this.clips.clipLabels[clip.name] = m?.label || DEFAULT_CLIP_LABELS[clip.name] || clip.name;
       }
+      this.clips.clipMeta[clip.name] = {
+        ...(m || {}),
+        name: clip.name,
+        source: m?.source || 'embedded',
+        duration: clip.duration,
+      };
     }
 
     this.clips.moveClip = cfg.moveClip || (this.clips.actions.has('Run') ? 'Run' : null);

@@ -38,6 +38,24 @@ const BASE_STATE_LABELS = Object.freeze({
 const COMBO_DEFAULT_SEQUENCE = Object.freeze(['Boxing', 'ElbowStrike', 'HighKick']);
 const UPPER_MASK_ELIGIBLE = new Set(['Boxing', 'ElbowStrike']);
 const FULL_BODY_ONLY_COMBAT = new Set(['HighKick']);
+const DEFAULT_CLIP_REF_SPEEDS = Object.freeze({
+  Walk: 2.35,
+  Run: 5.2,
+  Climb: 3.6,
+});
+
+function readMetaEntry(metaSource, name) {
+  if (!metaSource || !name) return null;
+  if (metaSource instanceof Map) return metaSource.get(name) || null;
+  if (typeof metaSource === 'object') return metaSource[name] || null;
+  return null;
+}
+
+function parsePositiveNumber(val) {
+  if (val === null || val === undefined || val === '') return null;
+  const n = Number(val);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
 
 /**
  * Matches all upper-body skeleton joints for both UE5 89-bone and legacy 46-bone rigs,
@@ -202,8 +220,14 @@ export class LayeredBipedAnimFSM {
     this.clipNames = [];
     /** @type {Record<string, string>} */
     this.clipLabels = { ...(this.cfg.clipLabels || {}) };
+    /** @type {Record<string, { source: string, refSpeed: number|null, label?: string, loop?: boolean, layer?: number, duration?: number, rigId?: string }>} */
+    this.clipMeta = {};
+    /** @type {Record<string, string>} */
+    this._clipSources = {};
+    /** @type {string[]} */
+    this._externalClipNames = [];
 
-    /** @type {Map<string, { clipName: string, lowerAction: THREE.AnimationAction, upperAction: THREE.AnimationAction|null, weight: number, targetWeight: number, fadeRate: number, isLoopOnce: boolean }>} */
+    /** @type {Map<string, { clipName: string, lowerClip: THREE.AnimationClip, upperClip: THREE.AnimationClip|null, lowerAction: THREE.AnimationAction, upperAction: THREE.AnimationAction|null, weight: number, targetWeight: number, fadeRate: number, isLoopOnce: boolean, duration: number }>} */
     this._baseEntries = new Map();
     /** @type {Record<string, string|null>} */
     this._stateClipMap = {
@@ -217,7 +241,7 @@ export class LayeredBipedAnimFSM {
     };
     this.supportsUpperSplit = false;
 
-    /** @type {Map<string, { upperA: THREE.AnimationAction|null, upperB: THREE.AnimationAction|null, fullA: THREE.AnimationAction, fullB: THREE.AnimationAction, duration: number }>} */
+    /** @type {Map<string, { fullClipA: THREE.AnimationClip, fullClipB: THREE.AnimationClip, upperClipA: THREE.AnimationClip|null, upperClipB: THREE.AnimationClip|null, upperA: THREE.AnimationAction|null, upperB: THREE.AnimationAction|null, fullA: THREE.AnimationAction, fullB: THREE.AnimationAction, duration: number }>} */
     this._combatBank = new Map();
     /** @type {string[]} */
     this.combatClips = [];
@@ -282,12 +306,18 @@ export class LayeredBipedAnimFSM {
       totalLowerWeight: 1,
       totalUpperWeight: 1,
       baseState: 'idle',
+      activeBaseClip: null,
+      activeBaseSource: 'embedded',
+      activeBaseRefSpeed: null,
+      activeBaseTimeScale: 1,
       activeActionClip: null,
       activeActionMode: null,
       activeActionPhase: null,
       activeActionProgress: 0,
       comboStep: 0,
       bufferedClip: null,
+      externalClips: this._externalClipNames,
+      clipSources: this._clipSources,
     };
 
     this._initClips(animations);
@@ -313,23 +343,52 @@ export class LayeredBipedAnimFSM {
     };
   }
 
-  _initClips(animations) {
-    if (!this.mixer || !Array.isArray(animations) || animations.length === 0) return;
+  _syncClipMetaEntry(clipName, clip, metaSource, fallbackSource = 'embedded') {
+    const prev = this.clipMeta[clipName] || null;
+    const incoming = readMetaEntry(metaSource, clipName);
+    const source = incoming?.source === 'external' || incoming?.source === 'embedded'
+      ? incoming.source
+      : (prev?.source || fallbackSource);
+    const refSpeed = parsePositiveNumber(incoming?.refSpeed)
+      ?? parsePositiveNumber(prev?.refSpeed)
+      ?? null;
+    const label = incoming?.label
+      || this.clipLabels[clipName]
+      || DEFAULT_BIPED_CLIP_LABELS[clipName]
+      || clipName;
 
-    for (let i = 0; i < animations.length; i++) {
-      const clip = animations[i];
-      if (!clip || !clip.name) continue;
-      if (this.sourceClips.has(clip.name)) continue;
-      this.sourceClips.set(clip.name, clip);
-      this.clipNames.push(clip.name);
-      if (!this.clipLabels[clip.name]) {
-        this.clipLabels[clip.name] = DEFAULT_BIPED_CLIP_LABELS[clip.name] || clip.name;
+    this.clipLabels[clipName] = label;
+    this.clipMeta[clipName] = {
+      ...(prev || {}),
+      ...(incoming || {}),
+      name: clipName,
+      label,
+      source,
+      refSpeed,
+      duration: Number.isFinite(clip?.duration) ? clip.duration : (incoming?.duration ?? prev?.duration ?? 0),
+      loop: incoming?.loop !== undefined ? Boolean(incoming.loop) : (prev?.loop ?? clipName !== 'Land'),
+    };
+  }
+
+  _rebuildClipTelemetryLists() {
+    this._externalClipNames.length = 0;
+    for (const key of Object.keys(this._clipSources)) {
+      delete this._clipSources[key];
+    }
+    for (let i = 0; i < this.clipNames.length; i++) {
+      const name = this.clipNames[i];
+      const src = this.clipMeta[name]?.source || 'embedded';
+      this._clipSources[name] = src;
+      if (src === 'external') {
+        this._externalClipNames.push(name);
       }
     }
+    this._debugWeights.activeBaseClip = this.activeBaseClip;
+    this._debugWeights.activeBaseSource = this.getClipSource(this.activeBaseClip);
+    this._debugWeights.activeBaseRefSpeed = this.getClipRefSpeed(this.activeBaseClip);
+  }
 
-    if (this.clipNames.length === 0) return;
-
-    // Detect if this skeleton has a valid upper/lower track partition
+  _detectSupportsUpperSplit() {
     let hasUpperTracks = false;
     let hasLowerTracks = false;
     for (const clip of this.sourceClips.values()) {
@@ -342,7 +401,10 @@ export class LayeredBipedAnimFSM {
       if (hasUpperTracks && hasLowerTracks) break;
     }
     this.supportsUpperSplit = hasUpperTracks && hasLowerTracks;
+    return this.supportsUpperSplit;
+  }
 
+  _resolveStateClipMap() {
     const pickClip = (...candidates) => {
       for (let i = 0; i < candidates.length; i++) {
         const name = candidates[i];
@@ -351,7 +413,6 @@ export class LayeredBipedAnimFSM {
       return this.clipNames[0] || null;
     };
 
-    // Resolve Layer 0 state-to-clip mapping with graceful fallbacks for partial rigs
     const cfgDefault = this.cfg.defaultClip;
     const cfgMove = this.cfg.moveClip;
     const cfgJump = this.cfg.jumpClip;
@@ -366,56 +427,143 @@ export class LayeredBipedAnimFSM {
     this._stateClipMap.airborne = pickClip(cfgJump, 'Jump', 'Run', 'Idle');
     this._stateClipMap.land = pickClip(cfgLand, 'Land', 'Idle', 'Walk', 'Boxing');
     this._stateClipMap.climb = pickClip(cfgClimb, 'Climb', 'Walk', cfgMove, 'Run', 'Jump');
+  }
 
-    // Build Layer 0 base entries for EVERY clip (so manual showcase can also run on Layer 0 cleanly)
-    for (const [name, clip] of this.sourceClips.entries()) {
-      const isLandClip = name === 'Land';
-      let lowerAction = null;
-      let upperAction = null;
+  _createBaseEntry(name, clip) {
+    const isLandClip = name === 'Land' || this.clipMeta[name]?.loop === false;
+    let lowerClip = clip;
+    let upperClip = null;
+    let lowerAction = null;
+    let upperAction = null;
 
-      if (this.supportsUpperSplit) {
-        const lowerClip = deriveMaskedClip(clip, '__Lower', (tr) => !isUpperBodyBone(extractTrackBoneName(tr.name)));
-        const upperClip = deriveMaskedClip(clip, '__UpperBase', (tr) => isUpperBodyBone(extractTrackBoneName(tr.name)));
+    if (this.supportsUpperSplit) {
+      const derivedLower = deriveMaskedClip(clip, '__Lower', (tr) => !isUpperBodyBone(extractTrackBoneName(tr.name)));
+      const derivedUpper = deriveMaskedClip(clip, '__UpperBase', (tr) => isUpperBodyBone(extractTrackBoneName(tr.name)));
 
-        if (lowerClip && upperClip) {
-          lowerAction = this.mixer.clipAction(lowerClip);
-          upperAction = this.mixer.clipAction(upperClip);
-        } else {
-          lowerAction = this.mixer.clipAction(clip);
-          upperAction = null;
-        }
+      if (derivedLower && derivedUpper) {
+        lowerClip = derivedLower;
+        upperClip = derivedUpper;
+        lowerAction = this.mixer.clipAction(lowerClip);
+        upperAction = this.mixer.clipAction(upperClip);
       } else {
+        lowerClip = clip;
         lowerAction = this.mixer.clipAction(clip);
+        upperAction = null;
       }
-
-      const loopMode = isLandClip ? THREE.LoopOnce : THREE.LoopRepeat;
-      const loopReps = isLandClip ? 1 : Infinity;
-      lowerAction.setLoop(loopMode, loopReps);
-      lowerAction.clampWhenFinished = isLandClip;
-      lowerAction.enabled = true;
-      lowerAction.setEffectiveWeight(0);
-      lowerAction.play();
-
-      if (upperAction) {
-        upperAction.setLoop(loopMode, loopReps);
-        upperAction.clampWhenFinished = isLandClip;
-        upperAction.enabled = true;
-        upperAction.setEffectiveWeight(0);
-        upperAction.play();
-      }
-
-      this._baseEntries.set(name, {
-        clipName: name,
-        lowerAction,
-        upperAction,
-        weight: 0,
-        targetWeight: 0,
-        fadeRate: 1 / 0.16,
-        isLoopOnce: isLandClip,
-      });
+    } else {
+      lowerClip = clip;
+      lowerAction = this.mixer.clipAction(clip);
     }
 
-    // Resolve combat clips & build Layer 1 ping-pong bank (full + upper-masked)
+    const loopMode = isLandClip ? THREE.LoopOnce : THREE.LoopRepeat;
+    const loopReps = isLandClip ? 1 : Infinity;
+    lowerAction.setLoop(loopMode, loopReps);
+    lowerAction.clampWhenFinished = isLandClip;
+    lowerAction.enabled = true;
+    lowerAction.setEffectiveWeight(0);
+    lowerAction.play();
+
+    if (upperAction) {
+      upperAction.setLoop(loopMode, loopReps);
+      upperAction.clampWhenFinished = isLandClip;
+      upperAction.enabled = true;
+      upperAction.setEffectiveWeight(0);
+      upperAction.play();
+    }
+
+    return {
+      clipName: name,
+      lowerClip,
+      upperClip,
+      lowerAction,
+      upperAction,
+      weight: 0,
+      targetWeight: 0,
+      fadeRate: 1 / 0.16,
+      isLoopOnce: isLandClip,
+      duration: Math.max(clip.duration || 0.5, 0.05),
+    };
+  }
+
+  _disposeBaseEntry(entry) {
+    if (!entry || !this.mixer) return;
+    if (entry.lowerAction) {
+      entry.lowerAction.setEffectiveWeight(0);
+      entry.lowerAction.enabled = false;
+      entry.lowerAction.stop();
+    }
+    if (entry.upperAction) {
+      entry.upperAction.setEffectiveWeight(0);
+      entry.upperAction.enabled = false;
+      entry.upperAction.stop();
+    }
+    if (entry.lowerClip) {
+      this.mixer.uncacheAction(entry.lowerClip, this.modelRoot);
+      this.mixer.uncacheClip(entry.lowerClip);
+    }
+    if (entry.upperClip) {
+      this.mixer.uncacheAction(entry.upperClip, this.modelRoot);
+      this.mixer.uncacheClip(entry.upperClip);
+    }
+  }
+
+  _createCombatBankEntry(name, src) {
+    const fullClipA = cloneClipWrapper(src, '__FullA');
+    const fullClipB = cloneClipWrapper(src, '__FullB');
+    const fullA = this._configureOneShotAction(this.mixer.clipAction(fullClipA));
+    const fullB = this._configureOneShotAction(this.mixer.clipAction(fullClipB));
+
+    let upperClipA = null;
+    let upperClipB = null;
+    let upperA = null;
+    let upperB = null;
+    if (this.supportsUpperSplit && !FULL_BODY_ONLY_COMBAT.has(name)) {
+      const upperMaskA = deriveMaskedClip(src, '__Upper', (tr) => isUpperBodyBone(extractTrackBoneName(tr.name)));
+      const upperMaskB = deriveMaskedClip(src, '__UpperB', (tr) => isUpperBodyBone(extractTrackBoneName(tr.name)));
+      if (upperMaskA && upperMaskB) {
+        upperClipA = upperMaskA;
+        upperClipB = upperMaskB;
+        upperA = this._configureOneShotAction(this.mixer.clipAction(upperMaskA));
+        upperB = this._configureOneShotAction(this.mixer.clipAction(upperMaskB));
+      }
+    }
+
+    return {
+      fullClipA,
+      fullClipB,
+      upperClipA,
+      upperClipB,
+      upperA,
+      upperB,
+      fullA,
+      fullB,
+      duration: Math.max(src.duration || 0.8, 0.2),
+    };
+  }
+
+  _disposeCombatBankEntry(bank) {
+    if (!bank || !this.mixer) return;
+    const pairs = [
+      [bank.fullA, bank.fullClipA],
+      [bank.fullB, bank.fullClipB],
+      [bank.upperA, bank.upperClipA],
+      [bank.upperB, bank.upperClipB],
+    ];
+    for (let i = 0; i < pairs.length; i++) {
+      const [action, clip] = pairs[i];
+      if (action) {
+        action.setEffectiveWeight(0);
+        action.enabled = false;
+        action.stop();
+      }
+      if (clip) {
+        this.mixer.uncacheAction(clip, this.modelRoot);
+        this.mixer.uncacheClip(clip);
+      }
+    }
+  }
+
+  _resolveCombatClipLists() {
     if (Array.isArray(this.cfg.combatClips) && this.cfg.combatClips.length > 0) {
       this.combatClips = this.cfg.combatClips.filter((n) => this.sourceClips.has(n));
     } else {
@@ -423,39 +571,50 @@ export class LayeredBipedAnimFSM {
       this.combatClips = auto.length > 0 ? auto : this.clipNames.slice(0, 1);
     }
 
+    // Include any external clip explicitly tagged for Layer 1 combat
+    for (let i = 0; i < this.clipNames.length; i++) {
+      const name = this.clipNames[i];
+      if (this.clipMeta[name]?.layer === 1 && !this.combatClips.includes(name)) {
+        this.combatClips.push(name);
+      }
+    }
+
     this._comboSequence = COMBO_DEFAULT_SEQUENCE.filter((n) => this.sourceClips.has(n));
     if (this._comboSequence.length === 0) {
       this._comboSequence = this.combatClips.slice();
     }
+  }
 
+  _initClips(animations) {
+    if (!this.mixer || !Array.isArray(animations) || animations.length === 0) return;
+
+    const initialMeta = this.cfg.clipMeta || null;
+    for (let i = 0; i < animations.length; i++) {
+      const clip = animations[i];
+      if (!clip || !clip.name) continue;
+      if (this.sourceClips.has(clip.name)) continue;
+      this.sourceClips.set(clip.name, clip);
+      this.clipNames.push(clip.name);
+      this._syncClipMetaEntry(clip.name, clip, initialMeta, 'embedded');
+    }
+
+    if (this.clipNames.length === 0) return;
+
+    this._detectSupportsUpperSplit();
+    this._resolveStateClipMap();
+
+    // Build Layer 0 base entries for EVERY clip (so manual showcase can also run on Layer 0 cleanly)
+    for (const [name, clip] of this.sourceClips.entries()) {
+      this._baseEntries.set(name, this._createBaseEntry(name, clip));
+    }
+
+    // Resolve combat clips & build Layer 1 ping-pong bank (full + upper-masked)
+    this._resolveCombatClipLists();
     for (let i = 0; i < this.combatClips.length; i++) {
       const name = this.combatClips[i];
       const src = this.sourceClips.get(name);
       if (!src) continue;
-
-      const fullClipA = cloneClipWrapper(src, '__FullA');
-      const fullClipB = cloneClipWrapper(src, '__FullB');
-      const fullA = this._configureOneShotAction(this.mixer.clipAction(fullClipA));
-      const fullB = this._configureOneShotAction(this.mixer.clipAction(fullClipB));
-
-      let upperA = null;
-      let upperB = null;
-      if (this.supportsUpperSplit && !FULL_BODY_ONLY_COMBAT.has(name)) {
-        const upperMaskA = deriveMaskedClip(src, '__Upper', (tr) => isUpperBodyBone(extractTrackBoneName(tr.name)));
-        const upperMaskB = deriveMaskedClip(src, '__UpperB', (tr) => isUpperBodyBone(extractTrackBoneName(tr.name)));
-        if (upperMaskA && upperMaskB) {
-          upperA = this._configureOneShotAction(this.mixer.clipAction(upperMaskA));
-          upperB = this._configureOneShotAction(this.mixer.clipAction(upperMaskB));
-        }
-      }
-
-      this._combatBank.set(name, {
-        upperA,
-        upperB,
-        fullA,
-        fullB,
-        duration: Math.max(src.duration || 0.8, 0.2),
-      });
+      this._combatBank.set(name, this._createCombatBankEntry(name, src));
     }
 
     // Activate initial idle base clip at full weight 1.0 (instantaneous, never T-Pose on frame 0)
@@ -470,6 +629,233 @@ export class LayeredBipedAnimFSM {
       this.baseState = 'idle';
       this.mixer.update(0);
     }
+
+    this._rebuildClipTelemetryLists();
+  }
+
+  /**
+   * Zero-interruption runtime hot-mounting of external animation library clips.
+   * Replaces matching clip names (unless `meta.overrideEmbedded === false`), appends new clips,
+   * preserves active Layer 0 / Layer 1 blend weights & normalized playback phase, and syncs `refSpeed`.
+   *
+   * @param {Array<THREE.AnimationClip>} clips
+   * @param {Map<string, Object>|Record<string, Object>} [metaByName={}]
+   * @returns {{ mountedCount: number, overriddenNames: string[], appendedNames: string[], clipNames: string[] }}
+   */
+  mountExternalClips(clips = [], metaByName = {}) {
+    const emptyRes = {
+      mountedCount: 0,
+      overriddenNames: [],
+      appendedNames: [],
+      clipNames: this.clipNames.slice(),
+    };
+    if (!this.mixer || !Array.isArray(clips) || clips.length === 0) {
+      return emptyRes;
+    }
+
+    this._restoreProceduralPose();
+
+    const changedNames = new Set();
+    const overriddenNames = [];
+    const appendedNames = [];
+
+    for (let i = 0; i < clips.length; i++) {
+      const clip = clips[i];
+      if (!clip || !clip.name) continue;
+      const name = clip.name;
+      const meta = readMetaEntry(metaByName, name);
+      const exists = this.sourceClips.has(name);
+
+      if (exists && meta?.overrideEmbedded === false) {
+        continue;
+      }
+
+      this.sourceClips.set(name, clip);
+      if (!exists) {
+        this.clipNames.push(name);
+        appendedNames.push(name);
+      } else {
+        overriddenNames.push(name);
+      }
+      this._syncClipMetaEntry(name, clip, metaByName, 'external');
+      changedNames.add(name);
+    }
+
+    if (changedNames.size === 0) {
+      return emptyRes;
+    }
+
+    const prevSplit = this.supportsUpperSplit;
+    this._detectSupportsUpperSplit();
+    const splitChanged = prevSplit !== this.supportsUpperSplit;
+    this._resolveStateClipMap();
+
+    // 1. Hot-swap Layer 0 base entries while preserving exact weight & normalized phase
+    const baseTargets = splitChanged ? Array.from(this.sourceClips.keys()) : Array.from(changedNames);
+    for (let i = 0; i < baseTargets.length; i++) {
+      const name = baseTargets[i];
+      const clip = this.sourceClips.get(name);
+      if (!clip) continue;
+
+      const oldEntry = this._baseEntries.get(name) || null;
+      let prevWeight = 0;
+      let prevTargetWeight = 0;
+      let prevFadeRate = 1 / 0.16;
+      let prevPhase = 0;
+      let prevTimeScale = this.animSpeed;
+
+      if (oldEntry) {
+        prevWeight = oldEntry.weight;
+        prevTargetWeight = oldEntry.targetWeight;
+        prevFadeRate = oldEntry.fadeRate;
+        prevTimeScale = oldEntry.lowerAction ? oldEntry.lowerAction.timeScale : this.animSpeed;
+        const oldDur = Math.max(oldEntry.duration || 0.5, 0.05);
+        const curTime = oldEntry.lowerAction ? oldEntry.lowerAction.time : 0;
+        prevPhase = ((curTime % oldDur) + oldDur) % oldDur / oldDur;
+        this._disposeBaseEntry(oldEntry);
+      }
+
+      const nextEntry = this._createBaseEntry(name, clip);
+      nextEntry.weight = prevWeight;
+      nextEntry.targetWeight = prevTargetWeight;
+      nextEntry.fadeRate = prevFadeRate;
+
+      const syncedTime = nextEntry.isLoopOnce
+        ? Math.min(prevPhase * nextEntry.duration, nextEntry.duration)
+        : prevPhase * nextEntry.duration;
+
+      nextEntry.lowerAction.time = syncedTime;
+      nextEntry.lowerAction.timeScale = prevTimeScale;
+      nextEntry.lowerAction.enabled = prevWeight > 1e-5;
+      nextEntry.lowerAction.setEffectiveWeight(prevWeight);
+      if (nextEntry.upperAction) {
+        nextEntry.upperAction.time = syncedTime;
+        nextEntry.upperAction.timeScale = prevTimeScale;
+        nextEntry.upperAction.enabled = prevWeight > 1e-5;
+        nextEntry.upperAction.setEffectiveWeight(prevWeight);
+      }
+
+      this._baseEntries.set(name, nextEntry);
+    }
+
+    // Guarantee Layer 0 total weight === 1.0 even if FSM previously started with 0 clips
+    let baseSum = 0;
+    for (const entry of this._baseEntries.values()) {
+      baseSum += entry.weight;
+    }
+    if (baseSum <= 1e-5) {
+      const fallbackName = this.activeBaseClip && this._baseEntries.has(this.activeBaseClip)
+        ? this.activeBaseClip
+        : (this._stateClipMap.idle || this.clipNames[0]);
+      if (fallbackName && this._baseEntries.has(fallbackName)) {
+        const fb = this._baseEntries.get(fallbackName);
+        fb.weight = 1.0;
+        fb.targetWeight = 1.0;
+        fb.lowerAction.enabled = true;
+        fb.lowerAction.reset().setEffectiveWeight(1.0).play();
+        if (fb.upperAction) {
+          fb.upperAction.enabled = true;
+          fb.upperAction.reset().setEffectiveWeight(1.0).play();
+        }
+        this.activeBaseClip = fallbackName;
+      }
+    }
+
+    // 2. Hot-swap Layer 1 combat bank while keeping any active ping-pong melee slot seamless
+    this._resolveCombatClipLists();
+    for (let i = 0; i < this.combatClips.length; i++) {
+      const name = this.combatClips[i];
+      if (!splitChanged && !changedNames.has(name) && this._combatBank.has(name)) continue;
+      const src = this.sourceClips.get(name);
+      if (!src) continue;
+
+      const liveSlots = [];
+      for (let sIdx = 0; sIdx < this._slots.length; sIdx++) {
+        const s = this._slots[sIdx];
+        if (s.active && s.clipName === name) {
+          liveSlots.push({ sIdx, mode: s.mode, progress: s.progress, weight: s.weight });
+        }
+      }
+
+      const oldBank = this._combatBank.get(name);
+      if (oldBank) this._disposeCombatBankEntry(oldBank);
+
+      const newBank = this._createCombatBankEntry(name, src);
+      this._combatBank.set(name, newBank);
+
+      for (let k = 0; k < liveSlots.length; k++) {
+        const info = liveSlots[k];
+        const slot = this._slots[info.sIdx];
+        const useUpper = info.mode === 'upper' && Boolean(newBank.upperA && newBank.upperB);
+        const nextAction = useUpper
+          ? (info.sIdx === 0 ? newBank.upperA : newBank.upperB)
+          : (info.sIdx === 0 ? newBank.fullA : newBank.fullB);
+        slot.mode = useUpper ? 'upper' : 'full';
+        slot.action = nextAction;
+        slot.duration = newBank.duration;
+        slot.elapsed = info.progress * newBank.duration;
+        nextAction.reset();
+        nextAction.time = slot.elapsed;
+        nextAction.timeScale = this.animSpeed;
+        nextAction.enabled = true;
+        nextAction.setEffectiveWeight(info.weight);
+        nextAction.play();
+      }
+    }
+
+    this._rebuildClipTelemetryLists();
+    this.mixer.update(0);
+
+    return {
+      mountedCount: changedNames.size,
+      overriddenNames,
+      appendedNames,
+      clipNames: this.clipNames.slice(),
+    };
+  }
+
+  /**
+   * Get metadata object for a clip (including `source` and `refSpeed`).
+   * @param {string} clipName
+   * @returns {Object|null}
+   */
+  getClipMeta(clipName) {
+    return clipName ? (this.clipMeta[clipName] || null) : null;
+  }
+
+  /**
+   * Get source tag (`'external'` | `'embedded'`) for a clip.
+   * @param {string} clipName
+   * @returns {string}
+   */
+  getClipSource(clipName) {
+    return (clipName && this.clipMeta[clipName]?.source) || 'embedded';
+  }
+
+  /**
+   * Get positive reference locomotion speed (m/s) declared in clip metadata, or `null` if unset.
+   * @param {string} clipName
+   * @returns {number|null}
+   */
+  getClipRefSpeed(clipName) {
+    if (!clipName) return null;
+    return parsePositiveNumber(this.clipMeta[clipName]?.refSpeed);
+  }
+
+  /**
+   * Return names of clips currently mounted from the external animation library.
+   * @returns {string[]}
+   */
+  getExternalClipNames() {
+    return this._externalClipNames.slice();
+  }
+
+  /**
+   * Return map of clipName -> `'external' | 'embedded'`.
+   * @returns {Record<string, string>}
+   */
+  getClipSources() {
+    return { ...this._clipSources };
   }
 
   _configureOneShotAction(action) {
@@ -1024,22 +1410,37 @@ export class LayeredBipedAnimFSM {
       }
     }
 
-    // Dynamic ground-speed timeScale matching (anti-foot-sliding)
+    // Dynamic ground-speed timeScale matching (1:1 anti-foot-sliding synced with clipMeta.refSpeed)
     for (const [name, entry] of this._baseEntries.entries()) {
       let ts = this.animSpeed;
       if (!this.manualBaseClip) {
+        const metaRefSpeed = this.getClipRefSpeed(name);
         if (name === 'Walk') {
-          ts = this.animSpeed * clamp(speed / 2.35, 0.55, 1.45);
+          const refSpd = metaRefSpeed ?? DEFAULT_CLIP_REF_SPEEDS.Walk;
+          ts = this.animSpeed * clamp(speed / refSpd, 0.45, 1.85);
         } else if (name === 'Run') {
           if (nextBaseState === 'walk' && !this.sourceClips.has('Walk')) {
-            ts = this.animSpeed * clamp(speed / 4.2, 0.5, 1.1);
+            const refSpd = metaRefSpeed ?? 4.2;
+            ts = this.animSpeed * clamp(speed / refSpd, 0.45, 1.25);
           } else if (nextBaseState === 'sprint') {
-            ts = this.animSpeed * clamp(speed / 5.2, 1.15, 1.65);
+            const refSpd = metaRefSpeed ?? DEFAULT_CLIP_REF_SPEEDS.Run;
+            ts = this.animSpeed * clamp(speed / refSpd, 1.0, 1.85);
           } else {
-            ts = this.animSpeed * clamp(speed / 5.2, 0.65, 1.55);
+            const refSpd = metaRefSpeed ?? DEFAULT_CLIP_REF_SPEEDS.Run;
+            ts = this.animSpeed * clamp(speed / refSpd, 0.55, 1.75);
           }
         } else if (name === 'Climb') {
-          ts = Math.abs(climbSpeed) > 0.08 ? this.animSpeed * clamp(climbSpeed / 3.6, -1.35, 1.35) : 0;
+          const refSpd = metaRefSpeed ?? DEFAULT_CLIP_REF_SPEEDS.Climb;
+          ts = Math.abs(climbSpeed) > 0.08 ? this.animSpeed * clamp(climbSpeed / refSpd, -1.5, 1.5) : 0;
+        } else if (
+          metaRefSpeed !== null
+          && (
+            name === this._stateClipMap.walk
+            || name === this._stateClipMap.run
+            || name === this._stateClipMap.sprint
+          )
+        ) {
+          ts = this.animSpeed * clamp(speed / metaRefSpeed, 0.45, 1.85);
         }
       }
       entry.lowerAction.timeScale = ts;
@@ -1202,6 +1603,7 @@ export class LayeredBipedAnimFSM {
 
     // Record live telemetry / invariant snapshot
     const curPrimary = this._getPrimarySlot();
+    const activeBaseEntry = this.activeBaseClip ? this._baseEntries.get(this.activeBaseClip) : null;
     this._debugWeights.lowerBaseWeight = dbgLowerBase;
     this._debugWeights.upperBaseWeight = dbgUpperBase;
     this._debugWeights.fullActionWeight = sumFull;
@@ -1209,6 +1611,10 @@ export class LayeredBipedAnimFSM {
     this._debugWeights.totalLowerWeight = dbgLowerBase + sumFull;
     this._debugWeights.totalUpperWeight = dbgUpperBase + sumFull + sumUpper;
     this._debugWeights.baseState = this.baseState;
+    this._debugWeights.activeBaseClip = this.activeBaseClip;
+    this._debugWeights.activeBaseSource = this.getClipSource(this.activeBaseClip);
+    this._debugWeights.activeBaseRefSpeed = this.getClipRefSpeed(this.activeBaseClip);
+    this._debugWeights.activeBaseTimeScale = activeBaseEntry ? activeBaseEntry.lowerAction.timeScale : this.animSpeed;
     this._debugWeights.activeActionClip = curPrimary ? curPrimary.clipName : null;
     this._debugWeights.activeActionMode = curPrimary ? curPrimary.mode : null;
     this._debugWeights.activeActionPhase = curPrimary ? curPrimary.phase : null;
@@ -1392,6 +1798,9 @@ export class LayeredBipedAnimFSM {
     this._baseEntries.clear();
     this._combatBank.clear();
     this.sourceClips.clear();
+    this.clipMeta = {};
+    this._externalClipNames.length = 0;
+    for (const key of Object.keys(this._clipSources)) delete this._clipSources[key];
     this._procBones.length = 0;
     this._spineAimChain.length = 0;
     this._leanBones.length = 0;

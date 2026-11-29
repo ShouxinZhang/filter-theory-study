@@ -9,7 +9,7 @@
 | Layer 1: @viz3d/kit-* 公共行为包库（浏览器原生 <script type="importmap"> 零构建）    |
 |   kits/importmap.json + kits/{registry, camera-gta, locomotion-track,             |
 |     locomotion-wheel, turret-weapon, biped-parkour, uav-flight,                   |
-|     tour-walkthrough, composition}/index.js                                       |
+|     tour-walkthrough, composition, anim-library}/index.js                         |
 |   铁律: 仅依赖 three / three/addons / 其他 @viz3d/kit-*，严禁反向依赖宿主或具体资产  |
 +-----------------------------------------+-----------------------------------------+
                                           ^ 按需 import（单向无环）
@@ -37,7 +37,7 @@
 
 ## Layer 1：`@viz3d/kit-*` 公共行为包（`kits/`）
 
-通过 HTML `<script type="importmap">` 映射 `kits/importmap.json` 全部 11 项（`three`、`three/addons/` 与 9 个行为包），零 bundler 直跑：
+通过 HTML `<script type="importmap">` 映射 `kits/importmap.json` 全部 12 项（`three`、`three/addons/` 与 10 个行为包），零 bundler 直跑：
 
 | 包名 | 入口 | 核心能力 |
 | --- | --- | --- |
@@ -50,6 +50,17 @@
 | `@viz3d/kit-uav-flight` | `./kits/uav-flight/index.js` | `UavFlightController`（共轴多旋翼 3D 飞控、悬停微颤、360° 稳定光电云台） |
 | `@viz3d/kit-tour-walkthrough` | `./kits/tour-walkthrough/index.js` | `MeshoptDecoder`、`BuildingTour`、`PalaceTour`、`TaiheTour`、`CameraWaypointTour` |
 | `@viz3d/kit-composition` | `./kits/composition/index.js` | `CompositionGraph` + 可插拔预览特效注册表 `registerPreviewFx` / `runPreviewFx`（彻底消除具体资产硬耦合） |
+| `@viz3d/kit-anim-library` | `./kits/anim-library/index.js` | 独立骨骼动画库运行时：`fetchAnimRegistry`、`buildBoneNameIndex`、`retargetClipToRoot`、`loadRigAnimations`、`mergeAnimationClips`（仅依赖 `'three'`） |
+
+### `@viz3d/kit-anim-library` 独立动画库运行时、热覆盖与 `refSpeed` 防滑步
+
+为避免高频调优骨骼动画时反复重导 10–30 MB 角色本体网格，将零网格 `.anim.glb` 剪辑集中托管在 `animations/<rig-id>/clips/` 并通过只读 `animations/registry.json`（`viz3d.anim-registry/1.0`）索引，运行时由 `@viz3d/kit-anim-library` 与 `@viz3d/kit-biped-parkour` 协同热挂载：
+
+- **只读注册表与缓存失效**：`fetchAnimRegistry('./animations/registry.json')` 内置模块级 Promise 缓存，离线或 404 时静默返回 `null` 触发优雅回退；`loadRigAnimations()` 基于 `new URL(entry.file, registryHref)` 拼接 `?rev=${entry.rev}`（要求 `registry.json` 内 `file` 相对 `animations/` 目录，即 `./<rig-id>/clips/<id>.anim.glb`），并发加载并通过 `Promise.allSettled` 实现单剪辑故障隔离。
+- **跨骨架零报错重绑与 Root X/Z 锁定**：`buildBoneNameIndex(root)` 双趟扫描，严格 `Bone` 优先于同名 `Mesh`，建立精确名 → `THREE.PropertyBinding.sanitizeNodeName` → 去分隔符小写归一化 → 路径叶节点与去重后缀回退四级索引；`retargetClipToRoot()` 深度克隆轨道不污染缓存、剔除未知/含 `NaN` 轨道，并将 `Root.position` 水平 `X/Z` 锁定至静止位而完整保留 `Y` 垂直起伏与 `Pelvis` 重心移重。
+- **零中断热覆盖与 `refSpeed` 1:1 防滑步**：
+  - `mergeAnimationClips(embedded, external, metaByName)` 保留内嵌剪辑顺序，对同名且 `overrideEmbedded !== false` 的剪辑原地热替换并标记 `source: 'external'`，其余保留为 `'embedded'`，新增动作自动追加；图鉴端 `gallery_host.js` 通过 `StudioViewer.replaceAnimations()` 自动热挂载并在片段选择器标注 `[动画库]`。
+  - 试玩端 `BipedParkourController.mountExternalClips()` / `LayeredBipedAnimFSM.mountExternalClips()` 在运动与连招途中保留当前权重与归一化相位无缝替换剪辑（0 T-Pose 闪烁），Layer 0 按 `clipMeta[name].refSpeed` 以 `timeScale = animSpeed * clamp(speed / refSpeed, lo, hi)` 精确驱动步频，根除不同移速下的脚底滑步，并在零 GC 遥测中暴露 `source`、`activeBaseRefSpeed` 与 `activeBaseTimeScale`。
 
 ### `@viz3d/kit-biped-parkour` 三层分层骨骼动画架构（`kits/biped-parkour/anim_fsm.js`）
 

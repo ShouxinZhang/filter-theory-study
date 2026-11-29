@@ -20,7 +20,8 @@
     "@viz3d/kit-biped-parkour": "./kits/biped-parkour/index.js",
     "@viz3d/kit-uav-flight": "./kits/uav-flight/index.js",
     "@viz3d/kit-tour-walkthrough": "./kits/tour-walkthrough/index.js",
-    "@viz3d/kit-composition": "./kits/composition/index.js"
+    "@viz3d/kit-composition": "./kits/composition/index.js",
+    "@viz3d/kit-anim-library": "./kits/anim-library/index.js"
   }
 }
 </script>
@@ -39,5 +40,6 @@
 | `@viz3d/kit-uav-flight` | `./kits/uav-flight/index.js` | 8 旋翼共轴重型无人机飞控、悬停微颤、360° 稳定光电云台与机枪连射 |
 | `@viz3d/kit-tour-walkthrough` | `./kits/tour-walkthrough/index.js` | 室内/建筑漫游引擎（`BuildingTour` / `PalaceTour` / `TaiheTour` / `CameraWaypointTour`）+ `MeshoptDecoder` |
 | `@viz3d/kit-composition` | `./kits/composition/index.js` | 子模型 DAG 拆解图 `CompositionGraph` + 可插拔预览特效注册表 `registerPreviewFx()` |
+| `@viz3d/kit-anim-library` | `./kits/anim-library/index.js` | 独立骨骼动画库运行时：`animations/registry.json` 缓存拉取、骨名映射重绑（含 Root X/Z 锁定）、并发加载与热覆盖合并 |
 
 > 所有包只依赖 `'three'`、`'three/addons/...'` 或其他 `'@viz3d/kit-*'`，绝不反向依赖任何图鉴或试玩宿主代码与具体资产路径。

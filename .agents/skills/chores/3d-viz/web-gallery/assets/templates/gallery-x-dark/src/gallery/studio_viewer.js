@@ -841,6 +841,45 @@ export class StudioViewer {
     this._activeAction.paused = this._paused;
   }
 
+  /**
+   * Hot-replace current model animation clips (e.g. merged with `@viz3d/kit-anim-library`).
+   * Preserves the currently selected clip name when present and returns refreshed clip audit entries.
+   * @param {Array<THREE.AnimationClip>} clips
+   * @param {Record<string, Object>} [clipMeta={}]
+   * @returns {Array<{ index: number, name: string, duration: number, source: string, label: string }>}
+   */
+  replaceAnimations(clips = [], clipMeta = {}) {
+    if (!this._currentModel || !Array.isArray(clips)) return [];
+    const prevClipName = this._activeAction?.getClip?.()?.name || null;
+    if (this._mixer) {
+      this._mixer.stopAllAction();
+      this._mixer.uncacheRoot(this._currentModel);
+      this._mixer = null;
+    }
+    this._activeAction = null;
+    this._clips = clips.slice();
+
+    if (this._clips.length > 0) {
+      this._mixer = new THREE.AnimationMixer(this._currentModel);
+      const nextIdx = prevClipName
+        ? Math.max(0, this._clips.findIndex((c) => c && c.name === prevClipName))
+        : 0;
+      this.playAnimation(nextIdx);
+    }
+
+    return this._clips.map((clip, idx) => {
+      const name = clip.name || `Clip_${idx}`;
+      const meta = clipMeta?.[name] || null;
+      return {
+        index: idx,
+        name,
+        duration: clip.duration || 0,
+        source: meta?.source || 'embedded',
+        label: meta?.label || name,
+      };
+    });
+  }
+
   toggleAnimationPlay() {
     if (!this._activeAction) return false;
     this._animPlaying = !this._animPlaying;

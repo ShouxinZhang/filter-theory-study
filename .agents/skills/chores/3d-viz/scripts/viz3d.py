@@ -3,7 +3,7 @@
 viz3d.py — chores/3d-viz 二级路由薄转发 CLI
 转发至三个独立子技能:
   blender/        (须 --user-confirmed): env | run
-  asset-pipeline/                      : sync | registry | split-glb (须 --user-confirmed)
+  asset-pipeline/                      : sync | registry | anims | split-glb (须 --user-confirmed)
   web-gallery/                         : scaffold-gallery | lint
 """
 from __future__ import annotations
@@ -23,6 +23,7 @@ USAGE = """用法: python3 viz3d.py <subcommand> [args...]
   split-glb         [asset-pipeline/, 须 --user-confirmed] 按 JSON 规格无损拆包 GLB
   sync              [asset-pipeline/] 校验 manifest.json v2 <-> GLB 契约 <-> 脚本/预览
   registry          [asset-pipeline/] 初始化或聚合 items/*/*/asset.json -> 只读 registry.json v3
+  anims             [asset-pipeline/] 扫描 animations/*/clips/*.anim.json -> 只读 animations/registry.json
   scaffold-gallery  [web-gallery/] 一键生成 X Dark 独立 Web 3D 资产图鉴与 @viz3d/kit-* 宿主
   lint              [web-gallery/] 调用 frontend-style lint 校验目标 styles/ 目录
 """
@@ -47,6 +48,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_py(VIZ_ROOT / "asset-pipeline" / "scripts" / "manifest_sync.py", rest)
     if cmd == "registry":
         return run_py(VIZ_ROOT / "asset-pipeline" / "scripts" / "build_registry.py", rest)
+    if cmd == "anims":
+        return run_py(VIZ_ROOT / "asset-pipeline" / "scripts" / "build_anim_registry.py", rest)
     if cmd == "scaffold-gallery":
         return run_py(VIZ_ROOT / "web-gallery" / "scripts" / "scaffold_gallery.py", rest)
     if cmd == "lint":
