@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1200px" height="822px" viewBox="0 0 1200 822" content="&lt;mxfile host=&quot;app.diagrams.net&quot; modified=&quot;2026-11-29T10:51:57.000Z&quot; agent=&quot;Antigravity-drawio&quot; version=&quot;24.7.17&quot; type=&quot;device&quot;&gt;
+  &lt;diagram id=&quot;diagram-1&quot; name=&quot;金属扑克牌架构&quot;&gt;
+    &lt;mxGraphModel dx=&quot;1200&quot; dy=&quot;822&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1200&quot; pageHeight=&quot;822&quot; background=&quot;#FAF9F6&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot;/&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot;/&gt;
+        &lt;mxCell id=&quot;title_banner&quot; value=&quot;&amp;lt;b style=&amp;quot;font-size:20px;color:#143B37;&amp;quot;&amp;gt;山海经金属扑克牌｜从源素材到图鉴&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:12px;color:#465B56;&amp;quot;&amp;gt;54 张双面牌共享牌体、花色和牌背。黑桃 Q 以独立的原画、高度图和箔纹蒙版描述同一块牌面。&amp;lt;/font&amp;gt;&quot; style=&quot;text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=none;strokeColor=none;fontColor=#143B37;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;36.0&quot; y=&quot;16&quot; width=&quot;1080&quot; height=&quot;56&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;art&quot; value=&quot;&amp;lt;b&amp;gt;壁画与双龙牌背&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.7px;color:#475569;&amp;quot;&amp;gt;art/SQ.svg  ·  原画颜色&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#475569;&amp;quot;&amp;gt;SQ-height.png  ·  起伏高度&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#475569;&amp;quot;&amp;gt;SQ-foil.png  ·  闪箔覆盖位置&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1.6;fontColor=#78350F;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;36.0&quot; y=&quot;98.0&quot; width=&quot;340.0&quot; height=&quot;105.0&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;faces&quot; value=&quot;&amp;lt;b&amp;gt;花色、点数与角标&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.7px;color:#334155;&amp;quot;&amp;gt;art/suits.svg  ·  四种花色轮廓&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#334155;&amp;quot;&amp;gt;art/ranks.svg  ·  A 至 K 的字形&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#334155;&amp;quot;&amp;gt;牌面布局由点数决定&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#38BDF8;strokeWidth=1.6;fontColor=#0C4A6E;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;430.0&quot; y=&quot;98.0&quot; width=&quot;340.0&quot; height=&quot;105.0&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;spec&quot; value=&quot;&amp;lt;b&amp;gt;实体规格与材质&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.7px;color:#334155;&amp;quot;&amp;gt;deck_spec.json  ·  牌宽、牌高与厚度&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#334155;&amp;quot;&amp;gt;倒角、叠放节距和材质色表&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#334155;&amp;quot;&amp;gt;建模单位为毫米，单牌正面朝 +Z&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#14B8A6;strokeWidth=1.6;fontColor=#134E4A;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;824.0&quot; y=&quot;98.0&quot; width=&quot;340.0&quot; height=&quot;105.0&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;relief&quot; value=&quot;&amp;lt;b&amp;gt;浮雕与局部烫箔&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.7px;color:#475569;&amp;quot;&amp;gt;raster_art.py  ·  foil_finish.py&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#475569;&amp;quot;&amp;gt;高度 → 网格位移与细纹法线&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#475569;&amp;quot;&amp;gt;箔位 → 薄膜遮罩、粗糙度与金属度&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1.6;fontColor=#78350F;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;36.0&quot; y=&quot;240.0&quot; width=&quot;340.0&quot; height=&quot;100.0&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;pips&quot; value=&quot;&amp;lt;b&amp;gt;可复用的花色母件&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.7px;color:#334155;&amp;quot;&amp;gt;face_parts.py  ·  pip_foil.py&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#334155;&amp;quot;&amp;gt;花色轮廓 → 立体珐琅及边缘箔纹&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#334155;&amp;quot;&amp;gt;同一母件用于中央点数和角标&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#38BDF8;strokeWidth=1.6;fontColor=#0C4A6E;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;430.0&quot; y=&quot;240.0&quot; width=&quot;340.0&quot; height=&quot;100.0&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;body&quot; value=&quot;&amp;lt;b&amp;gt;共用钢制牌坯&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.7px;color:#334155;&amp;quot;&amp;gt;card_body.py  ·  materials.py&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#334155;&amp;quot;&amp;gt;闭合牌坯、抛光倒角与拉丝表面&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#334155;&amp;quot;&amp;gt;单张外廓 63 × 88 × 0.55 mm&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#14B8A6;strokeWidth=1.6;fontColor=#134E4A;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;824.0&quot; y=&quot;240.0&quot; width=&quot;340.0&quot; height=&quot;100.0&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;assembly&quot; value=&quot;&amp;lt;b&amp;gt;整副装配   /   build_deck.py&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.7px;color:#334155;&amp;quot;&amp;gt;40 张 A–10 ＋ 12 张 J/Q/K ＋ 2 张 Joker。每张引用牌坯、共用牌背和自己的正面；同一套部件 ID 与装配槽生成模型和依赖图。&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#14B8A6;strokeWidth=1.6;fontColor=#134E4A;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;36.0&quot; y=&quot;379.0&quot; width=&quot;1128.0&quot; height=&quot;77.0&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;glb&quot; value=&quot;&amp;lt;b&amp;gt;模型与材质   /   GLB&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.7px;color:#334155;&amp;quot;&amp;gt;glb_writer.py  ·  毫米换算成米&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#334155;&amp;quot;&amp;gt;主包 ＋ 5 个牌组分包 ＋ 1 个母件分包&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#334155;&amp;quot;&amp;gt;内嵌几何、颜色、法线与薄膜材质&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#334155;&amp;quot;&amp;gt;KHR_materials_iridescence&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#14B8A6;strokeWidth=1.6;fontColor=#134E4A;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;36.0&quot; y=&quot;493.0&quot; width=&quot;340.0&quot; height=&quot;121.0&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;graph&quot; value=&quot;&amp;lt;b&amp;gt;部件索引   /   composition.json&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.7px;color:#334155;&amp;quot;&amp;gt;218 个节点记录部件与装配关系&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#334155;&amp;quot;&amp;gt;preview.file + node 定位独立模型&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#334155;&amp;quot;&amp;gt;可从单张下钻，也可反查母件使用位置&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#38BDF8;strokeWidth=1.6;fontColor=#0C4A6E;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;430.0&quot; y=&quot;493.0&quot; width=&quot;340.0&quot; height=&quot;121.0&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;fx&quot; value=&quot;&amp;lt;b&amp;gt;资产专用着色器   /   showcase.js&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.7px;color:#475569;&amp;quot;&amp;gt;单独发布的 Three.js 模块&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#475569;&amp;quot;&amp;gt;按 deckFoil 标记识别闪箔材质&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#475569;&amp;quot;&amp;gt;读取箔图、光源及观察方向&amp;lt;/font&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.2px;color:#475569;&amp;quot;&amp;gt;实时计算彩光的位置与颜色&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=1.6;dashed=1;dashPattern=6 4;fontColor=#4C1D95;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;824.0&quot; y=&quot;493.0&quot; width=&quot;340.0&quot; height=&quot;121.0&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;published&quot; value=&quot;&amp;lt;b&amp;gt;图鉴发布   /   publish_deck.py&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.7px;color:#475569;&amp;quot;&amp;gt;asset.json 声明模型、依赖图、showcase 入口；聚合为 registry.json，并同步网页图鉴、本地资产镜像及可复建源码包。&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.6;fontColor=#0F172A;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;36.0&quot; y=&quot;654.0&quot; width=&quot;1128.0&quot; height=&quot;62.0&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;viewer&quot; value=&quot;&amp;lt;b&amp;gt;原生图鉴   /   cards.metal_deck&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font style=&amp;quot;font-size:13.7px;color:#334155;&amp;quot;&amp;gt;整副摊开与翻面   ·   单牌旋转看闪箔   ·   独立预览部件并查看依赖&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#14B8A6;strokeWidth=1.6;fontColor=#134E4A;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;186.0&quot; y=&quot;751.0&quot; width=&quot;828.0&quot; height=&quot;51.0&quot; as=&quot;geometry&quot;/&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;art_relief&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#526761;strokeWidth=1.7;startArrow=none;startFill=0;endArrow=classic;endFill=1;fontColor=#334155;labelBackgroundColor=#FFFFFF;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;art&quot; target=&quot;relief&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;faces_pips&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#526761;strokeWidth=1.7;startArrow=none;startFill=0;endArrow=classic;endFill=1;fontColor=#334155;labelBackgroundColor=#FFFFFF;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;faces&quot; target=&quot;pips&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;spec_body&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#526761;strokeWidth=1.7;startArrow=none;startFill=0;endArrow=classic;endFill=1;fontColor=#334155;labelBackgroundColor=#FFFFFF;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;spec&quot; target=&quot;body&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;relief_assembly&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#526761;strokeWidth=1.7;startArrow=none;startFill=0;endArrow=classic;endFill=1;fontColor=#334155;labelBackgroundColor=#FFFFFF;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;relief&quot; target=&quot;assembly&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;pips_assembly&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#526761;strokeWidth=1.7;startArrow=none;startFill=0;endArrow=classic;endFill=1;fontColor=#334155;labelBackgroundColor=#FFFFFF;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;pips&quot; target=&quot;assembly&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;body_assembly&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#526761;strokeWidth=1.7;startArrow=none;startFill=0;endArrow=classic;endFill=1;fontColor=#334155;labelBackgroundColor=#FFFFFF;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;body&quot; target=&quot;assembly&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;assembly_glb&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#526761;strokeWidth=1.7;startArrow=none;startFill=0;endArrow=classic;endFill=1;fontColor=#334155;labelBackgroundColor=#FFFFFF;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;assembly&quot; target=&quot;glb&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;assembly_graph&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#526761;strokeWidth=1.7;startArrow=none;startFill=0;endArrow=classic;endFill=1;fontColor=#334155;labelBackgroundColor=#FFFFFF;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;assembly&quot; target=&quot;graph&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;glb_published&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#526761;strokeWidth=1.7;startArrow=none;startFill=0;endArrow=classic;endFill=1;fontColor=#334155;labelBackgroundColor=#FFFFFF;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;glb&quot; target=&quot;published&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;graph_published&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#526761;strokeWidth=1.7;startArrow=none;startFill=0;endArrow=classic;endFill=1;fontColor=#334155;labelBackgroundColor=#FFFFFF;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;graph&quot; target=&quot;published&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;fx_published&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#526761;strokeWidth=1.7;startArrow=none;startFill=0;endArrow=classic;endFill=1;fontColor=#334155;labelBackgroundColor=#FFFFFF;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;fx&quot; target=&quot;published&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;
+        &lt;mxCell id=&quot;published_viewer&quot; value=&quot;&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#526761;strokeWidth=1.7;startArrow=none;startFill=0;endArrow=classic;endFill=1;fontColor=#334155;labelBackgroundColor=#FFFFFF;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;published&quot; target=&quot;viewer&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+&lt;/mxfile&gt;">
+  <defs>
+    <marker id="arrow_solid" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow_subtle" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arrow_async" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow_danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow_success" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow_wall" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow_custom_526761" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#526761"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect x="0" y="0" width="1200" height="822" fill="#FAF9F6"/>
+  <rect x="0" y="0" width="1200" height="5" fill="#28685E"/>
+
+  <!-- Header Banner -->
+  <g id="svg_title_banner" data-cell-id="title_banner" data-role="banner">
+    <text x="36.0" y="44" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="22" font-weight="700" fill="#143B37">山海经金属扑克牌｜从源素材到图鉴</text>
+    <text x="36.0" y="68" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="12.5" fill="#465B56">54 张双面牌共享牌体、花色和牌背。黑桃 Q 以独立的原画、高度图和箔纹蒙版描述同一块牌面。</text>
+  </g>
+
+  <!-- Nodes, Stencils & Badges -->
+  <g id="svg_art" data-cell-id="art" data-role="node" data-box="36.0,98.0,340.0,105.0">
+    <rect x="36.0" y="98.0" width="340.0" height="105.0" rx="10.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.6"/>
+    <rect x="37.0" y="99.0" width="5" height="103.0" rx="2.5" fill="#B45309"/>
+    <text x="51.0" y="127.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="16" font-weight="700" fill="#78350F">壁画与双龙牌背</text>
+    <text x="51.0" y="145.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.7" font-weight="400" fill="#475569">art/SQ.svg  ·  原画颜色</text>
+    <text x="51.0" y="163.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#475569">SQ-height.png  ·  起伏高度</text>
+    <text x="51.0" y="181.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#475569">SQ-foil.png  ·  闪箔覆盖位置</text>
+  </g>
+  <g id="svg_faces" data-cell-id="faces" data-role="node" data-box="430.0,98.0,340.0,105.0">
+    <rect x="430.0" y="98.0" width="340.0" height="105.0" rx="10.0" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.6"/>
+    <rect x="431.0" y="99.0" width="5" height="103.0" rx="2.5" fill="#0369A1"/>
+    <text x="445.0" y="127.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="16" font-weight="700" fill="#0C4A6E">花色、点数与角标</text>
+    <text x="445.0" y="145.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.7" font-weight="400" fill="#334155">art/suits.svg  ·  四种花色轮廓</text>
+    <text x="445.0" y="163.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#334155">art/ranks.svg  ·  A 至 K 的字形</text>
+    <text x="445.0" y="181.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#334155">牌面布局由点数决定</text>
+  </g>
+  <g id="svg_spec" data-cell-id="spec" data-role="node" data-box="824.0,98.0,340.0,105.0">
+    <rect x="824.0" y="98.0" width="340.0" height="105.0" rx="10.0" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.6"/>
+    <rect x="825.0" y="99.0" width="5" height="103.0" rx="2.5" fill="#0F766E"/>
+    <text x="839.0" y="127.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="16" font-weight="700" fill="#134E4A">实体规格与材质</text>
+    <text x="839.0" y="145.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.7" font-weight="400" fill="#334155">deck_spec.json  ·  牌宽、牌高与厚度</text>
+    <text x="839.0" y="163.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#334155">倒角、叠放节距和材质色表</text>
+    <text x="839.0" y="181.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#334155">建模单位为毫米，单牌正面朝 +Z</text>
+  </g>
+  <g id="svg_relief" data-cell-id="relief" data-role="node" data-box="36.0,240.0,340.0,100.0">
+    <rect x="36.0" y="240.0" width="340.0" height="100.0" rx="10.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.6"/>
+    <text x="48.0" y="267.0" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="16" font-weight="700" fill="#78350F">浮雕与局部烫箔</text>
+    <text x="48.0" y="285.0" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.7" font-weight="400" fill="#475569">raster_art.py  ·  foil_finish.py</text>
+    <text x="48.0" y="303.0" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#475569">高度 → 网格位移与细纹法线</text>
+    <text x="48.0" y="321.0" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#475569">箔位 → 薄膜遮罩、粗糙度与金属度</text>
+  </g>
+  <g id="svg_pips" data-cell-id="pips" data-role="node" data-box="430.0,240.0,340.0,100.0">
+    <rect x="430.0" y="240.0" width="340.0" height="100.0" rx="10.0" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.6"/>
+    <text x="442.0" y="267.0" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="16" font-weight="700" fill="#0C4A6E">可复用的花色母件</text>
+    <text x="442.0" y="285.0" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.7" font-weight="400" fill="#334155">face_parts.py  ·  pip_foil.py</text>
+    <text x="442.0" y="303.0" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#334155">花色轮廓 → 立体珐琅及边缘箔纹</text>
+    <text x="442.0" y="321.0" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#334155">同一母件用于中央点数和角标</text>
+  </g>
+  <g id="svg_body" data-cell-id="body" data-role="node" data-box="824.0,240.0,340.0,100.0">
+    <rect x="824.0" y="240.0" width="340.0" height="100.0" rx="10.0" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.6"/>
+    <text x="836.0" y="267.0" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="16" font-weight="700" fill="#134E4A">共用钢制牌坯</text>
+    <text x="836.0" y="285.0" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.7" font-weight="400" fill="#334155">card_body.py  ·  materials.py</text>
+    <text x="836.0" y="303.0" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#334155">闭合牌坯、抛光倒角与拉丝表面</text>
+    <text x="836.0" y="321.0" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#334155">单张外廓 63 × 88 × 0.55 mm</text>
+  </g>
+  <g id="svg_assembly" data-cell-id="assembly" data-role="node" data-box="36.0,379.0,1128.0,77.0">
+    <rect x="36.0" y="379.0" width="1128.0" height="77.0" rx="10.0" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.6"/>
+    <text x="600.0" y="412.5" text-anchor="middle" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="16" font-weight="700" fill="#134E4A">整副装配   /   build_deck.py</text>
+    <text x="600.0" y="430.5" text-anchor="middle" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.7" font-weight="400" fill="#334155">40 张 A–10 ＋ 12 张 J/Q/K ＋ 2 张 Joker。每张引用牌坯、共用牌背和自己的正面；同一套部件 ID 与装配槽生成模型和依赖图。</text>
+  </g>
+  <g id="svg_glb" data-cell-id="glb" data-role="node" data-box="36.0,493.0,340.0,121.0">
+    <rect x="36.0" y="493.0" width="340.0" height="121.0" rx="10.0" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.6"/>
+    <text x="48.0" y="521.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="16" font-weight="700" fill="#134E4A">模型与材质   /   GLB</text>
+    <text x="48.0" y="539.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.7" font-weight="400" fill="#334155">glb_writer.py  ·  毫米换算成米</text>
+    <text x="48.0" y="557.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#334155">主包 ＋ 5 个牌组分包 ＋ 1 个母件分包</text>
+    <text x="48.0" y="575.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#334155">内嵌几何、颜色、法线与薄膜材质</text>
+    <text x="48.0" y="593.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#334155">KHR_materials_iridescence</text>
+  </g>
+  <g id="svg_graph" data-cell-id="graph" data-role="node" data-box="430.0,493.0,340.0,121.0">
+    <rect x="430.0" y="493.0" width="340.0" height="121.0" rx="10.0" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.6"/>
+    <text x="442.0" y="530.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="16" font-weight="700" fill="#0C4A6E">部件索引   /   composition.json</text>
+    <text x="442.0" y="548.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.7" font-weight="400" fill="#334155">218 个节点记录部件与装配关系</text>
+    <text x="442.0" y="566.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#334155">preview.file + node 定位独立模型</text>
+    <text x="442.0" y="584.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#334155">可从单张下钻，也可反查母件使用位置</text>
+  </g>
+  <g id="svg_fx" data-cell-id="fx" data-role="node" data-box="824.0,493.0,340.0,121.0">
+    <rect x="824.0" y="493.0" width="340.0" height="121.0" rx="10.0" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <text x="836.0" y="521.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="16" font-weight="700" fill="#4C1D95">资产专用着色器   /   showcase.js</text>
+    <text x="836.0" y="539.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.7" font-weight="400" fill="#475569">单独发布的 Three.js 模块</text>
+    <text x="836.0" y="557.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#475569">按 deckFoil 标记识别闪箔材质</text>
+    <text x="836.0" y="575.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#475569">读取箔图、光源及观察方向</text>
+    <text x="836.0" y="593.5" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.2" font-weight="400" fill="#475569">实时计算彩光的位置与颜色</text>
+  </g>
+  <g id="svg_published" data-cell-id="published" data-role="node" data-box="36.0,654.0,1128.0,62.0">
+    <rect x="36.0" y="654.0" width="1128.0" height="62.0" rx="10.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+    <text x="600.0" y="680.0" text-anchor="middle" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="16" font-weight="700" fill="#0F172A">图鉴发布   /   publish_deck.py</text>
+    <text x="600.0" y="698.0" text-anchor="middle" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.7" font-weight="400" fill="#475569">asset.json 声明模型、依赖图、showcase 入口；聚合为 registry.json，并同步网页图鉴、本地资产镜像及可复建源码包。</text>
+  </g>
+  <g id="svg_viewer" data-cell-id="viewer" data-role="node" data-box="186.0,751.0,828.0,51.0">
+    <rect x="186.0" y="751.0" width="828.0" height="51.0" rx="10.0" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.6"/>
+    <rect x="187.0" y="752.0" width="5" height="49.0" rx="2.5" fill="#0F766E"/>
+    <text x="600.0" y="772.8" text-anchor="middle" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="16" font-weight="700" fill="#134E4A">原生图鉴   /   cards.metal_deck</text>
+    <text x="600.0" y="788.2" text-anchor="middle" font-family="&#x27;PingFang SC&#x27;, &#x27;Noto Sans CJK SC&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Inter&#x27;, &#x27;Segoe UI&#x27;, sans-serif" font-size="13.7" font-weight="400" fill="#334155">整副摊开与翻面   ·   单牌旋转看闪箔   ·   独立预览部件并查看依赖</text>
+  </g>
+
+  <!-- Dependency & Flow Edges -->
+  <g id="svg_art_relief" data-cell-id="art_relief" data-role="edge">
+    <path d="M 206.0 203.0 L 206.0 240.0" fill="none" stroke="#526761" stroke-width="1.7" marker-end="url(#arrow_custom_526761)" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="svg_faces_pips" data-cell-id="faces_pips" data-role="edge">
+    <path d="M 600.0 203.0 L 600.0 240.0" fill="none" stroke="#526761" stroke-width="1.7" marker-end="url(#arrow_custom_526761)" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="svg_spec_body" data-cell-id="spec_body" data-role="edge">
+    <path d="M 994.0 203.0 L 994.0 240.0" fill="none" stroke="#526761" stroke-width="1.7" marker-end="url(#arrow_custom_526761)" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="svg_relief_assembly" data-cell-id="relief_assembly" data-role="edge">
+    <path d="M 206.0 340.0 L 206.0 379.0" fill="none" stroke="#526761" stroke-width="1.7" marker-end="url(#arrow_custom_526761)" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="svg_pips_assembly" data-cell-id="pips_assembly" data-role="edge">
+    <path d="M 600.0 340.0 L 600.0 379.0" fill="none" stroke="#526761" stroke-width="1.7" marker-end="url(#arrow_custom_526761)" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="svg_body_assembly" data-cell-id="body_assembly" data-role="edge">
+    <path d="M 994.0 340.0 L 994.0 379.0" fill="none" stroke="#526761" stroke-width="1.7" marker-end="url(#arrow_custom_526761)" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="svg_assembly_glb" data-cell-id="assembly_glb" data-role="edge">
+    <path d="M 206.0 456.0 L 206.0 493.0" fill="none" stroke="#526761" stroke-width="1.7" marker-end="url(#arrow_custom_526761)" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="svg_assembly_graph" data-cell-id="assembly_graph" data-role="edge">
+    <path d="M 600.0 456.0 L 600.0 493.0" fill="none" stroke="#526761" stroke-width="1.7" marker-end="url(#arrow_custom_526761)" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="svg_glb_published" data-cell-id="glb_published" data-role="edge">
+    <path d="M 206.0 614.0 L 206.0 654.0" fill="none" stroke="#526761" stroke-width="1.7" marker-end="url(#arrow_custom_526761)" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="svg_graph_published" data-cell-id="graph_published" data-role="edge">
+    <path d="M 600.0 614.0 L 600.0 654.0" fill="none" stroke="#526761" stroke-width="1.7" marker-end="url(#arrow_custom_526761)" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="svg_fx_published" data-cell-id="fx_published" data-role="edge">
+    <path d="M 994.0 614.0 L 994.0 654.0" fill="none" stroke="#526761" stroke-width="1.7" marker-end="url(#arrow_custom_526761)" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="svg_published_viewer" data-cell-id="published_viewer" data-role="edge">
+    <path d="M 600.0 716.0 L 600.0 751.0" fill="none" stroke="#526761" stroke-width="1.7" marker-end="url(#arrow_custom_526761)" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
