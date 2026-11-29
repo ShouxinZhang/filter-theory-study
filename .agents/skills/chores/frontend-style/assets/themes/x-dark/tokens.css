@@ -8,18 +8,21 @@
   --fs-bg-subtle: #16181c;
   --fs-bg-header: rgba(0, 0, 0, 0.72);
   --fs-bg-scrim: rgba(0, 0, 0, 0.82);
+  --fs-bg-tooltip: #16181c;
   --fs-hover: rgba(231, 233, 234, 0.1);
   --fs-hover-accent: rgba(29, 155, 240, 0.12);
 
   /* 边框 (Borders) */
   --fs-border: #2f3336;
   --fs-border-strong: #536471;
+  --fs-border-tooltip: #3e4348;
 
   /* 文本 (Text) */
   --fs-fg: #e7e9ea;
   --fs-fg-muted: #71767b;
   --fs-fg-code: #b7bec4;
   --fs-fg-inverse: #0f1419;
+  --fs-fg-tooltip: #eff3f4;
 
   /* 交互与语义色 (Actions & Status) */
   --fs-primary: #eff3f4;
@@ -28,12 +31,14 @@
   --fs-accent: #1d9bf0;
   --fs-accent-hover: #1a8cd8;
   --fs-accent-fg: #ffffff;
+  --fs-focus-ring: rgba(29, 155, 240, 0.45);
   --fs-danger: #f4212e;
   --fs-danger-bg: rgba(244, 33, 46, 0.15);
   --fs-success: #00ba7c;
   --fs-warn: #ffd400;
 
   /* 形状与间距 (Shape & Spacing) */
+  --fs-r-xs: 4px;
   --fs-r-sm: 6px;
   --fs-r-md: 12px;
   --fs-r-card: 16px;
@@ -58,13 +63,16 @@
   /* 阴影、模糊、层级与动效 (Elevation, Z-Index & Motion) */
   --fs-shadow-card: none;
   --fs-shadow-pop: none;
+  --fs-shadow-tooltip: 0 8px 24px rgba(0, 0, 0, 0.56);
   --fs-blur-header: 12px;
   --fs-blur-scrim: 4px;
   --fs-z-base: 1;
   --fs-z-overlay: 10;
   --fs-z-header: 20;
   --fs-z-pop: 40;
+  --fs-z-tooltip: 60;
   --fs-t-fast: 0.15s ease;
+  --fs-t-tooltip: 0.14s cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Canvas / 游戏 / 可视化桥接令牌 (由 theme_bridge.js 读取) */
   --fs-canvas-bg: #000000;

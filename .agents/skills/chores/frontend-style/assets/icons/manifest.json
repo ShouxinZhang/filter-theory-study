@@ -1,0 +1,856 @@
+{
+  "style": "chatgpt-minimal",
+  "strokeWidth": 1.75,
+  "viewBox": "0 0 24 24",
+  "totalIcons": 48,
+  "categories": [
+    {
+      "id": "navigation",
+      "label": "导航与方向",
+      "order": 1,
+      "count": 10
+    },
+    {
+      "id": "actions",
+      "label": "常用操作",
+      "order": 2,
+      "count": 10
+    },
+    {
+      "id": "media",
+      "label": "媒体与播放",
+      "order": 3,
+      "count": 6
+    },
+    {
+      "id": "spatial",
+      "label": "3D / 仿真 / 工程",
+      "order": 4,
+      "count": 10
+    },
+    {
+      "id": "interface",
+      "label": "界面与面板",
+      "order": 5,
+      "count": 6
+    },
+    {
+      "id": "status",
+      "label": "状态与反馈",
+      "order": 6,
+      "count": 6
+    }
+  ],
+  "icons": [
+    {
+      "name": "arrow-left",
+      "label": "向左返回",
+      "category": "navigation",
+      "keywords": [
+        "back",
+        "left",
+        "prev",
+        "return",
+        "返回",
+        "上一页",
+        "左箭头"
+      ],
+      "navIconOnly": true,
+      "file": "svg/arrow-left.svg",
+      "symbolId": "fs-icon-arrow-left"
+    },
+    {
+      "name": "arrow-right",
+      "label": "向右前进",
+      "category": "navigation",
+      "keywords": [
+        "next",
+        "right",
+        "forward",
+        "go",
+        "前进",
+        "下一页",
+        "右箭头"
+      ],
+      "navIconOnly": true,
+      "file": "svg/arrow-right.svg",
+      "symbolId": "fs-icon-arrow-right"
+    },
+    {
+      "name": "arrow-up",
+      "label": "向上返回顶部",
+      "category": "navigation",
+      "keywords": [
+        "up",
+        "top",
+        "scroll",
+        "向上",
+        "顶部",
+        "上箭头"
+      ],
+      "navIconOnly": true,
+      "file": "svg/arrow-up.svg",
+      "symbolId": "fs-icon-arrow-up"
+    },
+    {
+      "name": "arrow-down",
+      "label": "向下跳转",
+      "category": "navigation",
+      "keywords": [
+        "down",
+        "bottom",
+        "scroll",
+        "向下",
+        "底部",
+        "下箭头"
+      ],
+      "navIconOnly": true,
+      "file": "svg/arrow-down.svg",
+      "symbolId": "fs-icon-arrow-down"
+    },
+    {
+      "name": "arrow-up-right",
+      "label": "斜向外跳",
+      "category": "navigation",
+      "keywords": [
+        "open",
+        "diagonal",
+        "launch",
+        "goto",
+        "前往",
+        "打开",
+        "斜向箭头"
+      ],
+      "navIconOnly": true,
+      "file": "svg/arrow-up-right.svg",
+      "symbolId": "fs-icon-arrow-up-right"
+    },
+    {
+      "name": "chevron-left",
+      "label": "左折叠/切换",
+      "category": "navigation",
+      "keywords": [
+        "chevron",
+        "left",
+        "prev",
+        "collapse",
+        "上一项",
+        "向左"
+      ],
+      "navIconOnly": true,
+      "file": "svg/chevron-left.svg",
+      "symbolId": "fs-icon-chevron-left"
+    },
+    {
+      "name": "chevron-right",
+      "label": "右展开/切换",
+      "category": "navigation",
+      "keywords": [
+        "chevron",
+        "right",
+        "next",
+        "expand",
+        "下一项",
+        "向右"
+      ],
+      "navIconOnly": true,
+      "file": "svg/chevron-right.svg",
+      "symbolId": "fs-icon-chevron-right"
+    },
+    {
+      "name": "chevron-up",
+      "label": "向上收起",
+      "category": "navigation",
+      "keywords": [
+        "chevron",
+        "up",
+        "collapse",
+        "fold",
+        "收起",
+        "折叠"
+      ],
+      "navIconOnly": true,
+      "file": "svg/chevron-up.svg",
+      "symbolId": "fs-icon-chevron-up"
+    },
+    {
+      "name": "chevron-down",
+      "label": "向下展开",
+      "category": "navigation",
+      "keywords": [
+        "chevron",
+        "down",
+        "expand",
+        "dropdown",
+        "展开",
+        "下拉"
+      ],
+      "navIconOnly": true,
+      "file": "svg/chevron-down.svg",
+      "symbolId": "fs-icon-chevron-down"
+    },
+    {
+      "name": "external-link",
+      "label": "外部链接",
+      "category": "navigation",
+      "keywords": [
+        "external",
+        "link",
+        "new-tab",
+        "outbound",
+        "外链",
+        "新窗口"
+      ],
+      "navIconOnly": true,
+      "file": "svg/external-link.svg",
+      "symbolId": "fs-icon-external-link"
+    },
+    {
+      "name": "search",
+      "label": "搜索",
+      "category": "actions",
+      "keywords": [
+        "search",
+        "find",
+        "filter",
+        "query",
+        "搜索",
+        "查找",
+        "检索"
+      ],
+      "navIconOnly": false,
+      "file": "svg/search.svg",
+      "symbolId": "fs-icon-search"
+    },
+    {
+      "name": "close",
+      "label": "关闭",
+      "category": "actions",
+      "keywords": [
+        "close",
+        "dismiss",
+        "cancel",
+        "clear",
+        "关闭",
+        "取消",
+        "清除"
+      ],
+      "navIconOnly": false,
+      "file": "svg/close.svg",
+      "symbolId": "fs-icon-close"
+    },
+    {
+      "name": "check",
+      "label": "确认/已完成",
+      "category": "actions",
+      "keywords": [
+        "check",
+        "done",
+        "confirm",
+        "ok",
+        "success",
+        "确认",
+        "完成",
+        "勾选"
+      ],
+      "navIconOnly": false,
+      "file": "svg/check.svg",
+      "symbolId": "fs-icon-check"
+    },
+    {
+      "name": "plus",
+      "label": "新建/增加",
+      "category": "actions",
+      "keywords": [
+        "plus",
+        "add",
+        "create",
+        "new",
+        "zoom-in",
+        "新增",
+        "添加",
+        "放大"
+      ],
+      "navIconOnly": false,
+      "file": "svg/plus.svg",
+      "symbolId": "fs-icon-plus"
+    },
+    {
+      "name": "minus",
+      "label": "减少/缩小",
+      "category": "actions",
+      "keywords": [
+        "minus",
+        "remove",
+        "subtract",
+        "zoom-out",
+        "减少",
+        "缩小"
+      ],
+      "navIconOnly": false,
+      "file": "svg/minus.svg",
+      "symbolId": "fs-icon-minus"
+    },
+    {
+      "name": "copy",
+      "label": "复制",
+      "category": "actions",
+      "keywords": [
+        "copy",
+        "duplicate",
+        "clipboard",
+        "clone",
+        "复制",
+        "拷贝"
+      ],
+      "navIconOnly": false,
+      "file": "svg/copy.svg",
+      "symbolId": "fs-icon-copy"
+    },
+    {
+      "name": "refresh",
+      "label": "刷新/同步",
+      "category": "actions",
+      "keywords": [
+        "refresh",
+        "reload",
+        "sync",
+        "update",
+        "刷新",
+        "重载",
+        "同步"
+      ],
+      "navIconOnly": false,
+      "file": "svg/refresh.svg",
+      "symbolId": "fs-icon-refresh"
+    },
+    {
+      "name": "download",
+      "label": "下载/导出",
+      "category": "actions",
+      "keywords": [
+        "download",
+        "export",
+        "save",
+        "下载",
+        "导出",
+        "保存"
+      ],
+      "navIconOnly": false,
+      "file": "svg/download.svg",
+      "symbolId": "fs-icon-download"
+    },
+    {
+      "name": "trash",
+      "label": "删除",
+      "category": "actions",
+      "keywords": [
+        "trash",
+        "delete",
+        "remove",
+        "bin",
+        "删除",
+        "清空",
+        "回收站"
+      ],
+      "navIconOnly": false,
+      "file": "svg/trash.svg",
+      "symbolId": "fs-icon-trash"
+    },
+    {
+      "name": "edit",
+      "label": "编辑",
+      "category": "actions",
+      "keywords": [
+        "edit",
+        "pencil",
+        "modify",
+        "rename",
+        "write",
+        "编辑",
+        "修改"
+      ],
+      "navIconOnly": false,
+      "file": "svg/edit.svg",
+      "symbolId": "fs-icon-edit"
+    },
+    {
+      "name": "play",
+      "label": "播放/运行",
+      "category": "media",
+      "keywords": [
+        "play",
+        "start",
+        "run",
+        "resume",
+        "播放",
+        "运行",
+        "开始"
+      ],
+      "navIconOnly": false,
+      "file": "svg/play.svg",
+      "symbolId": "fs-icon-play"
+    },
+    {
+      "name": "pause",
+      "label": "暂停",
+      "category": "media",
+      "keywords": [
+        "pause",
+        "hold",
+        "stop",
+        "暂停",
+        "挂起"
+      ],
+      "navIconOnly": false,
+      "file": "svg/pause.svg",
+      "symbolId": "fs-icon-pause"
+    },
+    {
+      "name": "reset",
+      "label": "重置/回退",
+      "category": "media",
+      "keywords": [
+        "reset",
+        "rewind",
+        "undo",
+        "restart",
+        "重置",
+        "复位",
+        "重新开始"
+      ],
+      "navIconOnly": false,
+      "file": "svg/reset.svg",
+      "symbolId": "fs-icon-reset"
+    },
+    {
+      "name": "volume-on",
+      "label": "开启声音",
+      "category": "media",
+      "keywords": [
+        "volume",
+        "audio",
+        "sound",
+        "unmute",
+        "音量",
+        "声音",
+        "开启音频"
+      ],
+      "navIconOnly": false,
+      "file": "svg/volume-on.svg",
+      "symbolId": "fs-icon-volume-on"
+    },
+    {
+      "name": "volume-off",
+      "label": "静音",
+      "category": "media",
+      "keywords": [
+        "mute",
+        "silent",
+        "volume-off",
+        "audio-off",
+        "静音",
+        "关闭声音"
+      ],
+      "navIconOnly": false,
+      "file": "svg/volume-off.svg",
+      "symbolId": "fs-icon-volume-off"
+    },
+    {
+      "name": "fullscreen",
+      "label": "全屏",
+      "category": "media",
+      "keywords": [
+        "fullscreen",
+        "maximize",
+        "expand",
+        "viewport",
+        "全屏",
+        "最大化"
+      ],
+      "navIconOnly": false,
+      "file": "svg/fullscreen.svg",
+      "symbolId": "fs-icon-fullscreen"
+    },
+    {
+      "name": "cube-3d",
+      "label": "3D 立方体/模型",
+      "category": "spatial",
+      "keywords": [
+        "3d",
+        "cube",
+        "box",
+        "model",
+        "asset",
+        "三维",
+        "立方体",
+        "模型"
+      ],
+      "navIconOnly": false,
+      "file": "svg/cube-3d.svg",
+      "symbolId": "fs-icon-cube-3d"
+    },
+    {
+      "name": "triangle-mesh",
+      "label": "三角网格/拓扑",
+      "category": "spatial",
+      "keywords": [
+        "mesh",
+        "triangle",
+        "polygon",
+        "geometry",
+        "网格",
+        "多边形",
+        "拓扑"
+      ],
+      "navIconOnly": false,
+      "file": "svg/triangle-mesh.svg",
+      "symbolId": "fs-icon-triangle-mesh"
+    },
+    {
+      "name": "layers",
+      "label": "图层/分层",
+      "category": "spatial",
+      "keywords": [
+        "layers",
+        "stack",
+        "level",
+        "z-order",
+        "图层",
+        "层级",
+        "堆叠"
+      ],
+      "navIconOnly": false,
+      "file": "svg/layers.svg",
+      "symbolId": "fs-icon-layers"
+    },
+    {
+      "name": "wireframe",
+      "label": "线框模式",
+      "category": "spatial",
+      "keywords": [
+        "wireframe",
+        "skeleton",
+        "cad",
+        "xray",
+        "线框",
+        "透视",
+        "结构"
+      ],
+      "navIconOnly": false,
+      "file": "svg/wireframe.svg",
+      "symbolId": "fs-icon-wireframe"
+    },
+    {
+      "name": "camera",
+      "label": "相机/视角",
+      "category": "spatial",
+      "keywords": [
+        "camera",
+        "view",
+        "capture",
+        "screenshot",
+        "相机",
+        "视角",
+        "截图"
+      ],
+      "navIconOnly": false,
+      "file": "svg/camera.svg",
+      "symbolId": "fs-icon-camera"
+    },
+    {
+      "name": "crosshair",
+      "label": "对焦/靶心",
+      "category": "spatial",
+      "keywords": [
+        "crosshair",
+        "target",
+        "focus",
+        "origin",
+        "center",
+        "对焦",
+        "原点",
+        "定位"
+      ],
+      "navIconOnly": false,
+      "file": "svg/crosshair.svg",
+      "symbolId": "fs-icon-crosshair"
+    },
+    {
+      "name": "globe",
+      "label": "世界坐标/球体",
+      "category": "spatial",
+      "keywords": [
+        "globe",
+        "world",
+        "earth",
+        "sphere",
+        "global",
+        "世界",
+        "全局",
+        "地球"
+      ],
+      "navIconOnly": false,
+      "file": "svg/globe.svg",
+      "symbolId": "fs-icon-globe"
+    },
+    {
+      "name": "compass",
+      "label": "罗盘/方位",
+      "category": "spatial",
+      "keywords": [
+        "compass",
+        "direction",
+        "orientation",
+        "heading",
+        "罗盘",
+        "方位",
+        "航向"
+      ],
+      "navIconOnly": false,
+      "file": "svg/compass.svg",
+      "symbolId": "fs-icon-compass"
+    },
+    {
+      "name": "ruler",
+      "label": "标尺/测量",
+      "category": "spatial",
+      "keywords": [
+        "ruler",
+        "measure",
+        "scale",
+        "distance",
+        "dimension",
+        "标尺",
+        "测量",
+        "尺寸"
+      ],
+      "navIconOnly": false,
+      "file": "svg/ruler.svg",
+      "symbolId": "fs-icon-ruler"
+    },
+    {
+      "name": "graph-nodes",
+      "label": "节点图/网络",
+      "category": "spatial",
+      "keywords": [
+        "graph",
+        "nodes",
+        "network",
+        "topology",
+        "pipeline",
+        "节点",
+        "图谱",
+        "网络"
+      ],
+      "navIconOnly": false,
+      "file": "svg/graph-nodes.svg",
+      "symbolId": "fs-icon-graph-nodes"
+    },
+    {
+      "name": "sliders",
+      "label": "参数调节",
+      "category": "interface",
+      "keywords": [
+        "sliders",
+        "settings",
+        "controls",
+        "tune",
+        "params",
+        "参数",
+        "调节",
+        "设置"
+      ],
+      "navIconOnly": false,
+      "file": "svg/sliders.svg",
+      "symbolId": "fs-icon-sliders"
+    },
+    {
+      "name": "sidebar-left",
+      "label": "左侧边栏",
+      "category": "interface",
+      "keywords": [
+        "sidebar",
+        "panel-left",
+        "drawer",
+        "layout",
+        "左侧栏",
+        "导航栏"
+      ],
+      "navIconOnly": false,
+      "file": "svg/sidebar-left.svg",
+      "symbolId": "fs-icon-sidebar-left"
+    },
+    {
+      "name": "sidebar-right",
+      "label": "右侧边栏",
+      "category": "interface",
+      "keywords": [
+        "sidebar",
+        "panel-right",
+        "inspector",
+        "drawer",
+        "右侧栏",
+        "属性面板"
+      ],
+      "navIconOnly": false,
+      "file": "svg/sidebar-right.svg",
+      "symbolId": "fs-icon-sidebar-right"
+    },
+    {
+      "name": "sun",
+      "label": "亮色主题",
+      "category": "interface",
+      "keywords": [
+        "sun",
+        "light",
+        "day",
+        "theme",
+        "brightness",
+        "亮色",
+        "日间",
+        "浅色"
+      ],
+      "navIconOnly": false,
+      "file": "svg/sun.svg",
+      "symbolId": "fs-icon-sun"
+    },
+    {
+      "name": "moon",
+      "label": "暗色主题",
+      "category": "interface",
+      "keywords": [
+        "moon",
+        "dark",
+        "night",
+        "theme",
+        "暗色",
+        "夜间",
+        "深色"
+      ],
+      "navIconOnly": false,
+      "file": "svg/moon.svg",
+      "symbolId": "fs-icon-moon"
+    },
+    {
+      "name": "grid",
+      "label": "网格视图",
+      "category": "interface",
+      "keywords": [
+        "grid",
+        "gallery",
+        "tiles",
+        "cards",
+        "layout",
+        "网格",
+        "图鉴",
+        "宫格"
+      ],
+      "navIconOnly": false,
+      "file": "svg/grid.svg",
+      "symbolId": "fs-icon-grid"
+    },
+    {
+      "name": "info",
+      "label": "信息提示",
+      "category": "status",
+      "keywords": [
+        "info",
+        "help",
+        "about",
+        "details",
+        "信息",
+        "说明",
+        "详情"
+      ],
+      "navIconOnly": false,
+      "file": "svg/info.svg",
+      "symbolId": "fs-icon-info"
+    },
+    {
+      "name": "warning",
+      "label": "警告提示",
+      "category": "status",
+      "keywords": [
+        "warning",
+        "alert",
+        "caution",
+        "notice",
+        "警告",
+        "注意"
+      ],
+      "navIconOnly": false,
+      "file": "svg/warning.svg",
+      "symbolId": "fs-icon-warning"
+    },
+    {
+      "name": "error",
+      "label": "错误/阻断",
+      "category": "status",
+      "keywords": [
+        "error",
+        "danger",
+        "fail",
+        "critical",
+        "stop",
+        "错误",
+        "失败",
+        "异常"
+      ],
+      "navIconOnly": false,
+      "file": "svg/error.svg",
+      "symbolId": "fs-icon-error"
+    },
+    {
+      "name": "sparkle",
+      "label": "智能/亮点",
+      "category": "status",
+      "keywords": [
+        "sparkle",
+        "ai",
+        "magic",
+        "highlight",
+        "smart",
+        "智能",
+        "推荐",
+        "AI"
+      ],
+      "navIconOnly": false,
+      "file": "svg/sparkle.svg",
+      "symbolId": "fs-icon-sparkle"
+    },
+    {
+      "name": "lock",
+      "label": "已锁定",
+      "category": "status",
+      "keywords": [
+        "lock",
+        "secure",
+        "private",
+        "readonly",
+        "锁定",
+        "只读",
+        "安全"
+      ],
+      "navIconOnly": false,
+      "file": "svg/lock.svg",
+      "symbolId": "fs-icon-lock"
+    },
+    {
+      "name": "unlock",
+      "label": "已解锁",
+      "category": "status",
+      "keywords": [
+        "unlock",
+        "open",
+        "editable",
+        "解锁",
+        "开放",
+        "可编辑"
+      ],
+      "navIconOnly": false,
+      "file": "svg/unlock.svg",
+      "symbolId": "fs-icon-unlock"
+    }
+  ]
+}

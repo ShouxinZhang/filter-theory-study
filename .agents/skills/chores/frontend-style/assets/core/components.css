@@ -197,14 +197,228 @@ body {
 }
 
 .fs-kbd {
-  display: inline-block;
-  padding: 2px 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
   border-radius: var(--fs-r-sm);
   border: 1px solid var(--fs-border);
+  border-bottom-width: 2px;
   background: var(--fs-bg-subtle);
   color: var(--fs-fg);
   font-family: var(--fs-font-mono);
   font-size: var(--fs-text-xs);
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+/* L3 图标原子与纯图标导航按钮（方向箭头一律纯图标 + Hover Tooltip） */
+.fs-icon,
+fs-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+  vertical-align: middle;
+  color: currentColor;
+}
+
+.fs-icon > svg,
+fs-icon > svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+:where(svg.fs-icon):not([width]) {
+  width: 1.125em;
+  height: 1.125em;
+}
+
+.fs-icon-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fs-gap-xs);
+}
+
+.fs-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--fs-r-md);
+  border: 1px solid var(--fs-border);
+  background: transparent;
+  color: var(--fs-fg);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--fs-t-fast), border-color var(--fs-t-fast), color var(--fs-t-fast), box-shadow var(--fs-t-fast);
+}
+
+.fs-icon-btn:hover {
+  background: var(--fs-hover);
+  border-color: var(--fs-border-strong);
+  color: var(--fs-fg);
+}
+
+.fs-icon-btn:focus-visible {
+  outline: none;
+  border-color: var(--fs-accent);
+  box-shadow: 0 0 0 3px var(--fs-focus-ring);
+}
+
+.fs-icon-btn.is-active {
+  border-color: var(--fs-accent);
+  background: var(--fs-hover-accent);
+  color: var(--fs-accent);
+}
+
+.fs-icon-btn:disabled,
+.fs-icon-btn[aria-disabled="true"] {
+  opacity: 0.42;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.fs-icon-btn--sm {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--fs-r-sm);
+}
+
+.fs-icon-btn--lg {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--fs-r-md);
+}
+
+.fs-icon-btn--round {
+  border-radius: var(--fs-r-pill);
+}
+
+.fs-icon-btn--solid {
+  border-color: var(--fs-primary);
+  background: var(--fs-primary);
+  color: var(--fs-primary-fg);
+}
+
+.fs-icon-btn--solid:hover {
+  border-color: var(--fs-primary-hover);
+  background: var(--fs-primary-hover);
+  color: var(--fs-primary-fg);
+}
+
+.fs-icon-btn--accent {
+  border-color: var(--fs-accent);
+  background: var(--fs-accent);
+  color: var(--fs-accent-fg);
+}
+
+.fs-icon-btn--accent:hover {
+  border-color: var(--fs-accent-hover);
+  background: var(--fs-accent-hover);
+  color: var(--fs-accent-fg);
+}
+
+.fs-icon-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--fs-fg-muted);
+}
+
+.fs-icon-btn--ghost:hover {
+  border-color: transparent;
+  background: var(--fs-hover);
+  color: var(--fs-fg);
+}
+
+/* 纯 CSS 悬浮文字提示（::after 实现，支持 hover / focus-visible / .is-tooltip-open） */
+[data-fs-tooltip] {
+  position: relative;
+}
+
+[data-fs-tooltip]::after {
+  content: attr(data-fs-tooltip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  z-index: var(--fs-z-tooltip);
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: var(--fs-r-sm);
+  border: 1px solid var(--fs-border-tooltip);
+  background: var(--fs-bg-tooltip);
+  color: var(--fs-fg-tooltip);
+  box-shadow: var(--fs-shadow-tooltip);
+  font-family: var(--fs-font-sans);
+  font-size: var(--fs-text-xs);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--fs-t-tooltip), transform var(--fs-t-tooltip), visibility var(--fs-t-tooltip);
+}
+
+[data-fs-tooltip=""]::after {
+  display: none;
+}
+
+[data-fs-tooltip]:hover::after,
+[data-fs-tooltip]:focus-visible::after,
+[data-fs-tooltip].is-tooltip-open::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+[data-fs-tooltip][data-fs-tooltip-pos="top"]::after {
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+}
+
+[data-fs-tooltip][data-fs-tooltip-pos="top"]:hover::after,
+[data-fs-tooltip][data-fs-tooltip-pos="top"]:focus-visible::after,
+[data-fs-tooltip][data-fs-tooltip-pos="top"].is-tooltip-open::after {
+  transform: translateX(-50%) translateY(0);
+}
+
+[data-fs-tooltip][data-fs-tooltip-pos="left"]::after {
+  top: 50%;
+  right: calc(100% + 8px);
+  left: auto;
+  transform: translateY(-50%) translateX(4px);
+}
+
+[data-fs-tooltip][data-fs-tooltip-pos="left"]:hover::after,
+[data-fs-tooltip][data-fs-tooltip-pos="left"]:focus-visible::after,
+[data-fs-tooltip][data-fs-tooltip-pos="left"].is-tooltip-open::after {
+  transform: translateY(-50%) translateX(0);
+}
+
+[data-fs-tooltip][data-fs-tooltip-pos="right"]::after {
+  top: 50%;
+  left: calc(100% + 8px);
+  transform: translateY(-50%) translateX(-4px);
+}
+
+[data-fs-tooltip][data-fs-tooltip-pos="right"]:hover::after,
+[data-fs-tooltip][data-fs-tooltip-pos="right"]:focus-visible::after,
+[data-fs-tooltip][data-fs-tooltip-pos="right"].is-tooltip-open::after {
+  transform: translateY(-50%) translateX(0);
 }
 
 .fs-code-row {

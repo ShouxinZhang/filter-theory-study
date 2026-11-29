@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatGPT Minimal 图标图鉴 · frontend-style</title>
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/components.css">
+  <link rel="stylesheet" href="./styles/gallery.css">
+</head>
+<body>
+  <header class="fs-topbar gallery-topbar">
+    <div class="gallery-brand">
+      <span class="gallery-brand-mark" aria-hidden="true">
+        <fs-icon name="sparkle" size="18"></fs-icon>
+      </span>
+      <div class="gallery-brand-text">
+        <div class="gallery-brand-row">
+          <h1 class="fs-title">ChatGPT Minimal 图标图鉴</h1>
+          <span id="badge-total" class="fs-badge fs-badge--accent">48 枚</span>
+          <span class="fs-badge">1.75px · 24×24</span>
+        </div>
+        <span class="fs-muted">X Dark (Lights Out) · 纯 currentColor · 零硬编码 · 离线可用</span>
+      </div>
+    </div>
+
+    <div class="gallery-topbar-actions">
+      <div class="segmented-control" role="group" aria-label="预览尺寸">
+        <button class="segmented-btn" type="button" data-size="16">16px</button>
+        <button class="segmented-btn" type="button" data-size="20">20px</button>
+        <button class="segmented-btn is-active" type="button" data-size="24">24px</button>
+        <button class="segmented-btn" type="button" data-size="32">32px</button>
+      </div>
+      <button id="btn-toggle-tooltips" class="fs-btn" type="button" aria-pressed="false">
+        <fs-icon name="info" size="16"></fs-icon>
+        <span>展开悬浮提示</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="gallery-main">
+    <!-- 规范示范区：纯图标导航按钮 + Hover Tooltip -->
+    <section class="fs-card demo-section" aria-labelledby="demo-title">
+      <div class="section-head">
+        <div>
+          <h2 id="demo-title" class="section-heading">
+            <fs-icon name="compass" size="18"></fs-icon>
+            <span>纯图标导航按钮 + Hover Tooltip 规范示范区</span>
+          </h2>
+          <p class="section-sub">
+            设计铁律：返回、前进、上下切换与外链等方向箭头一律采用纯图标 <code>.fs-icon-btn</code> + 悬停/聚焦 <code>[data-fs-tooltip]</code>，严禁与文字硬挤。
+          </p>
+        </div>
+        <div class="rule-compare">
+          <span>禁止</span>
+          <span class="rule-bad">← 主模拟器</span>
+          <span class="rule-bad">进入试玩 →</span>
+          <span>·</span>
+          <span class="rule-good">推荐纯图标 + Tooltip</span>
+        </div>
+      </div>
+
+      <div class="demo-stage">
+        <div class="demo-navbar" role="region" aria-label="X Dark 顶栏导航示范">
+          <div class="demo-navbar-left">
+            <button
+              class="fs-icon-btn fs-icon-btn--round demo-tip-target"
+              type="button"
+              data-fs-tooltip="返回主模拟器"
+              data-fs-tooltip-pos="bottom"
+              aria-label="返回主模拟器"
+            >
+              <fs-icon name="arrow-left" size="18"></fs-icon>
+            </button>
+            <div>
+              <p class="demo-app-title">3D 资产图鉴 · 空间视图</p>
+              <span class="demo-app-sub">悬停或聚焦任意图标查看文字提示，支持 ?demo-tooltips=1 常显校验</span>
+            </div>
+          </div>
+
+          <div class="demo-navbar-right">
+            <div class="demo-nav-cluster" aria-label="上下切换">
+              <button
+                class="fs-icon-btn fs-icon-btn--ghost demo-tip-target"
+                type="button"
+                data-fs-tooltip="上一个模型"
+                data-fs-tooltip-pos="top"
+                aria-label="上一个模型"
+              >
+                <fs-icon name="arrow-up" size="18"></fs-icon>
+              </button>
+              <button
+                class="fs-icon-btn fs-icon-btn--ghost demo-tip-target"
+                type="button"
+                data-fs-tooltip="下一个模型"
+                data-fs-tooltip-pos="bottom"
+                aria-label="下一个模型"
+              >
+                <fs-icon name="arrow-down" size="18"></fs-icon>
+              </button>
+            </div>
+
+            <span class="demo-divider" aria-hidden="true"></span>
+
+            <div class="demo-nav-cluster" aria-label="关联跳转">
+              <button
+                class="fs-icon-btn demo-tip-target"
+                type="button"
+                data-fs-tooltip="模型依赖图"
+                data-fs-tooltip-pos="top"
+                aria-label="模型依赖图"
+              >
+                <fs-icon name="arrow-up-right" size="18"></fs-icon>
+              </button>
+              <button
+                class="fs-icon-btn fs-icon-btn--ghost demo-tip-target"
+                type="button"
+                data-fs-tooltip="新窗口打开"
+                data-fs-tooltip-pos="bottom"
+                aria-label="新窗口打开"
+              >
+                <fs-icon name="external-link" size="18"></fs-icon>
+              </button>
+            </div>
+
+            <span class="demo-divider" aria-hidden="true"></span>
+
+            <button
+              class="fs-icon-btn fs-icon-btn--round fs-icon-btn--solid demo-tip-target"
+              type="button"
+              data-fs-tooltip="进入试玩"
+              data-fs-tooltip-pos="top"
+              aria-label="进入试玩"
+            >
+              <fs-icon name="arrow-right" size="18"></fs-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-footer">
+        <div class="kbd-showcase">
+          <span>键帽组件 <code>.fs-kbd</code>：</span>
+          <span class="kbd-pair">
+            <kbd class="fs-kbd"><fs-icon name="arrow-up" size="12"></fs-icon></kbd>
+            <kbd class="fs-kbd"><fs-icon name="arrow-down" size="12"></fs-icon></kbd>
+            <span>切换</span>
+          </span>
+          <span class="kbd-pair"><kbd class="fs-kbd">P</kbd><span>暂停</span></span>
+          <span class="kbd-pair"><kbd class="fs-kbd">V</kbd><span>视角</span></span>
+          <span class="kbd-pair"><kbd class="fs-kbd">Space</kbd><span>复位</span></span>
+        </div>
+
+        <div class="btn-variants-showcase">
+          <span>尺寸与风格：</span>
+          <button class="fs-icon-btn fs-icon-btn--sm" type="button" data-fs-tooltip="小尺寸 sm (30px)" data-fs-tooltip-pos="top" aria-label="小尺寸">
+            <fs-icon name="sliders" size="15"></fs-icon>
+          </button>
+          <button class="fs-icon-btn" type="button" data-fs-tooltip="默认描边 md (36px)" data-fs-tooltip-pos="top" aria-label="默认尺寸">
+            <fs-icon name="layers" size="18"></fs-icon>
+          </button>
+          <button class="fs-icon-btn fs-icon-btn--lg fs-icon-btn--round" type="button" data-fs-tooltip="大尺寸圆形 lg (42px)" data-fs-tooltip-pos="top" aria-label="大尺寸圆形">
+            <fs-icon name="cube-3d" size="20"></fs-icon>
+          </button>
+          <button class="fs-icon-btn fs-icon-btn--round fs-icon-btn--accent" type="button" data-fs-tooltip="强调态 accent" data-fs-tooltip-pos="top" aria-label="强调态">
+            <fs-icon name="play" size="18"></fs-icon>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 大类 48 枚全览网格 -->
+    <section class="catalog-section" aria-labelledby="catalog-title">
+      <div class="section-head">
+        <div>
+          <h2 id="catalog-title" class="section-heading">
+            <fs-icon name="grid" size="18"></fs-icon>
+            <span>全量图标网格（点击任意卡片一键复制）</span>
+          </h2>
+          <p id="catalog-summary" class="section-sub">共 48 枚图标，覆盖 6 大高频工程与交互场景。</p>
+        </div>
+      </div>
+
+      <div class="catalog-toolbar">
+        <div class="search-box">
+          <fs-icon class="search-icon" name="search" size="16"></fs-icon>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            placeholder="搜索图标名称、中文说明或关键词（如 arrow / 3d / 暂停）..."
+            autocomplete="off"
+          >
+          <button
+            id="btn-clear-search"
+            class="fs-icon-btn fs-icon-btn--sm fs-icon-btn--ghost search-clear"
+            type="button"
+            hidden
+            aria-label="清除搜索"
+          >
+            <fs-icon name="close" size="14"></fs-icon>
+          </button>
+        </div>
+
+        <div class="copy-mode-wrap">
+          <span>复制模式：</span>
+          <div class="segmented-control" role="group" aria-label="复制代码格式">
+            <button class="segmented-btn is-active" type="button" data-copy-mode="tag">&lt;fs-icon&gt;</button>
+            <button class="segmented-btn" type="button" data-copy-mode="button">纯图标按钮</button>
+            <button class="segmented-btn" type="button" data-copy-mode="svg">SVG</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="category-pills" class="category-pills" role="tablist" aria-label="图标分类筛选"></div>
+      <div id="icon-catalog" class="catalog-groups"></div>
+    </section>
+  </main>
+
+  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite">
+    <fs-icon name="check" size="15"></fs-icon>
+    <span id="copy-toast-msg">已复制</span>
+    <code id="copy-toast-code" class="copy-toast-code"></code>
+  </div>
+
+  <script defer src="./scripts/gallery-data.js"></script>
+  <script defer src="./scripts/gallery.js"></script>
+</body>
+</html>
