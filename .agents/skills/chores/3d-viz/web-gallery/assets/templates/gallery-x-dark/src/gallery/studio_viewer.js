@@ -3,14 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const TEXTURE_KEYS = [
-  'map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap',
-  'aoMap', 'alphaMap', 'bumpMap', 'displacementMap', 'lightMap',
-  'envMap', 'specularMap', 'specularColorMap', 'specularIntensityMap',
-  'clearcoatMap', 'clearcoatRoughnessMap', 'clearcoatNormalMap',
-  'sheenColorMap', 'sheenRoughnessMap', 'transmissionMap', 'thicknessMap',
-  'iridescenceMap', 'iridescenceThicknessMap', 'anisotropyMap',
-];
+import { textureKeys as TEXTURE_KEYS, describeMaterials } from './material_audit.js';
+import { drawMaterialSample } from './material_sample.js';
 
 const LIGHTING_PRESETS = {
   day: {
@@ -579,8 +573,7 @@ export class StudioViewer {
     let triangles = 0;
     let vertices = 0;
     let meshes = 0;
-    const materialSet = new Set();
-    const textureSet = new Set();
+    const materialUsers = new Map();
     const nodes = [];
 
     const walk = (obj, depth) => {
@@ -602,10 +595,8 @@ export class StudioViewer {
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         for (const mat of mats) {
           if (!mat) continue;
-          materialSet.add(mat);
-          for (const key of TEXTURE_KEYS) {
-            if (mat[key]) textureSet.add(mat[key]);
-          }
+          if (!materialUsers.has(mat)) materialUsers.set(mat, new Set());
+          materialUsers.get(mat).add(obj);
         }
       }
 
@@ -626,13 +617,16 @@ export class StudioViewer {
     };
 
     walk(root, 0);
+    const surfaces = describeMaterials(materialUsers);
 
     return {
       triangles,
       vertices,
       meshes,
-      materials: materialSet.size,
-      textures: textureSet.size,
+      materials: surfaces.materials.length,
+      textures: surfaces.imageCount,
+      surfaces,
+      drawMaterialSample: (mat, canvas) => drawMaterialSample(this, mat, canvas),
       bbox: {
         w: size.x,
         h: size.y,

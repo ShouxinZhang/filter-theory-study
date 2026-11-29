@@ -1,3 +1,5 @@
+import { setMaterialInspector } from './material_inspector.js';
+
 function formatBytes(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB';
   if (bytes >= 1024 * 1024) {
@@ -42,6 +44,7 @@ export class InspectorPanel {
   constructor(callbacks = {}) {
     this.callbacks = callbacks;
 
+    this.materialPanel = document.getElementById('material-inspector');
     this.elName = document.getElementById('insp-name');
     this.elCatBadge = document.getElementById('insp-cat-badge');
     this.elPlaytestLink = document.getElementById('insp-playtest-link');
@@ -112,6 +115,7 @@ export class InspectorPanel {
   }
 
   setAssetMeta(asset, categoryLabel, subcategoryLabel) {
+    setMaterialInspector(this.materialPanel, null);
     this._currentId = asset.id || '';
     this._currentUrl = asset.url || '';
 
@@ -168,6 +172,9 @@ export class InspectorPanel {
 
   setLiveAudit(audit, manifestAsset) {
     this.elStatSize.textContent = formatBytes(manifestAsset.bytes);
+    setMaterialInspector(this.materialPanel, audit, () => {
+      if (this._selectedUuid) this.callbacks.onNodeSelect?.(null);
+    });
     this.elStatTris.textContent = formatInt(audit.triangles);
     this.elStatVerts.textContent = formatInt(audit.vertices);
     this.elStatMeshes.textContent = formatInt(audit.meshes);

@@ -29,3 +29,9 @@
 例如 `gallery.html?asset=house&part=living.sofa` 可直达沙发原型；`gallery_host.js` 会在 `composition.setAsset()` 之前预先等待该资产 `showcase.js` 完成模块级 `registerPreviewFx()` 注册。关闭弹窗后自动释放独立摄影棚与预览特效。
 
 [资产清单与 v3.0.0 分片注册表规范](../../asset-pipeline/references/spec.md)
+
+## 材质与贴图
+
+打开右侧「材质与贴图」，选择当前模型使用的材质即可查看材质球、基础色、粗糙度、金属度、透射、折射率和使用部件。选择贴图槽位可查看相应通道的缩略图、像素尺寸、色彩空间、UV 集及共用该图像的槽位。未绑定贴图时面板显示「纯参数材质」。
+
+GLTFLoader 加载模型后，StudioViewer 按网格收集材质的引用关系，material_audit.js 按 Three.js 的 Texture.source 归并图像，保留每个槽位的采样器语义。例如同一张金属度／粗糙度图像在金属度槽读取 B，在粗糙度槽读取 G。材质球使用当前摄影棚的环境反射，展示加载器还原的基础材质。资产专用的展示效果可以继续放在各自的 showcase.js 中。

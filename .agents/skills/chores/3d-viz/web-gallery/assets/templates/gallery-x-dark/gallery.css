@@ -1274,3 +1274,15 @@ body {
 }
 #composition-modes { display: flex; padding: 0 15px 8px; gap: 5px; }
 .comp-tree img { float: left; width: 40px; height: 30px; object-fit: contain; margin-right: 8px; }
+
+.surface-panel[hidden] { display: none; }
+.surface-panel summary { cursor: pointer; }
+.surface-body { display: grid; gap: 0.65rem; margin-top: 0.75rem; overflow-wrap: anywhere; }
+.surface-body select {
+  width: 100%; min-width: 0; padding: 0.35rem; border: 1px solid var(--fs-border);
+  color: var(--fs-fg); background: var(--fs-bg); font: inherit;
+}
+.surface-body p { margin: 0.4rem 0; line-height: 1.5; }
+.surface-body ul { max-height: 10rem; overflow: auto; padding-inline-start: 1.2rem; }
+.surface-sample { display: flex; align-items: center; gap: 0.6rem; }
+.surface-sample canvas { border-radius: 50%; }
