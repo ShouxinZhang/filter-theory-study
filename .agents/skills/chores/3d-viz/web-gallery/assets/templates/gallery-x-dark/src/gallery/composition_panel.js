@@ -40,7 +40,7 @@ export class CompositionPanel {
     this.dialog = document.querySelector('#composition-dialog');
     this.openButton = document.querySelector('#btn-composition');
     for (const key of ['asset', 'trail', 'search', 'list-label', 'children', 'title', 'id', 'stage', 'summary',
-                       'status', 'reset', 'locations', 'parents', 'uses', 'use-count', 'more', 'modes', 'model-mode', 'graph-mode']) {
+                       'status', 'reset', 'locations', 'parents', 'uses', 'use-count', 'more', 'views', 'modes', 'model-mode', 'graph-mode']) {
       this[key] = this.dialog.querySelector('#composition-' + key);
     }
     this.openButton.addEventListener('click', () => this.open());
@@ -79,6 +79,7 @@ export class CompositionPanel {
   release() {
     this.revision++;
     this.abort?.abort();
+    this.clearViews();
     this.stopPreviewFx?.();
     this.stopPreviewFx = null;
     this.viewer?.dispose();
@@ -99,6 +100,7 @@ export class CompositionPanel {
     this.id.textContent = '';
     this.summary.replaceChildren();
     this.locations.hidden = true;
+    this.views.hidden = true;
     this.modes.hidden = true;
     this.reset.hidden = true;
     this.stage.dataset.state = 'loading';
@@ -270,12 +272,43 @@ export class CompositionPanel {
     return [...keys];
   }
 
+  clearViews() {
+    this.stopViewFx?.();
+    this.stopViewFx = null;
+    this.views.replaceChildren();
+    this.views.hidden = true;
+  }
+
+  renderViews(preview) {
+    const variants = preview.views || [];
+    if (variants.length < 2) return;
+    const select = (index) => {
+      this.stopViewFx?.();
+      const variant = variants[index];
+      this.stopViewFx = runPreviewFx(variant.fx, this.viewer, {
+        entry: this.entry, part: this.part, preview,
+      });
+      Array.from(this.views.children).forEach((control, i) => {
+        control.classList.toggle('active', i === index);
+        control.setAttribute('aria-pressed', String(i === index));
+      });
+    };
+    variants.forEach((variant, index) => {
+      const control = button(variant.label, () => select(index));
+      control.className = 'tb-btn';
+      this.views.append(control);
+    });
+    this.views.hidden = false;
+    select(0);
+  }
+
   async renderPreview() {
     const { id, preview, children = [] } = this.part;
     const selection = id + '/' + this.mode;
     if (this.previewId === selection) return;
     this.previewId = selection;
     const rev = ++this.revision;
+    this.clearViews();
     this.stopPreviewFx?.();
     this.stopPreviewFx = null;
     this.viewer?.clearAsset();
@@ -316,6 +349,7 @@ export class CompositionPanel {
           preview,
         });
       }
+      this.renderViews(preview);
       this.stage.dataset.state = 'ready';
       this.status.textContent = '';
       this.reset.hidden = false;

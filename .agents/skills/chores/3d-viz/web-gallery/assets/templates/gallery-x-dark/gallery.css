@@ -1272,7 +1272,8 @@ body {
   .comp-tree > button { margin: 0; }
   .comp-tree > button::before { display: none; }
 }
-#composition-modes { display: flex; padding: 0 15px 8px; gap: 5px; }
+#composition-views[hidden] { display: none; }
+#composition-views, #composition-modes { display: flex; padding: 0 15px 8px; gap: 5px; }
 .comp-tree img { float: left; width: 40px; height: 30px; object-fit: contain; margin-right: 8px; }
 
 .surface-panel[hidden] { display: none; }
