@@ -1,0 +1,41 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.trees.royal_palm",
+  "name": "大王椰子树",
+  "category": "campus",
+  "subcategory": "trees",
+  "glb": "./assets/campus/trees/royal_palm.glb",
+  "path": "campus/trees/royal_palm.glb",
+  "description": "笔直环纹树干大王椰行道树（独立树干与羽状叶冠）",
+  "tags": [
+    "tree",
+    "campus",
+    "palm",
+    "avenue"
+  ],
+  "requiredNodes": [
+    "UT_Tree_RoyalPalm_Foliage",
+    "UT_Tree_RoyalPalm_Trunk"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 899176,
+    "meshes": 2,
+    "triangles": 1364,
+    "bboxMeters": {
+      "w": 7.057,
+      "h": 11.593,
+      "d": 7.117,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/trees/royal_palm.py",
+  "showcase": "outputs/renders/campus/utsz_trees_showcase.png"
+}

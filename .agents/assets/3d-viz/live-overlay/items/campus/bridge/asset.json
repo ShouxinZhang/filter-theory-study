@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.river.bridge",
+  "name": "大沙河深墩拱桥",
+  "category": "campus",
+  "subcategory": "river",
+  "glb": "./assets/campus/river/bridge.glb",
+  "path": "campus/river/bridge.glb",
+  "description": "桥墩深扎至 -12.20 m 河床的大沙河石拱桥",
+  "tags": [
+    "bridge",
+    "river",
+    "architecture"
+  ],
+  "requiredNodes": [
+    "UT_River_Bridge"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 1724428,
+    "meshes": 7,
+    "triangles": 29408,
+    "bboxMeters": {
+      "w": 42.905,
+      "h": 21.16,
+      "d": 8.2,
+      "minY": -12.2
+    }
+  },
+  "pipeline": "pipeline/campus/river/bridge.py",
+  "showcase": "outputs/renders/campus/utsz_river_bridge_showcase.png"
+}

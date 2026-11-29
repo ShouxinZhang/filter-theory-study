@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.street.lamp",
+  "name": "校园双臂路灯",
+  "category": "campus",
+  "subcategory": "street",
+  "glb": "./assets/campus/street/lamp.glb",
+  "path": "campus/street/lamp.glb",
+  "description": "现代铝合金校园道路照明灯杆",
+  "tags": [
+    "street",
+    "lamp",
+    "lighting"
+  ],
+  "requiredNodes": [
+    "UT_Prop_Lamp"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 182512,
+    "meshes": 1,
+    "triangles": 1772,
+    "bboxMeters": {
+      "w": 0.434,
+      "h": 6.196,
+      "d": 2.377,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/street/lamp.py",
+  "showcase": "outputs/renders/campus/utsz_street_props_showcase.png"
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.street.sign",
+  "name": "校园导视路牌",
+  "category": "campus",
+  "subcategory": "street",
+  "glb": "./assets/campus/street/sign.glb",
+  "path": "campus/street/sign.glb",
+  "description": "大学城绿道与路口导视指示牌",
+  "tags": [
+    "street",
+    "sign",
+    "wayfinding"
+  ],
+  "requiredNodes": [
+    "UT_Prop_Sign"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 332008,
+    "meshes": 1,
+    "triangles": 696,
+    "bboxMeters": {
+      "w": 0.92,
+      "h": 2.3,
+      "d": 0.22,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/street/sign.py",
+  "showcase": "outputs/renders/campus/utsz_street_props_showcase.png"
+}

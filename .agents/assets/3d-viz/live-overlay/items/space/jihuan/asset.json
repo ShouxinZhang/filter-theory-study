@@ -1,0 +1,58 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "space.jihuan",
+  "name": "霁环 · 卫星轨道炮",
+  "category": "space",
+  "subcategory": "earth-moon-sf",
+  "glb": "./assets/space/jihuan.glb?rev=396e1e902f92",
+  "path": "space/jihuan.glb",
+  "description": "透过玻璃舱查看能量核心，在炮管侧视播放外环流光，或切换至同比例地月全景。",
+  "tags": [
+    "科幻",
+    "航天",
+    "地球",
+    "月球",
+    "霁环",
+    "太阳翼"
+  ],
+  "requiredNodes": [
+    "station",
+    "solar-panel",
+    "crown-glass",
+    "core-orb",
+    "halo-pulse"
+  ],
+  "animations": [],
+  "render": {
+    "camera": {
+      "azimuth": 140,
+      "elevation": 22,
+      "distanceFactor": 1.05
+    },
+    "studio": {
+      "bg": 527381,
+      "envIntensity": 0.63,
+      "exposure": 1.17
+    }
+  },
+  "entries": {
+    "showcase": "./items/space/jihuan/showcase.js",
+    "playtest": null,
+    "composition": "./resources/jihuan/composition.json"
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 7267020,
+    "meshes": 38,
+    "triangles": 174764
+  },
+  "pipeline": "pipeline/space/jihuan.py",
+  "showcase": "outputs/renders/space/jihuan.png",
+  "orbitalScene": {
+    "moon": "./resources/jihuan/moon.glb",
+    "earth": "./resources/jihuan/earth-low.glb",
+    "earthHigh": "./resources/jihuan/earth.glb",
+    "tycho": "./resources/jihuan/tycho.glb"
+  },
+  "legacyComposition": "../resources/jihuan/composition.json"
+}

@@ -1,0 +1,476 @@
+{
+  "version": 1,
+  "root": "giant-chess-arena",
+  "nodes": [
+    {
+      "id": "giant-chess-arena",
+      "label": "巨型国际象棋 · 64m 全套战棋总成",
+      "preview": {
+        "file": "../../assets/chess/board/chessboard_arena.glb"
+      },
+      "thumbnail": "thumbs/chessboard_arena_showcase.png",
+      "children": [
+        {
+          "ref": "board-base",
+          "slot": "board-base",
+          "label": "棋盘基座与场地（64m×64m 大理石棋盘底座）"
+        },
+        {
+          "ref": "white-army",
+          "slot": "white-army",
+          "label": "白方标准开局 16 枚棋子"
+        },
+        {
+          "ref": "black-army",
+          "slot": "black-army",
+          "label": "黑方标准开局 16 枚棋子"
+        },
+        {
+          "ref": "parkour-props",
+          "slot": "parkour-props",
+          "label": "跑酷与赛事交互设施（梯×8 · 弹跳垫×6 · 棋钟×1）"
+        }
+      ]
+    },
+    {
+      "id": "board-base",
+      "label": "棋盘基座与场地",
+      "preview": {
+        "file": "../../assets/chess/board/chessboard_arena.glb",
+        "node": "CHESS_Board_Arena"
+      },
+      "thumbnail": "thumbs/chessboard_arena_showcase.png",
+      "children": [
+        {
+          "ref": "board-tiles-marble",
+          "slot": "board-tiles-marble",
+          "label": "白色大理石棋格（32 格）"
+        },
+        {
+          "ref": "board-tiles-obsidian",
+          "slot": "board-tiles-obsidian",
+          "label": "黑曜石棋格（32 格）"
+        },
+        {
+          "ref": "board-grout-subbed",
+          "slot": "board-grout-subbed",
+          "label": "棋格嵌缝基底"
+        },
+        {
+          "ref": "board-walnut-frame",
+          "slot": "board-walnut-frame",
+          "label": "胡桃木竞技场边框"
+        },
+        {
+          "ref": "board-brass-trim",
+          "slot": "board-brass-trim",
+          "label": "黄铜镶边饰条"
+        },
+        {
+          "ref": "board-brass-coordinates",
+          "slot": "board-brass-coordinates",
+          "label": "黄铜坐标铭牌（a-h / 1-8）"
+        },
+        {
+          "ref": "board-brass-medallions",
+          "slot": "board-brass-medallions",
+          "label": "四角黄铜纹章徽饰"
+        },
+        {
+          "ref": "board-stone-stairs",
+          "slot": "board-stone-stairs",
+          "label": "四向石阶台基"
+        }
+      ]
+    },
+    {
+      "id": "board-tiles-marble",
+      "label": "白色大理石棋格（32 格）",
+      "preview": {
+        "file": "../../assets/chess/board/chessboard_arena.glb",
+        "node": "CHESS_Tiles_Marble"
+      }
+    },
+    {
+      "id": "board-tiles-obsidian",
+      "label": "黑曜石棋格（32 格）",
+      "preview": {
+        "file": "../../assets/chess/board/chessboard_arena.glb",
+        "node": "CHESS_Tiles_Obsidian"
+      }
+    },
+    {
+      "id": "board-grout-subbed",
+      "label": "棋格嵌缝基底",
+      "preview": {
+        "file": "../../assets/chess/board/chessboard_arena.glb",
+        "node": "CHESS_Grout_Subbed"
+      }
+    },
+    {
+      "id": "board-walnut-frame",
+      "label": "胡桃木竞技场边框",
+      "preview": {
+        "file": "../../assets/chess/board/chessboard_arena.glb",
+        "node": "CHESS_Walnut_Frame"
+      }
+    },
+    {
+      "id": "board-brass-trim",
+      "label": "黄铜镶边饰条",
+      "preview": {
+        "file": "../../assets/chess/board/chessboard_arena.glb",
+        "node": "CHESS_Brass_Trim"
+      }
+    },
+    {
+      "id": "board-brass-coordinates",
+      "label": "黄铜坐标铭牌（a-h / 1-8）",
+      "preview": {
+        "file": "../../assets/chess/board/chessboard_arena.glb",
+        "node": "CHESS_Brass_Coordinates"
+      }
+    },
+    {
+      "id": "board-brass-medallions",
+      "label": "四角黄铜纹章徽饰",
+      "preview": {
+        "file": "../../assets/chess/board/chessboard_arena.glb",
+        "node": "CHESS_Brass_Medallions"
+      }
+    },
+    {
+      "id": "board-stone-stairs",
+      "label": "四向石阶台基",
+      "preview": {
+        "file": "../../assets/chess/board/chessboard_arena.glb",
+        "node": "CHESS_Stone_Stairs"
+      }
+    },
+    {
+      "id": "white-army",
+      "label": "白方标准开局 16 枚棋子",
+      "children": [
+        {
+          "ref": "piece-rook",
+          "slot": "white-rook-a1",
+          "label": "白车 a1 (-28, +28)"
+        },
+        {
+          "ref": "piece-knight",
+          "slot": "white-knight-b1",
+          "label": "白马 b1 (-20, +28)"
+        },
+        {
+          "ref": "piece-bishop",
+          "slot": "white-bishop-c1",
+          "label": "白象 c1 (-12, +28)"
+        },
+        {
+          "ref": "piece-queen",
+          "slot": "white-queen-d1",
+          "label": "白后 d1 (-4, +28)"
+        },
+        {
+          "ref": "piece-king",
+          "slot": "white-king-e1",
+          "label": "白王 e1 (+4, +28)"
+        },
+        {
+          "ref": "piece-bishop",
+          "slot": "white-bishop-f1",
+          "label": "白象 f1 (+12, +28)"
+        },
+        {
+          "ref": "piece-knight",
+          "slot": "white-knight-g1",
+          "label": "白马 g1 (+20, +28)"
+        },
+        {
+          "ref": "piece-rook",
+          "slot": "white-rook-h1",
+          "label": "白车 h1 (+28, +28)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "white-pawn-a2",
+          "label": "白兵 a2 (-28, +20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "white-pawn-b2",
+          "label": "白兵 b2 (-20, +20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "white-pawn-c2",
+          "label": "白兵 c2 (-12, +20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "white-pawn-d2",
+          "label": "白兵 d2 (-4, +20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "white-pawn-e2",
+          "label": "白兵 e2 (+4, +20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "white-pawn-f2",
+          "label": "白兵 f2 (+12, +20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "white-pawn-g2",
+          "label": "白兵 g2 (+20, +20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "white-pawn-h2",
+          "label": "白兵 h2 (+28, +20)"
+        }
+      ]
+    },
+    {
+      "id": "black-army",
+      "label": "黑方标准开局 16 枚棋子",
+      "children": [
+        {
+          "ref": "piece-rook",
+          "slot": "black-rook-a8",
+          "label": "黑车 a8 (-28, -28)"
+        },
+        {
+          "ref": "piece-knight",
+          "slot": "black-knight-b8",
+          "label": "黑马 b8 (-20, -28)"
+        },
+        {
+          "ref": "piece-bishop",
+          "slot": "black-bishop-c8",
+          "label": "黑象 c8 (-12, -28)"
+        },
+        {
+          "ref": "piece-queen",
+          "slot": "black-queen-d8",
+          "label": "黑后 d8 (-4, -28)"
+        },
+        {
+          "ref": "piece-king",
+          "slot": "black-king-e8",
+          "label": "黑王 e8 (+4, -28)"
+        },
+        {
+          "ref": "piece-bishop",
+          "slot": "black-bishop-f8",
+          "label": "黑象 f8 (+12, -28)"
+        },
+        {
+          "ref": "piece-knight",
+          "slot": "black-knight-g8",
+          "label": "黑马 g8 (+20, -28)"
+        },
+        {
+          "ref": "piece-rook",
+          "slot": "black-rook-h8",
+          "label": "黑车 h8 (+28, -28)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "black-pawn-a7",
+          "label": "黑兵 a7 (-28, -20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "black-pawn-b7",
+          "label": "黑兵 b7 (-20, -20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "black-pawn-c7",
+          "label": "黑兵 c7 (-12, -20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "black-pawn-d7",
+          "label": "黑兵 d7 (-4, -20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "black-pawn-e7",
+          "label": "黑兵 e7 (+4, -20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "black-pawn-f7",
+          "label": "黑兵 f7 (+12, -20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "black-pawn-g7",
+          "label": "黑兵 g7 (+20, -20)"
+        },
+        {
+          "ref": "piece-pawn",
+          "slot": "black-pawn-h7",
+          "label": "黑兵 h7 (+28, -20)"
+        }
+      ]
+    },
+    {
+      "id": "parkour-props",
+      "label": "跑酷与赛事交互设施",
+      "children": [
+        {
+          "ref": "prop-ladder",
+          "slot": "ladder-1-a1-rook",
+          "label": "青铜攀爬梯 #1 · a1 白车塔身 (-28, +25.68, 0→5.15m)"
+        },
+        {
+          "ref": "prop-ladder",
+          "slot": "ladder-2-a8-rook",
+          "label": "青铜攀爬梯 #2 · a8 黑车塔身 (-28, -25.68, 0→5.15m)"
+        },
+        {
+          "ref": "prop-ladder",
+          "slot": "ladder-3-d1-queen-low",
+          "label": "青铜攀爬梯 #3 · d1 白后下段 (-4, +25.45, 0→4.20m)"
+        },
+        {
+          "ref": "prop-ladder",
+          "slot": "ladder-4-d1-queen-high",
+          "label": "青铜攀爬梯 #4 · d1 白后上段 (-5.55, +28, 4.20→9.60m)"
+        },
+        {
+          "ref": "prop-ladder",
+          "slot": "ladder-5-e1-king-low",
+          "label": "青铜攀爬梯 #5 · e1 白王下段 (+4, +25.28, 0→4.30m)"
+        },
+        {
+          "ref": "prop-ladder",
+          "slot": "ladder-6-e1-king-high",
+          "label": "青铜攀爬梯 #6 · e1 白王上段 (+5.72, +28, 4.30→10.10m)"
+        },
+        {
+          "ref": "prop-ladder",
+          "slot": "ladder-7-e8-king-low",
+          "label": "青铜攀爬梯 #7 · e8 黑王下段 (+4, -25.28, 0→4.30m)"
+        },
+        {
+          "ref": "prop-ladder",
+          "slot": "ladder-8-e8-king-high",
+          "label": "青铜攀爬梯 #8 · e8 黑王上段 (+5.72, -28, 4.30→10.10m)"
+        },
+        {
+          "ref": "prop-jump-pad",
+          "slot": "jump-pad-b3",
+          "label": "气动弹跳垫 b3 (-20, +12)"
+        },
+        {
+          "ref": "prop-jump-pad",
+          "slot": "jump-pad-c4",
+          "label": "气动弹跳垫 c4 (-12, +4)"
+        },
+        {
+          "ref": "prop-jump-pad",
+          "slot": "jump-pad-f4",
+          "label": "气动弹跳垫 f4 (+12, +4)"
+        },
+        {
+          "ref": "prop-jump-pad",
+          "slot": "jump-pad-d5",
+          "label": "气动弹跳垫 d5 (-4, -4)"
+        },
+        {
+          "ref": "prop-jump-pad",
+          "slot": "jump-pad-e5",
+          "label": "气动弹跳垫 e5 (+4, -4)"
+        },
+        {
+          "ref": "prop-jump-pad",
+          "slot": "jump-pad-g6",
+          "label": "气动弹跳垫 g6 (+20, -12)"
+        },
+        {
+          "ref": "prop-chess-clock",
+          "slot": "chess-clock-east",
+          "label": "东侧巨型复古机械棋钟 (+46.5, -1.80, 0)"
+        }
+      ]
+    },
+    {
+      "id": "piece-king",
+      "label": "国王 · King（11.4m 最高跑酷塔）",
+      "preview": {
+        "file": "pieces/king.glb"
+      },
+      "thumbnail": "thumbs/king_showcase.png"
+    },
+    {
+      "id": "piece-queen",
+      "label": "皇后 · Queen（9.6m 冠冕高塔）",
+      "preview": {
+        "file": "pieces/queen.glb"
+      },
+      "thumbnail": "thumbs/queen_showcase.png"
+    },
+    {
+      "id": "piece-bishop",
+      "label": "主教/象 · Bishop（7.4m 冠帽雕柱）",
+      "preview": {
+        "file": "pieces/bishop.glb"
+      },
+      "thumbnail": "thumbs/bishop_showcase.png"
+    },
+    {
+      "id": "piece-knight",
+      "label": "骑士/马 · Knight（6.6m 战马雕像）",
+      "preview": {
+        "file": "pieces/knight.glb"
+      },
+      "thumbnail": "thumbs/knight_showcase.png"
+    },
+    {
+      "id": "piece-rook",
+      "label": "城堡/车 · Rook（5.8m 垛口箭楼）",
+      "preview": {
+        "file": "pieces/rook.glb"
+      },
+      "thumbnail": "thumbs/rook_showcase.png"
+    },
+    {
+      "id": "piece-pawn",
+      "label": "士兵 · Pawn（4.2m 阶梯卫兵）",
+      "preview": {
+        "file": "pieces/pawn.glb"
+      },
+      "thumbnail": "thumbs/pawn_showcase.png"
+    },
+    {
+      "id": "prop-ladder",
+      "label": "青铜攀爬梯 · Ladder",
+      "preview": {
+        "file": "props/ladder.glb"
+      },
+      "thumbnail": "thumbs/ladder_showcase.png"
+    },
+    {
+      "id": "prop-jump-pad",
+      "label": "气动弹跳垫 · Jump Pad",
+      "preview": {
+        "file": "props/jump_pad.glb"
+      },
+      "thumbnail": "thumbs/jump_pad_showcase.png"
+    },
+    {
+      "id": "prop-chess-clock",
+      "label": "巨型复古机械棋钟 · Chess Clock",
+      "preview": {
+        "file": "props/chess_clock.glb"
+      },
+      "thumbnail": "thumbs/chess_clock_showcase.png"
+    }
+  ]
+}

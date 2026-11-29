@@ -1,0 +1,12 @@
+图鉴资产快照 · 2026-11-29
+
+在仓库单独检出 codex/gallery-assets-backup 分支后，进入 .agents/assets/3d-viz/。
+assets、items、pipeline、renders、resources 对应本地资产挂载。authoring 收录附加的模型源工程与珠宝交付包。live-overlay 收录运行图鉴相对挂载有新增或内容不同的文件，还原运行版时将这些文件覆盖到相应位置。
+
+private.tar.gz.age 分卷使用此备份创建时仓库所有者的 GitHub SSH 公钥加密。完整恢复需要对应的 SSH 私钥和 age 工具；公钥或 GitHub 登录权限不能代替私钥。请从单独检出的快照目录执行以下命令，并为私钥指定实际路径。
+
+    set -o pipefail
+    cat backup/private.tar.gz.age.* | age --decrypt --identity ~/.ssh/id_ed25519_github | tar -xz
+    sha256sum --check --quiet backup/SHA256SUMS
+
+成功校验应返回 0。清单按原文件字节计算，覆盖普通文件和解密后的文件。此分支为手动快照。

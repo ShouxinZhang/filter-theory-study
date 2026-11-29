@@ -1,0 +1,57 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "chess.board.arena",
+  "name": "巨型国际象棋 · 64m 全套战棋总成",
+  "category": "chess",
+  "subcategory": "board",
+  "glb": "./assets/chess/board/chessboard_arena.glb",
+  "path": "chess/board/chessboard_arena.glb",
+  "description": "64m×64m 巨型大理石与黑曜石战棋竞技场总成（外框 89.2 m 见方），通过组合依赖图统一收纳 10 组原子 GLB（棋盘 8 子网格 + 6 种标准棋子共 32 枚开局实例 + 8 架青铜攀爬梯 + 6 座气动弹跳垫 + 1 座巨型机械棋钟；10 原型合计 171,050 三角面 / 12.01 MB），支持在模型依赖图中逐子独立 3D 检视或进入巨型象棋跑酷世界体验。",
+  "tags": [
+    "chess",
+    "board",
+    "arena",
+    "marble",
+    "obsidian",
+    "parkour",
+    "composition",
+    "32子开局",
+    "战棋总成"
+  ],
+  "requiredNodes": [
+    "CHESS_Board_Arena",
+    "CHESS_Tiles_Marble",
+    "CHESS_Tiles_Obsidian",
+    "CHESS_Walnut_Frame",
+    "CHESS_Stone_Stairs"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": "./items/chess/arena/showcase.js",
+    "playtest": "./items/chess/arena/playtest.js",
+    "composition": "./resources/giant-chess/composition.json"
+  },
+  "capabilities": {
+    "mode": "world",
+    "badges": [
+      "跑酷棋盘",
+      "32子开局",
+      "10件套DAG"
+    ]
+  },
+  "stats": {
+    "bytes": 3052404,
+    "meshes": 8,
+    "triangles": 10256,
+    "bboxMeters": {
+      "w": 89.2,
+      "h": 2.102,
+      "d": 89.2,
+      "minY": -1.8
+    }
+  },
+  "pipeline": "pipeline/chess/board/chessboard_arena.py",
+  "showcase": "outputs/renders/chess/chessboard_arena_showcase.png",
+  "legacyComposition": "../resources/giant-chess/composition.json"
+}

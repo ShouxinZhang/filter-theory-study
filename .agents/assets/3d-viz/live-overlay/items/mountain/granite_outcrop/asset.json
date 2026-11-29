@@ -1,0 +1,40 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.forest.granite_outcrop",
+  "name": "苔藓花岗岩巨石",
+  "category": "mountain",
+  "subcategory": "forest",
+  "glb": "./assets/mountain/forest/granite_outcrop.glb",
+  "path": "mountain/forest/granite_outcrop.glb",
+  "description": "山坡自然风化覆苔花岗岩露头巨石",
+  "tags": [
+    "mountain",
+    "rock",
+    "granite",
+    "boulder"
+  ],
+  "requiredNodes": [
+    "LHS_Granite_Outcrop"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 1028172,
+    "meshes": 1,
+    "triangles": 560,
+    "bboxMeters": {
+      "w": 4.8,
+      "h": 4.6,
+      "d": 3.6,
+      "minY": -1.4
+    }
+  },
+  "pipeline": "pipeline/mountain/forest/granite_outcrop.py",
+  "showcase": "outputs/renders/mountain/lhs_forest_showcase.png"
+}

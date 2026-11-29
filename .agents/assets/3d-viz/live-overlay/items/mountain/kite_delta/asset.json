@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.kitelawn.kite_delta",
+  "name": "三角特技彩鸢",
+  "category": "mountain",
+  "subcategory": "kitelawn",
+  "glb": "./assets/mountain/kitelawn/kite_delta.glb",
+  "path": "mountain/kitelawn/kite_delta.glb",
+  "description": "风筝草坪高空盘旋亮色三角彩鸢",
+  "tags": [
+    "mountain",
+    "kite",
+    "animated"
+  ],
+  "requiredNodes": [
+    "LHS_Kite_Delta"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 178088,
+    "meshes": 1,
+    "triangles": 575,
+    "bboxMeters": {
+      "w": 2.714,
+      "h": 0.54,
+      "d": 5.618,
+      "minY": -0.4
+    }
+  },
+  "pipeline": "pipeline/mountain/kitelawn/kite_delta.py",
+  "showcase": "outputs/renders/mountain/lhs_kitelawn_showcase.png"
+}

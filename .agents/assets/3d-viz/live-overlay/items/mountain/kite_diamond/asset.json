@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.kitelawn.kite_diamond",
+  "name": "经典菱形风筝",
+  "category": "mountain",
+  "subcategory": "kitelawn",
+  "glb": "./assets/mountain/kitelawn/kite_diamond.glb",
+  "path": "mountain/kitelawn/kite_diamond.glb",
+  "description": "带飘带长尾的经典菱形风筝",
+  "tags": [
+    "mountain",
+    "kite",
+    "animated"
+  ],
+  "requiredNodes": [
+    "LHS_Kite_Diamond"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 179400,
+    "meshes": 1,
+    "triangles": 586,
+    "bboxMeters": {
+      "w": 1.81,
+      "h": 0.48,
+      "d": 6.38,
+      "minY": -0.364
+    }
+  },
+  "pipeline": "pipeline/mountain/kitelawn/kite_diamond.py",
+  "showcase": "outputs/renders/mountain/lhs_kitelawn_showcase.png"
+}

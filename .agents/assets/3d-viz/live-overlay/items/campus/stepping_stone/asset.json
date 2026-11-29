@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.lawn.stepping_stone",
+  "name": "草坪花岗岩汀步石",
+  "category": "campus",
+  "subcategory": "lawn",
+  "glb": "./assets/campus/lawn/stepping_stone.glb",
+  "path": "campus/lawn/stepping_stone.glb",
+  "description": "嵌入式花岗岩草坪步石",
+  "tags": [
+    "stone",
+    "lawn",
+    "path"
+  ],
+  "requiredNodes": [
+    "UT_Lawn_SteppingStone"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 283756,
+    "meshes": 1,
+    "triangles": 120,
+    "bboxMeters": {
+      "w": 0.65,
+      "h": 0.08,
+      "d": 0.42,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/lawn/stepping_stone.py",
+  "showcase": "outputs/renders/campus/utsz_lawn_showcase.png"
+}

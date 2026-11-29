@@ -1,0 +1,40 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.fish.koi_gold",
+  "name": "黄金锦鲤",
+  "category": "campus",
+  "subcategory": "fish",
+  "glb": "./assets/campus/fish/koi_gold.glb",
+  "path": "campus/fish/koi_gold.glb",
+  "description": "体长 0.52 m 亮金观赏锦鲤（支持 GPU 摆尾着色器）",
+  "tags": [
+    "fish",
+    "koi",
+    "aquatic",
+    "animated"
+  ],
+  "requiredNodes": [
+    "UT_Fish_KoiGold"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 454548,
+    "meshes": 1,
+    "triangles": 859,
+    "bboxMeters": {
+      "w": 0.521,
+      "h": 0.167,
+      "d": 0.248,
+      "minY": -0.074
+    }
+  },
+  "pipeline": "pipeline/campus/fish/koi_gold.py",
+  "showcase": "outputs/renders/campus/utsz_fish_showcase.png"
+}

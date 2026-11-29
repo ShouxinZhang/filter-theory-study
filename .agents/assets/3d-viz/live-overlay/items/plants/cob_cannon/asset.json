@@ -1,0 +1,55 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "plants.cob_cannon",
+  "name": "植物大战僵尸 · 机械玉米加农炮",
+  "category": "plants",
+  "subcategory": "pvz",
+  "glb": "./assets/plants/cob_cannon.glb?rev=673f27872d7a",
+  "path": "plants/cob_cannon.glb",
+  "description": "两格机械木车托起分区排粒的玉米穗。展开依赖可看裸芯、籽粒、苞叶与轮组，进入游乐场可选择落点发射。",
+  "tags": [
+    "PVZ",
+    "植物",
+    "爆米花",
+    "玉米"
+  ],
+  "requiredNodes": [
+    "CartRoot",
+    "CartPivot",
+    "CobEar",
+    "CobSpindle"
+  ],
+  "animations": [
+    "Idle",
+    "Roll",
+    "Toss"
+  ],
+  "render": {
+    "camera": {
+      "azimuth": 26,
+      "elevation": 17,
+      "distanceFactor": 1.04
+    },
+    "studio": {
+      "bg": 2634796,
+      "exposure": 1.05,
+      "hemiIntensity": 0.65,
+      "keyIntensity": 2.0,
+      "rimIntensity": 0.9
+    }
+  },
+  "entries": {
+    "showcase": "./items/plants/cob_cannon/showcase.js",
+    "playtest": "./items/plants/cob_cannon/playtest.js",
+    "composition": "./resources/pvz-cob/cob_cannon.json"
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 3112636,
+    "meshes": 66,
+    "triangles": 149402
+  },
+  "pipeline": "pipeline/plants/cob_cannon.py",
+  "showcase": "outputs/renders/plants/cob_cannon.png",
+  "legacyComposition": "../resources/pvz-cob/cob_cannon.json"
+}

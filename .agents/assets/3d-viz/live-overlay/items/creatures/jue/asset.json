@@ -1,0 +1,87 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "creatures.jue",
+  "name": "角 · 鸣潮",
+  "category": "creatures",
+  "subcategory": "loong",
+  "glb": "./assets/creatures/jue.glb?rev=e0ba1788eb11",
+  "path": "creatures/jue.glb",
+  "description": "模型：鸣潮／白泽。沿用原绑骨与贴图制作腾空、悬停与游龙巡航，可进入试玩控制飞行。",
+  "tags": [
+    "鸣潮",
+    "岁主",
+    "长身龙",
+    "飞行",
+    "骨骼动画"
+  ],
+  "requiredNodes": [
+    "腰",
+    "上半身",
+    "Bone_Tail005",
+    "頭"
+  ],
+  "animations": [
+    "Grounded",
+    "Lift",
+    "Hover",
+    "Glide",
+    "Climb",
+    "Descend",
+    "Alight"
+  ],
+  "render": {
+    "studio": {
+      "bg": 3755609,
+      "exposure": 0.98,
+      "hemiIntensity": 0.73,
+      "envIntensity": 0.54,
+      "keyIntensity": 2.1,
+      "fillIntensity": 0.62,
+      "rimIntensity": 0.7
+    },
+    "camera": {
+      "azimuth": 34,
+      "elevation": 12,
+      "distanceFactor": 1.05
+    }
+  },
+  "entries": {
+    "showcase": null,
+    "playtest": "./items/creatures/jue/playtest.js",
+    "composition": null
+  },
+  "capabilities": {
+    "forwardAxis": "+x",
+    "modelYawOffset": 0,
+    "locomotion": {
+      "type": "dragon"
+    },
+    "character": {
+      "type": "gltf_clips",
+      "defaultClip": "Grounded",
+      "clipLabels": {
+        "Grounded": "栖地",
+        "Lift": "腾空",
+        "Hover": "悬停",
+        "Glide": "巡航",
+        "Climb": "爬升",
+        "Descend": "下降",
+        "Alight": "落地"
+      }
+    },
+    "badges": [
+      "长身龙飞行",
+      "原骨架蒙皮",
+      "七段飞行动作"
+    ]
+  },
+  "stats": {
+    "bytes": 31170260,
+    "meshes": 1,
+    "triangles": 57478
+  },
+  "pipeline": "pipeline/creatures/jue.py",
+  "showcase": "outputs/renders/creatures/jue.png",
+  "credits": "模型：鸣潮／白泽",
+  "sourceUrl": "https://www.aplaybox.com/details/model/8NZzJbkx473r"
+}

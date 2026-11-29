@@ -1,0 +1,66 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "architecture.cloud_palace",
+  "name": "云海天宫",
+  "category": "architecture",
+  "subcategory": "fantasy-megastructures",
+  "glb": "./assets/architecture/cloud-palace.glb?rev=97e5ad78a890",
+  "path": "architecture/cloud-palace.glb",
+  "description": "云上宫城。东西擎云长廊各由十根巨柱撑起，沿双镜池与朝会殿可望见北部上宫。柱下、廊内可切换取景。",
+  "tags": [
+    "巨构建筑",
+    "云海",
+    "擎云长廊",
+    "双镜池",
+    "悬阁"
+  ],
+  "requiredNodes": [
+    "cloud-palace",
+    "gateway",
+    "sky-east",
+    "sky-west",
+    "courts",
+    "summit",
+    "mist"
+  ],
+  "animations": [],
+  "render": {
+    "studio": {
+      "bg": 12569290,
+      "exposure": 0.94,
+      "envIntensity": 0.52,
+      "hemiIntensity": 0.78,
+      "keyIntensity": 2.2,
+      "fillIntensity": 0.52,
+      "rimIntensity": 0.5,
+      "keyColor": 16770754,
+      "keyPos": [
+        75,
+        105,
+        62
+      ]
+    },
+    "camera": {
+      "elevation": 21,
+      "azimuth": 27,
+      "distanceFactor": 0.75
+    }
+  },
+  "entries": {
+    "showcase": "./items/architecture/cloud_palace/showcase.js",
+    "playtest": null,
+    "composition": "./architecture-packs/cloud-palace/composition.json"
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 16452152,
+    "meshes": 73,
+    "triangles": 5498956
+  },
+  "pipeline": "pipeline/architecture/cloud-palace.py",
+  "showcase": "outputs/renders/architecture/cloud-palace.png",
+  "palaceTour": {
+    "base": "./architecture-packs/cloud-palace"
+  },
+  "legacyComposition": "../architecture-packs/cloud-palace/composition.json"
+}

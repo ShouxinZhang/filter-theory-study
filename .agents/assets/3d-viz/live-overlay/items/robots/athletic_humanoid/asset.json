@@ -1,0 +1,73 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "robots.athletic_humanoid",
+  "name": "Aster 07 运动型人形机器人",
+  "category": "robots",
+  "subcategory": "humanoid",
+  "glb": "./assets/robots/athletic_humanoid.glb?rev=069bba370ab3",
+  "path": "robots/athletic_humanoid.glb",
+  "description": "身高 1.90 米，八头身。象牙白外壳覆盖肩胸和四肢的仿生肌束，关节露出石墨色编织护套。可切换拳击、跳跃、奔跑、高鞭腿和肘击，旋转查看肌束与机械关节。",
+  "tags": [
+    "机器人",
+    "人形",
+    "骨骼动画",
+    "拳击",
+    "跳跃",
+    "奔跑",
+    "高鞭腿",
+    "肘击"
+  ],
+  "requiredNodes": [
+    "AthleticRobot_Rig",
+    "Pelvis",
+    "Chest",
+    "Head",
+    "Hand.L",
+    "Hand.R",
+    "Foot.L",
+    "Foot.R"
+  ],
+  "animations": [
+    "Boxing",
+    "Jump",
+    "Run",
+    "HighKick",
+    "ElbowStrike"
+  ],
+  "render": {
+    "studio": {
+      "bg": 2633780,
+      "exposure": 0.97,
+      "envIntensity": 0.85,
+      "hemiIntensity": 0.63,
+      "keyIntensity": 2.0,
+      "fillIntensity": 0.64,
+      "rimIntensity": 0.72,
+      "rimColor": 13757178
+    },
+    "camera": {
+      "azimuth": 22,
+      "elevation": 9,
+      "distanceFactor": 0.94
+    }
+  },
+  "entries": {
+    "showcase": null,
+    "playtest": "./items/robots/athletic_humanoid/playtest.js",
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 18107928,
+    "meshes": 245,
+    "triangles": 463702,
+    "bboxMeters": {
+      "w": 1.8772,
+      "h": 1.9,
+      "d": 0.384814,
+      "minY": -0.0
+    }
+  },
+  "pipeline": "pipeline/robots/athletic_humanoid.py",
+  "showcase": "outputs/renders/robots/athletic_humanoid.png"
+}

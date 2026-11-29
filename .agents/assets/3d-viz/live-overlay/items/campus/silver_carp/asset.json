@@ -1,0 +1,40 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.fish.silver_carp",
+  "name": "大沙河银鲤",
+  "category": "campus",
+  "subcategory": "fish",
+  "glb": "./assets/campus/fish/silver_carp.glb",
+  "path": "campus/fish/silver_carp.glb",
+  "description": "体长 0.40 m 银白生态游鱼（支持 GPU 摆尾着色器）",
+  "tags": [
+    "fish",
+    "carp",
+    "aquatic",
+    "animated"
+  ],
+  "requiredNodes": [
+    "UT_Fish_SilverCarp"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 412328,
+    "meshes": 1,
+    "triangles": 719,
+    "bboxMeters": {
+      "w": 0.4,
+      "h": 0.127,
+      "d": 0.138,
+      "minY": -0.055
+    }
+  },
+  "pipeline": "pipeline/campus/fish/silver_carp.py",
+  "showcase": "outputs/renders/campus/utsz_fish_showcase.png"
+}

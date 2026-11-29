@@ -1,0 +1,45 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "jewelry.garnet_octagon",
+  "name": "绛红切角方石",
+  "category": "jewelry",
+  "subcategory": "裸石",
+  "glb": "./assets/jewelry/garnet-octagon.glb?rev=99645988d769",
+  "path": "jewelry/garnet-octagon.glb",
+  "description": "八角轮廓围住宽台面。转动可看见冠部的星面与下方收尖的亭部。 模型采用放大展示尺度。",
+  "tags": [
+    "珠宝",
+    "刻面",
+    "透射"
+  ],
+  "requiredNodes": [
+    "Clipped-square scarlet"
+  ],
+  "animations": [],
+  "render": {
+    "camera": {
+      "azimuth": 0,
+      "elevation": 83,
+      "distanceFactor": 0.99
+    },
+    "studio": {
+      "bg": 10066597,
+      "envIntensity": 1.2,
+      "exposure": 1.0,
+      "rimIntensity": 0.6
+    }
+  },
+  "entries": {
+    "showcase": "./items/jewelry/garnet_octagon/showcase.js",
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 8904,
+    "meshes": 1,
+    "triangles": 110
+  },
+  "pipeline": "pipeline/jewelry/atelier.py",
+  "showcase": "renders/jewelry/garnet-octagon.png"
+}

@@ -1,0 +1,6267 @@
+{
+  "version": 1,
+  "root": "terrace-house",
+  "nodes": [
+    {
+      "id": "terrace-house",
+      "label": "云庭公寓",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb"
+      },
+      "children": [
+        {
+          "ref": "floor-01",
+          "slot": "floor-01",
+          "label": "1F · 售楼大厅层"
+        },
+        {
+          "ref": "floor-02",
+          "slot": "floor-02",
+          "label": "2F · 空中花园层"
+        },
+        {
+          "ref": "floor-03",
+          "slot": "floor-03",
+          "label": "3F · 标准住宅层"
+        },
+        {
+          "ref": "floor-04",
+          "slot": "floor-04",
+          "label": "4F · 标准住宅层"
+        },
+        {
+          "ref": "floor-05",
+          "slot": "floor-05",
+          "label": "5F · 标准住宅层"
+        },
+        {
+          "ref": "floor-06",
+          "slot": "floor-06",
+          "label": "6F · 标准住宅层"
+        },
+        {
+          "ref": "floor-07",
+          "slot": "floor-07",
+          "label": "7F · 标准住宅层"
+        },
+        {
+          "ref": "floor-08",
+          "slot": "floor-08",
+          "label": "8F · 标准住宅层"
+        },
+        {
+          "ref": "floor-09",
+          "slot": "floor-09",
+          "label": "9F · 标准住宅层"
+        },
+        {
+          "ref": "floor-10",
+          "slot": "floor-10",
+          "label": "10F · 标准住宅层"
+        },
+        {
+          "ref": "site",
+          "slot": "site",
+          "label": "街道与周边环境"
+        }
+      ],
+      "thumbnail": "thumbs/terrace-house.webp"
+    },
+    {
+      "id": "floor-01",
+      "label": "1F · 售楼大厅层",
+      "preview": {
+        "file": "floors.glb",
+        "node": "Level-01"
+      },
+      "children": [
+        {
+          "ref": "lobby",
+          "slot": "lobby",
+          "label": "售楼大厅"
+        },
+        {
+          "ref": "car1-body",
+          "slot": "Car1_Body",
+          "label": "1 号电梯轿厢"
+        },
+        {
+          "ref": "car1-doorl",
+          "slot": "Car1_DoorL",
+          "label": "1 号电梯轿厢左门"
+        },
+        {
+          "ref": "car1-doorr",
+          "slot": "Car1_DoorR",
+          "label": "1 号电梯轿厢右门"
+        },
+        {
+          "ref": "car2-body",
+          "slot": "Car2_Body",
+          "label": "2 号电梯轿厢"
+        },
+        {
+          "ref": "car2-doorl",
+          "slot": "Car2_DoorL",
+          "label": "2 号电梯轿厢左门"
+        },
+        {
+          "ref": "car2-doorr",
+          "slot": "Car2_DoorR",
+          "label": "2 号电梯轿厢右门"
+        },
+        {
+          "ref": "f01-arrivalcanopy",
+          "slot": "F01_ArrivalCanopy",
+          "label": "入口雨棚"
+        },
+        {
+          "ref": "f01-core",
+          "slot": "F01_Core",
+          "label": "核心筒与疏散楼梯"
+        },
+        {
+          "ref": "f01-forecourt",
+          "slot": "F01_Forecourt",
+          "label": "入口前庭"
+        },
+        {
+          "ref": "f01-glazedpodium",
+          "slot": "F01_GlazedPodium",
+          "label": "玻璃裙房"
+        },
+        {
+          "ref": "f01-lift1-doorl",
+          "slot": "F01_Lift1_DoorL",
+          "label": "1 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift1-doorr",
+          "slot": "F01_Lift1_DoorR",
+          "label": "1 号电梯右层门"
+        },
+        {
+          "ref": "f01-lift1-portal",
+          "slot": "F01_Lift1_Portal",
+          "label": "1 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f01-lift2-doorl",
+          "slot": "F01_Lift2_DoorL",
+          "label": "2 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift2-doorr",
+          "slot": "F01_Lift2_DoorR",
+          "label": "2 号电梯右层门"
+        },
+        {
+          "ref": "f01-lift2-portal",
+          "slot": "F01_Lift2_Portal",
+          "label": "2 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f01-structure",
+          "slot": "F01_Structure",
+          "label": "楼板和主体结构"
+        }
+      ],
+      "thumbnail": "thumbs/floor-01.webp"
+    },
+    {
+      "id": "floor-02",
+      "label": "2F · 空中花园层",
+      "preview": {
+        "file": "floors.glb",
+        "node": "Level-02"
+      },
+      "children": [
+        {
+          "ref": "garden",
+          "slot": "garden",
+          "label": "空中花园"
+        },
+        {
+          "ref": "f02-core",
+          "slot": "F02_Core",
+          "label": "核心筒与疏散楼梯"
+        },
+        {
+          "ref": "f02-gardenpavilion",
+          "slot": "F02_GardenPavilion",
+          "label": "花园亭廊与门窗"
+        },
+        {
+          "ref": "f01-lift1-doorl",
+          "slot": "F02_Lift1_DoorL",
+          "label": "1 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift1-doorr",
+          "slot": "F02_Lift1_DoorR",
+          "label": "1 号电梯右层门"
+        },
+        {
+          "ref": "f02-lift1-portal",
+          "slot": "F02_Lift1_Portal",
+          "label": "1 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f01-lift2-doorl",
+          "slot": "F02_Lift2_DoorL",
+          "label": "2 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift2-doorr",
+          "slot": "F02_Lift2_DoorR",
+          "label": "2 号电梯右层门"
+        },
+        {
+          "ref": "f02-lift2-portal",
+          "slot": "F02_Lift2_Portal",
+          "label": "2 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f01-structure",
+          "slot": "F02_Structure",
+          "label": "楼板和主体结构"
+        },
+        {
+          "ref": "f02-terracerail",
+          "slot": "F02_TerraceRail",
+          "label": "露台栏杆"
+        }
+      ],
+      "thumbnail": "thumbs/floor-02.webp"
+    },
+    {
+      "id": "floor-03",
+      "label": "3F · 标准住宅层",
+      "preview": {
+        "file": "floors.glb",
+        "node": "Level-03"
+      },
+      "children": [
+        {
+          "ref": "typical-layout",
+          "slot": "typical-layout",
+          "label": "标准层四户布局"
+        },
+        {
+          "ref": "f03-address",
+          "slot": "F03_Address",
+          "label": "住宅门牌"
+        },
+        {
+          "ref": "f03-commonhall",
+          "slot": "F03_CommonHall",
+          "label": "公共走廊"
+        },
+        {
+          "ref": "f03-core",
+          "slot": "F03_Core",
+          "label": "核心筒与疏散楼梯"
+        },
+        {
+          "ref": "f01-lift1-doorl",
+          "slot": "F03_Lift1_DoorL",
+          "label": "1 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift1-doorr",
+          "slot": "F03_Lift1_DoorR",
+          "label": "1 号电梯右层门"
+        },
+        {
+          "ref": "f03-lift1-portal",
+          "slot": "F03_Lift1_Portal",
+          "label": "1 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f01-lift2-doorl",
+          "slot": "F03_Lift2_DoorL",
+          "label": "2 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift2-doorr",
+          "slot": "F03_Lift2_DoorR",
+          "label": "2 号电梯右层门"
+        },
+        {
+          "ref": "f03-lift2-portal",
+          "slot": "F03_Lift2_Portal",
+          "label": "2 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f03-loggias",
+          "slot": "F03_Loggias",
+          "label": "住宅阳台"
+        },
+        {
+          "ref": "f03-stoneandfins",
+          "slot": "F03_StoneAndFins",
+          "label": "石材外墙与遮阳翼"
+        },
+        {
+          "ref": "f03-structure",
+          "slot": "F03_Structure",
+          "label": "楼板和主体结构"
+        },
+        {
+          "ref": "f03-windowwall",
+          "slot": "F03_WindowWall",
+          "label": "玻璃窗墙"
+        }
+      ],
+      "thumbnail": "thumbs/floor-03.webp"
+    },
+    {
+      "id": "floor-04",
+      "label": "4F · 标准住宅层",
+      "preview": {
+        "file": "floors.glb",
+        "node": "Level-04"
+      },
+      "children": [
+        {
+          "ref": "typical-layout",
+          "slot": "typical-layout",
+          "label": "标准层四户布局"
+        },
+        {
+          "ref": "f04-address",
+          "slot": "F04_Address",
+          "label": "住宅门牌"
+        },
+        {
+          "ref": "f03-commonhall",
+          "slot": "F04_CommonHall",
+          "label": "公共走廊"
+        },
+        {
+          "ref": "f03-core",
+          "slot": "F04_Core",
+          "label": "核心筒与疏散楼梯"
+        },
+        {
+          "ref": "f01-lift1-doorl",
+          "slot": "F04_Lift1_DoorL",
+          "label": "1 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift1-doorr",
+          "slot": "F04_Lift1_DoorR",
+          "label": "1 号电梯右层门"
+        },
+        {
+          "ref": "f04-lift1-portal",
+          "slot": "F04_Lift1_Portal",
+          "label": "1 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f01-lift2-doorl",
+          "slot": "F04_Lift2_DoorL",
+          "label": "2 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift2-doorr",
+          "slot": "F04_Lift2_DoorR",
+          "label": "2 号电梯右层门"
+        },
+        {
+          "ref": "f04-lift2-portal",
+          "slot": "F04_Lift2_Portal",
+          "label": "2 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f04-loggias",
+          "slot": "F04_Loggias",
+          "label": "住宅阳台"
+        },
+        {
+          "ref": "f03-stoneandfins",
+          "slot": "F04_StoneAndFins",
+          "label": "石材外墙与遮阳翼"
+        },
+        {
+          "ref": "f03-structure",
+          "slot": "F04_Structure",
+          "label": "楼板和主体结构"
+        },
+        {
+          "ref": "f03-windowwall",
+          "slot": "F04_WindowWall",
+          "label": "玻璃窗墙"
+        }
+      ],
+      "thumbnail": "thumbs/floor-04.webp"
+    },
+    {
+      "id": "floor-05",
+      "label": "5F · 标准住宅层",
+      "preview": {
+        "file": "floors.glb",
+        "node": "Level-05"
+      },
+      "children": [
+        {
+          "ref": "typical-layout",
+          "slot": "typical-layout",
+          "label": "标准层四户布局"
+        },
+        {
+          "ref": "f05-address",
+          "slot": "F05_Address",
+          "label": "住宅门牌"
+        },
+        {
+          "ref": "f03-commonhall",
+          "slot": "F05_CommonHall",
+          "label": "公共走廊"
+        },
+        {
+          "ref": "f03-core",
+          "slot": "F05_Core",
+          "label": "核心筒与疏散楼梯"
+        },
+        {
+          "ref": "f01-lift1-doorl",
+          "slot": "F05_Lift1_DoorL",
+          "label": "1 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift1-doorr",
+          "slot": "F05_Lift1_DoorR",
+          "label": "1 号电梯右层门"
+        },
+        {
+          "ref": "f05-lift1-portal",
+          "slot": "F05_Lift1_Portal",
+          "label": "1 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f01-lift2-doorl",
+          "slot": "F05_Lift2_DoorL",
+          "label": "2 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift2-doorr",
+          "slot": "F05_Lift2_DoorR",
+          "label": "2 号电梯右层门"
+        },
+        {
+          "ref": "f05-lift2-portal",
+          "slot": "F05_Lift2_Portal",
+          "label": "2 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f05-loggias",
+          "slot": "F05_Loggias",
+          "label": "住宅阳台"
+        },
+        {
+          "ref": "f03-stoneandfins",
+          "slot": "F05_StoneAndFins",
+          "label": "石材外墙与遮阳翼"
+        },
+        {
+          "ref": "f03-structure",
+          "slot": "F05_Structure",
+          "label": "楼板和主体结构"
+        },
+        {
+          "ref": "f03-windowwall",
+          "slot": "F05_WindowWall",
+          "label": "玻璃窗墙"
+        }
+      ],
+      "thumbnail": "thumbs/floor-05.webp"
+    },
+    {
+      "id": "floor-06",
+      "label": "6F · 标准住宅层",
+      "preview": {
+        "file": "floors.glb",
+        "node": "Level-06"
+      },
+      "children": [
+        {
+          "ref": "typical-layout",
+          "slot": "typical-layout",
+          "label": "标准层四户布局"
+        },
+        {
+          "ref": "f06-address",
+          "slot": "F06_Address",
+          "label": "住宅门牌"
+        },
+        {
+          "ref": "f03-commonhall",
+          "slot": "F06_CommonHall",
+          "label": "公共走廊"
+        },
+        {
+          "ref": "f03-core",
+          "slot": "F06_Core",
+          "label": "核心筒与疏散楼梯"
+        },
+        {
+          "ref": "f01-lift1-doorl",
+          "slot": "F06_Lift1_DoorL",
+          "label": "1 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift1-doorr",
+          "slot": "F06_Lift1_DoorR",
+          "label": "1 号电梯右层门"
+        },
+        {
+          "ref": "f06-lift1-portal",
+          "slot": "F06_Lift1_Portal",
+          "label": "1 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f01-lift2-doorl",
+          "slot": "F06_Lift2_DoorL",
+          "label": "2 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift2-doorr",
+          "slot": "F06_Lift2_DoorR",
+          "label": "2 号电梯右层门"
+        },
+        {
+          "ref": "f06-lift2-portal",
+          "slot": "F06_Lift2_Portal",
+          "label": "2 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f06-loggias",
+          "slot": "F06_Loggias",
+          "label": "住宅阳台"
+        },
+        {
+          "ref": "f03-stoneandfins",
+          "slot": "F06_StoneAndFins",
+          "label": "石材外墙与遮阳翼"
+        },
+        {
+          "ref": "f03-structure",
+          "slot": "F06_Structure",
+          "label": "楼板和主体结构"
+        },
+        {
+          "ref": "f03-windowwall",
+          "slot": "F06_WindowWall",
+          "label": "玻璃窗墙"
+        }
+      ],
+      "thumbnail": "thumbs/floor-06.webp"
+    },
+    {
+      "id": "floor-07",
+      "label": "7F · 标准住宅层",
+      "preview": {
+        "file": "floors.glb",
+        "node": "Level-07"
+      },
+      "children": [
+        {
+          "ref": "typical-layout",
+          "slot": "typical-layout",
+          "label": "标准层四户布局"
+        },
+        {
+          "ref": "f07-address",
+          "slot": "F07_Address",
+          "label": "住宅门牌"
+        },
+        {
+          "ref": "f03-commonhall",
+          "slot": "F07_CommonHall",
+          "label": "公共走廊"
+        },
+        {
+          "ref": "f03-core",
+          "slot": "F07_Core",
+          "label": "核心筒与疏散楼梯"
+        },
+        {
+          "ref": "f01-lift1-doorl",
+          "slot": "F07_Lift1_DoorL",
+          "label": "1 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift1-doorr",
+          "slot": "F07_Lift1_DoorR",
+          "label": "1 号电梯右层门"
+        },
+        {
+          "ref": "f07-lift1-portal",
+          "slot": "F07_Lift1_Portal",
+          "label": "1 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f01-lift2-doorl",
+          "slot": "F07_Lift2_DoorL",
+          "label": "2 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift2-doorr",
+          "slot": "F07_Lift2_DoorR",
+          "label": "2 号电梯右层门"
+        },
+        {
+          "ref": "f07-lift2-portal",
+          "slot": "F07_Lift2_Portal",
+          "label": "2 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f07-loggias",
+          "slot": "F07_Loggias",
+          "label": "住宅阳台"
+        },
+        {
+          "ref": "f03-stoneandfins",
+          "slot": "F07_StoneAndFins",
+          "label": "石材外墙与遮阳翼"
+        },
+        {
+          "ref": "f03-structure",
+          "slot": "F07_Structure",
+          "label": "楼板和主体结构"
+        },
+        {
+          "ref": "f03-windowwall",
+          "slot": "F07_WindowWall",
+          "label": "玻璃窗墙"
+        }
+      ],
+      "thumbnail": "thumbs/floor-07.webp"
+    },
+    {
+      "id": "floor-08",
+      "label": "8F · 标准住宅层",
+      "preview": {
+        "file": "floors.glb",
+        "node": "Level-08"
+      },
+      "children": [
+        {
+          "ref": "typical-layout",
+          "slot": "typical-layout",
+          "label": "标准层四户布局"
+        },
+        {
+          "ref": "f08-address",
+          "slot": "F08_Address",
+          "label": "住宅门牌"
+        },
+        {
+          "ref": "f03-commonhall",
+          "slot": "F08_CommonHall",
+          "label": "公共走廊"
+        },
+        {
+          "ref": "f03-core",
+          "slot": "F08_Core",
+          "label": "核心筒与疏散楼梯"
+        },
+        {
+          "ref": "f01-lift1-doorl",
+          "slot": "F08_Lift1_DoorL",
+          "label": "1 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift1-doorr",
+          "slot": "F08_Lift1_DoorR",
+          "label": "1 号电梯右层门"
+        },
+        {
+          "ref": "f08-lift1-portal",
+          "slot": "F08_Lift1_Portal",
+          "label": "1 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f01-lift2-doorl",
+          "slot": "F08_Lift2_DoorL",
+          "label": "2 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift2-doorr",
+          "slot": "F08_Lift2_DoorR",
+          "label": "2 号电梯右层门"
+        },
+        {
+          "ref": "f08-lift2-portal",
+          "slot": "F08_Lift2_Portal",
+          "label": "2 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f08-loggias",
+          "slot": "F08_Loggias",
+          "label": "住宅阳台"
+        },
+        {
+          "ref": "f03-stoneandfins",
+          "slot": "F08_StoneAndFins",
+          "label": "石材外墙与遮阳翼"
+        },
+        {
+          "ref": "f03-structure",
+          "slot": "F08_Structure",
+          "label": "楼板和主体结构"
+        },
+        {
+          "ref": "f03-windowwall",
+          "slot": "F08_WindowWall",
+          "label": "玻璃窗墙"
+        }
+      ],
+      "thumbnail": "thumbs/floor-08.webp"
+    },
+    {
+      "id": "floor-09",
+      "label": "9F · 标准住宅层",
+      "preview": {
+        "file": "floors.glb",
+        "node": "Level-09"
+      },
+      "children": [
+        {
+          "ref": "typical-layout",
+          "slot": "typical-layout",
+          "label": "标准层四户布局"
+        },
+        {
+          "ref": "f09-address",
+          "slot": "F09_Address",
+          "label": "住宅门牌"
+        },
+        {
+          "ref": "f03-commonhall",
+          "slot": "F09_CommonHall",
+          "label": "公共走廊"
+        },
+        {
+          "ref": "f03-core",
+          "slot": "F09_Core",
+          "label": "核心筒与疏散楼梯"
+        },
+        {
+          "ref": "f01-lift1-doorl",
+          "slot": "F09_Lift1_DoorL",
+          "label": "1 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift1-doorr",
+          "slot": "F09_Lift1_DoorR",
+          "label": "1 号电梯右层门"
+        },
+        {
+          "ref": "f09-lift1-portal",
+          "slot": "F09_Lift1_Portal",
+          "label": "1 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f01-lift2-doorl",
+          "slot": "F09_Lift2_DoorL",
+          "label": "2 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift2-doorr",
+          "slot": "F09_Lift2_DoorR",
+          "label": "2 号电梯右层门"
+        },
+        {
+          "ref": "f09-lift2-portal",
+          "slot": "F09_Lift2_Portal",
+          "label": "2 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f09-loggias",
+          "slot": "F09_Loggias",
+          "label": "住宅阳台"
+        },
+        {
+          "ref": "f03-stoneandfins",
+          "slot": "F09_StoneAndFins",
+          "label": "石材外墙与遮阳翼"
+        },
+        {
+          "ref": "f03-structure",
+          "slot": "F09_Structure",
+          "label": "楼板和主体结构"
+        },
+        {
+          "ref": "f03-windowwall",
+          "slot": "F09_WindowWall",
+          "label": "玻璃窗墙"
+        }
+      ],
+      "thumbnail": "thumbs/floor-09.webp"
+    },
+    {
+      "id": "floor-10",
+      "label": "10F · 标准住宅层",
+      "preview": {
+        "file": "floors.glb",
+        "node": "Level-10"
+      },
+      "children": [
+        {
+          "ref": "typical-layout",
+          "slot": "typical-layout",
+          "label": "标准层四户布局"
+        },
+        {
+          "ref": "f10-address",
+          "slot": "F10_Address",
+          "label": "住宅门牌"
+        },
+        {
+          "ref": "f03-commonhall",
+          "slot": "F10_CommonHall",
+          "label": "公共走廊"
+        },
+        {
+          "ref": "f10-core",
+          "slot": "F10_Core",
+          "label": "核心筒与疏散楼梯"
+        },
+        {
+          "ref": "f01-lift1-doorl",
+          "slot": "F10_Lift1_DoorL",
+          "label": "1 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift1-doorr",
+          "slot": "F10_Lift1_DoorR",
+          "label": "1 号电梯右层门"
+        },
+        {
+          "ref": "f10-lift1-portal",
+          "slot": "F10_Lift1_Portal",
+          "label": "1 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f01-lift2-doorl",
+          "slot": "F10_Lift2_DoorL",
+          "label": "2 号电梯左层门"
+        },
+        {
+          "ref": "f01-lift2-doorr",
+          "slot": "F10_Lift2_DoorR",
+          "label": "2 号电梯右层门"
+        },
+        {
+          "ref": "f10-lift2-portal",
+          "slot": "F10_Lift2_Portal",
+          "label": "2 号电梯层门门套与呼梯面板"
+        },
+        {
+          "ref": "f10-loggias",
+          "slot": "F10_Loggias",
+          "label": "住宅阳台"
+        },
+        {
+          "ref": "f03-stoneandfins",
+          "slot": "F10_StoneAndFins",
+          "label": "石材外墙与遮阳翼"
+        },
+        {
+          "ref": "f03-structure",
+          "slot": "F10_Structure",
+          "label": "楼板和主体结构"
+        },
+        {
+          "ref": "f03-windowwall",
+          "slot": "F10_WindowWall",
+          "label": "玻璃窗墙"
+        },
+        {
+          "ref": "roof-crown",
+          "slot": "Roof_Crown",
+          "label": "屋顶与机房"
+        }
+      ],
+      "thumbnail": "thumbs/floor-10.webp"
+    },
+    {
+      "id": "typical-layout",
+      "label": "标准层四户布局",
+      "preview": {
+        "file": "floors.glb",
+        "node": "Layout-03"
+      },
+      "children": [
+        {
+          "ref": "home-a",
+          "slot": "A_E",
+          "label": "A 户型 · 东户"
+        },
+        {
+          "ref": "home-a",
+          "slot": "A_W",
+          "label": "A 户型 · 西户"
+        },
+        {
+          "ref": "home-b",
+          "slot": "B_E",
+          "label": "B 户型 · 东户"
+        },
+        {
+          "ref": "home-b",
+          "slot": "B_W",
+          "label": "B 户型 · 西户"
+        }
+      ],
+      "thumbnail": "thumbs/typical-layout.webp"
+    },
+    {
+      "id": "lobby",
+      "label": "售楼大厅",
+      "preview": {
+        "file": "lobby.glb"
+      },
+      "children": [
+        {
+          "ref": "lobby-amenities-and-powder-rooms",
+          "slot": "lobby-amenities-and-powder-rooms",
+          "label": "公共卫浴"
+        },
+        {
+          "ref": "lobby-ceiling-coves-and-focus-luminaires",
+          "slot": "lobby-ceiling-coves-and-focus-luminaires",
+          "label": "吊顶与射灯"
+        },
+        {
+          "ref": "lobby-gallery-stone-and-marquetry",
+          "slot": "lobby-gallery-stone-and-marquetry",
+          "label": "大厅石材拼花"
+        },
+        {
+          "ref": "lobby-house-logotype",
+          "slot": "lobby-house-logotype",
+          "label": "楼名字标"
+        },
+        {
+          "ref": "lobby-owners-drawing-room-and-tea-library",
+          "slot": "lobby-owners-drawing-room-and-tea-library",
+          "label": "签约室与茶吧"
+        },
+        {
+          "ref": "lobby-reception-bookmatch-and-joinery",
+          "slot": "lobby-reception-bookmatch-and-joinery",
+          "label": "接待台与背景墙"
+        },
+        {
+          "ref": "lobby-salon-soft-seating-and-objects",
+          "slot": "lobby-salon-soft-seating-and-objects",
+          "label": "洽谈区家具"
+        },
+        {
+          "ref": "lobby-scale-model-exhibit",
+          "slot": "lobby-scale-model-exhibit",
+          "label": "建筑沙盘"
+        },
+        {
+          "ref": "lobby-suspended-alabaster-constellation",
+          "slot": "lobby-suspended-alabaster-constellation",
+          "label": "环形吊灯"
+        }
+      ],
+      "thumbnail": "thumbs/lobby.webp"
+    },
+    {
+      "id": "lobby-amenities-and-powder-rooms",
+      "label": "公共卫浴",
+      "preview": {
+        "file": "lobby.glb",
+        "node": "Lobby__L01 Amenities and powder rooms"
+      },
+      "thumbnail": "thumbs/lobby-amenities-and-powder-rooms.webp"
+    },
+    {
+      "id": "lobby-ceiling-coves-and-focus-luminaires",
+      "label": "吊顶与射灯",
+      "preview": {
+        "file": "lobby.glb",
+        "node": "Lobby__L01 Ceiling coves and focus luminaires"
+      },
+      "thumbnail": "thumbs/lobby-ceiling-coves-and-focus-luminaires.webp"
+    },
+    {
+      "id": "lobby-gallery-stone-and-marquetry",
+      "label": "大厅石材拼花",
+      "preview": {
+        "file": "lobby.glb",
+        "node": "Lobby__L01 Gallery stone and marquetry"
+      },
+      "thumbnail": "thumbs/lobby-gallery-stone-and-marquetry.webp"
+    },
+    {
+      "id": "lobby-house-logotype",
+      "label": "楼名字标",
+      "preview": {
+        "file": "lobby.glb",
+        "node": "Lobby__L01 House logotype"
+      },
+      "thumbnail": "thumbs/lobby-house-logotype.webp"
+    },
+    {
+      "id": "lobby-owners-drawing-room-and-tea-library",
+      "label": "签约室与茶吧",
+      "preview": {
+        "file": "lobby.glb",
+        "node": "Lobby__L01 Owners drawing room and tea library"
+      },
+      "children": [
+        {
+          "ref": "public-sofa-78-rust",
+          "slot": "public-sofa-78-rust-1",
+          "label": "单人扶手椅 · 78 cm"
+        },
+        {
+          "ref": "public-sofa-78-rust",
+          "slot": "public-sofa-78-rust-2",
+          "label": "单人扶手椅 · 78 cm"
+        },
+        {
+          "ref": "public-sofa-78-rust",
+          "slot": "public-sofa-78-rust-3",
+          "label": "单人扶手椅 · 78 cm"
+        },
+        {
+          "ref": "public-sofa-78-rust",
+          "slot": "public-sofa-78-rust-4",
+          "label": "单人扶手椅 · 78 cm"
+        },
+        {
+          "ref": "public-sofa-78-rust",
+          "slot": "public-sofa-78-rust-5",
+          "label": "单人扶手椅 · 78 cm"
+        },
+        {
+          "ref": "public-sofa-78-rust",
+          "slot": "public-sofa-78-rust-6",
+          "label": "单人扶手椅 · 78 cm"
+        }
+      ],
+      "thumbnail": "thumbs/lobby-owners-drawing-room-and-tea-library.webp"
+    },
+    {
+      "id": "lobby-reception-bookmatch-and-joinery",
+      "label": "接待台与背景墙",
+      "preview": {
+        "file": "lobby.glb",
+        "node": "Lobby__L01 Reception bookmatch and joinery"
+      },
+      "children": [
+        {
+          "ref": "public-vase-70",
+          "slot": "public-vase-70-1",
+          "label": "陶瓶花艺"
+        },
+        {
+          "ref": "public-sofa-72-rust",
+          "slot": "public-sofa-72-rust-1",
+          "label": "单人扶手椅 · 72 cm"
+        },
+        {
+          "ref": "public-sofa-72-rust",
+          "slot": "public-sofa-72-rust-2",
+          "label": "单人扶手椅 · 72 cm"
+        }
+      ],
+      "thumbnail": "thumbs/lobby-reception-bookmatch-and-joinery.webp"
+    },
+    {
+      "id": "lobby-salon-soft-seating-and-objects",
+      "label": "洽谈区家具",
+      "preview": {
+        "file": "lobby.glb",
+        "node": "Lobby__L01 Salon soft seating and objects"
+      },
+      "children": [
+        {
+          "ref": "public-sofa-305-seat",
+          "slot": "public-sofa-305-seat-1",
+          "label": "休闲沙发 · 305 cm"
+        },
+        {
+          "ref": "public-sofa-111-saddle",
+          "slot": "public-sofa-111-saddle-1",
+          "label": "单人扶手椅 · 111 cm"
+        },
+        {
+          "ref": "public-sofa-111-saddle",
+          "slot": "public-sofa-111-saddle-2",
+          "label": "单人扶手椅 · 111 cm"
+        },
+        {
+          "ref": "public-table-69",
+          "slot": "public-table-69-1",
+          "label": "石面茶几与桌上陈设"
+        },
+        {
+          "ref": "public-sofa-305-seat",
+          "slot": "public-sofa-305-seat-2",
+          "label": "休闲沙发 · 305 cm"
+        },
+        {
+          "ref": "public-sofa-111-saddle",
+          "slot": "public-sofa-111-saddle-3",
+          "label": "单人扶手椅 · 111 cm"
+        },
+        {
+          "ref": "public-sofa-111-saddle",
+          "slot": "public-sofa-111-saddle-4",
+          "label": "单人扶手椅 · 111 cm"
+        },
+        {
+          "ref": "public-table-69",
+          "slot": "public-table-69-2",
+          "label": "石面茶几与桌上陈设"
+        }
+      ],
+      "thumbnail": "thumbs/lobby-salon-soft-seating-and-objects.webp"
+    },
+    {
+      "id": "lobby-scale-model-exhibit",
+      "label": "建筑沙盘",
+      "preview": {
+        "file": "lobby.glb",
+        "node": "Lobby__L01 Scale model exhibit"
+      },
+      "thumbnail": "thumbs/lobby-scale-model-exhibit.webp"
+    },
+    {
+      "id": "lobby-suspended-alabaster-constellation",
+      "label": "环形吊灯",
+      "preview": {
+        "file": "lobby.glb",
+        "node": "Lobby__L01 Suspended alabaster constellation"
+      },
+      "thumbnail": "thumbs/lobby-suspended-alabaster-constellation.webp"
+    },
+    {
+      "id": "garden",
+      "label": "空中花园",
+      "preview": {
+        "file": "garden.glb"
+      },
+      "children": [
+        {
+          "ref": "garden-cut-pavers-and-trench-grating",
+          "slot": "garden-cut-pavers-and-trench-grating",
+          "label": "步道与排水沟"
+        },
+        {
+          "ref": "garden-pergola-decking-and-shade-battens",
+          "slot": "garden-pergola-decking-and-shade-battens",
+          "label": "木廊架与休闲区"
+        },
+        {
+          "ref": "garden-planting-bed-1",
+          "slot": "garden-planting-bed-1",
+          "label": "植物组团 1"
+        },
+        {
+          "ref": "garden-planting-bed-2",
+          "slot": "garden-planting-bed-2",
+          "label": "植物组团 2"
+        },
+        {
+          "ref": "garden-planting-bed-3",
+          "slot": "garden-planting-bed-3",
+          "label": "植物组团 3"
+        },
+        {
+          "ref": "garden-planting-bed-4",
+          "slot": "garden-planting-bed-4",
+          "label": "植物组团 4"
+        },
+        {
+          "ref": "garden-planting-bed-5",
+          "slot": "garden-planting-bed-5",
+          "label": "植物组团 5"
+        },
+        {
+          "ref": "garden-planting-bed-6",
+          "slot": "garden-planting-bed-6",
+          "label": "植物组团 6"
+        },
+        {
+          "ref": "garden-raised-limestone-planting-and-ballast",
+          "slot": "garden-raised-limestone-planting-and-ballast",
+          "label": "石材树池与覆土"
+        },
+        {
+          "ref": "garden-terrace-benches-and-brass-bollards",
+          "slot": "garden-terrace-benches-and-brass-bollards",
+          "label": "长椅与步道灯"
+        }
+      ],
+      "thumbnail": "thumbs/garden.webp"
+    },
+    {
+      "id": "garden-cut-pavers-and-trench-grating",
+      "label": "步道与排水沟",
+      "preview": {
+        "file": "garden.glb",
+        "node": "Garden__G02 Cut pavers and trench grating"
+      },
+      "children": [
+        {
+          "ref": "public-sofa-222-seat",
+          "slot": "public-sofa-222-seat-1",
+          "label": "休闲沙发 · 222 cm"
+        },
+        {
+          "ref": "public-table-51",
+          "slot": "public-table-51-1",
+          "label": "石面茶几与桌上陈设"
+        },
+        {
+          "ref": "public-sofa-222-seat",
+          "slot": "public-sofa-222-seat-2",
+          "label": "休闲沙发 · 222 cm"
+        },
+        {
+          "ref": "public-table-51",
+          "slot": "public-table-51-2",
+          "label": "石面茶几与桌上陈设"
+        }
+      ],
+      "thumbnail": "thumbs/garden-cut-pavers-and-trench-grating.webp"
+    },
+    {
+      "id": "garden-pergola-decking-and-shade-battens",
+      "label": "木廊架与休闲区",
+      "preview": {
+        "file": "garden.glb",
+        "node": "Garden__G02 Pergola decking and shade battens"
+      },
+      "thumbnail": "thumbs/garden-pergola-decking-and-shade-battens.webp"
+    },
+    {
+      "id": "garden-planting-bed-1",
+      "label": "植物组团 1",
+      "preview": {
+        "file": "garden.glb",
+        "node": "Garden__G02 Planting bed 1"
+      },
+      "children": [
+        {
+          "ref": "public-shrubs-752",
+          "slot": "public-shrubs-752-1",
+          "label": "灌草地被 · 1"
+        },
+        {
+          "ref": "public-tree-27",
+          "slot": "public-tree-27-1",
+          "label": "乔木 · 1"
+        },
+        {
+          "ref": "public-tree-28",
+          "slot": "public-tree-28-1",
+          "label": "乔木 · 2"
+        },
+        {
+          "ref": "public-tree-29",
+          "slot": "public-tree-29-1",
+          "label": "乔木 · 3"
+        }
+      ],
+      "thumbnail": "thumbs/garden-planting-bed-1.webp"
+    },
+    {
+      "id": "garden-planting-bed-2",
+      "label": "植物组团 2",
+      "preview": {
+        "file": "garden.glb",
+        "node": "Garden__G02 Planting bed 2"
+      },
+      "children": [
+        {
+          "ref": "public-shrubs-753",
+          "slot": "public-shrubs-753-1",
+          "label": "灌草地被 · 1"
+        },
+        {
+          "ref": "public-tree-39",
+          "slot": "public-tree-39-1",
+          "label": "乔木 · 1"
+        },
+        {
+          "ref": "public-tree-40",
+          "slot": "public-tree-40-1",
+          "label": "乔木 · 2"
+        }
+      ],
+      "thumbnail": "thumbs/garden-planting-bed-2.webp"
+    },
+    {
+      "id": "garden-planting-bed-3",
+      "label": "植物组团 3",
+      "preview": {
+        "file": "garden.glb",
+        "node": "Garden__G02 Planting bed 3"
+      },
+      "children": [
+        {
+          "ref": "public-shrubs-754",
+          "slot": "public-shrubs-754-1",
+          "label": "灌草地被 · 1"
+        },
+        {
+          "ref": "public-tree-51",
+          "slot": "public-tree-51-1",
+          "label": "乔木 · 1"
+        },
+        {
+          "ref": "public-tree-52",
+          "slot": "public-tree-52-1",
+          "label": "乔木 · 2"
+        }
+      ],
+      "thumbnail": "thumbs/garden-planting-bed-3.webp"
+    },
+    {
+      "id": "garden-planting-bed-4",
+      "label": "植物组团 4",
+      "preview": {
+        "file": "garden.glb",
+        "node": "Garden__G02 Planting bed 4"
+      },
+      "children": [
+        {
+          "ref": "public-shrubs-755",
+          "slot": "public-shrubs-755-1",
+          "label": "灌草地被 · 1"
+        },
+        {
+          "ref": "public-tree-63",
+          "slot": "public-tree-63-1",
+          "label": "乔木 · 1"
+        }
+      ],
+      "thumbnail": "thumbs/garden-planting-bed-4.webp"
+    },
+    {
+      "id": "garden-planting-bed-5",
+      "label": "植物组团 5",
+      "preview": {
+        "file": "garden.glb",
+        "node": "Garden__G02 Planting bed 5"
+      },
+      "children": [
+        {
+          "ref": "public-shrubs-756",
+          "slot": "public-shrubs-756-1",
+          "label": "灌草地被 · 1"
+        },
+        {
+          "ref": "public-tree-75",
+          "slot": "public-tree-75-1",
+          "label": "乔木 · 1"
+        },
+        {
+          "ref": "public-tree-76",
+          "slot": "public-tree-76-1",
+          "label": "乔木 · 2"
+        }
+      ],
+      "thumbnail": "thumbs/garden-planting-bed-5.webp"
+    },
+    {
+      "id": "garden-planting-bed-6",
+      "label": "植物组团 6",
+      "preview": {
+        "file": "garden.glb",
+        "node": "Garden__G02 Planting bed 6"
+      },
+      "children": [
+        {
+          "ref": "public-shrubs-757",
+          "slot": "public-shrubs-757-1",
+          "label": "灌草地被 · 1"
+        },
+        {
+          "ref": "public-tree-87",
+          "slot": "public-tree-87-1",
+          "label": "乔木 · 1"
+        },
+        {
+          "ref": "public-tree-88",
+          "slot": "public-tree-88-1",
+          "label": "乔木 · 2"
+        }
+      ],
+      "thumbnail": "thumbs/garden-planting-bed-6.webp"
+    },
+    {
+      "id": "garden-raised-limestone-planting-and-ballast",
+      "label": "石材树池与覆土",
+      "preview": {
+        "file": "garden.glb",
+        "node": "Garden__G02 Raised limestone planting and ballast"
+      },
+      "thumbnail": "thumbs/garden-raised-limestone-planting-and-ballast.webp"
+    },
+    {
+      "id": "garden-terrace-benches-and-brass-bollards",
+      "label": "长椅与步道灯",
+      "preview": {
+        "file": "garden.glb",
+        "node": "Garden__G02 Terrace benches and brass bollards"
+      },
+      "children": [
+        {
+          "ref": "garden-bench",
+          "slot": "garden-bench-1",
+          "label": "柚木长椅"
+        },
+        {
+          "ref": "garden-bench",
+          "slot": "garden-bench-2",
+          "label": "柚木长椅"
+        },
+        {
+          "ref": "garden-bench",
+          "slot": "garden-bench-3",
+          "label": "柚木长椅"
+        },
+        {
+          "ref": "garden-bench",
+          "slot": "garden-bench-4",
+          "label": "柚木长椅"
+        },
+        {
+          "ref": "garden-bollard",
+          "slot": "garden-bollard-1",
+          "label": "黄铜步道灯"
+        },
+        {
+          "ref": "garden-bollard",
+          "slot": "garden-bollard-2",
+          "label": "黄铜步道灯"
+        },
+        {
+          "ref": "garden-bollard",
+          "slot": "garden-bollard-3",
+          "label": "黄铜步道灯"
+        },
+        {
+          "ref": "garden-bollard",
+          "slot": "garden-bollard-4",
+          "label": "黄铜步道灯"
+        },
+        {
+          "ref": "garden-bollard",
+          "slot": "garden-bollard-5",
+          "label": "黄铜步道灯"
+        },
+        {
+          "ref": "garden-bollard",
+          "slot": "garden-bollard-6",
+          "label": "黄铜步道灯"
+        },
+        {
+          "ref": "garden-bollard",
+          "slot": "garden-bollard-7",
+          "label": "黄铜步道灯"
+        },
+        {
+          "ref": "garden-bollard",
+          "slot": "garden-bollard-8",
+          "label": "黄铜步道灯"
+        }
+      ],
+      "thumbnail": "thumbs/garden-terrace-benches-and-brass-bollards.webp"
+    },
+    {
+      "id": "home-a",
+      "label": "A 户型",
+      "preview": {
+        "file": "home-a.glb"
+      },
+      "children": [
+        {
+          "ref": "home-a-bed-chambers",
+          "slot": "home-a-bed-chambers",
+          "label": "卧室"
+        },
+        {
+          "ref": "home-a-electrical",
+          "slot": "home-a-electrical",
+          "label": "照明与电气"
+        },
+        {
+          "ref": "home-a-interior-partitions",
+          "slot": "home-a-interior-partitions",
+          "label": "玄关与隔墙"
+        },
+        {
+          "ref": "home-a-joinery-and-kitchen",
+          "slot": "home-a-joinery-and-kitchen",
+          "label": "厨房与橱柜"
+        },
+        {
+          "ref": "home-a-living-and-dining",
+          "slot": "home-a-living-and-dining",
+          "label": "客餐厅"
+        },
+        {
+          "ref": "home-a-wetroom-and-laundry",
+          "slot": "home-a-wetroom-and-laundry",
+          "label": "卫浴与家政"
+        }
+      ],
+      "thumbnail": "thumbs/home-a.webp"
+    },
+    {
+      "id": "home-a-bed-chambers",
+      "label": "卧室",
+      "preview": {
+        "file": "home-a.glb",
+        "node": "HomeA__Bed chambers"
+      },
+      "children": [
+        {
+          "ref": "a-primary-bed",
+          "slot": "primary-bed",
+          "label": "主卧双人床",
+          "translation": [
+            2.0172,
+            0.045,
+            -11.1944
+          ]
+        },
+        {
+          "ref": "a-guest-bed",
+          "slot": "guest-bed",
+          "label": "次卧单人床",
+          "translation": [
+            5.9244,
+            0.045,
+            -11.3544
+          ]
+        },
+        {
+          "ref": "a-wardrobe",
+          "slot": "wardrobe-1",
+          "label": "三门橡木衣柜 1",
+          "translation": [
+            0.98,
+            0.03,
+            -8.5435
+          ]
+        },
+        {
+          "ref": "a-wardrobe",
+          "slot": "wardrobe-2",
+          "label": "三门橡木衣柜 2",
+          "translation": [
+            4.83,
+            0.03,
+            -8.5435
+          ]
+        },
+        {
+          "ref": "a-bedside-cabinet",
+          "slot": "bedside-cabinet-1",
+          "label": "木质床头柜 1",
+          "translation": [
+            0.8096,
+            0.068,
+            -11.838
+          ]
+        },
+        {
+          "ref": "a-bedside-cabinet",
+          "slot": "bedside-cabinet-2",
+          "label": "木质床头柜 2",
+          "translation": [
+            5.0764,
+            0.068,
+            -11.998
+          ]
+        },
+        {
+          "ref": "a-bedside-stone",
+          "slot": "bedside-stone",
+          "label": "床头石几",
+          "translation": [
+            3.2148,
+            0.03,
+            -11.82
+          ]
+        },
+        {
+          "ref": "a-bed-lamp",
+          "slot": "bed-lamp-1",
+          "label": "陶瓷台灯 1",
+          "translation": [
+            0.8096,
+            0.561,
+            -11.809999
+          ]
+        },
+        {
+          "ref": "a-bed-lamp",
+          "slot": "bed-lamp-2",
+          "label": "陶瓷台灯 2",
+          "translation": [
+            3.2148,
+            0.542,
+            -11.82
+          ]
+        },
+        {
+          "ref": "a-bed-lamp",
+          "slot": "bed-lamp-3",
+          "label": "陶瓷台灯 3",
+          "translation": [
+            5.0764,
+            0.561,
+            -11.969999
+          ]
+        },
+        {
+          "ref": "a-bed-lamp",
+          "slot": "bed-lamp-4",
+          "label": "陶瓷台灯 4",
+          "translation": [
+            7.05,
+            0.791,
+            -9.190001
+          ]
+        },
+        {
+          "ref": "a-desk",
+          "slot": "desk",
+          "label": "书桌",
+          "translation": [
+            7.05,
+            0.035,
+            -9.54
+          ]
+        },
+        {
+          "ref": "a-stool",
+          "slot": "stool",
+          "label": "书桌软凳",
+          "translation": [
+            6.56,
+            0.0179,
+            -9.54
+          ]
+        },
+        {
+          "ref": "a-notebook",
+          "slot": "notebook",
+          "label": "笔记本",
+          "translation": [
+            7.05,
+            0.7895,
+            -9.639999
+          ]
+        },
+        {
+          "ref": "a-bedroom-art",
+          "slot": "bedroom-art-1",
+          "label": "卧室风景版画 1",
+          "translation": [
+            0.213,
+            1.25,
+            -10.76
+          ]
+        },
+        {
+          "ref": "a-bedroom-art",
+          "slot": "bedroom-art-2",
+          "label": "卧室风景版画 2",
+          "translation": [
+            4.063,
+            1.25,
+            -10.76
+          ]
+        },
+        {
+          "ref": "a-headwall",
+          "slot": "headwall-1",
+          "label": "木饰面床头墙 1",
+          "translation": [
+            1.98,
+            0.08,
+            -12.605249
+          ]
+        },
+        {
+          "ref": "a-headwall-v2",
+          "slot": "headwall-2",
+          "label": "木饰面床头墙 2",
+          "translation": [
+            5.715,
+            0.08,
+            -12.605249
+          ]
+        }
+      ],
+      "thumbnail": "thumbs/home-a-bed-chambers.webp"
+    },
+    {
+      "id": "home-a-electrical",
+      "label": "照明与电气",
+      "preview": {
+        "file": "home-a.glb",
+        "node": "HomeA__Electrical"
+      },
+      "children": [
+        {
+          "ref": "a-switch",
+          "slot": "switch-1",
+          "label": "拉丝铜开关 1",
+          "translation": [
+            8.03,
+            0.9935,
+            -5.2
+          ]
+        },
+        {
+          "ref": "a-switch",
+          "slot": "switch-2",
+          "label": "拉丝铜开关 2",
+          "translation": [
+            7.63,
+            0.9935,
+            -8.42
+          ]
+        },
+        {
+          "ref": "a-switch",
+          "slot": "switch-3",
+          "label": "拉丝铜开关 3",
+          "translation": [
+            3.82,
+            0.9935,
+            -8.58
+          ]
+        },
+        {
+          "ref": "a-switch",
+          "slot": "switch-4",
+          "label": "拉丝铜开关 4",
+          "translation": [
+            6.69,
+            0.9935,
+            -6.47
+          ]
+        },
+        {
+          "ref": "a-downlight",
+          "slot": "downlight-1",
+          "label": "嵌入式筒灯 1",
+          "translation": [
+            4.6,
+            2.91,
+            -7.49
+          ]
+        },
+        {
+          "ref": "a-downlight",
+          "slot": "downlight-2",
+          "label": "嵌入式筒灯 2",
+          "translation": [
+            7.4,
+            2.91,
+            -6.83
+          ]
+        },
+        {
+          "ref": "a-downlight",
+          "slot": "downlight-3",
+          "label": "嵌入式筒灯 3",
+          "translation": [
+            9.7,
+            2.91,
+            -6.1
+          ]
+        },
+        {
+          "ref": "a-downlight",
+          "slot": "downlight-4",
+          "label": "嵌入式筒灯 4",
+          "translation": [
+            11.85,
+            2.91,
+            -6.1
+          ]
+        },
+        {
+          "ref": "a-downlight",
+          "slot": "downlight-5",
+          "label": "嵌入式筒灯 5",
+          "translation": [
+            13.25,
+            2.91,
+            -9.719999
+          ]
+        },
+        {
+          "ref": "a-downlight",
+          "slot": "downlight-6",
+          "label": "嵌入式筒灯 6",
+          "translation": [
+            13.25,
+            2.91,
+            -11.450001
+          ]
+        },
+        {
+          "ref": "a-downlight",
+          "slot": "downlight-7",
+          "label": "嵌入式筒灯 7",
+          "translation": [
+            2.31,
+            2.91,
+            -9.41
+          ]
+        },
+        {
+          "ref": "a-downlight",
+          "slot": "downlight-8",
+          "label": "嵌入式筒灯 8",
+          "translation": [
+            5.48,
+            2.91,
+            -9.46
+          ]
+        }
+      ],
+      "thumbnail": "thumbs/home-a-electrical.webp"
+    },
+    {
+      "id": "home-a-interior-partitions",
+      "label": "玄关与隔墙",
+      "preview": {
+        "file": "home-a.glb",
+        "node": "HomeA__Interior partitions"
+      },
+      "children": [
+        {
+          "ref": "a-entry-door",
+          "slot": "entry-door",
+          "label": "玄关入户门",
+          "translation": [
+            6.804,
+            0.017,
+            -5.585
+          ]
+        },
+        {
+          "ref": "a-shoe-cabinet",
+          "slot": "shoe-cabinet",
+          "label": "玄关鞋柜",
+          "translation": [
+            8.110001,
+            0.04,
+            -5.32
+          ]
+        },
+        {
+          "ref": "a-entry-mirror",
+          "slot": "entry-mirror",
+          "label": "玄关挂镜",
+          "translation": [
+            8.12,
+            1.19,
+            -5.138
+          ]
+        }
+      ],
+      "thumbnail": "thumbs/home-a-interior-partitions.webp"
+    },
+    {
+      "id": "home-a-joinery-and-kitchen",
+      "label": "厨房与橱柜",
+      "preview": {
+        "file": "home-a.glb",
+        "node": "HomeA__Joinery and kitchen"
+      },
+      "children": [
+        {
+          "ref": "a-kitchen-cabinets",
+          "slot": "kitchen-cabinets",
+          "label": "橡木橱柜和石面",
+          "translation": [
+            10.4725,
+            0.021,
+            -5.451
+          ]
+        },
+        {
+          "ref": "a-kitchen-sink",
+          "slot": "kitchen-sink",
+          "label": "水槽与鹅颈龙头",
+          "translation": [
+            11.32,
+            0.7425,
+            -5.4535
+          ]
+        },
+        {
+          "ref": "a-hob",
+          "slot": "hob",
+          "label": "四区电磁灶",
+          "translation": [
+            9.51,
+            0.9065,
+            -5.45
+          ]
+        },
+        {
+          "ref": "a-oven",
+          "slot": "oven",
+          "label": "嵌入式烤箱",
+          "translation": [
+            9.299999,
+            0.21,
+            -5.81625
+          ]
+        },
+        {
+          "ref": "a-extractor",
+          "slot": "extractor",
+          "label": "金属抽油烟机",
+          "translation": [
+            9.5,
+            1.523,
+            -5.39
+          ]
+        },
+        {
+          "ref": "a-fridge",
+          "slot": "fridge",
+          "label": "双门冰箱",
+          "translation": [
+            12.43,
+            0.025,
+            -5.55275
+          ]
+        },
+        {
+          "ref": "a-fruit-tray",
+          "slot": "fruit-tray",
+          "label": "托板与陶瓷果盘",
+          "translation": [
+            10.450001,
+            0.909,
+            -5.4475
+          ]
+        },
+        {
+          "ref": "a-tea-set",
+          "slot": "tea-set",
+          "label": "茶壶与咖啡杯",
+          "translation": [
+            11.950001,
+            0.905,
+            -5.532
+          ]
+        }
+      ],
+      "thumbnail": "thumbs/home-a-joinery-and-kitchen.webp"
+    },
+    {
+      "id": "home-a-living-and-dining",
+      "label": "客餐厅",
+      "preview": {
+        "file": "home-a.glb",
+        "node": "HomeA__Living and dining"
+      },
+      "children": [
+        {
+          "ref": "a-dining-table",
+          "slot": "dining-table",
+          "label": "餐桌",
+          "translation": [
+            9.74,
+            0.046,
+            -8.23
+          ]
+        },
+        {
+          "ref": "a-dining-chair",
+          "slot": "dining-chair-1",
+          "label": "曲背胡桃木餐椅 1",
+          "translation": [
+            9.280001,
+            0.0197,
+            -7.454
+          ]
+        },
+        {
+          "ref": "a-dining-chair-v2",
+          "slot": "dining-chair-2",
+          "label": "曲背胡桃木餐椅 2",
+          "translation": [
+            9.280001,
+            0.0197,
+            -9.006001
+          ]
+        },
+        {
+          "ref": "a-dining-chair",
+          "slot": "dining-chair-3",
+          "label": "曲背胡桃木餐椅 3",
+          "translation": [
+            10.2,
+            0.0197,
+            -7.454
+          ]
+        },
+        {
+          "ref": "a-dining-chair-v2",
+          "slot": "dining-chair-4",
+          "label": "曲背胡桃木餐椅 4",
+          "translation": [
+            10.2,
+            0.0197,
+            -9.006001
+          ]
+        },
+        {
+          "ref": "a-dining-vase",
+          "slot": "dining-vase",
+          "label": "餐桌陶瓶与枝叶",
+          "translation": [
+            9.93055,
+            0.816,
+            -8.2128
+          ]
+        },
+        {
+          "ref": "a-dining-bowl",
+          "slot": "dining-bowl-1",
+          "label": "手釉餐碗 1",
+          "translation": [
+            9.46,
+            0.82,
+            -8.059999
+          ]
+        },
+        {
+          "ref": "a-dining-bowl",
+          "slot": "dining-bowl-2",
+          "label": "手釉餐碗 2",
+          "translation": [
+            9.99,
+            0.82,
+            -8.059999
+          ]
+        },
+        {
+          "ref": "a-dining-pendant",
+          "slot": "dining-pendant-1",
+          "label": "餐厅吊灯 1",
+          "translation": [
+            9.459999,
+            1.88,
+            -8.23
+          ]
+        },
+        {
+          "ref": "a-dining-pendant",
+          "slot": "dining-pendant-2",
+          "label": "餐厅吊灯 2",
+          "translation": [
+            10.030001,
+            1.88,
+            -8.23
+          ]
+        },
+        {
+          "ref": "a-rug",
+          "slot": "rug",
+          "label": "包边羊毛地毯",
+          "translation": [
+            12.6,
+            0.017,
+            -10.64
+          ]
+        },
+        {
+          "ref": "a-sofa",
+          "slot": "sofa",
+          "label": "三座布艺沙发",
+          "translation": [
+            13.9902,
+            0.077,
+            -10.639999
+          ]
+        },
+        {
+          "ref": "a-coffee-table",
+          "slot": "coffee-table",
+          "label": "石面主茶几",
+          "translation": [
+            12.690001,
+            0.052,
+            -10.450001
+          ]
+        },
+        {
+          "ref": "a-nesting-table",
+          "slot": "nesting-table",
+          "label": "胡桃木套几",
+          "translation": [
+            12.27,
+            0.052,
+            -11.18
+          ]
+        },
+        {
+          "ref": "a-art-books",
+          "slot": "art-books",
+          "label": "布面艺术画册",
+          "translation": [
+            12.59,
+            0.3995,
+            -10.44
+          ]
+        },
+        {
+          "ref": "a-coffee-bowl",
+          "slot": "coffee-bowl",
+          "label": "茶几陶碗",
+          "translation": [
+            12.96,
+            0.404,
+            -10.559999
+          ]
+        },
+        {
+          "ref": "a-reading-chair",
+          "slot": "reading-chair",
+          "label": "木扶手阅读椅",
+          "translation": [
+            11.5846,
+            0.0384,
+            -11.6
+          ]
+        },
+        {
+          "ref": "a-floor-lamp",
+          "slot": "floor-lamp",
+          "label": "弧杆落地灯",
+          "translation": [
+            11.488,
+            0.021,
+            -12.24
+          ]
+        },
+        {
+          "ref": "a-media-cabinet",
+          "slot": "media-cabinet",
+          "label": "起居室矮柜",
+          "translation": [
+            7.886,
+            0.097,
+            -10.950001
+          ]
+        },
+        {
+          "ref": "a-television",
+          "slot": "television",
+          "label": "壁挂电视",
+          "translation": [
+            7.64125,
+            0.94,
+            -10.91
+          ]
+        },
+        {
+          "ref": "a-living-art",
+          "slot": "living-art",
+          "label": "客厅装饰画",
+          "translation": [
+            7.628,
+            1.04,
+            -12.24
+          ]
+        },
+        {
+          "ref": "a-sideboard-olive",
+          "slot": "sideboard-olive",
+          "label": "矮柜橄榄枝瓶",
+          "translation": [
+            7.9323,
+            0.7,
+            -12.0226
+          ]
+        },
+        {
+          "ref": "a-magazine",
+          "slot": "magazine",
+          "label": "杂志",
+          "translation": [
+            7.87,
+            0.687,
+            -9.950001
+          ]
+        },
+        {
+          "ref": "a-travertine-object",
+          "slot": "travertine-object",
+          "label": "洞石摆件",
+          "translation": [
+            7.88,
+            0.712,
+            -10.08
+          ]
+        },
+        {
+          "ref": "a-window-olive",
+          "slot": "window-olive",
+          "label": "落地植栽",
+          "translation": [
+            15.2547,
+            0.022,
+            -12.4924
+          ]
+        },
+        {
+          "ref": "a-curtain",
+          "slot": "curtain-1",
+          "label": "褶裥窗帘 1",
+          "translation": [
+            0.38,
+            0.0542,
+            -12.719999
+          ]
+        },
+        {
+          "ref": "a-curtain-v2",
+          "slot": "curtain-2",
+          "label": "褶裥窗帘 2",
+          "translation": [
+            3.49,
+            0.0542,
+            -12.719999
+          ]
+        },
+        {
+          "ref": "a-curtain-v3",
+          "slot": "curtain-3",
+          "label": "褶裥窗帘 3",
+          "translation": [
+            4.3,
+            0.0542,
+            -12.719999
+          ]
+        },
+        {
+          "ref": "a-curtain-v4",
+          "slot": "curtain-4",
+          "label": "褶裥窗帘 4",
+          "translation": [
+            7.145,
+            0.0542,
+            -12.719999
+          ]
+        },
+        {
+          "ref": "a-curtain-v5",
+          "slot": "curtain-5",
+          "label": "褶裥窗帘 5",
+          "translation": [
+            8.16,
+            0.0542,
+            -12.719999
+          ]
+        },
+        {
+          "ref": "a-curtain-v6",
+          "slot": "curtain-6",
+          "label": "褶裥窗帘 6",
+          "translation": [
+            11.809999,
+            0.0542,
+            -12.719999
+          ]
+        },
+        {
+          "ref": "a-curtain-v7",
+          "slot": "curtain-7",
+          "label": "褶裥窗帘 7",
+          "translation": [
+            15.425,
+            0.0542,
+            -12.719999
+          ]
+        },
+        {
+          "ref": "a-curtain-track",
+          "slot": "curtain-track",
+          "label": "窗帘轨道",
+          "translation": [
+            7.98,
+            2.89,
+            -12.72
+          ]
+        }
+      ],
+      "thumbnail": "thumbs/home-a-living-and-dining.webp"
+    },
+    {
+      "id": "home-a-wetroom-and-laundry",
+      "label": "卫浴与家政",
+      "preview": {
+        "file": "home-a.glb",
+        "node": "HomeA__Wetroom and laundry"
+      },
+      "children": [
+        {
+          "ref": "a-toilet",
+          "slot": "toilet",
+          "label": "壁挂坐便器",
+          "translation": [
+            3.05,
+            0.07,
+            -5.5195
+          ]
+        },
+        {
+          "ref": "a-vanity",
+          "slot": "vanity",
+          "label": "悬浮浴室柜与台上盆",
+          "translation": [
+            4.05,
+            0.26,
+            -5.3875
+          ]
+        },
+        {
+          "ref": "a-bath-mirror",
+          "slot": "bath-mirror",
+          "label": "青铜框浴室镜",
+          "translation": [
+            4.05,
+            1.145,
+            -5.148
+          ]
+        },
+        {
+          "ref": "a-shower",
+          "slot": "shower",
+          "label": "玻璃淋浴间",
+          "translation": [
+            5.1485,
+            0.041,
+            -5.7025
+          ]
+        },
+        {
+          "ref": "a-towel-rail",
+          "slot": "towel-rail",
+          "label": "浴巾架",
+          "translation": [
+            5.574,
+            0.8,
+            -6.56
+          ]
+        },
+        {
+          "ref": "a-washer",
+          "slot": "washer",
+          "label": "滚筒洗衣机",
+          "translation": [
+            6.16,
+            0.045,
+            -5.509
+          ]
+        },
+        {
+          "ref": "a-linen-shelf",
+          "slot": "linen-shelf",
+          "label": "家政毛巾搁板",
+          "translation": [
+            6.16,
+            1.2765,
+            -5.48
+          ]
+        }
+      ],
+      "thumbnail": "thumbs/home-a-wetroom-and-laundry.webp"
+    },
+    {
+      "id": "home-b",
+      "label": "B 户型",
+      "preview": {
+        "file": "home-b.glb"
+      },
+      "children": [
+        {
+          "ref": "home-b-bed-chambers",
+          "slot": "home-b-bed-chambers",
+          "label": "卧室"
+        },
+        {
+          "ref": "home-b-electrical",
+          "slot": "home-b-electrical",
+          "label": "照明与电气"
+        },
+        {
+          "ref": "home-b-interior-partitions",
+          "slot": "home-b-interior-partitions",
+          "label": "玄关与隔墙"
+        },
+        {
+          "ref": "home-b-joinery-and-kitchen",
+          "slot": "home-b-joinery-and-kitchen",
+          "label": "厨房与橱柜"
+        },
+        {
+          "ref": "home-b-living-and-dining",
+          "slot": "home-b-living-and-dining",
+          "label": "客餐厅"
+        },
+        {
+          "ref": "home-b-wetroom-and-laundry",
+          "slot": "home-b-wetroom-and-laundry",
+          "label": "卫浴与家政"
+        }
+      ],
+      "thumbnail": "thumbs/home-b.webp"
+    },
+    {
+      "id": "home-b-bed-chambers",
+      "label": "卧室",
+      "preview": {
+        "file": "home-b.glb",
+        "node": "HomeB__Bed chambers"
+      },
+      "children": [
+        {
+          "ref": "b-primary-bed",
+          "slot": "primary-bed",
+          "label": "主卧双人床",
+          "translation": [
+            5.7499,
+            0.045,
+            3.1944
+          ]
+        },
+        {
+          "ref": "b-guest-bed",
+          "slot": "guest-bed",
+          "label": "次卧单人床",
+          "translation": [
+            2.2032,
+            0.045,
+            3.3544
+          ]
+        },
+        {
+          "ref": "b-wardrobe",
+          "slot": "wardrobe-1",
+          "label": "三门橡木衣柜 1",
+          "translation": [
+            0.98,
+            0.03,
+            0.5435
+          ]
+        },
+        {
+          "ref": "b-wardrobe",
+          "slot": "wardrobe-2",
+          "label": "三门橡木衣柜 2",
+          "translation": [
+            4.83,
+            0.03,
+            0.5435
+          ]
+        },
+        {
+          "ref": "b-bedside-cabinet",
+          "slot": "bedside-cabinet-1",
+          "label": "木质床头柜 1",
+          "translation": [
+            1.3552,
+            0.068,
+            3.998
+          ]
+        },
+        {
+          "ref": "b-bedside-cabinet",
+          "slot": "bedside-cabinet-2",
+          "label": "木质床头柜 2",
+          "translation": [
+            4.5423,
+            0.068,
+            3.838
+          ]
+        },
+        {
+          "ref": "b-bedside-stone",
+          "slot": "bedside-stone",
+          "label": "床头石几",
+          "translation": [
+            6.9475,
+            0.03,
+            3.82
+          ]
+        },
+        {
+          "ref": "b-bed-lamp",
+          "slot": "bed-lamp-1",
+          "label": "陶瓷台灯 1",
+          "translation": [
+            1.3552,
+            0.561,
+            3.97
+          ]
+        },
+        {
+          "ref": "b-bed-lamp",
+          "slot": "bed-lamp-2",
+          "label": "陶瓷台灯 2",
+          "translation": [
+            3.43,
+            0.791,
+            1.19
+          ]
+        },
+        {
+          "ref": "b-bed-lamp",
+          "slot": "bed-lamp-3",
+          "label": "陶瓷台灯 3",
+          "translation": [
+            4.5423,
+            0.561,
+            3.81
+          ]
+        },
+        {
+          "ref": "b-bed-lamp",
+          "slot": "bed-lamp-4",
+          "label": "陶瓷台灯 4",
+          "translation": [
+            6.9475,
+            0.542,
+            3.82
+          ]
+        },
+        {
+          "ref": "b-desk",
+          "slot": "desk",
+          "label": "书桌",
+          "translation": [
+            3.43,
+            0.035,
+            1.54
+          ]
+        },
+        {
+          "ref": "b-stool",
+          "slot": "stool",
+          "label": "书桌软凳",
+          "translation": [
+            2.94,
+            0.0179,
+            1.54
+          ]
+        },
+        {
+          "ref": "b-notebook",
+          "slot": "notebook",
+          "label": "笔记本",
+          "translation": [
+            3.43,
+            0.7895,
+            1.64
+          ]
+        },
+        {
+          "ref": "b-bedroom-art",
+          "slot": "bedroom-art-1",
+          "label": "卧室风景版画 1",
+          "translation": [
+            0.213,
+            1.25,
+            2.76
+          ]
+        },
+        {
+          "ref": "b-bedroom-art",
+          "slot": "bedroom-art-2",
+          "label": "卧室风景版画 2",
+          "translation": [
+            4.063,
+            1.25,
+            2.76
+          ]
+        },
+        {
+          "ref": "b-headwall",
+          "slot": "headwall-1",
+          "label": "木饰面床头墙 1",
+          "translation": [
+            1.98,
+            0.08,
+            4.60525
+          ]
+        },
+        {
+          "ref": "b-headwall-v2",
+          "slot": "headwall-2",
+          "label": "木饰面床头墙 2",
+          "translation": [
+            5.715,
+            0.08,
+            4.60525
+          ]
+        }
+      ],
+      "thumbnail": "thumbs/home-b-bed-chambers.webp"
+    },
+    {
+      "id": "home-b-electrical",
+      "label": "照明与电气",
+      "preview": {
+        "file": "home-b.glb",
+        "node": "HomeB__Electrical"
+      },
+      "children": [
+        {
+          "ref": "b-switch",
+          "slot": "switch-1",
+          "label": "拉丝铜开关 1",
+          "translation": [
+            8.03,
+            0.9935,
+            -2.8
+          ]
+        },
+        {
+          "ref": "b-switch",
+          "slot": "switch-2",
+          "label": "拉丝铜开关 2",
+          "translation": [
+            7.63,
+            0.9935,
+            0.42
+          ]
+        },
+        {
+          "ref": "b-switch",
+          "slot": "switch-3",
+          "label": "拉丝铜开关 3",
+          "translation": [
+            3.82,
+            0.9935,
+            0.58
+          ]
+        },
+        {
+          "ref": "b-switch",
+          "slot": "switch-4",
+          "label": "拉丝铜开关 4",
+          "translation": [
+            6.69,
+            0.9935,
+            -1.53
+          ]
+        },
+        {
+          "ref": "b-downlight",
+          "slot": "downlight-1",
+          "label": "嵌入式筒灯 1",
+          "translation": [
+            4.6,
+            2.91,
+            -0.51
+          ]
+        },
+        {
+          "ref": "b-downlight",
+          "slot": "downlight-2",
+          "label": "嵌入式筒灯 2",
+          "translation": [
+            7.4,
+            2.91,
+            -1.17
+          ]
+        },
+        {
+          "ref": "b-downlight",
+          "slot": "downlight-3",
+          "label": "嵌入式筒灯 3",
+          "translation": [
+            9.7,
+            2.91,
+            -1.9
+          ]
+        },
+        {
+          "ref": "b-downlight",
+          "slot": "downlight-4",
+          "label": "嵌入式筒灯 4",
+          "translation": [
+            11.85,
+            2.91,
+            -1.9
+          ]
+        },
+        {
+          "ref": "b-downlight",
+          "slot": "downlight-5",
+          "label": "嵌入式筒灯 5",
+          "translation": [
+            13.25,
+            2.91,
+            1.72
+          ]
+        },
+        {
+          "ref": "b-downlight",
+          "slot": "downlight-6",
+          "label": "嵌入式筒灯 6",
+          "translation": [
+            13.25,
+            2.91,
+            3.45
+          ]
+        },
+        {
+          "ref": "b-downlight",
+          "slot": "downlight-7",
+          "label": "嵌入式筒灯 7",
+          "translation": [
+            2.31,
+            2.91,
+            1.41
+          ]
+        },
+        {
+          "ref": "b-downlight",
+          "slot": "downlight-8",
+          "label": "嵌入式筒灯 8",
+          "translation": [
+            5.48,
+            2.91,
+            1.46
+          ]
+        }
+      ],
+      "thumbnail": "thumbs/home-b-electrical.webp"
+    },
+    {
+      "id": "home-b-interior-partitions",
+      "label": "玄关与隔墙",
+      "preview": {
+        "file": "home-b.glb",
+        "node": "HomeB__Interior partitions"
+      },
+      "children": [
+        {
+          "ref": "b-entry-door",
+          "slot": "entry-door",
+          "label": "玄关入户门",
+          "translation": [
+            6.804,
+            0.017,
+            -2.415
+          ]
+        },
+        {
+          "ref": "b-shoe-cabinet",
+          "slot": "shoe-cabinet",
+          "label": "玄关鞋柜",
+          "translation": [
+            8.110001,
+            0.04,
+            -2.68
+          ]
+        },
+        {
+          "ref": "b-entry-mirror",
+          "slot": "entry-mirror",
+          "label": "玄关挂镜",
+          "translation": [
+            8.12,
+            1.19,
+            -2.862
+          ]
+        }
+      ],
+      "thumbnail": "thumbs/home-b-interior-partitions.webp"
+    },
+    {
+      "id": "home-b-joinery-and-kitchen",
+      "label": "厨房与橱柜",
+      "preview": {
+        "file": "home-b.glb",
+        "node": "HomeB__Joinery and kitchen"
+      },
+      "children": [
+        {
+          "ref": "b-kitchen-cabinets",
+          "slot": "kitchen-cabinets",
+          "label": "橡木橱柜和石面",
+          "translation": [
+            10.4725,
+            0.021,
+            -2.549
+          ]
+        },
+        {
+          "ref": "b-kitchen-sink",
+          "slot": "kitchen-sink",
+          "label": "水槽与鹅颈龙头",
+          "translation": [
+            11.32,
+            0.7425,
+            -2.5465
+          ]
+        },
+        {
+          "ref": "b-hob",
+          "slot": "hob",
+          "label": "四区电磁灶",
+          "translation": [
+            9.51,
+            0.9065,
+            -2.55
+          ]
+        },
+        {
+          "ref": "b-oven",
+          "slot": "oven",
+          "label": "嵌入式烤箱",
+          "translation": [
+            9.299999,
+            0.21,
+            -2.18375
+          ]
+        },
+        {
+          "ref": "b-extractor",
+          "slot": "extractor",
+          "label": "金属抽油烟机",
+          "translation": [
+            9.5,
+            1.523,
+            -2.61
+          ]
+        },
+        {
+          "ref": "b-fridge",
+          "slot": "fridge",
+          "label": "双门冰箱",
+          "translation": [
+            12.43,
+            0.025,
+            -2.44725
+          ]
+        },
+        {
+          "ref": "b-fruit-tray",
+          "slot": "fruit-tray",
+          "label": "托板与陶瓷果盘",
+          "translation": [
+            10.450001,
+            0.909,
+            -2.5525
+          ]
+        },
+        {
+          "ref": "b-tea-set",
+          "slot": "tea-set",
+          "label": "茶壶与咖啡杯",
+          "translation": [
+            11.950001,
+            0.905,
+            -2.468
+          ]
+        }
+      ],
+      "thumbnail": "thumbs/home-b-joinery-and-kitchen.webp"
+    },
+    {
+      "id": "home-b-living-and-dining",
+      "label": "客餐厅",
+      "preview": {
+        "file": "home-b.glb",
+        "node": "HomeB__Living and dining"
+      },
+      "children": [
+        {
+          "ref": "b-dining-table",
+          "slot": "dining-table",
+          "label": "餐桌",
+          "translation": [
+            10.42,
+            0.02,
+            -0.48
+          ]
+        },
+        {
+          "ref": "b-dining-chair",
+          "slot": "dining-chair-1",
+          "label": "曲背胡桃木餐椅 1",
+          "translation": [
+            9.96,
+            0.0197,
+            -1.176
+          ]
+        },
+        {
+          "ref": "b-dining-chair-v2",
+          "slot": "dining-chair-2",
+          "label": "曲背胡桃木餐椅 2",
+          "translation": [
+            9.96,
+            0.0197,
+            0.216
+          ]
+        },
+        {
+          "ref": "b-dining-chair",
+          "slot": "dining-chair-3",
+          "label": "曲背胡桃木餐椅 3",
+          "translation": [
+            10.88,
+            0.0197,
+            -1.176
+          ]
+        },
+        {
+          "ref": "b-dining-chair-v2",
+          "slot": "dining-chair-4",
+          "label": "曲背胡桃木餐椅 4",
+          "translation": [
+            10.88,
+            0.0197,
+            0.216
+          ]
+        },
+        {
+          "ref": "b-dining-vase",
+          "slot": "dining-vase",
+          "label": "餐桌陶瓶与枝叶",
+          "translation": [
+            10.6237,
+            0.816,
+            -0.493
+          ]
+        },
+        {
+          "ref": "b-dining-bowl",
+          "slot": "dining-bowl-1",
+          "label": "手釉餐碗 1",
+          "translation": [
+            10.139999,
+            0.82,
+            -0.65
+          ]
+        },
+        {
+          "ref": "b-dining-bowl",
+          "slot": "dining-bowl-2",
+          "label": "手釉餐碗 2",
+          "translation": [
+            10.67,
+            0.82,
+            -0.65
+          ]
+        },
+        {
+          "ref": "b-dining-pendant",
+          "slot": "dining-pendant-1",
+          "label": "餐厅吊灯 1",
+          "translation": [
+            10.42,
+            1.88,
+            -0.48
+          ]
+        },
+        {
+          "ref": "b-rug",
+          "slot": "rug",
+          "label": "包边羊毛地毯",
+          "translation": [
+            12.38,
+            0.017,
+            2.62
+          ]
+        },
+        {
+          "ref": "b-sofa",
+          "slot": "sofa",
+          "label": "三座布艺沙发",
+          "translation": [
+            13.770201,
+            0.077,
+            2.62
+          ]
+        },
+        {
+          "ref": "b-coffee-table",
+          "slot": "coffee-table",
+          "label": "石面主茶几",
+          "translation": [
+            12.469999,
+            0.052,
+            2.43
+          ]
+        },
+        {
+          "ref": "b-nesting-table",
+          "slot": "nesting-table",
+          "label": "胡桃木套几",
+          "translation": [
+            12.05,
+            0.052,
+            3.16
+          ]
+        },
+        {
+          "ref": "b-art-books",
+          "slot": "art-books",
+          "label": "布面艺术画册",
+          "translation": [
+            12.370001,
+            0.3995,
+            2.42
+          ]
+        },
+        {
+          "ref": "b-coffee-bowl",
+          "slot": "coffee-bowl",
+          "label": "茶几陶碗",
+          "translation": [
+            12.74,
+            0.404,
+            2.54
+          ]
+        },
+        {
+          "ref": "b-reading-chair",
+          "slot": "reading-chair",
+          "label": "木扶手阅读椅",
+          "translation": [
+            11.364599,
+            0.0384,
+            3.58
+          ]
+        },
+        {
+          "ref": "b-floor-lamp",
+          "slot": "floor-lamp",
+          "label": "弧杆落地灯",
+          "translation": [
+            11.268,
+            0.021,
+            4.22
+          ]
+        },
+        {
+          "ref": "b-media-cabinet",
+          "slot": "media-cabinet",
+          "label": "起居室矮柜",
+          "translation": [
+            7.886,
+            0.097,
+            2.95
+          ]
+        },
+        {
+          "ref": "b-television",
+          "slot": "television",
+          "label": "壁挂电视",
+          "translation": [
+            7.64125,
+            0.94,
+            2.91
+          ]
+        },
+        {
+          "ref": "b-living-art",
+          "slot": "living-art",
+          "label": "客厅装饰画",
+          "translation": [
+            7.628,
+            1.04,
+            4.24
+          ]
+        },
+        {
+          "ref": "b-sideboard-olive",
+          "slot": "sideboard-olive",
+          "label": "矮柜橄榄枝瓶",
+          "translation": [
+            7.94085,
+            0.7,
+            4.0212
+          ]
+        },
+        {
+          "ref": "b-magazine",
+          "slot": "magazine",
+          "label": "杂志",
+          "translation": [
+            7.87,
+            0.687,
+            1.95
+          ]
+        },
+        {
+          "ref": "b-travertine-object",
+          "slot": "travertine-object",
+          "label": "洞石摆件",
+          "translation": [
+            7.88,
+            0.712,
+            2.08
+          ]
+        },
+        {
+          "ref": "b-window-olive",
+          "slot": "window-olive",
+          "label": "落地植栽",
+          "translation": [
+            15.315599,
+            0.022,
+            4.4071
+          ]
+        },
+        {
+          "ref": "b-curtain",
+          "slot": "curtain-1",
+          "label": "褶裥窗帘 1",
+          "translation": [
+            0.38,
+            0.0542,
+            4.72
+          ]
+        },
+        {
+          "ref": "b-curtain-v2",
+          "slot": "curtain-2",
+          "label": "褶裥窗帘 2",
+          "translation": [
+            3.49,
+            0.0542,
+            4.72
+          ]
+        },
+        {
+          "ref": "b-curtain-v3",
+          "slot": "curtain-3",
+          "label": "褶裥窗帘 3",
+          "translation": [
+            4.3,
+            0.0542,
+            4.72
+          ]
+        },
+        {
+          "ref": "b-curtain-v4",
+          "slot": "curtain-4",
+          "label": "褶裥窗帘 4",
+          "translation": [
+            7.145,
+            0.0542,
+            4.72
+          ]
+        },
+        {
+          "ref": "b-curtain-v5",
+          "slot": "curtain-5",
+          "label": "褶裥窗帘 5",
+          "translation": [
+            8.16,
+            0.0542,
+            4.72
+          ]
+        },
+        {
+          "ref": "b-curtain-v6",
+          "slot": "curtain-6",
+          "label": "褶裥窗帘 6",
+          "translation": [
+            11.809999,
+            0.0542,
+            4.72
+          ]
+        },
+        {
+          "ref": "b-curtain-v7",
+          "slot": "curtain-7",
+          "label": "褶裥窗帘 7",
+          "translation": [
+            15.425,
+            0.0542,
+            4.72
+          ]
+        },
+        {
+          "ref": "b-curtain-track",
+          "slot": "curtain-track",
+          "label": "窗帘轨道",
+          "translation": [
+            7.98,
+            2.89,
+            4.72
+          ]
+        }
+      ],
+      "thumbnail": "thumbs/home-b-living-and-dining.webp"
+    },
+    {
+      "id": "home-b-wetroom-and-laundry",
+      "label": "卫浴与家政",
+      "preview": {
+        "file": "home-b.glb",
+        "node": "HomeB__Wetroom and laundry"
+      },
+      "children": [
+        {
+          "ref": "b-toilet",
+          "slot": "toilet",
+          "label": "壁挂坐便器",
+          "translation": [
+            3.05,
+            0.07,
+            -2.4805
+          ]
+        },
+        {
+          "ref": "b-vanity",
+          "slot": "vanity",
+          "label": "悬浮浴室柜与台上盆",
+          "translation": [
+            4.05,
+            0.26,
+            -2.6125
+          ]
+        },
+        {
+          "ref": "b-bath-mirror",
+          "slot": "bath-mirror",
+          "label": "青铜框浴室镜",
+          "translation": [
+            4.05,
+            1.145,
+            -2.852
+          ]
+        },
+        {
+          "ref": "b-shower",
+          "slot": "shower",
+          "label": "玻璃淋浴间",
+          "translation": [
+            5.1485,
+            0.041,
+            -2.2975
+          ]
+        },
+        {
+          "ref": "b-towel-rail",
+          "slot": "towel-rail",
+          "label": "浴巾架",
+          "translation": [
+            5.574,
+            0.8,
+            -1.44
+          ]
+        },
+        {
+          "ref": "b-washer",
+          "slot": "washer",
+          "label": "滚筒洗衣机",
+          "translation": [
+            6.16,
+            0.045,
+            -2.491
+          ]
+        },
+        {
+          "ref": "b-linen-shelf",
+          "slot": "linen-shelf",
+          "label": "家政毛巾搁板",
+          "translation": [
+            6.16,
+            1.2765,
+            -2.52
+          ]
+        },
+        {
+          "ref": "b-linen-press",
+          "slot": "linen-press",
+          "label": "走廊布草柜",
+          "translation": [
+            1.1,
+            0.04,
+            -2.5655
+          ]
+        }
+      ],
+      "thumbnail": "thumbs/home-b-wetroom-and-laundry.webp"
+    },
+    {
+      "id": "car1-body",
+      "label": "1 号电梯轿厢",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "Car1_Body"
+      },
+      "thumbnail": "thumbs/car1-body.webp"
+    },
+    {
+      "id": "car1-doorl",
+      "label": "1 号电梯轿厢左门",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "Car1_DoorL"
+      },
+      "thumbnail": "thumbs/car1-doorl.webp"
+    },
+    {
+      "id": "car1-doorr",
+      "label": "1 号电梯轿厢右门",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "Car1_DoorR"
+      },
+      "thumbnail": "thumbs/car1-doorr.webp"
+    },
+    {
+      "id": "car2-body",
+      "label": "2 号电梯轿厢",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "Car2_Body"
+      },
+      "thumbnail": "thumbs/car2-body.webp"
+    },
+    {
+      "id": "car2-doorl",
+      "label": "2 号电梯轿厢左门",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "Car2_DoorL"
+      },
+      "thumbnail": "thumbs/car2-doorl.webp"
+    },
+    {
+      "id": "car2-doorr",
+      "label": "2 号电梯轿厢右门",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "Car2_DoorR"
+      },
+      "thumbnail": "thumbs/car2-doorr.webp"
+    },
+    {
+      "id": "f01-arrivalcanopy",
+      "label": "入口雨棚",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F01_ArrivalCanopy"
+      },
+      "thumbnail": "thumbs/f01-arrivalcanopy.webp"
+    },
+    {
+      "id": "f01-core",
+      "label": "核心筒与疏散楼梯",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F01_Core"
+      },
+      "children": [
+        {
+          "ref": "core-2e764b34b",
+          "slot": "core-1",
+          "label": "井道 1"
+        },
+        {
+          "ref": "stepped_stair-2e764b34b",
+          "slot": "stepped_stair-1",
+          "label": "西梯 1"
+        },
+        {
+          "ref": "stepped_stair-2e764b34b",
+          "slot": "stepped_stair-2",
+          "label": "东梯 2"
+        }
+      ],
+      "thumbnail": "thumbs/f01-core.webp"
+    },
+    {
+      "id": "f01-forecourt",
+      "label": "入口前庭",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F01_Forecourt"
+      },
+      "thumbnail": "thumbs/f01-forecourt.webp"
+    },
+    {
+      "id": "f01-glazedpodium",
+      "label": "玻璃裙房",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F01_GlazedPodium"
+      },
+      "children": [
+        {
+          "ref": "split_doors-01a1048a0",
+          "slot": "split_doors-1",
+          "label": "入口门 1"
+        }
+      ],
+      "thumbnail": "thumbs/f01-glazedpodium.webp"
+    },
+    {
+      "id": "f01-lift1-doorl",
+      "label": "1 号电梯左层门",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F01_Lift1_DoorL"
+      },
+      "thumbnail": "thumbs/f01-lift1-doorl.webp"
+    },
+    {
+      "id": "f01-lift1-doorr",
+      "label": "1 号电梯右层门",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F01_Lift1_DoorR"
+      },
+      "thumbnail": "thumbs/f01-lift1-doorr.webp"
+    },
+    {
+      "id": "f01-lift1-portal",
+      "label": "1 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F01_Lift1_Portal"
+      },
+      "thumbnail": "thumbs/f01-lift1-portal.webp"
+    },
+    {
+      "id": "f01-lift2-doorl",
+      "label": "2 号电梯左层门",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F01_Lift2_DoorL"
+      },
+      "thumbnail": "thumbs/f01-lift2-doorl.webp"
+    },
+    {
+      "id": "f01-lift2-doorr",
+      "label": "2 号电梯右层门",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F01_Lift2_DoorR"
+      },
+      "thumbnail": "thumbs/f01-lift2-doorr.webp"
+    },
+    {
+      "id": "f01-lift2-portal",
+      "label": "2 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F01_Lift2_Portal"
+      },
+      "thumbnail": "thumbs/f01-lift2-portal.webp"
+    },
+    {
+      "id": "f01-structure",
+      "label": "楼板和主体结构",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F01_Structure"
+      },
+      "children": [
+        {
+          "ref": "floorplate-2bb7e6125",
+          "slot": "floorplate-1",
+          "label": "楼板 1"
+        }
+      ],
+      "thumbnail": "thumbs/f01-structure.webp"
+    },
+    {
+      "id": "f02-core",
+      "label": "核心筒与疏散楼梯",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F02_Core"
+      },
+      "children": [
+        {
+          "ref": "core-3a20090f6",
+          "slot": "core-1",
+          "label": "井道 1"
+        },
+        {
+          "ref": "stepped_stair-3a20090f6",
+          "slot": "stepped_stair-1",
+          "label": "西梯 1"
+        },
+        {
+          "ref": "stepped_stair-3a20090f6",
+          "slot": "stepped_stair-2",
+          "label": "东梯 2"
+        }
+      ],
+      "thumbnail": "thumbs/f02-core.webp"
+    },
+    {
+      "id": "f02-gardenpavilion",
+      "label": "花园亭廊与门窗",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F02_GardenPavilion"
+      },
+      "children": [
+        {
+          "ref": "split_doors-071aa9561",
+          "slot": "split_doors-1",
+          "label": "入口门 1"
+        }
+      ],
+      "thumbnail": "thumbs/f02-gardenpavilion.webp"
+    },
+    {
+      "id": "f02-lift1-portal",
+      "label": "1 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F02_Lift1_Portal"
+      },
+      "thumbnail": "thumbs/f02-lift1-portal.webp"
+    },
+    {
+      "id": "f02-lift2-portal",
+      "label": "2 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F02_Lift2_Portal"
+      },
+      "thumbnail": "thumbs/f02-lift2-portal.webp"
+    },
+    {
+      "id": "f02-terracerail",
+      "label": "露台栏杆",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F02_TerraceRail"
+      },
+      "children": [
+        {
+          "ref": "glassrail-add5a27b5",
+          "slot": "glassrail-1",
+          "label": "栏杆 1"
+        },
+        {
+          "ref": "glassrail-d1c835713",
+          "slot": "glassrail-2",
+          "label": "栏杆 2"
+        },
+        {
+          "ref": "glassrail-6b3fc5f03",
+          "slot": "glassrail-3",
+          "label": "栏杆 3"
+        },
+        {
+          "ref": "glassrail-d1c835713",
+          "slot": "glassrail-4",
+          "label": "栏杆 4"
+        },
+        {
+          "ref": "glassrail-697de9355",
+          "slot": "glassrail-5",
+          "label": "栏杆 5"
+        }
+      ],
+      "thumbnail": "thumbs/f02-terracerail.webp"
+    },
+    {
+      "id": "f03-address",
+      "label": "住宅门牌",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F03_Address"
+      },
+      "thumbnail": "thumbs/f03-address.webp"
+    },
+    {
+      "id": "f03-commonhall",
+      "label": "公共走廊",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F03_CommonHall"
+      },
+      "thumbnail": "thumbs/f03-commonhall.webp"
+    },
+    {
+      "id": "f03-core",
+      "label": "核心筒与疏散楼梯",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F03_Core"
+      },
+      "children": [
+        {
+          "ref": "core-a15b1600f",
+          "slot": "core-1",
+          "label": "井道 1"
+        },
+        {
+          "ref": "stepped_stair-a15b1600f",
+          "slot": "stepped_stair-1",
+          "label": "西梯 1"
+        },
+        {
+          "ref": "stepped_stair-a15b1600f",
+          "slot": "stepped_stair-2",
+          "label": "东梯 2"
+        }
+      ],
+      "thumbnail": "thumbs/f03-core.webp"
+    },
+    {
+      "id": "f03-lift1-portal",
+      "label": "1 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F03_Lift1_Portal"
+      },
+      "thumbnail": "thumbs/f03-lift1-portal.webp"
+    },
+    {
+      "id": "f03-lift2-portal",
+      "label": "2 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F03_Lift2_Portal"
+      },
+      "thumbnail": "thumbs/f03-lift2-portal.webp"
+    },
+    {
+      "id": "f03-loggias",
+      "label": "住宅阳台",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F03_Loggias"
+      },
+      "children": [
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-1",
+          "label": "栏杆 1"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-2",
+          "label": "栏杆 2"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-3",
+          "label": "栏杆 3"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-4",
+          "label": "栏杆 4"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-5",
+          "label": "栏杆 5"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-6",
+          "label": "栏杆 6"
+        },
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-7",
+          "label": "栏杆 7"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-8",
+          "label": "栏杆 8"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-9",
+          "label": "栏杆 9"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-10",
+          "label": "栏杆 10"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-11",
+          "label": "栏杆 11"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-12",
+          "label": "栏杆 12"
+        }
+      ],
+      "thumbnail": "thumbs/f03-loggias.webp"
+    },
+    {
+      "id": "f03-stoneandfins",
+      "label": "石材外墙与遮阳翼",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F03_StoneAndFins"
+      },
+      "thumbnail": "thumbs/f03-stoneandfins.webp"
+    },
+    {
+      "id": "f03-structure",
+      "label": "楼板和主体结构",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F03_Structure"
+      },
+      "children": [
+        {
+          "ref": "floorplate-6b08c0724",
+          "slot": "floorplate-1",
+          "label": "楼板 1"
+        }
+      ],
+      "thumbnail": "thumbs/f03-structure.webp"
+    },
+    {
+      "id": "f03-windowwall",
+      "label": "玻璃窗墙",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F03_WindowWall"
+      },
+      "thumbnail": "thumbs/f03-windowwall.webp"
+    },
+    {
+      "id": "f04-address",
+      "label": "住宅门牌",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F04_Address"
+      },
+      "thumbnail": "thumbs/f04-address.webp"
+    },
+    {
+      "id": "f04-lift1-portal",
+      "label": "1 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F04_Lift1_Portal"
+      },
+      "thumbnail": "thumbs/f04-lift1-portal.webp"
+    },
+    {
+      "id": "f04-lift2-portal",
+      "label": "2 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F04_Lift2_Portal"
+      },
+      "thumbnail": "thumbs/f04-lift2-portal.webp"
+    },
+    {
+      "id": "f04-loggias",
+      "label": "住宅阳台",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F04_Loggias"
+      },
+      "children": [
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-1",
+          "label": "栏杆 1"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-2",
+          "label": "栏杆 2"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-3",
+          "label": "栏杆 3"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-4",
+          "label": "栏杆 4"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-5",
+          "label": "栏杆 5"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-6",
+          "label": "栏杆 6"
+        },
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-7",
+          "label": "栏杆 7"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-8",
+          "label": "栏杆 8"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-9",
+          "label": "栏杆 9"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-10",
+          "label": "栏杆 10"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-11",
+          "label": "栏杆 11"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-12",
+          "label": "栏杆 12"
+        }
+      ],
+      "thumbnail": "thumbs/f04-loggias.webp"
+    },
+    {
+      "id": "f05-address",
+      "label": "住宅门牌",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F05_Address"
+      },
+      "thumbnail": "thumbs/f05-address.webp"
+    },
+    {
+      "id": "f05-lift1-portal",
+      "label": "1 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F05_Lift1_Portal"
+      },
+      "thumbnail": "thumbs/f05-lift1-portal.webp"
+    },
+    {
+      "id": "f05-lift2-portal",
+      "label": "2 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F05_Lift2_Portal"
+      },
+      "thumbnail": "thumbs/f05-lift2-portal.webp"
+    },
+    {
+      "id": "f05-loggias",
+      "label": "住宅阳台",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F05_Loggias"
+      },
+      "children": [
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-1",
+          "label": "栏杆 1"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-2",
+          "label": "栏杆 2"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-3",
+          "label": "栏杆 3"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-4",
+          "label": "栏杆 4"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-5",
+          "label": "栏杆 5"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-6",
+          "label": "栏杆 6"
+        },
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-7",
+          "label": "栏杆 7"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-8",
+          "label": "栏杆 8"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-9",
+          "label": "栏杆 9"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-10",
+          "label": "栏杆 10"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-11",
+          "label": "栏杆 11"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-12",
+          "label": "栏杆 12"
+        }
+      ],
+      "thumbnail": "thumbs/f05-loggias.webp"
+    },
+    {
+      "id": "f06-address",
+      "label": "住宅门牌",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F06_Address"
+      },
+      "thumbnail": "thumbs/f06-address.webp"
+    },
+    {
+      "id": "f06-lift1-portal",
+      "label": "1 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F06_Lift1_Portal"
+      },
+      "thumbnail": "thumbs/f06-lift1-portal.webp"
+    },
+    {
+      "id": "f06-lift2-portal",
+      "label": "2 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F06_Lift2_Portal"
+      },
+      "thumbnail": "thumbs/f06-lift2-portal.webp"
+    },
+    {
+      "id": "f06-loggias",
+      "label": "住宅阳台",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F06_Loggias"
+      },
+      "children": [
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-1",
+          "label": "栏杆 1"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-2",
+          "label": "栏杆 2"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-3",
+          "label": "栏杆 3"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-4",
+          "label": "栏杆 4"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-5",
+          "label": "栏杆 5"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-6",
+          "label": "栏杆 6"
+        },
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-7",
+          "label": "栏杆 7"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-8",
+          "label": "栏杆 8"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-9",
+          "label": "栏杆 9"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-10",
+          "label": "栏杆 10"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-11",
+          "label": "栏杆 11"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-12",
+          "label": "栏杆 12"
+        }
+      ],
+      "thumbnail": "thumbs/f06-loggias.webp"
+    },
+    {
+      "id": "f07-address",
+      "label": "住宅门牌",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F07_Address"
+      },
+      "thumbnail": "thumbs/f07-address.webp"
+    },
+    {
+      "id": "f07-lift1-portal",
+      "label": "1 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F07_Lift1_Portal"
+      },
+      "thumbnail": "thumbs/f07-lift1-portal.webp"
+    },
+    {
+      "id": "f07-lift2-portal",
+      "label": "2 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F07_Lift2_Portal"
+      },
+      "thumbnail": "thumbs/f07-lift2-portal.webp"
+    },
+    {
+      "id": "f07-loggias",
+      "label": "住宅阳台",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F07_Loggias"
+      },
+      "children": [
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-1",
+          "label": "栏杆 1"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-2",
+          "label": "栏杆 2"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-3",
+          "label": "栏杆 3"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-4",
+          "label": "栏杆 4"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-5",
+          "label": "栏杆 5"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-6",
+          "label": "栏杆 6"
+        },
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-7",
+          "label": "栏杆 7"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-8",
+          "label": "栏杆 8"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-9",
+          "label": "栏杆 9"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-10",
+          "label": "栏杆 10"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-11",
+          "label": "栏杆 11"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-12",
+          "label": "栏杆 12"
+        }
+      ],
+      "thumbnail": "thumbs/f07-loggias.webp"
+    },
+    {
+      "id": "f08-address",
+      "label": "住宅门牌",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F08_Address"
+      },
+      "thumbnail": "thumbs/f08-address.webp"
+    },
+    {
+      "id": "f08-lift1-portal",
+      "label": "1 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F08_Lift1_Portal"
+      },
+      "thumbnail": "thumbs/f08-lift1-portal.webp"
+    },
+    {
+      "id": "f08-lift2-portal",
+      "label": "2 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F08_Lift2_Portal"
+      },
+      "thumbnail": "thumbs/f08-lift2-portal.webp"
+    },
+    {
+      "id": "f08-loggias",
+      "label": "住宅阳台",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F08_Loggias"
+      },
+      "children": [
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-1",
+          "label": "栏杆 1"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-2",
+          "label": "栏杆 2"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-3",
+          "label": "栏杆 3"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-4",
+          "label": "栏杆 4"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-5",
+          "label": "栏杆 5"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-6",
+          "label": "栏杆 6"
+        },
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-7",
+          "label": "栏杆 7"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-8",
+          "label": "栏杆 8"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-9",
+          "label": "栏杆 9"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-10",
+          "label": "栏杆 10"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-11",
+          "label": "栏杆 11"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-12",
+          "label": "栏杆 12"
+        }
+      ],
+      "thumbnail": "thumbs/f08-loggias.webp"
+    },
+    {
+      "id": "f09-address",
+      "label": "住宅门牌",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F09_Address"
+      },
+      "thumbnail": "thumbs/f09-address.webp"
+    },
+    {
+      "id": "f09-lift1-portal",
+      "label": "1 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F09_Lift1_Portal"
+      },
+      "thumbnail": "thumbs/f09-lift1-portal.webp"
+    },
+    {
+      "id": "f09-lift2-portal",
+      "label": "2 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F09_Lift2_Portal"
+      },
+      "thumbnail": "thumbs/f09-lift2-portal.webp"
+    },
+    {
+      "id": "f09-loggias",
+      "label": "住宅阳台",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F09_Loggias"
+      },
+      "children": [
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-1",
+          "label": "栏杆 1"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-2",
+          "label": "栏杆 2"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-3",
+          "label": "栏杆 3"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-4",
+          "label": "栏杆 4"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-5",
+          "label": "栏杆 5"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-6",
+          "label": "栏杆 6"
+        },
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-7",
+          "label": "栏杆 7"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-8",
+          "label": "栏杆 8"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-9",
+          "label": "栏杆 9"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-10",
+          "label": "栏杆 10"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-11",
+          "label": "栏杆 11"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-12",
+          "label": "栏杆 12"
+        }
+      ],
+      "thumbnail": "thumbs/f09-loggias.webp"
+    },
+    {
+      "id": "f10-address",
+      "label": "住宅门牌",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F10_Address"
+      },
+      "thumbnail": "thumbs/f10-address.webp"
+    },
+    {
+      "id": "f10-core",
+      "label": "核心筒与疏散楼梯",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F10_Core"
+      },
+      "children": [
+        {
+          "ref": "core-a15b1600f",
+          "slot": "core-1",
+          "label": "井道 1"
+        },
+        {
+          "ref": "glassrail-e7435375e",
+          "slot": "glassrail-1",
+          "label": "栏杆 1"
+        },
+        {
+          "ref": "glassrail-e7435375e",
+          "slot": "glassrail-2",
+          "label": "栏杆 2"
+        }
+      ],
+      "thumbnail": "thumbs/f10-core.webp"
+    },
+    {
+      "id": "f10-lift1-portal",
+      "label": "1 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F10_Lift1_Portal"
+      },
+      "thumbnail": "thumbs/f10-lift1-portal.webp"
+    },
+    {
+      "id": "f10-lift2-portal",
+      "label": "2 号电梯层门门套与呼梯面板",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F10_Lift2_Portal"
+      },
+      "thumbnail": "thumbs/f10-lift2-portal.webp"
+    },
+    {
+      "id": "f10-loggias",
+      "label": "住宅阳台",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "F10_Loggias"
+      },
+      "children": [
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-1",
+          "label": "栏杆 1"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-2",
+          "label": "栏杆 2"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-3",
+          "label": "栏杆 3"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-4",
+          "label": "栏杆 4"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-5",
+          "label": "栏杆 5"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-6",
+          "label": "栏杆 6"
+        },
+        {
+          "ref": "glassrail-efd50435e",
+          "slot": "glassrail-7",
+          "label": "栏杆 7"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-8",
+          "label": "栏杆 8"
+        },
+        {
+          "ref": "glassrail-b7ea75c8f",
+          "slot": "glassrail-9",
+          "label": "栏杆 9"
+        },
+        {
+          "ref": "glassrail-e36722c8e",
+          "slot": "glassrail-10",
+          "label": "栏杆 10"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-11",
+          "label": "栏杆 11"
+        },
+        {
+          "ref": "glassrail-ab06c9a60",
+          "slot": "glassrail-12",
+          "label": "栏杆 12"
+        }
+      ],
+      "thumbnail": "thumbs/f10-loggias.webp"
+    },
+    {
+      "id": "roof-crown",
+      "label": "屋顶与机房",
+      "preview": {
+        "file": "../../assets/architecture/terrace-house.glb",
+        "node": "Roof_Crown"
+      },
+      "children": [
+        {
+          "ref": "floorplate-3f7da7c36",
+          "slot": "floorplate-1",
+          "label": "楼板 1"
+        }
+      ],
+      "thumbnail": "thumbs/roof-crown.webp"
+    },
+    {
+      "id": "site",
+      "label": "街道与周边环境",
+      "preview": {
+        "file": "site.glb"
+      },
+      "children": [
+        {
+          "ref": "site-neighbourhood-street",
+          "slot": "Neighbourhood street",
+          "label": "道路"
+        },
+        {
+          "ref": "site-streetside-plane-003",
+          "slot": "Streetside plane.003",
+          "label": "行道树 003"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.004",
+          "label": "行道树 004"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.005",
+          "label": "行道树 005"
+        },
+        {
+          "ref": "site-streetside-plane-003",
+          "slot": "Streetside plane.006",
+          "label": "行道树 006"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.007",
+          "label": "行道树 007"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.008",
+          "label": "行道树 008"
+        },
+        {
+          "ref": "site-streetside-plane-003",
+          "slot": "Streetside plane.009",
+          "label": "行道树 009"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.010",
+          "label": "行道树 010"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.011",
+          "label": "行道树 011"
+        },
+        {
+          "ref": "site-streetside-plane-003",
+          "slot": "Streetside plane.012",
+          "label": "行道树 012"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.013",
+          "label": "行道树 013"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.014",
+          "label": "行道树 014"
+        },
+        {
+          "ref": "site-streetside-plane-003",
+          "slot": "Streetside plane.015",
+          "label": "行道树 015"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.016",
+          "label": "行道树 016"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.017",
+          "label": "行道树 017"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.018",
+          "label": "行道树 018"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.019",
+          "label": "行道树 019"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.020",
+          "label": "行道树 020"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.021",
+          "label": "行道树 021"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.022",
+          "label": "行道树 022"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.023",
+          "label": "行道树 023"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.024",
+          "label": "行道树 024"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.025",
+          "label": "行道树 025"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.026",
+          "label": "行道树 026"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.027",
+          "label": "行道树 027"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.028",
+          "label": "行道树 028"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.029",
+          "label": "行道树 029"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.030",
+          "label": "行道树 030"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.031",
+          "label": "行道树 031"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.032",
+          "label": "行道树 032"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.033",
+          "label": "行道树 033"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.034",
+          "label": "行道树 034"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.035",
+          "label": "行道树 035"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.036",
+          "label": "行道树 036"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.037",
+          "label": "行道树 037"
+        },
+        {
+          "ref": "site-streetside-plane-005",
+          "slot": "Streetside plane.038",
+          "label": "行道树 038"
+        },
+        {
+          "ref": "site-streetside-plane-004",
+          "slot": "Streetside plane.039",
+          "label": "行道树 039"
+        }
+      ],
+      "thumbnail": "thumbs/site.webp"
+    },
+    {
+      "id": "site-neighbourhood-street",
+      "label": "街道路面",
+      "preview": {
+        "file": "site.glb",
+        "node": "Neighbourhood street"
+      },
+      "thumbnail": "thumbs/site-neighbourhood-street.webp"
+    },
+    {
+      "id": "site-streetside-plane-003",
+      "label": "行道树",
+      "preview": {
+        "file": "site.glb",
+        "node": "Streetside plane.003"
+      },
+      "thumbnail": "thumbs/site-streetside-plane-003.webp"
+    },
+    {
+      "id": "site-streetside-plane-004",
+      "label": "行道树",
+      "preview": {
+        "file": "site.glb",
+        "node": "Streetside plane.004"
+      },
+      "thumbnail": "thumbs/site-streetside-plane-004.webp"
+    },
+    {
+      "id": "site-streetside-plane-005",
+      "label": "行道树",
+      "preview": {
+        "file": "site.glb",
+        "node": "Streetside plane.005"
+      },
+      "thumbnail": "thumbs/site-streetside-plane-005.webp"
+    },
+    {
+      "id": "floorplate-2bb7e6125",
+      "label": "楼板与井道预留洞",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "floorplate-2bb7e6125"
+      },
+      "thumbnail": "thumbs/floorplate-2bb7e6125.webp"
+    },
+    {
+      "id": "core-2e764b34b",
+      "label": "电梯井壁与导轨",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "core-2e764b34b"
+      },
+      "thumbnail": "thumbs/core-2e764b34b.webp"
+    },
+    {
+      "id": "stepped_stair-2e764b34b",
+      "label": "楼梯梯段与扶手",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "stepped_stair-2e764b34b"
+      },
+      "thumbnail": "thumbs/stepped_stair-2e764b34b.webp"
+    },
+    {
+      "id": "split_doors-01a1048a0",
+      "label": "双扇玻璃入口门",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "split_doors-01a1048a0"
+      },
+      "thumbnail": "thumbs/split_doors-01a1048a0.webp"
+    },
+    {
+      "id": "core-3a20090f6",
+      "label": "电梯井壁与导轨",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "core-3a20090f6"
+      },
+      "thumbnail": "thumbs/core-3a20090f6.webp"
+    },
+    {
+      "id": "stepped_stair-3a20090f6",
+      "label": "楼梯梯段与扶手",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "stepped_stair-3a20090f6"
+      },
+      "thumbnail": "thumbs/stepped_stair-3a20090f6.webp"
+    },
+    {
+      "id": "split_doors-071aa9561",
+      "label": "双扇玻璃入口门",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "split_doors-071aa9561"
+      },
+      "thumbnail": "thumbs/split_doors-071aa9561.webp"
+    },
+    {
+      "id": "glassrail-add5a27b5",
+      "label": "玻璃栏杆",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "glassrail-add5a27b5"
+      },
+      "thumbnail": "thumbs/glassrail-add5a27b5.webp"
+    },
+    {
+      "id": "glassrail-d1c835713",
+      "label": "玻璃栏杆",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "glassrail-d1c835713"
+      },
+      "thumbnail": "thumbs/glassrail-d1c835713.webp"
+    },
+    {
+      "id": "glassrail-6b3fc5f03",
+      "label": "玻璃栏杆",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "glassrail-6b3fc5f03"
+      },
+      "thumbnail": "thumbs/glassrail-6b3fc5f03.webp"
+    },
+    {
+      "id": "glassrail-697de9355",
+      "label": "玻璃栏杆",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "glassrail-697de9355"
+      },
+      "thumbnail": "thumbs/glassrail-697de9355.webp"
+    },
+    {
+      "id": "floorplate-6b08c0724",
+      "label": "楼板与井道预留洞",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "floorplate-6b08c0724"
+      },
+      "thumbnail": "thumbs/floorplate-6b08c0724.webp"
+    },
+    {
+      "id": "core-a15b1600f",
+      "label": "电梯井壁与导轨",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "core-a15b1600f"
+      },
+      "thumbnail": "thumbs/core-a15b1600f.webp"
+    },
+    {
+      "id": "stepped_stair-a15b1600f",
+      "label": "楼梯梯段与扶手",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "stepped_stair-a15b1600f"
+      },
+      "thumbnail": "thumbs/stepped_stair-a15b1600f.webp"
+    },
+    {
+      "id": "glassrail-efd50435e",
+      "label": "玻璃栏杆",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "glassrail-efd50435e"
+      },
+      "thumbnail": "thumbs/glassrail-efd50435e.webp"
+    },
+    {
+      "id": "glassrail-b7ea75c8f",
+      "label": "玻璃栏杆",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "glassrail-b7ea75c8f"
+      },
+      "thumbnail": "thumbs/glassrail-b7ea75c8f.webp"
+    },
+    {
+      "id": "glassrail-e36722c8e",
+      "label": "玻璃栏杆",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "glassrail-e36722c8e"
+      },
+      "thumbnail": "thumbs/glassrail-e36722c8e.webp"
+    },
+    {
+      "id": "glassrail-ab06c9a60",
+      "label": "玻璃栏杆",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "glassrail-ab06c9a60"
+      },
+      "thumbnail": "thumbs/glassrail-ab06c9a60.webp"
+    },
+    {
+      "id": "glassrail-e7435375e",
+      "label": "玻璃栏杆",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "glassrail-e7435375e"
+      },
+      "thumbnail": "thumbs/glassrail-e7435375e.webp"
+    },
+    {
+      "id": "floorplate-3f7da7c36",
+      "label": "屋面板",
+      "preview": {
+        "file": "shell-parts.glb",
+        "node": "floorplate-3f7da7c36"
+      },
+      "thumbnail": "thumbs/floorplate-3f7da7c36.webp"
+    },
+    {
+      "id": "public-vase-70",
+      "label": "陶瓶花艺",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-vase-70"
+      },
+      "thumbnail": "thumbs/public-vase-70.webp"
+    },
+    {
+      "id": "public-sofa-72-rust",
+      "label": "单人扶手椅 · 72 cm",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-sofa-72-rust"
+      },
+      "thumbnail": "thumbs/public-sofa-72-rust.webp"
+    },
+    {
+      "id": "public-sofa-305-seat",
+      "label": "休闲沙发 · 305 cm",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-sofa-305-seat"
+      },
+      "thumbnail": "thumbs/public-sofa-305-seat.webp"
+    },
+    {
+      "id": "public-sofa-111-saddle",
+      "label": "单人扶手椅 · 111 cm",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-sofa-111-saddle"
+      },
+      "thumbnail": "thumbs/public-sofa-111-saddle.webp"
+    },
+    {
+      "id": "public-table-69",
+      "label": "石面茶几与桌上陈设",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-table-69"
+      },
+      "thumbnail": "thumbs/public-table-69.webp"
+    },
+    {
+      "id": "public-sofa-78-rust",
+      "label": "单人扶手椅 · 78 cm",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-sofa-78-rust"
+      },
+      "thumbnail": "thumbs/public-sofa-78-rust.webp"
+    },
+    {
+      "id": "public-sofa-222-seat",
+      "label": "休闲沙发 · 222 cm",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-sofa-222-seat"
+      },
+      "thumbnail": "thumbs/public-sofa-222-seat.webp"
+    },
+    {
+      "id": "public-table-51",
+      "label": "石面茶几与桌上陈设",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-table-51"
+      },
+      "thumbnail": "thumbs/public-table-51.webp"
+    },
+    {
+      "id": "public-shrubs-752",
+      "label": "灌草地被 · 1",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-shrubs-752"
+      },
+      "thumbnail": "thumbs/public-shrubs-752.webp"
+    },
+    {
+      "id": "public-tree-27",
+      "label": "乔木 · 1",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-tree-27"
+      },
+      "thumbnail": "thumbs/public-tree-27.webp"
+    },
+    {
+      "id": "public-tree-28",
+      "label": "乔木 · 2",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-tree-28"
+      },
+      "thumbnail": "thumbs/public-tree-28.webp"
+    },
+    {
+      "id": "public-tree-29",
+      "label": "乔木 · 3",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-tree-29"
+      },
+      "thumbnail": "thumbs/public-tree-29.webp"
+    },
+    {
+      "id": "public-shrubs-753",
+      "label": "灌草地被 · 1",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-shrubs-753"
+      },
+      "thumbnail": "thumbs/public-shrubs-753.webp"
+    },
+    {
+      "id": "public-tree-39",
+      "label": "乔木 · 1",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-tree-39"
+      },
+      "thumbnail": "thumbs/public-tree-39.webp"
+    },
+    {
+      "id": "public-tree-40",
+      "label": "乔木 · 2",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-tree-40"
+      },
+      "thumbnail": "thumbs/public-tree-40.webp"
+    },
+    {
+      "id": "public-shrubs-754",
+      "label": "灌草地被 · 1",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-shrubs-754"
+      },
+      "thumbnail": "thumbs/public-shrubs-754.webp"
+    },
+    {
+      "id": "public-tree-51",
+      "label": "乔木 · 1",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-tree-51"
+      },
+      "thumbnail": "thumbs/public-tree-51.webp"
+    },
+    {
+      "id": "public-tree-52",
+      "label": "乔木 · 2",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-tree-52"
+      },
+      "thumbnail": "thumbs/public-tree-52.webp"
+    },
+    {
+      "id": "public-shrubs-755",
+      "label": "灌草地被 · 1",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-shrubs-755"
+      },
+      "thumbnail": "thumbs/public-shrubs-755.webp"
+    },
+    {
+      "id": "public-tree-63",
+      "label": "乔木 · 1",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-tree-63"
+      },
+      "thumbnail": "thumbs/public-tree-63.webp"
+    },
+    {
+      "id": "public-shrubs-756",
+      "label": "灌草地被 · 1",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-shrubs-756"
+      },
+      "thumbnail": "thumbs/public-shrubs-756.webp"
+    },
+    {
+      "id": "public-tree-75",
+      "label": "乔木 · 1",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-tree-75"
+      },
+      "thumbnail": "thumbs/public-tree-75.webp"
+    },
+    {
+      "id": "public-tree-76",
+      "label": "乔木 · 2",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-tree-76"
+      },
+      "thumbnail": "thumbs/public-tree-76.webp"
+    },
+    {
+      "id": "public-shrubs-757",
+      "label": "灌草地被 · 1",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-shrubs-757"
+      },
+      "thumbnail": "thumbs/public-shrubs-757.webp"
+    },
+    {
+      "id": "public-tree-87",
+      "label": "乔木 · 1",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-tree-87"
+      },
+      "thumbnail": "thumbs/public-tree-87.webp"
+    },
+    {
+      "id": "public-tree-88",
+      "label": "乔木 · 2",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "public-tree-88"
+      },
+      "thumbnail": "thumbs/public-tree-88.webp"
+    },
+    {
+      "id": "garden-bench",
+      "label": "柚木长椅",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "garden-bench"
+      },
+      "thumbnail": "thumbs/garden-bench.webp"
+    },
+    {
+      "id": "garden-bollard",
+      "label": "黄铜步道灯",
+      "preview": {
+        "file": "public-parts.glb",
+        "node": "garden-bollard"
+      },
+      "thumbnail": "thumbs/garden-bollard.webp"
+    },
+    {
+      "id": "a-entry-door",
+      "label": "玄关入户门",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_entry_door"
+      },
+      "thumbnail": "thumbs/a-entry-door.webp"
+    },
+    {
+      "id": "a-shoe-cabinet",
+      "label": "玄关鞋柜",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_shoe_cabinet"
+      },
+      "thumbnail": "thumbs/a-shoe-cabinet.webp"
+    },
+    {
+      "id": "a-entry-mirror",
+      "label": "玄关挂镜",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_entry_mirror"
+      },
+      "thumbnail": "thumbs/a-entry-mirror.webp"
+    },
+    {
+      "id": "a-kitchen-cabinets",
+      "label": "橡木橱柜和石面",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_kitchen_cabinets"
+      },
+      "thumbnail": "thumbs/a-kitchen-cabinets.webp"
+    },
+    {
+      "id": "a-kitchen-sink",
+      "label": "水槽与鹅颈龙头",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_kitchen_sink"
+      },
+      "thumbnail": "thumbs/a-kitchen-sink.webp"
+    },
+    {
+      "id": "a-hob",
+      "label": "四区电磁灶",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_hob"
+      },
+      "thumbnail": "thumbs/a-hob.webp"
+    },
+    {
+      "id": "a-oven",
+      "label": "嵌入式烤箱",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_oven"
+      },
+      "thumbnail": "thumbs/a-oven.webp"
+    },
+    {
+      "id": "a-extractor",
+      "label": "金属抽油烟机",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_extractor"
+      },
+      "thumbnail": "thumbs/a-extractor.webp"
+    },
+    {
+      "id": "a-fridge",
+      "label": "双门冰箱",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_fridge"
+      },
+      "thumbnail": "thumbs/a-fridge.webp"
+    },
+    {
+      "id": "a-fruit-tray",
+      "label": "托板与陶瓷果盘",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_fruit_tray"
+      },
+      "thumbnail": "thumbs/a-fruit-tray.webp"
+    },
+    {
+      "id": "a-tea-set",
+      "label": "茶壶与咖啡杯",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_tea_set"
+      },
+      "thumbnail": "thumbs/a-tea-set.webp"
+    },
+    {
+      "id": "a-dining-table",
+      "label": "长方胡桃木餐桌",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_dining_table"
+      },
+      "thumbnail": "thumbs/a-dining-table.webp"
+    },
+    {
+      "id": "a-dining-chair",
+      "label": "曲背胡桃木餐椅",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_dining_chair"
+      },
+      "thumbnail": "thumbs/a-dining-chair.webp"
+    },
+    {
+      "id": "a-dining-chair-v2",
+      "label": "曲背胡桃木餐椅（款式 2）",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_dining_chair_v2"
+      },
+      "thumbnail": "thumbs/a-dining-chair-v2.webp"
+    },
+    {
+      "id": "a-dining-vase",
+      "label": "餐桌陶瓶与枝叶",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_dining_vase"
+      },
+      "thumbnail": "thumbs/a-dining-vase.webp"
+    },
+    {
+      "id": "a-dining-bowl",
+      "label": "手釉餐碗",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_dining_bowl"
+      },
+      "thumbnail": "thumbs/a-dining-bowl.webp"
+    },
+    {
+      "id": "a-dining-pendant",
+      "label": "餐厅吊灯",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_dining_pendant"
+      },
+      "thumbnail": "thumbs/a-dining-pendant.webp"
+    },
+    {
+      "id": "a-rug",
+      "label": "包边羊毛地毯",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_rug"
+      },
+      "thumbnail": "thumbs/a-rug.webp"
+    },
+    {
+      "id": "a-sofa",
+      "label": "三座布艺沙发",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_sofa"
+      },
+      "thumbnail": "thumbs/a-sofa.webp"
+    },
+    {
+      "id": "a-coffee-table",
+      "label": "石面主茶几",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_coffee_table"
+      },
+      "thumbnail": "thumbs/a-coffee-table.webp"
+    },
+    {
+      "id": "a-nesting-table",
+      "label": "胡桃木套几",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_nesting_table"
+      },
+      "thumbnail": "thumbs/a-nesting-table.webp"
+    },
+    {
+      "id": "a-art-books",
+      "label": "布面艺术画册",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_art_books"
+      },
+      "thumbnail": "thumbs/a-art-books.webp"
+    },
+    {
+      "id": "a-coffee-bowl",
+      "label": "茶几陶碗",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_coffee_bowl"
+      },
+      "thumbnail": "thumbs/a-coffee-bowl.webp"
+    },
+    {
+      "id": "a-reading-chair",
+      "label": "木扶手阅读椅",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_reading_chair"
+      },
+      "thumbnail": "thumbs/a-reading-chair.webp"
+    },
+    {
+      "id": "a-floor-lamp",
+      "label": "弧杆落地灯",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_floor_lamp"
+      },
+      "thumbnail": "thumbs/a-floor-lamp.webp"
+    },
+    {
+      "id": "a-media-cabinet",
+      "label": "起居室矮柜",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_media_cabinet"
+      },
+      "thumbnail": "thumbs/a-media-cabinet.webp"
+    },
+    {
+      "id": "a-television",
+      "label": "壁挂电视",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_television"
+      },
+      "thumbnail": "thumbs/a-television.webp"
+    },
+    {
+      "id": "a-living-art",
+      "label": "客厅装饰画",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_living_art"
+      },
+      "thumbnail": "thumbs/a-living-art.webp"
+    },
+    {
+      "id": "a-sideboard-olive",
+      "label": "矮柜橄榄枝瓶",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_sideboard_olive"
+      },
+      "thumbnail": "thumbs/a-sideboard-olive.webp"
+    },
+    {
+      "id": "a-magazine",
+      "label": "杂志",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_magazine"
+      },
+      "thumbnail": "thumbs/a-magazine.webp"
+    },
+    {
+      "id": "a-travertine-object",
+      "label": "洞石摆件",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_travertine_object"
+      },
+      "thumbnail": "thumbs/a-travertine-object.webp"
+    },
+    {
+      "id": "a-window-olive",
+      "label": "落地植栽",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_window_olive"
+      },
+      "thumbnail": "thumbs/a-window-olive.webp"
+    },
+    {
+      "id": "a-curtain",
+      "label": "褶裥窗帘",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_curtain"
+      },
+      "thumbnail": "thumbs/a-curtain.webp"
+    },
+    {
+      "id": "a-curtain-v2",
+      "label": "褶裥窗帘（款式 2）",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_curtain_v2"
+      },
+      "thumbnail": "thumbs/a-curtain-v2.webp"
+    },
+    {
+      "id": "a-curtain-v3",
+      "label": "褶裥窗帘（款式 3）",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_curtain_v3"
+      },
+      "thumbnail": "thumbs/a-curtain-v3.webp"
+    },
+    {
+      "id": "a-curtain-v4",
+      "label": "褶裥窗帘（款式 4）",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_curtain_v4"
+      },
+      "thumbnail": "thumbs/a-curtain-v4.webp"
+    },
+    {
+      "id": "a-curtain-v5",
+      "label": "褶裥窗帘（款式 5）",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_curtain_v5"
+      },
+      "thumbnail": "thumbs/a-curtain-v5.webp"
+    },
+    {
+      "id": "a-curtain-v6",
+      "label": "褶裥窗帘（款式 6）",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_curtain_v6"
+      },
+      "thumbnail": "thumbs/a-curtain-v6.webp"
+    },
+    {
+      "id": "a-curtain-v7",
+      "label": "褶裥窗帘（款式 7）",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_curtain_v7"
+      },
+      "thumbnail": "thumbs/a-curtain-v7.webp"
+    },
+    {
+      "id": "a-curtain-track",
+      "label": "窗帘轨道",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_curtain_track"
+      },
+      "thumbnail": "thumbs/a-curtain-track.webp"
+    },
+    {
+      "id": "a-primary-bed",
+      "label": "主卧双人床",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_primary_bed"
+      },
+      "thumbnail": "thumbs/a-primary-bed.webp"
+    },
+    {
+      "id": "a-guest-bed",
+      "label": "次卧单人床",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_guest_bed"
+      },
+      "thumbnail": "thumbs/a-guest-bed.webp"
+    },
+    {
+      "id": "a-wardrobe",
+      "label": "三门橡木衣柜",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_wardrobe"
+      },
+      "thumbnail": "thumbs/a-wardrobe.webp"
+    },
+    {
+      "id": "a-bedside-cabinet",
+      "label": "木质床头柜",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_bedside_cabinet"
+      },
+      "thumbnail": "thumbs/a-bedside-cabinet.webp"
+    },
+    {
+      "id": "a-bedside-stone",
+      "label": "床头石几",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_bedside_stone"
+      },
+      "thumbnail": "thumbs/a-bedside-stone.webp"
+    },
+    {
+      "id": "a-bed-lamp",
+      "label": "陶瓷台灯",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_bed_lamp"
+      },
+      "thumbnail": "thumbs/a-bed-lamp.webp"
+    },
+    {
+      "id": "a-desk",
+      "label": "书桌",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_desk"
+      },
+      "thumbnail": "thumbs/a-desk.webp"
+    },
+    {
+      "id": "a-stool",
+      "label": "书桌软凳",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_stool"
+      },
+      "thumbnail": "thumbs/a-stool.webp"
+    },
+    {
+      "id": "a-notebook",
+      "label": "笔记本",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_notebook"
+      },
+      "thumbnail": "thumbs/a-notebook.webp"
+    },
+    {
+      "id": "a-bedroom-art",
+      "label": "卧室风景版画",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_bedroom_art"
+      },
+      "thumbnail": "thumbs/a-bedroom-art.webp"
+    },
+    {
+      "id": "a-headwall",
+      "label": "木饰面床头墙",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_headwall"
+      },
+      "thumbnail": "thumbs/a-headwall.webp"
+    },
+    {
+      "id": "a-headwall-v2",
+      "label": "木饰面床头墙（款式 2）",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_headwall_v2"
+      },
+      "thumbnail": "thumbs/a-headwall-v2.webp"
+    },
+    {
+      "id": "a-toilet",
+      "label": "壁挂坐便器",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_toilet"
+      },
+      "thumbnail": "thumbs/a-toilet.webp"
+    },
+    {
+      "id": "a-vanity",
+      "label": "悬浮浴室柜与台上盆",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_vanity"
+      },
+      "thumbnail": "thumbs/a-vanity.webp"
+    },
+    {
+      "id": "a-bath-mirror",
+      "label": "青铜框浴室镜",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_bath_mirror"
+      },
+      "thumbnail": "thumbs/a-bath-mirror.webp"
+    },
+    {
+      "id": "a-shower",
+      "label": "玻璃淋浴间",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_shower"
+      },
+      "thumbnail": "thumbs/a-shower.webp"
+    },
+    {
+      "id": "a-towel-rail",
+      "label": "浴巾架",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_towel_rail"
+      },
+      "thumbnail": "thumbs/a-towel-rail.webp"
+    },
+    {
+      "id": "a-washer",
+      "label": "滚筒洗衣机",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_washer"
+      },
+      "thumbnail": "thumbs/a-washer.webp"
+    },
+    {
+      "id": "a-linen-shelf",
+      "label": "家政毛巾搁板",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_linen_shelf"
+      },
+      "thumbnail": "thumbs/a-linen-shelf.webp"
+    },
+    {
+      "id": "a-switch",
+      "label": "拉丝铜开关",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_switch"
+      },
+      "thumbnail": "thumbs/a-switch.webp"
+    },
+    {
+      "id": "a-downlight",
+      "label": "嵌入式筒灯",
+      "preview": {
+        "file": "parts-a.glb",
+        "node": "Furniture_a_downlight"
+      },
+      "thumbnail": "thumbs/a-downlight.webp"
+    },
+    {
+      "id": "b-entry-door",
+      "label": "玄关入户门",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_entry_door"
+      },
+      "thumbnail": "thumbs/b-entry-door.webp"
+    },
+    {
+      "id": "b-shoe-cabinet",
+      "label": "玄关鞋柜",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_shoe_cabinet"
+      },
+      "thumbnail": "thumbs/b-shoe-cabinet.webp"
+    },
+    {
+      "id": "b-entry-mirror",
+      "label": "玄关挂镜",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_entry_mirror"
+      },
+      "thumbnail": "thumbs/b-entry-mirror.webp"
+    },
+    {
+      "id": "b-kitchen-cabinets",
+      "label": "橡木橱柜和石面",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_kitchen_cabinets"
+      },
+      "thumbnail": "thumbs/b-kitchen-cabinets.webp"
+    },
+    {
+      "id": "b-kitchen-sink",
+      "label": "水槽与鹅颈龙头",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_kitchen_sink"
+      },
+      "thumbnail": "thumbs/b-kitchen-sink.webp"
+    },
+    {
+      "id": "b-hob",
+      "label": "四区电磁灶",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_hob"
+      },
+      "thumbnail": "thumbs/b-hob.webp"
+    },
+    {
+      "id": "b-oven",
+      "label": "嵌入式烤箱",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_oven"
+      },
+      "thumbnail": "thumbs/b-oven.webp"
+    },
+    {
+      "id": "b-extractor",
+      "label": "金属抽油烟机",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_extractor"
+      },
+      "thumbnail": "thumbs/b-extractor.webp"
+    },
+    {
+      "id": "b-fridge",
+      "label": "双门冰箱",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_fridge"
+      },
+      "thumbnail": "thumbs/b-fridge.webp"
+    },
+    {
+      "id": "b-fruit-tray",
+      "label": "托板与陶瓷果盘",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_fruit_tray"
+      },
+      "thumbnail": "thumbs/b-fruit-tray.webp"
+    },
+    {
+      "id": "b-tea-set",
+      "label": "茶壶与咖啡杯",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_tea_set"
+      },
+      "thumbnail": "thumbs/b-tea-set.webp"
+    },
+    {
+      "id": "b-dining-table",
+      "label": "圆形洞石餐桌",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_dining_table"
+      },
+      "thumbnail": "thumbs/b-dining-table.webp"
+    },
+    {
+      "id": "b-dining-chair",
+      "label": "曲背胡桃木餐椅",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_dining_chair"
+      },
+      "thumbnail": "thumbs/b-dining-chair.webp"
+    },
+    {
+      "id": "b-dining-chair-v2",
+      "label": "曲背胡桃木餐椅（款式 2）",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_dining_chair_v2"
+      },
+      "thumbnail": "thumbs/b-dining-chair-v2.webp"
+    },
+    {
+      "id": "b-dining-vase",
+      "label": "餐桌陶瓶与枝叶",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_dining_vase"
+      },
+      "thumbnail": "thumbs/b-dining-vase.webp"
+    },
+    {
+      "id": "b-dining-bowl",
+      "label": "手釉餐碗",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_dining_bowl"
+      },
+      "thumbnail": "thumbs/b-dining-bowl.webp"
+    },
+    {
+      "id": "b-dining-pendant",
+      "label": "餐厅吊灯",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_dining_pendant"
+      },
+      "thumbnail": "thumbs/b-dining-pendant.webp"
+    },
+    {
+      "id": "b-rug",
+      "label": "包边羊毛地毯",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_rug"
+      },
+      "thumbnail": "thumbs/b-rug.webp"
+    },
+    {
+      "id": "b-sofa",
+      "label": "三座布艺沙发",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_sofa"
+      },
+      "thumbnail": "thumbs/b-sofa.webp"
+    },
+    {
+      "id": "b-coffee-table",
+      "label": "石面主茶几",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_coffee_table"
+      },
+      "thumbnail": "thumbs/b-coffee-table.webp"
+    },
+    {
+      "id": "b-nesting-table",
+      "label": "胡桃木套几",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_nesting_table"
+      },
+      "thumbnail": "thumbs/b-nesting-table.webp"
+    },
+    {
+      "id": "b-art-books",
+      "label": "布面艺术画册",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_art_books"
+      },
+      "thumbnail": "thumbs/b-art-books.webp"
+    },
+    {
+      "id": "b-coffee-bowl",
+      "label": "茶几陶碗",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_coffee_bowl"
+      },
+      "thumbnail": "thumbs/b-coffee-bowl.webp"
+    },
+    {
+      "id": "b-reading-chair",
+      "label": "木扶手阅读椅",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_reading_chair"
+      },
+      "thumbnail": "thumbs/b-reading-chair.webp"
+    },
+    {
+      "id": "b-floor-lamp",
+      "label": "弧杆落地灯",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_floor_lamp"
+      },
+      "thumbnail": "thumbs/b-floor-lamp.webp"
+    },
+    {
+      "id": "b-media-cabinet",
+      "label": "起居室矮柜",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_media_cabinet"
+      },
+      "thumbnail": "thumbs/b-media-cabinet.webp"
+    },
+    {
+      "id": "b-television",
+      "label": "壁挂电视",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_television"
+      },
+      "thumbnail": "thumbs/b-television.webp"
+    },
+    {
+      "id": "b-living-art",
+      "label": "客厅装饰画",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_living_art"
+      },
+      "thumbnail": "thumbs/b-living-art.webp"
+    },
+    {
+      "id": "b-sideboard-olive",
+      "label": "矮柜橄榄枝瓶",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_sideboard_olive"
+      },
+      "thumbnail": "thumbs/b-sideboard-olive.webp"
+    },
+    {
+      "id": "b-magazine",
+      "label": "杂志",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_magazine"
+      },
+      "thumbnail": "thumbs/b-magazine.webp"
+    },
+    {
+      "id": "b-travertine-object",
+      "label": "洞石摆件",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_travertine_object"
+      },
+      "thumbnail": "thumbs/b-travertine-object.webp"
+    },
+    {
+      "id": "b-window-olive",
+      "label": "落地植栽",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_window_olive"
+      },
+      "thumbnail": "thumbs/b-window-olive.webp"
+    },
+    {
+      "id": "b-curtain",
+      "label": "褶裥窗帘",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_curtain"
+      },
+      "thumbnail": "thumbs/b-curtain.webp"
+    },
+    {
+      "id": "b-curtain-v2",
+      "label": "褶裥窗帘（款式 2）",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_curtain_v2"
+      },
+      "thumbnail": "thumbs/b-curtain-v2.webp"
+    },
+    {
+      "id": "b-curtain-v3",
+      "label": "褶裥窗帘（款式 3）",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_curtain_v3"
+      },
+      "thumbnail": "thumbs/b-curtain-v3.webp"
+    },
+    {
+      "id": "b-curtain-v4",
+      "label": "褶裥窗帘（款式 4）",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_curtain_v4"
+      },
+      "thumbnail": "thumbs/b-curtain-v4.webp"
+    },
+    {
+      "id": "b-curtain-v5",
+      "label": "褶裥窗帘（款式 5）",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_curtain_v5"
+      },
+      "thumbnail": "thumbs/b-curtain-v5.webp"
+    },
+    {
+      "id": "b-curtain-v6",
+      "label": "褶裥窗帘（款式 6）",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_curtain_v6"
+      },
+      "thumbnail": "thumbs/b-curtain-v6.webp"
+    },
+    {
+      "id": "b-curtain-v7",
+      "label": "褶裥窗帘（款式 7）",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_curtain_v7"
+      },
+      "thumbnail": "thumbs/b-curtain-v7.webp"
+    },
+    {
+      "id": "b-curtain-track",
+      "label": "窗帘轨道",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_curtain_track"
+      },
+      "thumbnail": "thumbs/b-curtain-track.webp"
+    },
+    {
+      "id": "b-primary-bed",
+      "label": "主卧双人床",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_primary_bed"
+      },
+      "thumbnail": "thumbs/b-primary-bed.webp"
+    },
+    {
+      "id": "b-guest-bed",
+      "label": "次卧单人床",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_guest_bed"
+      },
+      "thumbnail": "thumbs/b-guest-bed.webp"
+    },
+    {
+      "id": "b-wardrobe",
+      "label": "三门橡木衣柜",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_wardrobe"
+      },
+      "thumbnail": "thumbs/b-wardrobe.webp"
+    },
+    {
+      "id": "b-bedside-cabinet",
+      "label": "木质床头柜",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_bedside_cabinet"
+      },
+      "thumbnail": "thumbs/b-bedside-cabinet.webp"
+    },
+    {
+      "id": "b-bedside-stone",
+      "label": "床头石几",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_bedside_stone"
+      },
+      "thumbnail": "thumbs/b-bedside-stone.webp"
+    },
+    {
+      "id": "b-bed-lamp",
+      "label": "陶瓷台灯",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_bed_lamp"
+      },
+      "thumbnail": "thumbs/b-bed-lamp.webp"
+    },
+    {
+      "id": "b-desk",
+      "label": "书桌",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_desk"
+      },
+      "thumbnail": "thumbs/b-desk.webp"
+    },
+    {
+      "id": "b-stool",
+      "label": "书桌软凳",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_stool"
+      },
+      "thumbnail": "thumbs/b-stool.webp"
+    },
+    {
+      "id": "b-notebook",
+      "label": "笔记本",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_notebook"
+      },
+      "thumbnail": "thumbs/b-notebook.webp"
+    },
+    {
+      "id": "b-bedroom-art",
+      "label": "卧室风景版画",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_bedroom_art"
+      },
+      "thumbnail": "thumbs/b-bedroom-art.webp"
+    },
+    {
+      "id": "b-headwall",
+      "label": "木饰面床头墙",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_headwall"
+      },
+      "thumbnail": "thumbs/b-headwall.webp"
+    },
+    {
+      "id": "b-headwall-v2",
+      "label": "木饰面床头墙（款式 2）",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_headwall_v2"
+      },
+      "thumbnail": "thumbs/b-headwall-v2.webp"
+    },
+    {
+      "id": "b-toilet",
+      "label": "壁挂坐便器",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_toilet"
+      },
+      "thumbnail": "thumbs/b-toilet.webp"
+    },
+    {
+      "id": "b-vanity",
+      "label": "悬浮浴室柜与台上盆",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_vanity"
+      },
+      "thumbnail": "thumbs/b-vanity.webp"
+    },
+    {
+      "id": "b-bath-mirror",
+      "label": "青铜框浴室镜",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_bath_mirror"
+      },
+      "thumbnail": "thumbs/b-bath-mirror.webp"
+    },
+    {
+      "id": "b-shower",
+      "label": "玻璃淋浴间",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_shower"
+      },
+      "thumbnail": "thumbs/b-shower.webp"
+    },
+    {
+      "id": "b-towel-rail",
+      "label": "浴巾架",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_towel_rail"
+      },
+      "thumbnail": "thumbs/b-towel-rail.webp"
+    },
+    {
+      "id": "b-washer",
+      "label": "滚筒洗衣机",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_washer"
+      },
+      "thumbnail": "thumbs/b-washer.webp"
+    },
+    {
+      "id": "b-linen-shelf",
+      "label": "家政毛巾搁板",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_linen_shelf"
+      },
+      "thumbnail": "thumbs/b-linen-shelf.webp"
+    },
+    {
+      "id": "b-linen-press",
+      "label": "走廊布草柜",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_linen_press"
+      },
+      "thumbnail": "thumbs/b-linen-press.webp"
+    },
+    {
+      "id": "b-switch",
+      "label": "拉丝铜开关",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_switch"
+      },
+      "thumbnail": "thumbs/b-switch.webp"
+    },
+    {
+      "id": "b-downlight",
+      "label": "嵌入式筒灯",
+      "preview": {
+        "file": "parts-b.glb",
+        "node": "Furniture_b_downlight"
+      },
+      "thumbnail": "thumbs/b-downlight.webp"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.kitelawn.curved_bench",
+  "name": "草坪弧形景观长椅",
+  "category": "mountain",
+  "subcategory": "kitelawn",
+  "glb": "./assets/mountain/kitelawn/curved_bench.glb",
+  "path": "mountain/kitelawn/curved_bench.glb",
+  "description": "风筝草坪环向防腐木石弧形长椅",
+  "tags": [
+    "mountain",
+    "bench",
+    "furniture"
+  ],
+  "requiredNodes": [
+    "LHS_Curved_Bench"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 161780,
+    "meshes": 1,
+    "triangles": 1764,
+    "bboxMeters": {
+      "w": 3.848,
+      "h": 1.468,
+      "d": 1.08,
+      "minY": -0.6
+    }
+  },
+  "pipeline": "pipeline/mountain/kitelawn/curved_bench.py",
+  "showcase": "outputs/renders/mountain/lhs_kitelawn_showcase.png"
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.river.boardwalk",
+  "name": "亲水木栈道平台",
+  "category": "campus",
+  "subcategory": "river",
+  "glb": "./assets/campus/river/boardwalk.glb",
+  "path": "campus/river/boardwalk.glb",
+  "description": "大沙河深桩亲水木栈道与护栏平台",
+  "tags": [
+    "boardwalk",
+    "river",
+    "wood"
+  ],
+  "requiredNodes": [
+    "UT_River_Boardwalk"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 422280,
+    "meshes": 5,
+    "triangles": 4428,
+    "bboxMeters": {
+      "w": 8.0,
+      "h": 13.496,
+      "d": 3.32,
+      "minY": -12.2
+    }
+  },
+  "pipeline": "pipeline/campus/river/boardwalk.py",
+  "showcase": "outputs/renders/campus/utsz_river_bridge_showcase.png"
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.kitelawn.kite_swallow",
+  "name": "沙燕传统风筝",
+  "category": "mountain",
+  "subcategory": "kitelawn",
+  "glb": "./assets/mountain/kitelawn/kite_swallow.glb",
+  "path": "mountain/kitelawn/kite_swallow.glb",
+  "description": "传统双翼彩绘沙燕风筝",
+  "tags": [
+    "mountain",
+    "kite",
+    "animated"
+  ],
+  "requiredNodes": [
+    "LHS_Kite_Swallow"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 186568,
+    "meshes": 1,
+    "triangles": 868,
+    "bboxMeters": {
+      "w": 2.112,
+      "h": 0.502,
+      "d": 5.397,
+      "minY": -0.329
+    }
+  },
+  "pipeline": "pipeline/mountain/kitelawn/kite_swallow.py",
+  "showcase": "outputs/renders/mountain/lhs_kitelawn_showcase.png"
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "jewelry.sapphire_pave",
+  "name": "钴蓝密镶银珠",
+  "category": "jewelry",
+  "subcategory": "镶嵌珠饰",
+  "glb": "./assets/jewelry/sapphire-pave.glb?rev=8a65023412d2",
+  "path": "jewelry/sapphire-pave.glb",
+  "description": "四种深浅的蓝色刻面石沿球面排布，部分尖面向外。银珠两侧的穿孔贯通，可放大观察珠爪与抛光纹理。 模型采用放大展示尺度。",
+  "tags": [
+    "珠宝",
+    "刻面",
+    "透射",
+    "银托",
+    "密镶"
+  ],
+  "requiredNodes": [
+    "Bright bead prong"
+  ],
+  "animations": [],
+  "render": {
+    "camera": {
+      "azimuth": -30,
+      "elevation": 16,
+      "distanceFactor": 0.99
+    },
+    "studio": {
+      "bg": 1647667,
+      "envIntensity": 1.2,
+      "exposure": 1.0,
+      "rimIntensity": 0.6
+    }
+  },
+  "entries": {
+    "showcase": "./items/jewelry/sapphire_pave/showcase.js",
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 590000,
+    "meshes": 6,
+    "triangles": 77066
+  },
+  "pipeline": "pipeline/jewelry/atelier.py",
+  "showcase": "renders/jewelry/sapphire-pave.png"
+}

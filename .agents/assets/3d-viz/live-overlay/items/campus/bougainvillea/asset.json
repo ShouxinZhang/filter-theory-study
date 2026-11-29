@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.flora.bougainvillea",
+  "name": "勒杜鹃花丛",
+  "category": "campus",
+  "subcategory": "flora",
+  "glb": "./assets/campus/flora/bougainvillea.glb",
+  "path": "campus/flora/bougainvillea.glb",
+  "description": "深圳市花洋红勒杜鹃盛开花丛",
+  "tags": [
+    "flower",
+    "bougainvillea",
+    "shenzhen"
+  ],
+  "requiredNodes": [
+    "UT_Flora_Bougainvillea"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 370844,
+    "meshes": 1,
+    "triangles": 1000,
+    "bboxMeters": {
+      "w": 1.5,
+      "h": 1.05,
+      "d": 1.496,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/flora/bougainvillea.py",
+  "showcase": "outputs/renders/campus/utsz_flora_showcase.png"
+}

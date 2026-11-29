@@ -1,0 +1,50 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "plants.popcorn_burst",
+  "name": "爆米花绽放 · 玉米落点特效",
+  "category": "plants",
+  "subcategory": "pvz",
+  "glb": "./assets/plants/popcorn_burst.glb?rev=377dc1aa0ee6",
+  "path": "plants/popcorn_burst.glb",
+  "description": "金黄籽壳裂开，奶油色爆米花向外绽放；翻飞碎瓣与贴地尘环构成独立立体动画。",
+  "tags": [
+    "PVZ",
+    "植物",
+    "爆米花",
+    "玉米"
+  ],
+  "requiredNodes": [
+    "BurstRoot"
+  ],
+  "animations": [
+    "Pop"
+  ],
+  "render": {
+    "camera": {
+      "azimuth": 27,
+      "elevation": 17,
+      "distanceFactor": 1.08
+    },
+    "studio": {
+      "bg": 2634796,
+      "exposure": 1.05,
+      "hemiIntensity": 0.65,
+      "keyIntensity": 2.0,
+      "rimIntensity": 0.9
+    }
+  },
+  "entries": {
+    "showcase": "./items/plants/popcorn_burst/showcase.js",
+    "playtest": null,
+    "composition": "./resources/pvz-cob/popcorn_burst.json"
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 636992,
+    "meshes": 17,
+    "triangles": 180504
+  },
+  "pipeline": "pipeline/plants/popcorn_burst.py",
+  "showcase": "outputs/renders/plants/popcorn_burst.png",
+  "legacyComposition": "../resources/pvz-cob/popcorn_burst.json"
+}

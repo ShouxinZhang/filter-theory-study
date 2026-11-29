@@ -1,0 +1,40 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.forest.fern_cluster",
+  "name": "林下蕨类丛",
+  "category": "mountain",
+  "subcategory": "forest",
+  "glb": "./assets/mountain/forest/fern_cluster.glb",
+  "path": "mountain/forest/fern_cluster.glb",
+  "description": "阴湿林下放射状羽叶蕨类灌丛",
+  "tags": [
+    "mountain",
+    "fern",
+    "understory",
+    "foliage"
+  ],
+  "requiredNodes": [
+    "LHS_Fern_Cluster"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 292412,
+    "meshes": 1,
+    "triangles": 448,
+    "bboxMeters": {
+      "w": 1.768,
+      "h": 1.2,
+      "d": 1.8,
+      "minY": -0.1
+    }
+  },
+  "pipeline": "pipeline/mountain/forest/fern_cluster.py",
+  "showcase": "outputs/renders/mountain/lhs_forest_showcase.png"
+}

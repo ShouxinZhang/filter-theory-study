@@ -1,0 +1,2700 @@
+{
+  "schemaVersion": "2.0.0",
+  "baseUrl": "./assets",
+  "totalAssets": 61,
+  "categories": [
+    {
+      "id": "vehicles",
+      "name": "载具与无人机",
+      "subcategories": [
+        "uav",
+        "tracked"
+      ]
+    },
+    {
+      "id": "campus",
+      "name": "深圳大学城生态",
+      "subcategories": [
+        "trees",
+        "lawn",
+        "flora",
+        "fish",
+        "river",
+        "street"
+      ]
+    },
+    {
+      "id": "mountain",
+      "name": "莲花山 106 m 公园",
+      "subcategories": [
+        "summit",
+        "architecture",
+        "trails",
+        "forest",
+        "kitelawn"
+      ]
+    },
+    {
+      "id": "combat",
+      "name": "特战兵种与武器",
+      "subcategories": [
+        "characters",
+        "weapons"
+      ]
+    },
+    {
+      "id": "robots",
+      "name": "机器人",
+      "subcategories": [
+        "humanoid"
+      ]
+    },
+    {
+      "id": "architecture",
+      "name": "建筑",
+      "subcategories": [
+        "photoreal-buildings",
+        "fantasy-megastructures"
+      ]
+    },
+    {
+      "id": "space",
+      "name": "航天",
+      "subcategories": [
+        "earth-moon-sf"
+      ]
+    },
+    {
+      "id": "plants",
+      "name": "植物与趣味模型",
+      "subcategories": [
+        "pvz"
+      ]
+    },
+    {
+      "id": "chess",
+      "name": "巨型国际象棋",
+      "subcategories": [
+        "board"
+      ]
+    },
+    {
+      "id": "creatures",
+      "name": "生物",
+      "subcategories": [
+        "loong"
+      ]
+    },
+    {
+      "id": "cards",
+      "name": "纸牌与卡牌",
+      "subcategories": [
+        "playing-cards"
+      ]
+    },
+    {
+      "id": "jewelry",
+      "name": "珠宝",
+      "subcategories": [
+        "裸石",
+        "镶嵌珠饰"
+      ]
+    }
+  ],
+  "assets": {
+    "vehicles.heavy_uav_h8": {
+      "id": "vehicles.heavy_uav_h8",
+      "name": "重型共轴八旋翼 H-8",
+      "category": "vehicles",
+      "subcategory": "uav",
+      "path": "vehicles/heavy_uav_h8.glb",
+      "url": "./assets/vehicles/heavy_uav_h8.glb",
+      "bytes": 5744428,
+      "meshes": 20,
+      "triangles": 131774,
+      "bboxMeters": {
+        "w": 1.732,
+        "h": 0.838,
+        "d": 1.734,
+        "minY": -0.587
+      },
+      "requiredNodes": [
+        "H8_Airframe",
+        "H8_EO_Yaw",
+        "H8_Gimbal_Yaw",
+        "H8_Rotor_0",
+        "H8_Rotor_1",
+        "H8_Rotor_2",
+        "H8_Rotor_3",
+        "H8_Rotor_4",
+        "H8_Rotor_5",
+        "H8_Rotor_6",
+        "H8_Rotor_7"
+      ],
+      "animations": [],
+      "tags": [
+        "uav",
+        "drone",
+        "coaxial-8",
+        "turret",
+        "hero"
+      ],
+      "pipeline": null,
+      "showcase": null,
+      "description": "重型共轴八旋翼 H-8 机体、光电吊舱与云台机枪总成",
+      "capabilities": {
+        "mode": "uav",
+        "badges": [
+          "开火",
+          "悬停试飞"
+        ],
+        "turret": {
+          "yawNode": "H8_Gimbal_Yaw",
+          "pitchNode": "H8_Gimbal_Pitch",
+          "pitchDeg": [
+            -45,
+            25
+          ]
+        },
+        "weapon": {
+          "muzzleNode": "H8_Muzzle_Flash",
+          "recoilNode": "H8_Recoil_Slide",
+          "recoilM": 0.045,
+          "cooldownS": 0.14,
+          "shellSpeed": 140,
+          "burstCount": 5
+        },
+        "locomotion": {
+          "type": "uav",
+          "rotorPrefix": "H8_Rotor_",
+          "maxSpeed": 12.0,
+          "turnRate": 1.6
+        },
+        "range": {
+          "enabled": true,
+          "targetDistances": [
+            22,
+            42,
+            66
+          ]
+        }
+      }
+    },
+    "campus.trees.banyan": {
+      "id": "campus.trees.banyan",
+      "name": "岭南大榕树",
+      "category": "campus",
+      "subcategory": "trees",
+      "path": "campus/trees/banyan.glb",
+      "url": "./assets/campus/trees/banyan.glb",
+      "bytes": 885116,
+      "meshes": 2,
+      "triangles": 2605,
+      "bboxMeters": {
+        "w": 11.042,
+        "h": 10.415,
+        "d": 9.812,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Tree_Banyan_Foliage",
+        "UT_Tree_Banyan_Trunk"
+      ],
+      "animations": [],
+      "tags": [
+        "tree",
+        "campus",
+        "lingnan",
+        "foliage"
+      ],
+      "pipeline": "pipeline/campus/trees/banyan.py",
+      "showcase": "renders/campus/utsz_trees_showcase.png",
+      "description": "深圳大学城标志性宽冠大榕树（独立树干与树冠网格）"
+    },
+    "campus.trees.flame": {
+      "id": "campus.trees.flame",
+      "name": "凤凰木",
+      "category": "campus",
+      "subcategory": "trees",
+      "path": "campus/trees/flame.glb",
+      "url": "./assets/campus/trees/flame.glb",
+      "bytes": 918920,
+      "meshes": 2,
+      "triangles": 2178,
+      "bboxMeters": {
+        "w": 8.848,
+        "h": 8.753,
+        "d": 9.206,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Tree_Flame_Foliage",
+        "UT_Tree_Flame_Trunk"
+      ],
+      "animations": [],
+      "tags": [
+        "tree",
+        "campus",
+        "flowering",
+        "foliage"
+      ],
+      "pipeline": "pipeline/campus/trees/flame.py",
+      "showcase": "renders/campus/utsz_trees_showcase.png",
+      "description": "盛花期橙红冠幅凤凰木（独立树干与花冠网格）"
+    },
+    "campus.trees.royal_palm": {
+      "id": "campus.trees.royal_palm",
+      "name": "大王椰子树",
+      "category": "campus",
+      "subcategory": "trees",
+      "path": "campus/trees/royal_palm.glb",
+      "url": "./assets/campus/trees/royal_palm.glb",
+      "bytes": 899176,
+      "meshes": 2,
+      "triangles": 1364,
+      "bboxMeters": {
+        "w": 7.057,
+        "h": 11.593,
+        "d": 7.117,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Tree_RoyalPalm_Foliage",
+        "UT_Tree_RoyalPalm_Trunk"
+      ],
+      "animations": [],
+      "tags": [
+        "tree",
+        "campus",
+        "palm",
+        "avenue"
+      ],
+      "pipeline": "pipeline/campus/trees/royal_palm.py",
+      "showcase": "renders/campus/utsz_trees_showcase.png",
+      "description": "笔直环纹树干大王椰行道树（独立树干与羽状叶冠）"
+    },
+    "campus.trees.shrub": {
+      "id": "campus.trees.shrub",
+      "name": "校园观赏灌木",
+      "category": "campus",
+      "subcategory": "trees",
+      "path": "campus/trees/shrub.glb",
+      "url": "./assets/campus/trees/shrub.glb",
+      "bytes": 556992,
+      "meshes": 1,
+      "triangles": 972,
+      "bboxMeters": {
+        "w": 2.548,
+        "h": 1.329,
+        "d": 1.944,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Tree_Shrub_Foliage"
+      ],
+      "animations": [],
+      "tags": [
+        "shrub",
+        "campus",
+        "hedge",
+        "foliage"
+      ],
+      "pipeline": "pipeline/campus/trees/shrub.py",
+      "showcase": "renders/campus/utsz_trees_showcase.png",
+      "description": "低矮修剪灌木球与林缘灌丛"
+    },
+    "campus.lawn.grass_cluster": {
+      "id": "campus.lawn.grass_cluster",
+      "name": "3D 动态草簇",
+      "category": "campus",
+      "subcategory": "lawn",
+      "path": "campus/lawn/grass_cluster.glb",
+      "url": "./assets/campus/lawn/grass_cluster.glb",
+      "bytes": 91748,
+      "meshes": 1,
+      "triangles": 264,
+      "bboxMeters": {
+        "w": 0.936,
+        "h": 0.41,
+        "d": 0.95,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Lawn_GrassCluster"
+      ],
+      "animations": [],
+      "tags": [
+        "grass",
+        "lawn",
+        "downwash",
+        "campus"
+      ],
+      "pipeline": "pipeline/campus/lawn/grass_cluster.py",
+      "showcase": "renders/campus/utsz_lawn_showcase.png",
+      "description": "支持 H-8 旋翼下洗实时弯曲的 3D 细草簇"
+    },
+    "campus.lawn.clover_patch": {
+      "id": "campus.lawn.clover_patch",
+      "name": "三叶草斑块",
+      "category": "campus",
+      "subcategory": "lawn",
+      "path": "campus/lawn/clover_patch.glb",
+      "url": "./assets/campus/lawn/clover_patch.glb",
+      "bytes": 141040,
+      "meshes": 1,
+      "triangles": 242,
+      "bboxMeters": {
+        "w": 0.85,
+        "h": 0.22,
+        "d": 0.776,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Lawn_CloverPatch"
+      ],
+      "animations": [],
+      "tags": [
+        "clover",
+        "lawn",
+        "groundcover"
+      ],
+      "pipeline": "pipeline/campus/lawn/clover_patch.py",
+      "showcase": "renders/campus/utsz_lawn_showcase.png",
+      "description": "草坪浅层三叶草与野花贴地斑块"
+    },
+    "campus.lawn.stepping_stone": {
+      "id": "campus.lawn.stepping_stone",
+      "name": "草坪花岗岩汀步石",
+      "category": "campus",
+      "subcategory": "lawn",
+      "path": "campus/lawn/stepping_stone.glb",
+      "url": "./assets/campus/lawn/stepping_stone.glb",
+      "bytes": 283756,
+      "meshes": 1,
+      "triangles": 120,
+      "bboxMeters": {
+        "w": 0.65,
+        "h": 0.08,
+        "d": 0.42,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Lawn_SteppingStone"
+      ],
+      "animations": [],
+      "tags": [
+        "stone",
+        "lawn",
+        "path"
+      ],
+      "pipeline": "pipeline/campus/lawn/stepping_stone.py",
+      "showcase": "renders/campus/utsz_lawn_showcase.png",
+      "description": "嵌入式花岗岩草坪步石"
+    },
+    "campus.flora.bougainvillea": {
+      "id": "campus.flora.bougainvillea",
+      "name": "勒杜鹃花丛",
+      "category": "campus",
+      "subcategory": "flora",
+      "path": "campus/flora/bougainvillea.glb",
+      "url": "./assets/campus/flora/bougainvillea.glb",
+      "bytes": 370844,
+      "meshes": 1,
+      "triangles": 1000,
+      "bboxMeters": {
+        "w": 1.5,
+        "h": 1.05,
+        "d": 1.496,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Flora_Bougainvillea"
+      ],
+      "animations": [],
+      "tags": [
+        "flower",
+        "bougainvillea",
+        "shenzhen"
+      ],
+      "pipeline": "pipeline/campus/flora/bougainvillea.py",
+      "showcase": "renders/campus/utsz_flora_showcase.png",
+      "description": "深圳市花洋红勒杜鹃盛开花丛"
+    },
+    "campus.flora.flowerbed": {
+      "id": "campus.flora.flowerbed",
+      "name": "校园绣球花圃",
+      "category": "campus",
+      "subcategory": "flora",
+      "path": "campus/flora/flowerbed.glb",
+      "url": "./assets/campus/flora/flowerbed.glb",
+      "bytes": 354380,
+      "meshes": 1,
+      "triangles": 800,
+      "bboxMeters": {
+        "w": 1.35,
+        "h": 0.62,
+        "d": 1.3,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Flora_Flowerbed"
+      ],
+      "animations": [],
+      "tags": [
+        "flower",
+        "hydrangea",
+        "flowerbed"
+      ],
+      "pipeline": "pipeline/campus/flora/flowerbed.py",
+      "showcase": "renders/campus/utsz_flora_showcase.png",
+      "description": "多色绣球与景观花境组合簇"
+    },
+    "campus.flora.water_lily": {
+      "id": "campus.flora.water_lily",
+      "name": "镜湖睡莲",
+      "category": "campus",
+      "subcategory": "flora",
+      "path": "campus/flora/water_lily.glb",
+      "url": "./assets/campus/flora/water_lily.glb",
+      "bytes": 353092,
+      "meshes": 1,
+      "triangles": 513,
+      "bboxMeters": {
+        "w": 1.6,
+        "h": 0.146,
+        "d": 1.503,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Flora_WaterLily"
+      ],
+      "animations": [],
+      "tags": [
+        "flower",
+        "aquatic",
+        "lily"
+      ],
+      "pipeline": "pipeline/campus/flora/water_lily.py",
+      "showcase": "renders/campus/utsz_flora_showcase.png",
+      "description": "大沙河浅滩与镜湖浮叶睡莲"
+    },
+    "campus.fish.koi_red_white": {
+      "id": "campus.fish.koi_red_white",
+      "name": "红白锦鲤",
+      "category": "campus",
+      "subcategory": "fish",
+      "path": "campus/fish/koi_red_white.glb",
+      "url": "./assets/campus/fish/koi_red_white.glb",
+      "bytes": 437956,
+      "meshes": 1,
+      "triangles": 859,
+      "bboxMeters": {
+        "w": 0.581,
+        "h": 0.188,
+        "d": 0.28,
+        "minY": -0.082
+      },
+      "requiredNodes": [
+        "UT_Fish_KoiRedWhite"
+      ],
+      "animations": [],
+      "tags": [
+        "fish",
+        "koi",
+        "aquatic",
+        "animated"
+      ],
+      "pipeline": "pipeline/campus/fish/koi_red_white.py",
+      "showcase": "renders/campus/utsz_fish_showcase.png",
+      "description": "体长 0.58 m 红白丹顶观赏锦鲤（支持 GPU 摆尾着色器）"
+    },
+    "campus.fish.koi_gold": {
+      "id": "campus.fish.koi_gold",
+      "name": "黄金锦鲤",
+      "category": "campus",
+      "subcategory": "fish",
+      "path": "campus/fish/koi_gold.glb",
+      "url": "./assets/campus/fish/koi_gold.glb",
+      "bytes": 454548,
+      "meshes": 1,
+      "triangles": 859,
+      "bboxMeters": {
+        "w": 0.521,
+        "h": 0.167,
+        "d": 0.248,
+        "minY": -0.074
+      },
+      "requiredNodes": [
+        "UT_Fish_KoiGold"
+      ],
+      "animations": [],
+      "tags": [
+        "fish",
+        "koi",
+        "aquatic",
+        "animated"
+      ],
+      "pipeline": "pipeline/campus/fish/koi_gold.py",
+      "showcase": "renders/campus/utsz_fish_showcase.png",
+      "description": "体长 0.52 m 亮金观赏锦鲤（支持 GPU 摆尾着色器）"
+    },
+    "campus.fish.silver_carp": {
+      "id": "campus.fish.silver_carp",
+      "name": "大沙河银鲤",
+      "category": "campus",
+      "subcategory": "fish",
+      "path": "campus/fish/silver_carp.glb",
+      "url": "./assets/campus/fish/silver_carp.glb",
+      "bytes": 412328,
+      "meshes": 1,
+      "triangles": 719,
+      "bboxMeters": {
+        "w": 0.4,
+        "h": 0.127,
+        "d": 0.138,
+        "minY": -0.055
+      },
+      "requiredNodes": [
+        "UT_Fish_SilverCarp"
+      ],
+      "animations": [],
+      "tags": [
+        "fish",
+        "carp",
+        "aquatic",
+        "animated"
+      ],
+      "pipeline": "pipeline/campus/fish/silver_carp.py",
+      "showcase": "renders/campus/utsz_fish_showcase.png",
+      "description": "体长 0.40 m 银白生态游鱼（支持 GPU 摆尾着色器）"
+    },
+    "campus.river.bridge": {
+      "id": "campus.river.bridge",
+      "name": "大沙河深墩拱桥",
+      "category": "campus",
+      "subcategory": "river",
+      "path": "campus/river/bridge.glb",
+      "url": "./assets/campus/river/bridge.glb",
+      "bytes": 1724428,
+      "meshes": 7,
+      "triangles": 29408,
+      "bboxMeters": {
+        "w": 42.905,
+        "h": 21.16,
+        "d": 8.2,
+        "minY": -12.2
+      },
+      "requiredNodes": [
+        "UT_River_Bridge"
+      ],
+      "animations": [],
+      "tags": [
+        "bridge",
+        "river",
+        "architecture"
+      ],
+      "pipeline": "pipeline/campus/river/bridge.py",
+      "showcase": "renders/campus/utsz_river_bridge_showcase.png",
+      "description": "桥墩深扎至 -12.20 m 河床的大沙河石拱桥"
+    },
+    "campus.river.boardwalk": {
+      "id": "campus.river.boardwalk",
+      "name": "亲水木栈道平台",
+      "category": "campus",
+      "subcategory": "river",
+      "path": "campus/river/boardwalk.glb",
+      "url": "./assets/campus/river/boardwalk.glb",
+      "bytes": 422280,
+      "meshes": 5,
+      "triangles": 4428,
+      "bboxMeters": {
+        "w": 8.0,
+        "h": 13.496,
+        "d": 3.32,
+        "minY": -12.2
+      },
+      "requiredNodes": [
+        "UT_River_Boardwalk"
+      ],
+      "animations": [],
+      "tags": [
+        "boardwalk",
+        "river",
+        "wood"
+      ],
+      "pipeline": "pipeline/campus/river/boardwalk.py",
+      "showcase": "renders/campus/utsz_river_bridge_showcase.png",
+      "description": "大沙河深桩亲水木栈道与护栏平台"
+    },
+    "campus.river.reed": {
+      "id": "campus.river.reed",
+      "name": "滨河芦苇丛",
+      "category": "campus",
+      "subcategory": "river",
+      "path": "campus/river/reed.glb",
+      "url": "./assets/campus/river/reed.glb",
+      "bytes": 97920,
+      "meshes": 3,
+      "triangles": 2060,
+      "bboxMeters": {
+        "w": 2.573,
+        "h": 2.132,
+        "d": 2.241,
+        "minY": -0.181
+      },
+      "requiredNodes": [
+        "UT_River_Reed"
+      ],
+      "animations": [],
+      "tags": [
+        "reed",
+        "river",
+        "foliage"
+      ],
+      "pipeline": "pipeline/campus/river/reed.py",
+      "showcase": "renders/campus/utsz_river_bridge_showcase.png",
+      "description": "河岸浅滩湿生芦苇与香蒲丛"
+    },
+    "campus.street.bench": {
+      "id": "campus.street.bench",
+      "name": "校园木条长椅",
+      "category": "campus",
+      "subcategory": "street",
+      "path": "campus/street/bench.glb",
+      "url": "./assets/campus/street/bench.glb",
+      "bytes": 282736,
+      "meshes": 1,
+      "triangles": 2692,
+      "bboxMeters": {
+        "w": 1.8,
+        "h": 0.827,
+        "d": 0.597,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Prop_Bench"
+      ],
+      "animations": [],
+      "tags": [
+        "street",
+        "bench",
+        "furniture"
+      ],
+      "pipeline": "pipeline/campus/street/bench.py",
+      "showcase": "renders/campus/utsz_street_props_showcase.png",
+      "description": "铸铁支架实木人行道休闲长椅"
+    },
+    "campus.street.bin": {
+      "id": "campus.street.bin",
+      "name": "分类垃圾箱",
+      "category": "campus",
+      "subcategory": "street",
+      "path": "campus/street/bin.glb",
+      "url": "./assets/campus/street/bin.glb",
+      "bytes": 266224,
+      "meshes": 1,
+      "triangles": 2428,
+      "bboxMeters": {
+        "w": 0.89,
+        "h": 0.95,
+        "d": 0.47,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Prop_Bin"
+      ],
+      "animations": [],
+      "tags": [
+        "street",
+        "bin",
+        "furniture"
+      ],
+      "pipeline": "pipeline/campus/street/bin.py",
+      "showcase": "renders/campus/utsz_street_props_showcase.png",
+      "description": "校园人行道双桶分类垃圾箱"
+    },
+    "campus.street.bollard": {
+      "id": "campus.street.bollard",
+      "name": "花岗岩阻车石球",
+      "category": "campus",
+      "subcategory": "street",
+      "path": "campus/street/bollard.glb",
+      "url": "./assets/campus/street/bollard.glb",
+      "bytes": 175304,
+      "meshes": 1,
+      "triangles": 660,
+      "bboxMeters": {
+        "w": 0.236,
+        "h": 0.85,
+        "d": 0.236,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Prop_Bollard"
+      ],
+      "animations": [],
+      "tags": [
+        "street",
+        "bollard",
+        "granite"
+      ],
+      "pipeline": "pipeline/campus/street/bollard.py",
+      "showcase": "renders/campus/utsz_street_props_showcase.png",
+      "description": "人行道口与广场边缘花岗岩阻车石球"
+    },
+    "campus.street.lamp": {
+      "id": "campus.street.lamp",
+      "name": "校园双臂路灯",
+      "category": "campus",
+      "subcategory": "street",
+      "path": "campus/street/lamp.glb",
+      "url": "./assets/campus/street/lamp.glb",
+      "bytes": 182512,
+      "meshes": 1,
+      "triangles": 1772,
+      "bboxMeters": {
+        "w": 0.434,
+        "h": 6.196,
+        "d": 2.377,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Prop_Lamp"
+      ],
+      "animations": [],
+      "tags": [
+        "street",
+        "lamp",
+        "lighting"
+      ],
+      "pipeline": "pipeline/campus/street/lamp.py",
+      "showcase": "renders/campus/utsz_street_props_showcase.png",
+      "description": "现代铝合金校园道路照明灯杆"
+    },
+    "campus.street.sign": {
+      "id": "campus.street.sign",
+      "name": "校园导视路牌",
+      "category": "campus",
+      "subcategory": "street",
+      "path": "campus/street/sign.glb",
+      "url": "./assets/campus/street/sign.glb",
+      "bytes": 332008,
+      "meshes": 1,
+      "triangles": 696,
+      "bboxMeters": {
+        "w": 0.92,
+        "h": 2.3,
+        "d": 0.22,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "UT_Prop_Sign"
+      ],
+      "animations": [],
+      "tags": [
+        "street",
+        "sign",
+        "wayfinding"
+      ],
+      "pipeline": "pipeline/campus/street/sign.py",
+      "showcase": "renders/campus/utsz_street_props_showcase.png",
+      "description": "大学城绿道与路口导视指示牌"
+    },
+    "mountain.summit.plaza": {
+      "id": "mountain.summit.plaza",
+      "name": "莲花山 106 m 山顶广场",
+      "category": "mountain",
+      "subcategory": "summit",
+      "path": "mountain/summit/summit_plaza.glb",
+      "url": "./assets/mountain/summit/summit_plaza.glb",
+      "bytes": 2840688,
+      "meshes": 32,
+      "triangles": 35170,
+      "bboxMeters": {
+        "w": 53.183,
+        "h": 16.705,
+        "d": 54.733,
+        "minY": -4.925
+      },
+      "requiredNodes": [
+        "LHS_Summit_Plaza"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "summit",
+        "landmark",
+        "plaza"
+      ],
+      "pipeline": "pipeline/mountain/summit/summit_plaza.py",
+      "showcase": "renders/mountain/lhs_summit_showcase.png",
+      "description": "直径 48 m 放射状莲花花岗岩山顶广场、纪念基座雕塑、望远镜与旗杆"
+    },
+    "mountain.architecture.pavilion_octagonal": {
+      "id": "mountain.architecture.pavilion_octagonal",
+      "name": "岭南翠瓦八角凉亭",
+      "category": "mountain",
+      "subcategory": "architecture",
+      "path": "mountain/architecture/pavilion_octagonal.glb",
+      "url": "./assets/mountain/architecture/pavilion_octagonal.glb",
+      "bytes": 1582020,
+      "meshes": 6,
+      "triangles": 26228,
+      "bboxMeters": {
+        "w": 7.597,
+        "h": 11.65,
+        "d": 7.7,
+        "minY": -2.85
+      },
+      "requiredNodes": [
+        "LHS_Pavilion_Octagonal"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "pavilion",
+        "lingnan",
+        "architecture"
+      ],
+      "pipeline": "pipeline/mountain/architecture/pavilion_octagonal.py",
+      "showcase": "renders/mountain/lhs_pavilions_showcase.png",
+      "description": "重檐翡翠琉璃瓦岭南八角观景凉亭"
+    },
+    "mountain.architecture.gallery_corridor": {
+      "id": "mountain.architecture.gallery_corridor",
+      "name": "山腰杉木曲廊",
+      "category": "mountain",
+      "subcategory": "architecture",
+      "path": "mountain/architecture/gallery_corridor.glb",
+      "url": "./assets/mountain/architecture/gallery_corridor.glb",
+      "bytes": 563932,
+      "meshes": 5,
+      "triangles": 6384,
+      "bboxMeters": {
+        "w": 11.563,
+        "h": 7.039,
+        "d": 3.501,
+        "minY": -2.85
+      },
+      "requiredNodes": [
+        "LHS_Gallery_Corridor"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "corridor",
+        "lingnan",
+        "architecture"
+      ],
+      "pipeline": "pipeline/mountain/architecture/gallery_corridor.py",
+      "showcase": "renders/mountain/lhs_pavilions_showcase.png",
+      "description": "岭南坡顶休憩木廊架与美人靠"
+    },
+    "mountain.architecture.north_gate": {
+      "id": "mountain.architecture.north_gate",
+      "name": "莲花山公园北门牌坊",
+      "category": "mountain",
+      "subcategory": "architecture",
+      "path": "mountain/architecture/north_gate.glb",
+      "url": "./assets/mountain/architecture/north_gate.glb",
+      "bytes": 729708,
+      "meshes": 7,
+      "triangles": 9000,
+      "bboxMeters": {
+        "w": 10.5,
+        "h": 8.272,
+        "d": 3.78,
+        "minY": -2.85
+      },
+      "requiredNodes": [
+        "LHS_North_Gate"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "gate",
+        "landmark",
+        "architecture"
+      ],
+      "pipeline": "pipeline/mountain/architecture/north_gate.py",
+      "showcase": "renders/mountain/lhs_pavilions_showcase.png",
+      "description": "可穿飞花岗岩莲花山公园主入口牌坊门楼"
+    },
+    "mountain.trails.deck": {
+      "id": "mountain.trails.deck",
+      "name": "盘山悬挑观景台",
+      "category": "mountain",
+      "subcategory": "trails",
+      "path": "mountain/trails/trail_deck.glb",
+      "url": "./assets/mountain/trails/trail_deck.glb",
+      "bytes": 578180,
+      "meshes": 1,
+      "triangles": 3412,
+      "bboxMeters": {
+        "w": 5.0,
+        "h": 3.545,
+        "d": 2.8,
+        "minY": -2.5
+      },
+      "requiredNodes": [
+        "LHS_Trail_Deck"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "trail",
+        "deck"
+      ],
+      "pipeline": "pipeline/mountain/trails/trail_deck.py",
+      "showcase": "renders/mountain/lhs_trails_showcase.png",
+      "description": "盘山石阶沿途木石悬挑观景平台"
+    },
+    "mountain.trails.lamp": {
+      "id": "mountain.trails.lamp",
+      "name": "山地庭院石灯",
+      "category": "mountain",
+      "subcategory": "trails",
+      "path": "mountain/trails/trail_lamp.glb",
+      "url": "./assets/mountain/trails/trail_lamp.glb",
+      "bytes": 448836,
+      "meshes": 1,
+      "triangles": 1290,
+      "bboxMeters": {
+        "w": 0.56,
+        "h": 3.2,
+        "d": 0.56,
+        "minY": -0.75
+      },
+      "requiredNodes": [
+        "LHS_Trail_Lamp"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "trail",
+        "lamp"
+      ],
+      "pipeline": "pipeline/mountain/trails/trail_lamp.py",
+      "showcase": "renders/mountain/lhs_trails_showcase.png",
+      "description": "花岗岩底座盘山步道照明石灯"
+    },
+    "mountain.trails.milestone": {
+      "id": "mountain.trails.milestone",
+      "name": "高程里程石碑",
+      "category": "mountain",
+      "subcategory": "trails",
+      "path": "mountain/trails/trail_milestone.glb",
+      "url": "./assets/mountain/trails/trail_milestone.glb",
+      "bytes": 588716,
+      "meshes": 1,
+      "triangles": 3752,
+      "bboxMeters": {
+        "w": 0.72,
+        "h": 2.1,
+        "d": 0.4,
+        "minY": -0.85
+      },
+      "requiredNodes": [
+        "LHS_Trail_Milestone"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "trail",
+        "milestone"
+      ],
+      "pipeline": "pipeline/mountain/trails/trail_milestone.py",
+      "showcase": "renders/mountain/lhs_trails_showcase.png",
+      "description": "30/60/90/100 m 登山海拔指示石碑"
+    },
+    "mountain.trails.post": {
+      "id": "mountain.trails.post",
+      "name": "步道石栏杆立柱",
+      "category": "mountain",
+      "subcategory": "trails",
+      "path": "mountain/trails/trail_post.glb",
+      "url": "./assets/mountain/trails/trail_post.glb",
+      "bytes": 406488,
+      "meshes": 1,
+      "triangles": 902,
+      "bboxMeters": {
+        "w": 0.216,
+        "h": 1.4,
+        "d": 0.216,
+        "minY": -0.35
+      },
+      "requiredNodes": [
+        "LHS_Trail_Post"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "trail",
+        "post"
+      ],
+      "pipeline": "pipeline/mountain/trails/trail_post.py",
+      "showcase": "renders/mountain/lhs_trails_showcase.png",
+      "description": "盘山石阶双侧护栏花岗岩立柱"
+    },
+    "mountain.forest.mountain_tree": {
+      "id": "mountain.forest.mountain_tree",
+      "name": "亚热带山地乔木",
+      "category": "mountain",
+      "subcategory": "forest",
+      "path": "mountain/forest/mountain_tree.glb",
+      "url": "./assets/mountain/forest/mountain_tree.glb",
+      "bytes": 642848,
+      "meshes": 2,
+      "triangles": 2299,
+      "bboxMeters": {
+        "w": 9.5,
+        "h": 11.8,
+        "d": 8.927,
+        "minY": -0.8
+      },
+      "requiredNodes": [
+        "LHS_Mountain_Tree_Canopy",
+        "LHS_Mountain_Tree_Trunk"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "tree",
+        "forest",
+        "foliage"
+      ],
+      "pipeline": "pipeline/mountain/forest/mountain_tree.py",
+      "showcase": "renders/mountain/lhs_forest_showcase.png",
+      "description": "莲花山坡面深绿阔叶乔木（独立树干与树冠）"
+    },
+    "mountain.forest.bamboo_clump": {
+      "id": "mountain.forest.bamboo_clump",
+      "name": "岭南翠竹丛",
+      "category": "mountain",
+      "subcategory": "forest",
+      "path": "mountain/forest/bamboo_clump.glb",
+      "url": "./assets/mountain/forest/bamboo_clump.glb",
+      "bytes": 616120,
+      "meshes": 2,
+      "triangles": 1668,
+      "bboxMeters": {
+        "w": 8.298,
+        "h": 8.955,
+        "d": 8.157,
+        "minY": -0.455
+      },
+      "requiredNodes": [
+        "LHS_Bamboo_Clump_Culms",
+        "LHS_Bamboo_Clump_Leaves"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "bamboo",
+        "forest",
+        "foliage"
+      ],
+      "pipeline": "pipeline/mountain/forest/bamboo_clump.py",
+      "showcase": "renders/mountain/lhs_forest_showcase.png",
+      "description": "多竿翠竹丛（独立竹竿与竹叶冠）"
+    },
+    "mountain.forest.fern_cluster": {
+      "id": "mountain.forest.fern_cluster",
+      "name": "林下蕨类丛",
+      "category": "mountain",
+      "subcategory": "forest",
+      "path": "mountain/forest/fern_cluster.glb",
+      "url": "./assets/mountain/forest/fern_cluster.glb",
+      "bytes": 292412,
+      "meshes": 1,
+      "triangles": 448,
+      "bboxMeters": {
+        "w": 1.768,
+        "h": 1.2,
+        "d": 1.8,
+        "minY": -0.1
+      },
+      "requiredNodes": [
+        "LHS_Fern_Cluster"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "fern",
+        "understory",
+        "foliage"
+      ],
+      "pipeline": "pipeline/mountain/forest/fern_cluster.py",
+      "showcase": "renders/mountain/lhs_forest_showcase.png",
+      "description": "阴湿林下放射状羽叶蕨类灌丛"
+    },
+    "mountain.forest.granite_outcrop": {
+      "id": "mountain.forest.granite_outcrop",
+      "name": "苔藓花岗岩巨石",
+      "category": "mountain",
+      "subcategory": "forest",
+      "path": "mountain/forest/granite_outcrop.glb",
+      "url": "./assets/mountain/forest/granite_outcrop.glb",
+      "bytes": 1028172,
+      "meshes": 1,
+      "triangles": 560,
+      "bboxMeters": {
+        "w": 4.8,
+        "h": 4.6,
+        "d": 3.6,
+        "minY": -1.4
+      },
+      "requiredNodes": [
+        "LHS_Granite_Outcrop"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "rock",
+        "granite",
+        "boulder"
+      ],
+      "pipeline": "pipeline/mountain/forest/granite_outcrop.py",
+      "showcase": "renders/mountain/lhs_forest_showcase.png",
+      "description": "山坡自然风化覆苔花岗岩露头巨石"
+    },
+    "mountain.kitelawn.kite_delta": {
+      "id": "mountain.kitelawn.kite_delta",
+      "name": "三角特技彩鸢",
+      "category": "mountain",
+      "subcategory": "kitelawn",
+      "path": "mountain/kitelawn/kite_delta.glb",
+      "url": "./assets/mountain/kitelawn/kite_delta.glb",
+      "bytes": 178088,
+      "meshes": 1,
+      "triangles": 575,
+      "bboxMeters": {
+        "w": 2.714,
+        "h": 0.54,
+        "d": 5.618,
+        "minY": -0.4
+      },
+      "requiredNodes": [
+        "LHS_Kite_Delta"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "kite",
+        "animated"
+      ],
+      "pipeline": "pipeline/mountain/kitelawn/kite_delta.py",
+      "showcase": "renders/mountain/lhs_kitelawn_showcase.png",
+      "description": "风筝草坪高空盘旋亮色三角彩鸢"
+    },
+    "mountain.kitelawn.kite_diamond": {
+      "id": "mountain.kitelawn.kite_diamond",
+      "name": "经典菱形风筝",
+      "category": "mountain",
+      "subcategory": "kitelawn",
+      "path": "mountain/kitelawn/kite_diamond.glb",
+      "url": "./assets/mountain/kitelawn/kite_diamond.glb",
+      "bytes": 179400,
+      "meshes": 1,
+      "triangles": 586,
+      "bboxMeters": {
+        "w": 1.81,
+        "h": 0.48,
+        "d": 6.38,
+        "minY": -0.364
+      },
+      "requiredNodes": [
+        "LHS_Kite_Diamond"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "kite",
+        "animated"
+      ],
+      "pipeline": "pipeline/mountain/kitelawn/kite_diamond.py",
+      "showcase": "renders/mountain/lhs_kitelawn_showcase.png",
+      "description": "带飘带长尾的经典菱形风筝"
+    },
+    "mountain.kitelawn.kite_swallow": {
+      "id": "mountain.kitelawn.kite_swallow",
+      "name": "沙燕传统风筝",
+      "category": "mountain",
+      "subcategory": "kitelawn",
+      "path": "mountain/kitelawn/kite_swallow.glb",
+      "url": "./assets/mountain/kitelawn/kite_swallow.glb",
+      "bytes": 186568,
+      "meshes": 1,
+      "triangles": 868,
+      "bboxMeters": {
+        "w": 2.112,
+        "h": 0.502,
+        "d": 5.397,
+        "minY": -0.329
+      },
+      "requiredNodes": [
+        "LHS_Kite_Swallow"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "kite",
+        "animated"
+      ],
+      "pipeline": "pipeline/mountain/kitelawn/kite_swallow.py",
+      "showcase": "renders/mountain/lhs_kitelawn_showcase.png",
+      "description": "传统双翼彩绘沙燕风筝"
+    },
+    "mountain.kitelawn.lawn_pergola": {
+      "id": "mountain.kitelawn.lawn_pergola",
+      "name": "勒杜鹃拱形花架",
+      "category": "mountain",
+      "subcategory": "kitelawn",
+      "path": "mountain/kitelawn/lawn_pergola.glb",
+      "url": "./assets/mountain/kitelawn/lawn_pergola.glb",
+      "bytes": 723892,
+      "meshes": 1,
+      "triangles": 11848,
+      "bboxMeters": {
+        "w": 8.709,
+        "h": 5.721,
+        "d": 4.063,
+        "minY": -0.8
+      },
+      "requiredNodes": [
+        "LHS_Lawn_Pergola"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "pergola",
+        "bougainvillea",
+        "architecture"
+      ],
+      "pipeline": "pipeline/mountain/kitelawn/lawn_pergola.py",
+      "showcase": "renders/mountain/lhs_kitelawn_showcase.png",
+      "description": "覆满紫红勒杜鹃的草坪休憩花架廊"
+    },
+    "mountain.kitelawn.curved_bench": {
+      "id": "mountain.kitelawn.curved_bench",
+      "name": "草坪弧形景观长椅",
+      "category": "mountain",
+      "subcategory": "kitelawn",
+      "path": "mountain/kitelawn/curved_bench.glb",
+      "url": "./assets/mountain/kitelawn/curved_bench.glb",
+      "bytes": 161780,
+      "meshes": 1,
+      "triangles": 1764,
+      "bboxMeters": {
+        "w": 3.848,
+        "h": 1.468,
+        "d": 1.08,
+        "minY": -0.6
+      },
+      "requiredNodes": [
+        "LHS_Curved_Bench"
+      ],
+      "animations": [],
+      "tags": [
+        "mountain",
+        "bench",
+        "furniture"
+      ],
+      "pipeline": "pipeline/mountain/kitelawn/curved_bench.py",
+      "showcase": "renders/mountain/lhs_kitelawn_showcase.png",
+      "description": "风筝草坪环向防腐木石弧形长椅"
+    },
+    "combat.characters.commando": {
+      "id": "combat.characters.commando",
+      "name": "战术突击队员",
+      "category": "combat",
+      "subcategory": "characters",
+      "path": "combat/characters/commando.glb",
+      "url": "./assets/combat/characters/commando.glb",
+      "bytes": 1454012,
+      "meshes": 9,
+      "triangles": 11874,
+      "bboxMeters": {
+        "w": 0.802,
+        "h": 1.803,
+        "d": 0.624,
+        "minY": 0.0
+      },
+      "requiredNodes": [
+        "CMD_Root"
+      ],
+      "animations": [],
+      "tags": [
+        "combat",
+        "character",
+        "commando",
+        "rigged"
+      ],
+      "pipeline": "pipeline/combat/characters/commando.py",
+      "showcase": "renders/combat/utsz_commando_showcase.png",
+      "description": "关节分段美式战术突击队角色（身高 1.80 m，含右手武器挂点）",
+      "capabilities": {
+        "mode": "character",
+        "badges": [
+          "动作",
+          "开火"
+        ],
+        "character": {
+          "type": "articulated_commando",
+          "attachWeaponId": "combat.weapons.ak47_combat",
+          "actions": [
+            "idle",
+            "patrol",
+            "aim",
+            "shoot",
+            "collapsed"
+          ]
+        },
+        "weapon": {
+          "muzzleNode": "AK47_MuzzleFlash",
+          "cooldownS": 0.12,
+          "shellSpeed": 130,
+          "burstCount": 3
+        },
+        "range": {
+          "enabled": true,
+          "targetDistances": [
+            18,
+            34,
+            52
+          ]
+        }
+      }
+    },
+    "combat.weapons.ak47_combat": {
+      "id": "combat.weapons.ak47_combat",
+      "name": "AK-47 突击步枪",
+      "category": "combat",
+      "subcategory": "weapons",
+      "path": "combat/weapons/ak47_combat.glb",
+      "url": "./assets/combat/weapons/ak47_combat.glb",
+      "bytes": 268172,
+      "meshes": 2,
+      "triangles": 5344,
+      "bboxMeters": {
+        "w": 1.06,
+        "h": 0.271,
+        "d": 0.083,
+        "minY": -0.139
+      },
+      "requiredNodes": [
+        "CMD_AK47_Root"
+      ],
+      "animations": [],
+      "tags": [
+        "combat",
+        "weapon",
+        "ak47",
+        "rifle"
+      ],
+      "pipeline": "pipeline/combat/weapons/ak47_combat.py",
+      "showcase": "renders/combat/cmd_ak47_showcase.png",
+      "description": "仓库完好 AK-47 轻量实战版（长 0.875 m，含枪口焰与抛壳锚点）",
+      "capabilities": {
+        "mode": "weapon",
+        "badges": [
+          "开火"
+        ],
+        "weapon": {
+          "muzzleNode": "AK47_MuzzleFlash",
+          "ejectNode": "AK47_EjectPort",
+          "recoilM": 0.035,
+          "cooldownS": 0.11,
+          "shellSpeed": 160,
+          "burstCount": 4
+        },
+        "range": {
+          "enabled": true,
+          "targetDistances": [
+            15,
+            30,
+            50
+          ]
+        }
+      }
+    },
+    "vehicles.m1a1": {
+      "id": "vehicles.m1a1",
+      "name": "M1A1 艾布拉姆斯坦克",
+      "category": "vehicles",
+      "subcategory": "tracked",
+      "path": "vehicles/m1a1.glb",
+      "url": "./assets/vehicles/m1a1.glb?rev=41b23d37c503",
+      "bytes": 30837260,
+      "meshes": 961,
+      "triangles": 335912,
+      "bboxMeters": {
+        "w": 9.49202,
+        "h": 4.20051,
+        "d": 3.89925,
+        "minY": 0.0005
+      },
+      "requiredNodes": [
+        "M1A1_Root",
+        "Hull",
+        "Skirt_L",
+        "Skirt_R",
+        "TurretYaw",
+        "GunPitch",
+        "GunRecoilSlide",
+        "M1A1_MuzzleAnchor",
+        "M1A1_BreechRing",
+        "M1A1_BreechBlock",
+        "M1A1_RecoilCyl_L",
+        "M1A1_RecoilCyl_R",
+        "M1A1_ElevActuator",
+        "M1A1_EjectedBase",
+        "M1A1_FightingChamber",
+        "M1A1_TurretRingGear",
+        "M1A1_BlastDoor_L",
+        "M1A1_BlastDoor_R",
+        "M1A1_BustleRack",
+        "M1A1_LoaderTray",
+        "M1A1_Rammer",
+        "M1A1_ActiveShell",
+        "M1A1_BrassCatcher",
+        "M1A1_FCS_Console",
+        "RoofMGYaw",
+        "HullCover",
+        "TurretCover",
+        "Exhibit_ForeCabin",
+        "Track_L",
+        "Track_R",
+        "RunningGear_L",
+        "RunningGear_R"
+      ],
+      "animations": [
+        "TurretTurn",
+        "DriveForward",
+        "TrackInspectionLoop",
+        "OpenCutaway",
+        "GunElevate",
+        "RoofMGTurn",
+        "FireAndRecoil",
+        "MechanicalReload"
+      ],
+      "tags": [
+        "M1A1",
+        "Abrams",
+        "坦克",
+        "履带",
+        "开顶内舱",
+        "机械装填",
+        "动画"
+      ],
+      "pipeline": "pipeline/vehicles/m1a1.py",
+      "showcase": "renders/vehicles/m1a1_showcase.png",
+      "description": "沙色外观与服役磨损，含独立履带板、负重轮系、360° 伺服炮塔与完整 120 mm 战斗室内构（液压制退复进、垂直楔式炮闩、防爆门与电动装填机构）。支持 DriveForward、TrackInspectionLoop、OpenCutaway、FireAndRecoil 与 MechanicalReload。",
+      "presentation": {
+        "studio": {
+          "bg": 2567472,
+          "exposure": 0.79,
+          "envIntensity": 0.22,
+          "hemiIntensity": 0.4,
+          "keyIntensity": 2.05,
+          "fillIntensity": 0.24,
+          "rimIntensity": 0.21,
+          "rimColor": 15065289
+        },
+        "camera": {
+          "azimuth": 32,
+          "elevation": 13,
+          "distanceFactor": 0.98
+        }
+      },
+      "capabilities": {
+        "mode": "tracked",
+        "badges": [
+          "主炮开火",
+          "炮塔瞄准",
+          "履带试驾",
+          "机械装填"
+        ],
+        "turret": {
+          "yawNode": "TurretYaw",
+          "pitchNode": "GunPitch",
+          "pitchDeg": [
+            -8,
+            20
+          ]
+        },
+        "weapon": {
+          "muzzleNode": "M1A1_MuzzleAnchor",
+          "recoilNode": "GunRecoilSlide",
+          "breechNode": "M1A1_BreechBlock",
+          "recoilM": 0.36,
+          "cooldownS": 1.2,
+          "reloadS": 2.8,
+          "shellSpeed": 190,
+          "burstCount": 1,
+          "recoilClip": "FireAndRecoil",
+          "reloadClip": "MechanicalReload",
+          "cutawayClip": "OpenCutaway"
+        },
+        "locomotion": {
+          "type": "tracked",
+          "maxSpeed": 14.0,
+          "turnRate": 1.1
+        },
+        "range": {
+          "enabled": true,
+          "targetDistances": [
+            25,
+            45,
+            70
+          ]
+        }
+      },
+      "composition": "../resources/m1a1/composition.json"
+    },
+    "robots.athletic_humanoid": {
+      "id": "robots.athletic_humanoid",
+      "name": "Aster 07 运动型人形机器人",
+      "category": "robots",
+      "subcategory": "humanoid",
+      "path": "robots/athletic_humanoid.glb",
+      "url": "./assets/robots/athletic_humanoid.glb?rev=069bba370ab3",
+      "bytes": 18107928,
+      "meshes": 245,
+      "triangles": 463702,
+      "bboxMeters": {
+        "w": 1.8772,
+        "h": 1.9,
+        "d": 0.384814,
+        "minY": -0.0
+      },
+      "requiredNodes": [
+        "AthleticRobot_Rig",
+        "Pelvis",
+        "Chest",
+        "Head",
+        "Hand.L",
+        "Hand.R",
+        "Foot.L",
+        "Foot.R"
+      ],
+      "animations": [
+        "Boxing",
+        "Jump",
+        "Run",
+        "HighKick",
+        "ElbowStrike"
+      ],
+      "tags": [
+        "机器人",
+        "人形",
+        "骨骼动画",
+        "拳击",
+        "跳跃",
+        "奔跑",
+        "高鞭腿",
+        "肘击"
+      ],
+      "pipeline": "pipeline/robots/athletic_humanoid.py",
+      "showcase": "renders/robots/athletic_humanoid.png",
+      "description": "身高 1.90 米，八头身。象牙白外壳覆盖肩胸和四肢的仿生肌束，关节露出石墨色编织护套。可切换拳击、跳跃、奔跑、高鞭腿和肘击，旋转查看肌束与机械关节。",
+      "presentation": {
+        "studio": {
+          "bg": 2633780,
+          "exposure": 0.97,
+          "envIntensity": 0.85,
+          "hemiIntensity": 0.63,
+          "keyIntensity": 2.0,
+          "fillIntensity": 0.64,
+          "rimIntensity": 0.72,
+          "rimColor": 13757178
+        },
+        "camera": {
+          "azimuth": 22,
+          "elevation": 9,
+          "distanceFactor": 0.94
+        }
+      }
+    },
+    "architecture.terrace_house": {
+      "id": "architecture.terrace_house",
+      "name": "云庭公寓 · Terrace House",
+      "category": "architecture",
+      "subcategory": "photoreal-buildings",
+      "path": "architecture/terrace-house.glb",
+      "url": "./assets/architecture/terrace-house.glb?rev=f208f3b64f31",
+      "bytes": 9503908,
+      "meshes": 79,
+      "triangles": 359759,
+      "requiredNodes": [
+        "F01_Forecourt",
+        "F02_GardenPavilion",
+        "F10_WindowWall",
+        "Roof_Crown",
+        "Car1_Body",
+        "Car2_Body"
+      ],
+      "tags": [
+        "超写实楼",
+        "住宅",
+        "售楼大厅",
+        "花园",
+        "电梯",
+        "楼梯",
+        "家具"
+      ],
+      "pipeline": "pipeline/architecture/terrace-house.py",
+      "showcase": "renders/architecture/terrace-house.png",
+      "description": "十层公寓。首层售楼大厅、二层露台花园、三至十层共 32 户住宅。在楼内导览中选择楼层、房间或乘梯。",
+      "presentation": {
+        "studio": {
+          "bg": 11977930,
+          "exposure": 1.02,
+          "hemiIntensity": 0.88,
+          "envIntensity": 0.68,
+          "keyIntensity": 2.0,
+          "fillIntensity": 0.72,
+          "rimIntensity": 0.48,
+          "rimColor": 16770751
+        },
+        "camera": {
+          "azimuth": 29,
+          "elevation": 17,
+          "distanceFactor": 0.93
+        }
+      },
+      "buildingTour": {
+        "sky": "./architecture-packs/terrace-house/sky.jpg",
+        "site": "./architecture-packs/terrace-house/site.glb?rev=40a519f70765",
+        "packs": {
+          "lobby": "./architecture-packs/terrace-house/lobby.glb?rev=a2dc58a203e1",
+          "garden": "./architecture-packs/terrace-house/garden.glb?rev=a78611cbcdc7",
+          "home-a": "./architecture-packs/terrace-house/home-a.glb?rev=d322361d6237",
+          "home-b": "./architecture-packs/terrace-house/home-b.glb?rev=c8f4e622679a"
+        }
+      },
+      "composition": "../resources/terrace-house/composition.json"
+    },
+    "space.jihuan": {
+      "id": "space.jihuan",
+      "name": "霁环 · 卫星轨道炮",
+      "category": "space",
+      "subcategory": "earth-moon-sf",
+      "path": "space/jihuan.glb",
+      "url": "./assets/space/jihuan.glb?rev=396e1e902f92",
+      "bytes": 7267020,
+      "meshes": 38,
+      "triangles": 174764,
+      "description": "透过玻璃舱查看能量核心，在炮管侧视播放外环流光，或切换至同比例地月全景。",
+      "tags": [
+        "科幻",
+        "航天",
+        "地球",
+        "月球",
+        "霁环",
+        "太阳翼"
+      ],
+      "requiredNodes": [
+        "station",
+        "solar-panel",
+        "crown-glass",
+        "core-orb",
+        "halo-pulse"
+      ],
+      "composition": "../resources/jihuan/composition.json",
+      "orbitalScene": {
+        "moon": "./resources/jihuan/moon.glb",
+        "earth": "./resources/jihuan/earth-low.glb",
+        "earthHigh": "./resources/jihuan/earth.glb",
+        "tycho": "./resources/jihuan/tycho.glb"
+      },
+      "presentation": {
+        "camera": {
+          "azimuth": 140,
+          "elevation": 22,
+          "distanceFactor": 1.05
+        },
+        "studio": {
+          "bg": 527381,
+          "envIntensity": 0.63,
+          "exposure": 1.17
+        }
+      },
+      "pipeline": "pipeline/space/jihuan.py",
+      "showcase": "renders/space/jihuan.png"
+    },
+    "plants.peashooter": {
+      "id": "plants.peashooter",
+      "name": "植物大战僵尸·豌豆射手",
+      "category": "plants",
+      "subcategory": "pvz",
+      "path": "plants/peashooter.glb",
+      "url": "./assets/plants/peashooter.glb?rev=ccde00de3c0c",
+      "bytes": 1032820,
+      "meshes": 7,
+      "triangles": 17644,
+      "bboxMeters": {
+        "w": 1.1325,
+        "h": 1.2503,
+        "d": 0.746,
+        "minY": -0.0153
+      },
+      "requiredNodes": [
+        "PVZ_Pea_Rig",
+        "Root",
+        "Stem_Low",
+        "Stem_Up",
+        "Head",
+        "Snout",
+        "HeadLeaf",
+        "PVZ_Pea_Muzzle",
+        "PVZ_Pea_Head",
+        "PVZ_Pea_BaseLeaves",
+        "PVZ_Pea_Calyx"
+      ],
+      "animations": [
+        "Idle",
+        "Shoot",
+        "LookAround"
+      ],
+      "tags": [
+        "PvZ",
+        "豌豆射手",
+        "Peashooter",
+        "植物",
+        "骨骼动画",
+        "射击"
+      ],
+      "pipeline": "pipeline/plants/peashooter.py",
+      "showcase": "renders/plants/peashooter_showcase.png",
+      "description": "《植物大战僵尸》经典豌豆射手高清重制模型，含 6 骨有机蒙皮与 Idle / Shoot / LookAround 三段骨骼动画及炮口发射锚点。",
+      "presentation": {
+        "studio": {
+          "bg": 2436916,
+          "exposure": 0.98,
+          "envIntensity": 0.82,
+          "hemiIntensity": 0.65,
+          "keyIntensity": 2.0,
+          "fillIntensity": 0.68,
+          "rimIntensity": 0.72,
+          "rimColor": 14217432
+        },
+        "camera": {
+          "azimuth": 38,
+          "elevation": 14,
+          "distanceFactor": 1.25
+        }
+      },
+      "capabilities": {
+        "mode": "humanoid_clips",
+        "badges": [
+          "骨骼动作",
+          "豌豆发射",
+          "左右张望"
+        ],
+        "character": {
+          "type": "gltf_clips",
+          "defaultClip": "Idle",
+          "combatClips": [
+            "Shoot",
+            "LookAround"
+          ],
+          "clipLabels": {
+            "Idle": "待机摇摆",
+            "Shoot": "发射豌豆",
+            "LookAround": "左右张望"
+          }
+        },
+        "weapon": {
+          "muzzleNode": "PVZ_Pea_Muzzle",
+          "cooldownS": 0.85,
+          "shellSpeed": 28,
+          "burstCount": 1
+        },
+        "range": {
+          "enabled": true,
+          "targetDistances": [
+            8,
+            16,
+            28
+          ]
+        }
+      }
+    },
+    "architecture.taihe_hall": {
+      "id": "architecture.taihe_hall",
+      "name": "故宫太和殿",
+      "category": "architecture",
+      "subcategory": "photoreal-buildings",
+      "path": "architecture/taihe-hall.glb",
+      "url": "./assets/architecture/taihe-hall.glb?rev=f93fc53fa65f",
+      "bytes": 19581544,
+      "meshes": 132,
+      "triangles": 4468702,
+      "requiredNodes": [
+        "hall",
+        "stone",
+        "timber",
+        "roof",
+        "interior",
+        "finish"
+      ],
+      "tags": [
+        "超写实楼",
+        "清代宫殿",
+        "古建筑",
+        "太和殿",
+        "斗栱",
+        "脊兽",
+        "藻井"
+      ],
+      "pipeline": "pipeline/architecture/taihe-hall.py",
+      "showcase": "renders/architecture/taihe-hall.png",
+      "description": "北京故宫太和殿。沿南侧御路登台，从双檐走兽到殿内盘龙藻井，构件可逐级拆看。",
+      "presentation": {
+        "studio": {
+          "bg": 12109520,
+          "exposure": 0.86,
+          "hemiIntensity": 0.53,
+          "envIntensity": 0.42,
+          "keyIntensity": 2.0,
+          "fillIntensity": 0.36,
+          "rimIntensity": 0.28
+        },
+        "camera": {
+          "azimuth": 25,
+          "elevation": 16,
+          "distanceFactor": 0.95
+        }
+      },
+      "taiheTour": {
+        "sky": "./resources/taihe-hall/sky.jpg",
+        "roofDetail": "./resources/taihe-hall/roof-detail.glb",
+        "photos": "./resources/taihe-hall/photos"
+      },
+      "composition": "../resources/taihe-hall/composition.json"
+    },
+    "chess.board.arena": {
+      "id": "chess.board.arena",
+      "name": "巨型国际象棋 · 64m 全套战棋总成",
+      "category": "chess",
+      "subcategory": "board",
+      "path": "chess/board/chessboard_arena.glb",
+      "url": "./assets/chess/board/chessboard_arena.glb",
+      "bytes": 3052404,
+      "meshes": 8,
+      "triangles": 10256,
+      "bboxMeters": {
+        "w": 89.2,
+        "h": 2.102,
+        "d": 89.2,
+        "minY": -1.8
+      },
+      "requiredNodes": [
+        "CHESS_Board_Arena",
+        "CHESS_Tiles_Marble",
+        "CHESS_Tiles_Obsidian",
+        "CHESS_Walnut_Frame",
+        "CHESS_Stone_Stairs"
+      ],
+      "animations": [],
+      "tags": [
+        "chess",
+        "board",
+        "arena",
+        "marble",
+        "obsidian",
+        "parkour",
+        "composition",
+        "32子开局",
+        "战棋总成"
+      ],
+      "pipeline": "pipeline/chess/board/chessboard_arena.py",
+      "showcase": "renders/chess/chessboard_arena_showcase.png",
+      "description": "64m×64m 巨型大理石与黑曜石战棋竞技场总成（外框 89.2 m 见方），通过组合依赖图统一收纳 10 组原子 GLB（棋盘 8 子网格 + 6 种标准棋子共 32 枚开局实例 + 8 架青铜攀爬梯 + 6 座气动弹跳垫 + 1 座巨型机械棋钟；10 原型合计 171,050 三角面 / 12.01 MB），支持在模型依赖图中逐子独立 3D 检视或进入巨型象棋跑酷世界体验。",
+      "capabilities": {
+        "mode": "world",
+        "badges": [
+          "跑酷棋盘",
+          "32子开局",
+          "10件套DAG"
+        ]
+      },
+      "composition": "../resources/giant-chess/composition.json"
+    },
+    "creatures.jue": {
+      "id": "creatures.jue",
+      "name": "角 · 鸣潮",
+      "category": "creatures",
+      "subcategory": "loong",
+      "bytes": 31170260,
+      "path": "creatures/jue.glb",
+      "url": "./assets/creatures/jue.glb?rev=e0ba1788eb11",
+      "meshes": 1,
+      "triangles": 57478,
+      "requiredNodes": [
+        "腰",
+        "上半身",
+        "Bone_Tail005",
+        "頭"
+      ],
+      "animations": [
+        "Grounded",
+        "Lift",
+        "Hover",
+        "Glide",
+        "Climb",
+        "Descend",
+        "Alight"
+      ],
+      "capabilities": {
+        "forwardAxis": "+x",
+        "modelYawOffset": 0,
+        "locomotion": {
+          "type": "dragon"
+        },
+        "character": {
+          "type": "gltf_clips",
+          "defaultClip": "Grounded",
+          "clipLabels": {
+            "Grounded": "栖地",
+            "Lift": "腾空",
+            "Hover": "悬停",
+            "Glide": "巡航",
+            "Climb": "爬升",
+            "Descend": "下降",
+            "Alight": "落地"
+          }
+        },
+        "badges": [
+          "长身龙飞行",
+          "原骨架蒙皮",
+          "七段飞行动作"
+        ]
+      },
+      "credits": "模型：鸣潮／白泽",
+      "sourceUrl": "https://www.aplaybox.com/details/model/8NZzJbkx473r",
+      "tags": [
+        "鸣潮",
+        "岁主",
+        "长身龙",
+        "飞行",
+        "骨骼动画"
+      ],
+      "description": "模型：鸣潮／白泽。沿用原绑骨与贴图制作腾空、悬停与游龙巡航，可进入试玩控制飞行。",
+      "presentation": {
+        "studio": {
+          "bg": 3755609,
+          "exposure": 0.98,
+          "hemiIntensity": 0.73,
+          "envIntensity": 0.54,
+          "keyIntensity": 2.1,
+          "fillIntensity": 0.62,
+          "rimIntensity": 0.7
+        },
+        "camera": {
+          "azimuth": 34,
+          "elevation": 12,
+          "distanceFactor": 1.05
+        }
+      },
+      "pipeline": "pipeline/creatures/jue.py",
+      "showcase": "renders/creatures/jue.png"
+    },
+    "architecture.cloud_palace": {
+      "id": "architecture.cloud_palace",
+      "name": "云海天宫",
+      "category": "architecture",
+      "subcategory": "fantasy-megastructures",
+      "path": "architecture/cloud-palace.glb",
+      "url": "./assets/architecture/cloud-palace.glb?rev=97e5ad78a890",
+      "bytes": 16452152,
+      "meshes": 73,
+      "triangles": 5498956,
+      "requiredNodes": [
+        "cloud-palace",
+        "gateway",
+        "sky-east",
+        "sky-west",
+        "courts",
+        "summit",
+        "mist"
+      ],
+      "tags": [
+        "巨构建筑",
+        "云海",
+        "擎云长廊",
+        "双镜池",
+        "悬阁"
+      ],
+      "description": "云上宫城。东西擎云长廊各由十根巨柱撑起，沿双镜池与朝会殿可望见北部上宫。柱下、廊内可切换取景。",
+      "showcase": "renders/architecture/cloud-palace.png",
+      "composition": "../resources/cloud-palace/composition.json",
+      "palaceTour": {
+        "base": "./resources/cloud-palace"
+      },
+      "presentation": {
+        "studio": {
+          "bg": 12569290,
+          "exposure": 0.94,
+          "envIntensity": 0.52,
+          "hemiIntensity": 0.78,
+          "keyIntensity": 2.2,
+          "fillIntensity": 0.52,
+          "rimIntensity": 0.5,
+          "keyColor": 16770754,
+          "keyPos": [
+            75,
+            105,
+            62
+          ]
+        },
+        "camera": {
+          "elevation": 21,
+          "azimuth": 27,
+          "distanceFactor": 0.75
+        }
+      },
+      "pipeline": "pipeline/architecture/cloud-palace.py"
+    },
+    "combat.weapons.m777_howitzer": {
+      "id": "combat.weapons.m777_howitzer",
+      "name": "M777 155 mm 超轻型榴弹炮",
+      "category": "combat",
+      "subcategory": "weapons",
+      "path": "combat/weapons/m777_howitzer.glb",
+      "url": "./assets/combat/weapons/m777_howitzer.glb?rev=77e785fb6ca6",
+      "bytes": 13870960,
+      "meshes": 923,
+      "triangles": 138176,
+      "bboxMeters": {
+        "w": 8.557,
+        "h": 2.145,
+        "d": 9.983,
+        "minY": -0.009
+      },
+      "requiredNodes": [
+        "L0_M777_Root",
+        "L1_Body_Root",
+        "L2_Saddle_Pivot",
+        "L3_Cradle_Pivot",
+        "L4_Ordnance_Recoil",
+        "L4_Muzzle_Tip",
+        "L4_Breech_Carrier_Pivot",
+        "L4_Breech_Screw_Pivot"
+      ],
+      "animations": [
+        "L2_Saddle_PivotAction",
+        "Elev_HandwheelAction",
+        "L3_Cradle_PivotAction",
+        "L3_Loading_Tray_PivotAction",
+        "L4_Ordnance_RecoilAction",
+        "L4_Breech_Carrier_PivotAction",
+        "L4_Breech_Screw_PivotAction",
+        "Traverse_HandwheelAction"
+      ],
+      "tags": [
+        "howitzer",
+        "m777",
+        "155mm",
+        "artillery",
+        "weapon",
+        "animated"
+      ],
+      "pipeline": null,
+      "showcase": "renders/combat/m777_howitzer_showcase.png",
+      "description": "M777 155 mm 超轻型牵引榴弹炮完整装配体（含制退复进机构、螺旋炮闩、输弹托盘、8 段联动动作与 M795 剖视弹药展示台）",
+      "capabilities": {
+        "mode": "weapon",
+        "mountHeight": 0,
+        "badges": [
+          "155mm 开炮"
+        ],
+        "turret": {
+          "yawNode": "L2_Saddle_Pivot",
+          "pitchNode": "L3_Cradle_Pivot",
+          "pitchDeg": [
+            -5,
+            45
+          ]
+        },
+        "weapon": {
+          "muzzleNode": "L4_Muzzle_Tip",
+          "recoilNode": "L4_Ordnance_Recoil",
+          "breechNode": "L4_Breech_Carrier_Pivot",
+          "recoilM": 0.4,
+          "cooldownS": 1.6,
+          "shellSpeed": 185,
+          "burstCount": 1
+        },
+        "range": {
+          "enabled": true,
+          "targetDistances": [
+            25,
+            50,
+            80
+          ]
+        }
+      }
+    },
+    "vehicles.m777_spg": {
+      "id": "vehicles.m777_spg",
+      "name": "M777 轮式装甲自行榴弹炮",
+      "category": "vehicles",
+      "subcategory": "tracked",
+      "path": "vehicles/m777_spg.glb",
+      "url": "./assets/vehicles/m777_spg.glb?rev=3efb5fe5b634",
+      "bytes": 11290056,
+      "meshes": 1539,
+      "triangles": 147192,
+      "bboxMeters": {
+        "w": 3.266,
+        "h": 5.028,
+        "d": 11.03,
+        "minY": -0.175
+      },
+      "requiredNodes": [
+        "SPG_Root",
+        "SPG_Chassis_Body",
+        "L2_Saddle_Pivot",
+        "L3_Cradle_Pivot",
+        "L4_Ordnance_Recoil",
+        "L4_Muzzle_Tip"
+      ],
+      "animations": [],
+      "tags": [
+        "m777",
+        "spg",
+        "artillery",
+        "armored",
+        "8x8",
+        "vehicle"
+      ],
+      "pipeline": null,
+      "showcase": "renders/vehicles/m777_spg_showcase.png",
+      "description": "8×8 重型轮式装甲自行榴弹炮（集成 M777 155 mm 主炮、装甲驾驶室、可掀开 V8 动力舱与后置液压驻锄）",
+      "capabilities": {
+        "mode": "tracked",
+        "badges": [
+          "自行火炮",
+          "装甲试驾"
+        ],
+        "turret": {
+          "yawNode": "L2_Saddle_Pivot",
+          "pitchNode": "L3_Cradle_Pivot",
+          "pitchDeg": [
+            -5,
+            45
+          ]
+        },
+        "locomotion": {
+          "type": "tracked",
+          "maxSpeed": 14.0,
+          "turnRate": 1.2
+        },
+        "weapon": {
+          "muzzleNode": "L4_Muzzle_Tip",
+          "recoilNode": "L4_Ordnance_Recoil",
+          "recoilM": 0.35,
+          "cooldownS": 1.4,
+          "shellSpeed": 180,
+          "burstCount": 1
+        },
+        "range": {
+          "enabled": true,
+          "targetDistances": [
+            25,
+            45,
+            70
+          ]
+        }
+      }
+    },
+    "vehicles.m777_spg_ev": {
+      "id": "vehicles.m777_spg_ev",
+      "name": "M777 电动装甲自行火炮",
+      "category": "vehicles",
+      "subcategory": "tracked",
+      "path": "vehicles/m777_spg_ev.glb",
+      "url": "./assets/vehicles/m777_spg_ev.glb?rev=5a6633101d58",
+      "bytes": 7011932,
+      "meshes": 1371,
+      "triangles": 136200,
+      "bboxMeters": {
+        "w": 3.266,
+        "h": 5.028,
+        "d": 11.03,
+        "minY": -0.175
+      },
+      "requiredNodes": [
+        "SPG_Root",
+        "SPG_Chassis_Body",
+        "L2_Saddle_Pivot",
+        "L3_Cradle_Pivot",
+        "L4_Ordnance_Recoil",
+        "L4_Muzzle_Tip"
+      ],
+      "animations": [],
+      "tags": [
+        "m777",
+        "spg",
+        "ev",
+        "electric",
+        "800v",
+        "artillery",
+        "vehicle"
+      ],
+      "pipeline": null,
+      "showcase": "renders/vehicles/m777_spg_ev_showcase.png",
+      "description": "800 V 纯电驱 8×8 装甲自行榴弹炮（轮毂直驱电机、侧挂高压动力电池舱与 M777 155 mm 火炮总成）",
+      "capabilities": {
+        "mode": "tracked",
+        "badges": [
+          "自行火炮",
+          "装甲试驾"
+        ],
+        "turret": {
+          "yawNode": "L2_Saddle_Pivot",
+          "pitchNode": "L3_Cradle_Pivot",
+          "pitchDeg": [
+            -5,
+            45
+          ]
+        },
+        "locomotion": {
+          "type": "tracked",
+          "maxSpeed": 14.0,
+          "turnRate": 1.2
+        },
+        "weapon": {
+          "muzzleNode": "L4_Muzzle_Tip",
+          "recoilNode": "L4_Ordnance_Recoil",
+          "recoilM": 0.35,
+          "cooldownS": 1.4,
+          "shellSpeed": 180,
+          "burstCount": 1
+        },
+        "range": {
+          "enabled": true,
+          "targetDistances": [
+            25,
+            45,
+            70
+          ]
+        }
+      }
+    },
+    "vehicles.electric_field_truck": {
+      "id": "vehicles.electric_field_truck",
+      "name": "电动野战装甲卡车",
+      "category": "vehicles",
+      "subcategory": "tracked",
+      "path": "vehicles/electric_field_truck.glb",
+      "url": "./assets/vehicles/electric_field_truck.glb?rev=cf19ff93e174",
+      "bytes": 27644300,
+      "meshes": 11,
+      "triangles": 175084,
+      "bboxMeters": {
+        "w": 3.266,
+        "h": 3.76,
+        "d": 9.782,
+        "minY": -0.025
+      },
+      "requiredNodes": [
+        "Electric_Field_Truck",
+        "Rolling_Chassis",
+        "Cab_Armor_Root",
+        "Chassis_LadderFrame"
+      ],
+      "animations": [],
+      "tags": [
+        "truck",
+        "electric",
+        "ev",
+        "armored",
+        "8x8",
+        "field",
+        "vehicle"
+      ],
+      "pipeline": null,
+      "showcase": "renders/vehicles/electric_field_truck_showcase.png",
+      "description": "8×8 纯电野战装甲卡车（独立双叉臂悬架、八轮转向/滚转绑定节点、装甲驾驶舱与高精度 PBR 贴图）",
+      "capabilities": {
+        "mode": "tracked",
+        "badges": [
+          "装甲试驾"
+        ],
+        "locomotion": {
+          "type": "tracked",
+          "maxSpeed": 16.0,
+          "turnRate": 1.4
+        },
+        "range": {
+          "enabled": true,
+          "targetDistances": [
+            25,
+            45,
+            70
+          ]
+        }
+      }
+    },
+    "combat.weapons.desert_eagle": {
+      "id": "combat.weapons.desert_eagle",
+      "name": "沙漠之鹰 .50 AE 手枪",
+      "category": "combat",
+      "subcategory": "weapons",
+      "path": "combat/weapons/desert_eagle.glb",
+      "url": "./assets/combat/weapons/desert_eagle.glb?rev=bb3161268ca2",
+      "bytes": 1146416,
+      "meshes": 70,
+      "triangles": 63994,
+      "bboxMeters": {
+        "w": 0.286,
+        "h": 0.16,
+        "d": 0.043,
+        "minY": -0.136
+      },
+      "requiredNodes": [
+        "Deagle_Root",
+        "Deagle_MuzzleAnchor",
+        "P01_Barrel_Main",
+        "P11_Slide_Main",
+        "P39_Frame_Main",
+        "P58_Mag_Body"
+      ],
+      "animations": [
+        "FiringCycle"
+      ],
+      "tags": [
+        "combat",
+        "weapon",
+        "pistol",
+        "desert-eagle",
+        "50ae",
+        "animated"
+      ],
+      "pipeline": null,
+      "showcase": "renders/combat/desert_eagle_showcase.png",
+      "description": "沙漠之鹰 Mark XIX .50 AE 气动回转闭锁手枪（70 零件完整内构含枪管、套筒、回转枪机、双复进簧、弹匣与 8 发实弹，支持 FiringCycle 射击循环动画）",
+      "capabilities": {
+        "mode": "weapon",
+        "badges": [
+          ".50 AE 射击"
+        ],
+        "weapon": {
+          "muzzleNode": "Deagle_MuzzleAnchor",
+          "recoilNode": "P11_Slide_Main",
+          "recoilM": 0.04,
+          "cooldownS": 0.28,
+          "shellSpeed": 150,
+          "burstCount": 1
+        },
+        "range": {
+          "enabled": true,
+          "targetDistances": [
+            15,
+            28,
+            45
+          ]
+        }
+      }
+    },
+    "plants.cob_cannon": {
+      "id": "plants.cob_cannon",
+      "name": "植物大战僵尸 · 机械玉米加农炮",
+      "category": "plants",
+      "subcategory": "pvz",
+      "path": "plants/cob_cannon.glb",
+      "description": "两格机械木车托起分区排粒的玉米穗。展开依赖可看裸芯、籽粒、苞叶与轮组，进入游乐场可选择落点发射。",
+      "tags": [
+        "PVZ",
+        "植物",
+        "爆米花",
+        "玉米"
+      ],
+      "requiredNodes": [
+        "CartRoot",
+        "CartPivot",
+        "CobEar",
+        "CobSpindle"
+      ],
+      "presentation": {
+        "camera": {
+          "azimuth": 26,
+          "elevation": 17,
+          "distanceFactor": 1.04
+        },
+        "studio": {
+          "bg": 2634796,
+          "exposure": 1.05,
+          "hemiIntensity": 0.65,
+          "keyIntensity": 2.0,
+          "rimIntensity": 0.9
+        }
+      },
+      "pipeline": "pipeline/plants/cob_cannon.py",
+      "composition": "../resources/pvz-cob/cob_cannon.json",
+      "meshes": 66,
+      "bytes": 3112636,
+      "triangles": 149402,
+      "animations": [
+        "Idle",
+        "Roll",
+        "Toss"
+      ],
+      "url": "./assets/plants/cob_cannon.glb?rev=673f27872d7a",
+      "showcase": "renders/plants/cob_cannon.png"
+    },
+    "plants.popcorn_burst": {
+      "id": "plants.popcorn_burst",
+      "name": "爆米花绽放 · 玉米落点特效",
+      "category": "plants",
+      "subcategory": "pvz",
+      "path": "plants/popcorn_burst.glb",
+      "description": "金黄籽壳裂开，奶油色爆米花向外绽放；翻飞碎瓣与贴地尘环构成独立立体动画。",
+      "tags": [
+        "PVZ",
+        "植物",
+        "爆米花",
+        "玉米"
+      ],
+      "requiredNodes": [
+        "BurstRoot"
+      ],
+      "presentation": {
+        "camera": {
+          "azimuth": 27,
+          "elevation": 17,
+          "distanceFactor": 1.08
+        },
+        "studio": {
+          "bg": 2634796,
+          "exposure": 1.05,
+          "hemiIntensity": 0.65,
+          "keyIntensity": 2.0,
+          "rimIntensity": 0.9
+        }
+      },
+      "pipeline": "pipeline/plants/popcorn_burst.py",
+      "composition": "../resources/pvz-cob/popcorn_burst.json",
+      "meshes": 17,
+      "bytes": 636992,
+      "triangles": 180504,
+      "animations": [
+        "Pop"
+      ],
+      "url": "./assets/plants/popcorn_burst.glb?rev=377dc1aa0ee6",
+      "showcase": "renders/plants/popcorn_burst.png"
+    },
+    "cards.metal_deck": {
+      "id": "cards.metal_deck",
+      "name": "金属扑克牌 · 54 张",
+      "category": "cards",
+      "subcategory": "playing-cards",
+      "path": "cards/metal-deck.glb",
+      "url": "./assets/cards/metal-deck.glb?rev=5a791c90235c",
+      "description": "54 张双面拉丝钢牌，以《山海经》神话壁画为题。人物、异兽、花色和双龙牌背配有随角度变色的局部镭射闪箔。四种花色的 J、Q、K 各有正倒皆可观赏的壁画；两张王牌各绘一只异兽，全副共用双向山海牌背。",
+      "tags": [
+        "扑克牌",
+        "拉丝金属",
+        "山海经",
+        "神话壁画",
+        "异兽"
+      ],
+      "requiredNodes": [
+        "deck-54",
+        "spades",
+        "hearts",
+        "clubs",
+        "diamonds",
+        "jokers",
+        "card-SA",
+        "card-S2",
+        "card-S3",
+        "card-S4",
+        "card-S5",
+        "card-S6",
+        "card-S7",
+        "card-S8",
+        "card-S9",
+        "card-S10",
+        "card-SJ",
+        "card-SQ",
+        "card-SK",
+        "card-HA",
+        "card-H2",
+        "card-H3",
+        "card-H4",
+        "card-H5",
+        "card-H6",
+        "card-H7",
+        "card-H8",
+        "card-H9",
+        "card-H10",
+        "card-HJ",
+        "card-HQ",
+        "card-HK",
+        "card-CA",
+        "card-C2",
+        "card-C3",
+        "card-C4",
+        "card-C5",
+        "card-C6",
+        "card-C7",
+        "card-C8",
+        "card-C9",
+        "card-C10",
+        "card-CJ",
+        "card-CQ",
+        "card-CK",
+        "card-DA",
+        "card-D2",
+        "card-D3",
+        "card-D4",
+        "card-D5",
+        "card-D6",
+        "card-D7",
+        "card-D8",
+        "card-D9",
+        "card-D10",
+        "card-DJ",
+        "card-DQ",
+        "card-DK",
+        "card-joker-black",
+        "card-joker-red"
+      ],
+      "animations": [],
+      "presentation": {
+        "camera": {
+          "azimuth": 30,
+          "elevation": 48,
+          "distanceFactor": 1.14
+        }
+      },
+      "pipeline": "pipeline/cards/metal-deck.py",
+      "showcase": "renders/cards/metal-deck.png",
+      "sourceUrl": "./resources/metal-deck/downloads/metal-deck-source.zip",
+      "composition": "../resources/metal-deck/composition.json",
+      "bytes": 39081468,
+      "triangles": 1653530,
+      "meshes": 50,
+      "bboxMeters": {
+        "w": 0.063,
+        "h": 0.03076,
+        "d": 0.088,
+        "minY": 0
+      }
+    },
+    "jewelry.garnet_octagon": {
+      "id": "jewelry.garnet_octagon",
+      "name": "绛红切角方石",
+      "category": "jewelry",
+      "subcategory": "裸石",
+      "path": "jewelry/garnet-octagon.glb",
+      "url": "./assets/jewelry/garnet-octagon.glb?rev=99645988d769",
+      "description": "八角轮廓围住宽台面。转动可看见冠部的星面与下方收尖的亭部。 模型采用放大展示尺度。",
+      "tags": [
+        "珠宝",
+        "刻面",
+        "透射"
+      ],
+      "requiredNodes": [
+        "Clipped-square scarlet"
+      ],
+      "animations": [],
+      "presentation": {
+        "camera": {
+          "azimuth": 0,
+          "elevation": 83,
+          "distanceFactor": 0.99
+        },
+        "studio": {
+          "bg": 10066597,
+          "envIntensity": 1.2,
+          "exposure": 1.0,
+          "rimIntensity": 0.6
+        }
+      },
+      "bytes": 8904,
+      "meshes": 1,
+      "triangles": 110,
+      "pipeline": "pipeline/jewelry/atelier.py",
+      "showcase": "renders/jewelry/garnet-octagon.png"
+    },
+    "jewelry.sapphire_pave": {
+      "id": "jewelry.sapphire_pave",
+      "name": "钴蓝密镶银珠",
+      "category": "jewelry",
+      "subcategory": "镶嵌珠饰",
+      "path": "jewelry/sapphire-pave.glb",
+      "url": "./assets/jewelry/sapphire-pave.glb?rev=8a65023412d2",
+      "description": "四种深浅的蓝色刻面石沿球面排布，部分尖面向外。银珠两侧的穿孔贯通，可放大观察珠爪与抛光纹理。 模型采用放大展示尺度。",
+      "tags": [
+        "珠宝",
+        "刻面",
+        "透射",
+        "银托",
+        "密镶"
+      ],
+      "requiredNodes": [
+        "Bright bead prong"
+      ],
+      "animations": [],
+      "presentation": {
+        "camera": {
+          "azimuth": -30,
+          "elevation": 16,
+          "distanceFactor": 0.99
+        },
+        "studio": {
+          "bg": 1647667,
+          "envIntensity": 1.2,
+          "exposure": 1.0,
+          "rimIntensity": 0.6
+        }
+      },
+      "bytes": 590000,
+      "meshes": 6,
+      "triangles": 77066,
+      "pipeline": "pipeline/jewelry/atelier.py",
+      "showcase": "renders/jewelry/sapphire-pave.png"
+    },
+    "jewelry.fire_oval": {
+      "id": "jewelry.fire_oval",
+      "name": "火橙椭圆裸石",
+      "category": "jewelry",
+      "subcategory": "裸石",
+      "path": "jewelry/fire-oval.glb",
+      "url": "./assets/jewelry/fire-oval.glb?rev=169fe3a2dd53",
+      "description": "沿椭圆腰棱切分冠部与亭部，斜看能分辨橙红台面和边缘的琥珀色反光。 模型采用放大展示尺度。",
+      "tags": [
+        "珠宝",
+        "刻面",
+        "透射"
+      ],
+      "requiredNodes": [
+        "Oval mandarin"
+      ],
+      "animations": [],
+      "presentation": {
+        "camera": {
+          "azimuth": 8,
+          "elevation": 73,
+          "distanceFactor": 0.99
+        },
+        "studio": {
+          "bg": 11775143,
+          "envIntensity": 1.2,
+          "exposure": 1.0,
+          "rimIntensity": 0.6
+        }
+      },
+      "bytes": 13424,
+      "meshes": 1,
+      "triangles": 138,
+      "pipeline": "pipeline/jewelry/atelier.py",
+      "showcase": "renders/jewelry/fire-oval.png"
+    }
+  }
+}

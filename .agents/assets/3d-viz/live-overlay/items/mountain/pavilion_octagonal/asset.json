@@ -1,0 +1,40 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.architecture.pavilion_octagonal",
+  "name": "岭南翠瓦八角凉亭",
+  "category": "mountain",
+  "subcategory": "architecture",
+  "glb": "./assets/mountain/architecture/pavilion_octagonal.glb",
+  "path": "mountain/architecture/pavilion_octagonal.glb",
+  "description": "重檐翡翠琉璃瓦岭南八角观景凉亭",
+  "tags": [
+    "mountain",
+    "pavilion",
+    "lingnan",
+    "architecture"
+  ],
+  "requiredNodes": [
+    "LHS_Pavilion_Octagonal"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 1582020,
+    "meshes": 6,
+    "triangles": 26228,
+    "bboxMeters": {
+      "w": 7.597,
+      "h": 11.65,
+      "d": 7.7,
+      "minY": -2.85
+    }
+  },
+  "pipeline": "pipeline/mountain/architecture/pavilion_octagonal.py",
+  "showcase": "outputs/renders/mountain/lhs_pavilions_showcase.png"
+}

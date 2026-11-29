@@ -1,0 +1,40 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.lawn.grass_cluster",
+  "name": "3D 动态草簇",
+  "category": "campus",
+  "subcategory": "lawn",
+  "glb": "./assets/campus/lawn/grass_cluster.glb",
+  "path": "campus/lawn/grass_cluster.glb",
+  "description": "支持 H-8 旋翼下洗实时弯曲的 3D 细草簇",
+  "tags": [
+    "grass",
+    "lawn",
+    "downwash",
+    "campus"
+  ],
+  "requiredNodes": [
+    "UT_Lawn_GrassCluster"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 91748,
+    "meshes": 1,
+    "triangles": 264,
+    "bboxMeters": {
+      "w": 0.936,
+      "h": 0.41,
+      "d": 0.95,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/lawn/grass_cluster.py",
+  "showcase": "outputs/renders/campus/utsz_lawn_showcase.png"
+}

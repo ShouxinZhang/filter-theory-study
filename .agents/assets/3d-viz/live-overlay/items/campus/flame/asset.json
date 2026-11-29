@@ -1,0 +1,41 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.trees.flame",
+  "name": "凤凰木",
+  "category": "campus",
+  "subcategory": "trees",
+  "glb": "./assets/campus/trees/flame.glb",
+  "path": "campus/trees/flame.glb",
+  "description": "盛花期橙红冠幅凤凰木（独立树干与花冠网格）",
+  "tags": [
+    "tree",
+    "campus",
+    "flowering",
+    "foliage"
+  ],
+  "requiredNodes": [
+    "UT_Tree_Flame_Foliage",
+    "UT_Tree_Flame_Trunk"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 918920,
+    "meshes": 2,
+    "triangles": 2178,
+    "bboxMeters": {
+      "w": 8.848,
+      "h": 8.753,
+      "d": 9.206,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/trees/flame.py",
+  "showcase": "outputs/renders/campus/utsz_trees_showcase.png"
+}

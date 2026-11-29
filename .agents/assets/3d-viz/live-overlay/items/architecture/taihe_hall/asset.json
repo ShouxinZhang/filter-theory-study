@@ -1,0 +1,63 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "architecture.taihe_hall",
+  "name": "故宫太和殿",
+  "category": "architecture",
+  "subcategory": "photoreal-buildings",
+  "glb": "./assets/architecture/taihe-hall.glb?rev=f93fc53fa65f",
+  "path": "architecture/taihe-hall.glb",
+  "description": "北京故宫太和殿。沿南侧御路登台，从双檐走兽到殿内盘龙藻井，构件可逐级拆看。",
+  "tags": [
+    "超写实楼",
+    "清代宫殿",
+    "古建筑",
+    "太和殿",
+    "斗栱",
+    "脊兽",
+    "藻井"
+  ],
+  "requiredNodes": [
+    "hall",
+    "stone",
+    "timber",
+    "roof",
+    "interior",
+    "finish"
+  ],
+  "animations": [],
+  "render": {
+    "studio": {
+      "bg": 12109520,
+      "exposure": 0.86,
+      "hemiIntensity": 0.53,
+      "envIntensity": 0.42,
+      "keyIntensity": 2.0,
+      "fillIntensity": 0.36,
+      "rimIntensity": 0.28
+    },
+    "camera": {
+      "azimuth": 25,
+      "elevation": 16,
+      "distanceFactor": 0.95
+    }
+  },
+  "entries": {
+    "showcase": "./items/architecture/taihe_hall/showcase.js",
+    "playtest": null,
+    "composition": "./architecture-packs/taihe-hall/composition.json"
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 19581544,
+    "meshes": 132,
+    "triangles": 4468702
+  },
+  "pipeline": "pipeline/architecture/taihe-hall.py",
+  "showcase": "outputs/renders/architecture/taihe-hall.png",
+  "taiheTour": {
+    "sky": "./architecture-packs/taihe-hall/sky.jpg",
+    "roofDetail": "./architecture-packs/taihe-hall/roof-detail.glb",
+    "photos": "./architecture-packs/taihe-hall/photos"
+  },
+  "legacyComposition": "../architecture-packs/taihe-hall/composition.json"
+}

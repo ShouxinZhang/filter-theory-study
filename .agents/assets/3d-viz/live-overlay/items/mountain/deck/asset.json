@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.trails.deck",
+  "name": "盘山悬挑观景台",
+  "category": "mountain",
+  "subcategory": "trails",
+  "glb": "./assets/mountain/trails/trail_deck.glb",
+  "path": "mountain/trails/trail_deck.glb",
+  "description": "盘山石阶沿途木石悬挑观景平台",
+  "tags": [
+    "mountain",
+    "trail",
+    "deck"
+  ],
+  "requiredNodes": [
+    "LHS_Trail_Deck"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 578180,
+    "meshes": 1,
+    "triangles": 3412,
+    "bboxMeters": {
+      "w": 5.0,
+      "h": 3.545,
+      "d": 2.8,
+      "minY": -2.5
+    }
+  },
+  "pipeline": "pipeline/mountain/trails/trail_deck.py",
+  "showcase": "outputs/renders/mountain/lhs_trails_showcase.png"
+}

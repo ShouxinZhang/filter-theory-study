@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.street.bench",
+  "name": "校园木条长椅",
+  "category": "campus",
+  "subcategory": "street",
+  "glb": "./assets/campus/street/bench.glb",
+  "path": "campus/street/bench.glb",
+  "description": "铸铁支架实木人行道休闲长椅",
+  "tags": [
+    "street",
+    "bench",
+    "furniture"
+  ],
+  "requiredNodes": [
+    "UT_Prop_Bench"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 282736,
+    "meshes": 1,
+    "triangles": 2692,
+    "bboxMeters": {
+      "w": 1.8,
+      "h": 0.827,
+      "d": 0.597,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/street/bench.py",
+  "showcase": "outputs/renders/campus/utsz_street_props_showcase.png"
+}

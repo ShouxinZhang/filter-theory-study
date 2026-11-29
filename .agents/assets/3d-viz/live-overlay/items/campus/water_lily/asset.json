@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.flora.water_lily",
+  "name": "镜湖睡莲",
+  "category": "campus",
+  "subcategory": "flora",
+  "glb": "./assets/campus/flora/water_lily.glb",
+  "path": "campus/flora/water_lily.glb",
+  "description": "大沙河浅滩与镜湖浮叶睡莲",
+  "tags": [
+    "flower",
+    "aquatic",
+    "lily"
+  ],
+  "requiredNodes": [
+    "UT_Flora_WaterLily"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 353092,
+    "meshes": 1,
+    "triangles": 513,
+    "bboxMeters": {
+      "w": 1.6,
+      "h": 0.146,
+      "d": 1.503,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/flora/water_lily.py",
+  "showcase": "outputs/renders/campus/utsz_flora_showcase.png"
+}

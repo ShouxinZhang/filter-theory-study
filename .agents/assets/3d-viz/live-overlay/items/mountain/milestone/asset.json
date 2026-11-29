@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.trails.milestone",
+  "name": "高程里程石碑",
+  "category": "mountain",
+  "subcategory": "trails",
+  "glb": "./assets/mountain/trails/trail_milestone.glb",
+  "path": "mountain/trails/trail_milestone.glb",
+  "description": "30/60/90/100 m 登山海拔指示石碑",
+  "tags": [
+    "mountain",
+    "trail",
+    "milestone"
+  ],
+  "requiredNodes": [
+    "LHS_Trail_Milestone"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 588716,
+    "meshes": 1,
+    "triangles": 3752,
+    "bboxMeters": {
+      "w": 0.72,
+      "h": 2.1,
+      "d": 0.4,
+      "minY": -0.85
+    }
+  },
+  "pipeline": "pipeline/mountain/trails/trail_milestone.py",
+  "showcase": "outputs/renders/mountain/lhs_trails_showcase.png"
+}

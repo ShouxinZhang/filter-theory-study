@@ -1,0 +1,40 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.architecture.gallery_corridor",
+  "name": "山腰杉木曲廊",
+  "category": "mountain",
+  "subcategory": "architecture",
+  "glb": "./assets/mountain/architecture/gallery_corridor.glb",
+  "path": "mountain/architecture/gallery_corridor.glb",
+  "description": "岭南坡顶休憩木廊架与美人靠",
+  "tags": [
+    "mountain",
+    "corridor",
+    "lingnan",
+    "architecture"
+  ],
+  "requiredNodes": [
+    "LHS_Gallery_Corridor"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 563932,
+    "meshes": 5,
+    "triangles": 6384,
+    "bboxMeters": {
+      "w": 11.563,
+      "h": 7.039,
+      "d": 3.501,
+      "minY": -2.85
+    }
+  },
+  "pipeline": "pipeline/mountain/architecture/gallery_corridor.py",
+  "showcase": "outputs/renders/mountain/lhs_pavilions_showcase.png"
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "jewelry.fire_oval",
+  "name": "火橙椭圆裸石",
+  "category": "jewelry",
+  "subcategory": "裸石",
+  "glb": "./assets/jewelry/fire-oval.glb?rev=169fe3a2dd53",
+  "path": "jewelry/fire-oval.glb",
+  "description": "沿椭圆腰棱切分冠部与亭部，斜看能分辨橙红台面和边缘的琥珀色反光。 模型采用放大展示尺度。",
+  "tags": [
+    "珠宝",
+    "刻面",
+    "透射"
+  ],
+  "requiredNodes": [
+    "Oval mandarin"
+  ],
+  "animations": [],
+  "render": {
+    "camera": {
+      "azimuth": 8,
+      "elevation": 73,
+      "distanceFactor": 0.99
+    },
+    "studio": {
+      "bg": 11775143,
+      "envIntensity": 1.2,
+      "exposure": 1.0,
+      "rimIntensity": 0.6
+    }
+  },
+  "entries": {
+    "showcase": "./items/jewelry/fire_oval/showcase.js",
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 13424,
+    "meshes": 1,
+    "triangles": 138
+  },
+  "pipeline": "pipeline/jewelry/atelier.py",
+  "showcase": "renders/jewelry/fire-oval.png"
+}

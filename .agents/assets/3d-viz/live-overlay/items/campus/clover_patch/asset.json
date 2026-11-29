@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.lawn.clover_patch",
+  "name": "三叶草斑块",
+  "category": "campus",
+  "subcategory": "lawn",
+  "glb": "./assets/campus/lawn/clover_patch.glb",
+  "path": "campus/lawn/clover_patch.glb",
+  "description": "草坪浅层三叶草与野花贴地斑块",
+  "tags": [
+    "clover",
+    "lawn",
+    "groundcover"
+  ],
+  "requiredNodes": [
+    "UT_Lawn_CloverPatch"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 141040,
+    "meshes": 1,
+    "triangles": 242,
+    "bboxMeters": {
+      "w": 0.85,
+      "h": 0.22,
+      "d": 0.776,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/lawn/clover_patch.py",
+  "showcase": "outputs/renders/campus/utsz_lawn_showcase.png"
+}

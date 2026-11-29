@@ -1,0 +1,41 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.forest.bamboo_clump",
+  "name": "岭南翠竹丛",
+  "category": "mountain",
+  "subcategory": "forest",
+  "glb": "./assets/mountain/forest/bamboo_clump.glb",
+  "path": "mountain/forest/bamboo_clump.glb",
+  "description": "多竿翠竹丛（独立竹竿与竹叶冠）",
+  "tags": [
+    "mountain",
+    "bamboo",
+    "forest",
+    "foliage"
+  ],
+  "requiredNodes": [
+    "LHS_Bamboo_Clump_Culms",
+    "LHS_Bamboo_Clump_Leaves"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 616120,
+    "meshes": 2,
+    "triangles": 1668,
+    "bboxMeters": {
+      "w": 8.298,
+      "h": 8.955,
+      "d": 8.157,
+      "minY": -0.455
+    }
+  },
+  "pipeline": "pipeline/mountain/forest/bamboo_clump.py",
+  "showcase": "outputs/renders/mountain/lhs_forest_showcase.png"
+}

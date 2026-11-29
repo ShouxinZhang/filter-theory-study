@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.trails.lamp",
+  "name": "山地庭院石灯",
+  "category": "mountain",
+  "subcategory": "trails",
+  "glb": "./assets/mountain/trails/trail_lamp.glb",
+  "path": "mountain/trails/trail_lamp.glb",
+  "description": "花岗岩底座盘山步道照明石灯",
+  "tags": [
+    "mountain",
+    "trail",
+    "lamp"
+  ],
+  "requiredNodes": [
+    "LHS_Trail_Lamp"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 448836,
+    "meshes": 1,
+    "triangles": 1290,
+    "bboxMeters": {
+      "w": 0.56,
+      "h": 3.2,
+      "d": 0.56,
+      "minY": -0.75
+    }
+  },
+  "pipeline": "pipeline/mountain/trails/trail_lamp.py",
+  "showcase": "outputs/renders/mountain/lhs_trails_showcase.png"
+}

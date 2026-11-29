@@ -1,0 +1,297 @@
+{
+  "version": 1,
+  "root": "burst",
+  "nodes": [
+    {
+      "id": "burst",
+      "label": "爆米花绽放",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "BurstRoot"
+      },
+      "children": [
+        {
+          "slot": "flower",
+          "label": "奶油花冠",
+          "ref": "burst-flower"
+        },
+        {
+          "slot": "cup",
+          "label": "金黄裂壳芯",
+          "ref": "burst-cup"
+        },
+        {
+          "slot": "flakes",
+          "label": "翻飞薄壳与叶屑",
+          "ref": "burst-flakes"
+        },
+        {
+          "slot": "rings",
+          "label": "双层地面扩散环",
+          "ref": "burst-rings"
+        },
+        {
+          "slot": "dust",
+          "label": "低掠尘团",
+          "ref": "burst-dust"
+        },
+        {
+          "slot": "stars",
+          "label": "金黄闪花",
+          "ref": "burst-stars"
+        },
+        {
+          "slot": "satellites",
+          "label": "外散爆米花粒",
+          "ref": "burst-satellites"
+        }
+      ],
+      "thumbnail": "thumbs/burst.webp"
+    },
+    {
+      "id": "burst-flower",
+      "label": "奶油花冠",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_FlowerCrown"
+      },
+      "children": [
+        {
+          "slot": "flower-veined",
+          "label": "皱褶爆花 · 扁瓣",
+          "ref": "burst-flower-veined"
+        },
+        {
+          "slot": "flower-curled",
+          "label": "皱褶爆花 · 卷瓣",
+          "ref": "burst-flower-curled"
+        },
+        {
+          "slot": "flower-ridged",
+          "label": "皱褶爆花 · 斜冠",
+          "ref": "burst-flower-ridged"
+        },
+        {
+          "slot": "flower-wide",
+          "label": "皱褶爆花 · 阔瓣",
+          "ref": "burst-flower-wide"
+        }
+      ],
+      "thumbnail": "thumbs/burst-flower.webp"
+    },
+    {
+      "id": "burst-flower-veined",
+      "label": "皱褶爆花 · 扁瓣",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Crown_Petal_00"
+      },
+      "thumbnail": "thumbs/burst-flower-veined.webp"
+    },
+    {
+      "id": "burst-flower-curled",
+      "label": "皱褶爆花 · 卷瓣",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Crown_Petal_01"
+      },
+      "thumbnail": "thumbs/burst-flower-curled.webp"
+    },
+    {
+      "id": "burst-flower-ridged",
+      "label": "皱褶爆花 · 斜冠",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Crown_Petal_02"
+      },
+      "thumbnail": "thumbs/burst-flower-ridged.webp"
+    },
+    {
+      "id": "burst-flower-wide",
+      "label": "皱褶爆花 · 阔瓣",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Crown_Petal_03"
+      },
+      "thumbnail": "thumbs/burst-flower-wide.webp"
+    },
+    {
+      "id": "burst-cup",
+      "label": "金黄裂壳芯",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_ShellCup"
+      },
+      "children": [
+        {
+          "slot": "cup-shell",
+          "label": "破开的籽壳瓣",
+          "ref": "burst-cup-shell"
+        }
+      ],
+      "thumbnail": "thumbs/burst-cup.webp"
+    },
+    {
+      "id": "burst-cup-shell",
+      "label": "破开的籽壳瓣",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Cracked_Cup_00"
+      },
+      "thumbnail": "thumbs/burst-cup-shell.webp"
+    },
+    {
+      "id": "burst-flakes",
+      "label": "翻飞薄壳与叶屑",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_TumblingFlakes"
+      },
+      "children": [
+        {
+          "slot": "greenflake",
+          "label": "青绿苞叶屑",
+          "ref": "burst-greenflake"
+        },
+        {
+          "slot": "goldflake",
+          "label": "焦糖壳屑",
+          "ref": "burst-goldflake"
+        }
+      ],
+      "thumbnail": "thumbs/burst-flakes.webp"
+    },
+    {
+      "id": "burst-greenflake",
+      "label": "青绿苞叶屑",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Flying_Bract_00"
+      },
+      "thumbnail": "thumbs/burst-greenflake.webp"
+    },
+    {
+      "id": "burst-goldflake",
+      "label": "焦糖壳屑",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Flying_Bract_01"
+      },
+      "thumbnail": "thumbs/burst-goldflake.webp"
+    },
+    {
+      "id": "burst-rings",
+      "label": "双层地面扩散环",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_RippleBands"
+      },
+      "children": [
+        {
+          "slot": "goldwave",
+          "label": "奶油亮环",
+          "ref": "burst-goldwave"
+        },
+        {
+          "slot": "dustwave",
+          "label": "蜜色尘环",
+          "ref": "burst-dustwave"
+        }
+      ],
+      "thumbnail": "thumbs/burst-rings.webp"
+    },
+    {
+      "id": "burst-goldwave",
+      "label": "奶油亮环",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Ground_Wave_00"
+      },
+      "thumbnail": "thumbs/burst-goldwave.webp"
+    },
+    {
+      "id": "burst-dustwave",
+      "label": "蜜色尘环",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Ground_Wave_01"
+      },
+      "thumbnail": "thumbs/burst-dustwave.webp"
+    },
+    {
+      "id": "burst-dust",
+      "label": "低掠尘团",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_GroundPuffs"
+      },
+      "children": [
+        {
+          "slot": "dustpuff",
+          "label": "带暖色的尘团",
+          "ref": "burst-dustpuff"
+        }
+      ],
+      "thumbnail": "thumbs/burst-dust.webp"
+    },
+    {
+      "id": "burst-dustpuff",
+      "label": "带暖色的尘团",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Butter_Dust_00"
+      },
+      "thumbnail": "thumbs/burst-dustpuff.webp"
+    },
+    {
+      "id": "burst-stars",
+      "label": "金黄闪花",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_PollenStars"
+      },
+      "children": [
+        {
+          "slot": "glint",
+          "label": "四瓣糖晶",
+          "ref": "burst-glint"
+        }
+      ],
+      "thumbnail": "thumbs/burst-stars.webp"
+    },
+    {
+      "id": "burst-glint",
+      "label": "四瓣糖晶",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Pollen_Flash_00"
+      },
+      "thumbnail": "thumbs/burst-glint.webp"
+    },
+    {
+      "id": "burst-satellites",
+      "label": "外散爆米花粒",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_LittlePops"
+      },
+      "children": [
+        {
+          "slot": "littlepuff",
+          "label": "微型爆花",
+          "ref": "burst-littlepuff"
+        }
+      ],
+      "thumbnail": "thumbs/burst-satellites.webp"
+    },
+    {
+      "id": "burst-littlepuff",
+      "label": "微型爆花",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Little_Pop_00"
+      },
+      "thumbnail": "thumbs/burst-littlepuff.webp"
+    }
+  ]
+}

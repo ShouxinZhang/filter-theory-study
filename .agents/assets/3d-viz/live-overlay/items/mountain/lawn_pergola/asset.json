@@ -1,0 +1,40 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.kitelawn.lawn_pergola",
+  "name": "勒杜鹃拱形花架",
+  "category": "mountain",
+  "subcategory": "kitelawn",
+  "glb": "./assets/mountain/kitelawn/lawn_pergola.glb",
+  "path": "mountain/kitelawn/lawn_pergola.glb",
+  "description": "覆满紫红勒杜鹃的草坪休憩花架廊",
+  "tags": [
+    "mountain",
+    "pergola",
+    "bougainvillea",
+    "architecture"
+  ],
+  "requiredNodes": [
+    "LHS_Lawn_Pergola"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 723892,
+    "meshes": 1,
+    "triangles": 11848,
+    "bboxMeters": {
+      "w": 8.709,
+      "h": 5.721,
+      "d": 4.063,
+      "minY": -0.8
+    }
+  },
+  "pipeline": "pipeline/mountain/kitelawn/lawn_pergola.py",
+  "showcase": "outputs/renders/mountain/lhs_kitelawn_showcase.png"
+}

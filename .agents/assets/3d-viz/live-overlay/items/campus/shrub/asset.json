@@ -1,0 +1,40 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.trees.shrub",
+  "name": "校园观赏灌木",
+  "category": "campus",
+  "subcategory": "trees",
+  "glb": "./assets/campus/trees/shrub.glb",
+  "path": "campus/trees/shrub.glb",
+  "description": "低矮修剪灌木球与林缘灌丛",
+  "tags": [
+    "shrub",
+    "campus",
+    "hedge",
+    "foliage"
+  ],
+  "requiredNodes": [
+    "UT_Tree_Shrub_Foliage"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 556992,
+    "meshes": 1,
+    "triangles": 972,
+    "bboxMeters": {
+      "w": 2.548,
+      "h": 1.329,
+      "d": 1.944,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/trees/shrub.py",
+  "showcase": "outputs/renders/campus/utsz_trees_showcase.png"
+}

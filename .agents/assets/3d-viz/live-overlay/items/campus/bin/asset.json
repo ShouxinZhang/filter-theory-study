@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.street.bin",
+  "name": "分类垃圾箱",
+  "category": "campus",
+  "subcategory": "street",
+  "glb": "./assets/campus/street/bin.glb",
+  "path": "campus/street/bin.glb",
+  "description": "校园人行道双桶分类垃圾箱",
+  "tags": [
+    "street",
+    "bin",
+    "furniture"
+  ],
+  "requiredNodes": [
+    "UT_Prop_Bin"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 266224,
+    "meshes": 1,
+    "triangles": 2428,
+    "bboxMeters": {
+      "w": 0.89,
+      "h": 0.95,
+      "d": 0.47,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/street/bin.py",
+  "showcase": "outputs/renders/campus/utsz_street_props_showcase.png"
+}

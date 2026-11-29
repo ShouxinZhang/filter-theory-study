@@ -1,0 +1,41 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.forest.mountain_tree",
+  "name": "亚热带山地乔木",
+  "category": "mountain",
+  "subcategory": "forest",
+  "glb": "./assets/mountain/forest/mountain_tree.glb",
+  "path": "mountain/forest/mountain_tree.glb",
+  "description": "莲花山坡面深绿阔叶乔木（独立树干与树冠）",
+  "tags": [
+    "mountain",
+    "tree",
+    "forest",
+    "foliage"
+  ],
+  "requiredNodes": [
+    "LHS_Mountain_Tree_Canopy",
+    "LHS_Mountain_Tree_Trunk"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 642848,
+    "meshes": 2,
+    "triangles": 2299,
+    "bboxMeters": {
+      "w": 9.5,
+      "h": 11.8,
+      "d": 8.927,
+      "minY": -0.8
+    }
+  },
+  "pipeline": "pipeline/mountain/forest/mountain_tree.py",
+  "showcase": "outputs/renders/mountain/lhs_forest_showcase.png"
+}

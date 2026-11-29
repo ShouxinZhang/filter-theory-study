@@ -1,0 +1,40 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.fish.koi_red_white",
+  "name": "红白锦鲤",
+  "category": "campus",
+  "subcategory": "fish",
+  "glb": "./assets/campus/fish/koi_red_white.glb",
+  "path": "campus/fish/koi_red_white.glb",
+  "description": "体长 0.58 m 红白丹顶观赏锦鲤（支持 GPU 摆尾着色器）",
+  "tags": [
+    "fish",
+    "koi",
+    "aquatic",
+    "animated"
+  ],
+  "requiredNodes": [
+    "UT_Fish_KoiRedWhite"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 437956,
+    "meshes": 1,
+    "triangles": 859,
+    "bboxMeters": {
+      "w": 0.581,
+      "h": 0.188,
+      "d": 0.28,
+      "minY": -0.082
+    }
+  },
+  "pipeline": "pipeline/campus/fish/koi_red_white.py",
+  "showcase": "outputs/renders/campus/utsz_fish_showcase.png"
+}

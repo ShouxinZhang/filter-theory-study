@@ -1,0 +1,40 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.summit.plaza",
+  "name": "莲花山 106 m 山顶广场",
+  "category": "mountain",
+  "subcategory": "summit",
+  "glb": "./assets/mountain/summit/summit_plaza.glb",
+  "path": "mountain/summit/summit_plaza.glb",
+  "description": "直径 48 m 放射状莲花花岗岩山顶广场、纪念基座雕塑、望远镜与旗杆",
+  "tags": [
+    "mountain",
+    "summit",
+    "landmark",
+    "plaza"
+  ],
+  "requiredNodes": [
+    "LHS_Summit_Plaza"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 2840688,
+    "meshes": 32,
+    "triangles": 35170,
+    "bboxMeters": {
+      "w": 53.183,
+      "h": 16.705,
+      "d": 54.733,
+      "minY": -4.925
+    }
+  },
+  "pipeline": "pipeline/mountain/summit/summit_plaza.py",
+  "showcase": "outputs/renders/mountain/lhs_summit_showcase.png"
+}

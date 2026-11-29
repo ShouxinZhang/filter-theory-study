@@ -1,0 +1,106 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "plants.peashooter",
+  "name": "植物大战僵尸·豌豆射手",
+  "category": "plants",
+  "subcategory": "pvz",
+  "glb": "./assets/plants/peashooter.glb?rev=ccde00de3c0c",
+  "path": "plants/peashooter.glb",
+  "description": "《植物大战僵尸》经典豌豆射手高清重制模型，含 6 骨有机蒙皮与 Idle / Shoot / LookAround 三段骨骼动画及炮口发射锚点。",
+  "tags": [
+    "PvZ",
+    "豌豆射手",
+    "Peashooter",
+    "植物",
+    "骨骼动画",
+    "射击"
+  ],
+  "requiredNodes": [
+    "PVZ_Pea_Rig",
+    "Root",
+    "Stem_Low",
+    "Stem_Up",
+    "Head",
+    "Snout",
+    "HeadLeaf",
+    "PVZ_Pea_Muzzle",
+    "PVZ_Pea_Head",
+    "PVZ_Pea_BaseLeaves",
+    "PVZ_Pea_Calyx"
+  ],
+  "animations": [
+    "Idle",
+    "Shoot",
+    "LookAround"
+  ],
+  "render": {
+    "studio": {
+      "bg": 2436916,
+      "exposure": 0.98,
+      "envIntensity": 0.82,
+      "hemiIntensity": 0.65,
+      "keyIntensity": 2.0,
+      "fillIntensity": 0.68,
+      "rimIntensity": 0.72,
+      "rimColor": 14217432
+    },
+    "camera": {
+      "azimuth": 38,
+      "elevation": 14,
+      "distanceFactor": 1.25
+    }
+  },
+  "entries": {
+    "showcase": null,
+    "playtest": "./items/plants/peashooter/playtest.js",
+    "composition": null
+  },
+  "capabilities": {
+    "mode": "humanoid_clips",
+    "badges": [
+      "骨骼动作",
+      "豌豆发射",
+      "左右张望"
+    ],
+    "character": {
+      "type": "gltf_clips",
+      "defaultClip": "Idle",
+      "combatClips": [
+        "Shoot",
+        "LookAround"
+      ],
+      "clipLabels": {
+        "Idle": "待机摇摆",
+        "Shoot": "发射豌豆",
+        "LookAround": "左右张望"
+      }
+    },
+    "weapon": {
+      "muzzleNode": "PVZ_Pea_Muzzle",
+      "cooldownS": 0.85,
+      "shellSpeed": 28,
+      "burstCount": 1
+    },
+    "range": {
+      "enabled": true,
+      "targetDistances": [
+        8,
+        16,
+        28
+      ]
+    }
+  },
+  "stats": {
+    "bytes": 1032820,
+    "meshes": 7,
+    "triangles": 17644,
+    "bboxMeters": {
+      "w": 1.1325,
+      "h": 1.2503,
+      "d": 0.746,
+      "minY": -0.0153
+    }
+  },
+  "pipeline": "pipeline/plants/peashooter.py",
+  "showcase": "outputs/renders/plants/peashooter_showcase.png"
+}

@@ -1,0 +1,5773 @@
+{
+  "version": 1,
+  "root": "deck-54",
+  "nodes": [
+    {
+      "id": "deck-54",
+      "label": "金属扑克牌 · 54 张",
+      "preview": {
+        "file": "../../assets/cards/metal-deck.glb"
+      },
+      "thumbnail": "thumbs/deck-54.png",
+      "children": [
+        {
+          "ref": "spades",
+          "slot": "spades",
+          "label": "黑桃组"
+        },
+        {
+          "ref": "hearts",
+          "slot": "hearts",
+          "label": "红桃组"
+        },
+        {
+          "ref": "clubs",
+          "slot": "clubs",
+          "label": "梅花组"
+        },
+        {
+          "ref": "diamonds",
+          "slot": "diamonds",
+          "label": "方块组"
+        },
+        {
+          "ref": "jokers",
+          "slot": "jokers",
+          "label": "王牌组"
+        }
+      ]
+    },
+    {
+      "id": "blank",
+      "label": "拉丝钢牌坯与抛光倒角",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "blank"
+      },
+      "thumbnail": "thumbs/blank.png",
+      "children": []
+    },
+    {
+      "id": "back",
+      "label": "双龙山海纹 · 共用牌背",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "back"
+      },
+      "thumbnail": "thumbs/back.png",
+      "children": []
+    },
+    {
+      "id": "spades",
+      "label": "黑桃组",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "spades"
+      },
+      "thumbnail": "thumbs/spades.png",
+      "children": [
+        {
+          "ref": "card-SA",
+          "slot": "SA",
+          "label": "黑桃 A"
+        },
+        {
+          "ref": "card-S2",
+          "slot": "S2",
+          "label": "黑桃 2"
+        },
+        {
+          "ref": "card-S3",
+          "slot": "S3",
+          "label": "黑桃 3"
+        },
+        {
+          "ref": "card-S4",
+          "slot": "S4",
+          "label": "黑桃 4"
+        },
+        {
+          "ref": "card-S5",
+          "slot": "S5",
+          "label": "黑桃 5"
+        },
+        {
+          "ref": "card-S6",
+          "slot": "S6",
+          "label": "黑桃 6"
+        },
+        {
+          "ref": "card-S7",
+          "slot": "S7",
+          "label": "黑桃 7"
+        },
+        {
+          "ref": "card-S8",
+          "slot": "S8",
+          "label": "黑桃 8"
+        },
+        {
+          "ref": "card-S9",
+          "slot": "S9",
+          "label": "黑桃 9"
+        },
+        {
+          "ref": "card-S10",
+          "slot": "S10",
+          "label": "黑桃 10"
+        },
+        {
+          "ref": "card-SJ",
+          "slot": "SJ",
+          "label": "黑桃 J"
+        },
+        {
+          "ref": "card-SQ",
+          "slot": "SQ",
+          "label": "黑桃 Q"
+        },
+        {
+          "ref": "card-SK",
+          "slot": "SK",
+          "label": "黑桃 K"
+        }
+      ]
+    },
+    {
+      "id": "suit-S",
+      "label": "黑桃珐琅嵌件",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "suit-S"
+      },
+      "thumbnail": "thumbs/suit-S.png",
+      "children": []
+    },
+    {
+      "id": "hearts",
+      "label": "红桃组",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "hearts"
+      },
+      "thumbnail": "thumbs/hearts.png",
+      "children": [
+        {
+          "ref": "card-HA",
+          "slot": "HA",
+          "label": "红桃 A"
+        },
+        {
+          "ref": "card-H2",
+          "slot": "H2",
+          "label": "红桃 2"
+        },
+        {
+          "ref": "card-H3",
+          "slot": "H3",
+          "label": "红桃 3"
+        },
+        {
+          "ref": "card-H4",
+          "slot": "H4",
+          "label": "红桃 4"
+        },
+        {
+          "ref": "card-H5",
+          "slot": "H5",
+          "label": "红桃 5"
+        },
+        {
+          "ref": "card-H6",
+          "slot": "H6",
+          "label": "红桃 6"
+        },
+        {
+          "ref": "card-H7",
+          "slot": "H7",
+          "label": "红桃 7"
+        },
+        {
+          "ref": "card-H8",
+          "slot": "H8",
+          "label": "红桃 8"
+        },
+        {
+          "ref": "card-H9",
+          "slot": "H9",
+          "label": "红桃 9"
+        },
+        {
+          "ref": "card-H10",
+          "slot": "H10",
+          "label": "红桃 10"
+        },
+        {
+          "ref": "card-HJ",
+          "slot": "HJ",
+          "label": "红桃 J"
+        },
+        {
+          "ref": "card-HQ",
+          "slot": "HQ",
+          "label": "红桃 Q"
+        },
+        {
+          "ref": "card-HK",
+          "slot": "HK",
+          "label": "红桃 K"
+        }
+      ]
+    },
+    {
+      "id": "suit-H",
+      "label": "红桃珐琅嵌件",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "suit-H"
+      },
+      "thumbnail": "thumbs/suit-H.png",
+      "children": []
+    },
+    {
+      "id": "clubs",
+      "label": "梅花组",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "clubs"
+      },
+      "thumbnail": "thumbs/clubs.png",
+      "children": [
+        {
+          "ref": "card-CA",
+          "slot": "CA",
+          "label": "梅花 A"
+        },
+        {
+          "ref": "card-C2",
+          "slot": "C2",
+          "label": "梅花 2"
+        },
+        {
+          "ref": "card-C3",
+          "slot": "C3",
+          "label": "梅花 3"
+        },
+        {
+          "ref": "card-C4",
+          "slot": "C4",
+          "label": "梅花 4"
+        },
+        {
+          "ref": "card-C5",
+          "slot": "C5",
+          "label": "梅花 5"
+        },
+        {
+          "ref": "card-C6",
+          "slot": "C6",
+          "label": "梅花 6"
+        },
+        {
+          "ref": "card-C7",
+          "slot": "C7",
+          "label": "梅花 7"
+        },
+        {
+          "ref": "card-C8",
+          "slot": "C8",
+          "label": "梅花 8"
+        },
+        {
+          "ref": "card-C9",
+          "slot": "C9",
+          "label": "梅花 9"
+        },
+        {
+          "ref": "card-C10",
+          "slot": "C10",
+          "label": "梅花 10"
+        },
+        {
+          "ref": "card-CJ",
+          "slot": "CJ",
+          "label": "梅花 J"
+        },
+        {
+          "ref": "card-CQ",
+          "slot": "CQ",
+          "label": "梅花 Q"
+        },
+        {
+          "ref": "card-CK",
+          "slot": "CK",
+          "label": "梅花 K"
+        }
+      ]
+    },
+    {
+      "id": "suit-C",
+      "label": "梅花珐琅嵌件",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "suit-C"
+      },
+      "thumbnail": "thumbs/suit-C.png",
+      "children": []
+    },
+    {
+      "id": "diamonds",
+      "label": "方块组",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "diamonds"
+      },
+      "thumbnail": "thumbs/diamonds.png",
+      "children": [
+        {
+          "ref": "card-DA",
+          "slot": "DA",
+          "label": "方块 A"
+        },
+        {
+          "ref": "card-D2",
+          "slot": "D2",
+          "label": "方块 2"
+        },
+        {
+          "ref": "card-D3",
+          "slot": "D3",
+          "label": "方块 3"
+        },
+        {
+          "ref": "card-D4",
+          "slot": "D4",
+          "label": "方块 4"
+        },
+        {
+          "ref": "card-D5",
+          "slot": "D5",
+          "label": "方块 5"
+        },
+        {
+          "ref": "card-D6",
+          "slot": "D6",
+          "label": "方块 6"
+        },
+        {
+          "ref": "card-D7",
+          "slot": "D7",
+          "label": "方块 7"
+        },
+        {
+          "ref": "card-D8",
+          "slot": "D8",
+          "label": "方块 8"
+        },
+        {
+          "ref": "card-D9",
+          "slot": "D9",
+          "label": "方块 9"
+        },
+        {
+          "ref": "card-D10",
+          "slot": "D10",
+          "label": "方块 10"
+        },
+        {
+          "ref": "card-DJ",
+          "slot": "DJ",
+          "label": "方块 J"
+        },
+        {
+          "ref": "card-DQ",
+          "slot": "DQ",
+          "label": "方块 Q"
+        },
+        {
+          "ref": "card-DK",
+          "slot": "DK",
+          "label": "方块 K"
+        }
+      ]
+    },
+    {
+      "id": "suit-D",
+      "label": "方块珐琅嵌件",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "suit-D"
+      },
+      "thumbnail": "thumbs/suit-D.png",
+      "children": []
+    },
+    {
+      "id": "jokers",
+      "label": "王牌组",
+      "preview": {
+        "file": "parts/jokers.glb",
+        "node": "jokers"
+      },
+      "thumbnail": "thumbs/jokers.png",
+      "children": [
+        {
+          "ref": "card-joker-black",
+          "slot": "joker-black",
+          "label": "小王"
+        },
+        {
+          "ref": "card-joker-red",
+          "slot": "joker-red",
+          "label": "大王"
+        }
+      ]
+    },
+    {
+      "id": "card-SA",
+      "label": "黑桃 A",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "card-SA"
+      },
+      "thumbnail": "thumbs/card-SA.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-SA",
+          "slot": "obverse",
+          "label": "黑桃 A · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-SA",
+      "label": "黑桃 A · 牌面装配",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "front-SA"
+      },
+      "thumbnail": "thumbs/front-SA.png",
+      "children": [
+        {
+          "ref": "index-SA",
+          "slot": "upper-left",
+          "label": "黑桃 A · 角标"
+        },
+        {
+          "ref": "index-SA",
+          "slot": "lower-right",
+          "label": "黑桃 A · 角标"
+        },
+        {
+          "ref": "ace-scroll",
+          "slot": "filigree",
+          "label": "黑桃 A · 青绿山水云纹"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-1",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-SA",
+      "label": "黑桃 A · 角标",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "index-SA"
+      },
+      "thumbnail": "thumbs/index-SA.png",
+      "children": [
+        {
+          "ref": "rank-shadow-A",
+          "slot": "rank",
+          "label": "A · 黑色点级字模"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "mini-suit",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-shadow-A",
+      "label": "A · 黑色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-shadow-A"
+      },
+      "thumbnail": "thumbs/rank-shadow-A.png",
+      "children": []
+    },
+    {
+      "id": "ace-scroll",
+      "label": "黑桃 A · 青绿山水云纹",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "ace-scroll"
+      },
+      "thumbnail": "thumbs/ace-scroll.png",
+      "children": []
+    },
+    {
+      "id": "card-S2",
+      "label": "黑桃 2",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "card-S2"
+      },
+      "thumbnail": "thumbs/card-S2.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-S2",
+          "slot": "obverse",
+          "label": "黑桃 2 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-S2",
+      "label": "黑桃 2 · 牌面装配",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "front-S2"
+      },
+      "thumbnail": "thumbs/front-S2.png",
+      "children": [
+        {
+          "ref": "index-S2",
+          "slot": "upper-left",
+          "label": "黑桃 2 · 角标"
+        },
+        {
+          "ref": "index-S2",
+          "slot": "lower-right",
+          "label": "黑桃 2 · 角标"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-1",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-2",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-S2",
+      "label": "黑桃 2 · 角标",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "index-S2"
+      },
+      "thumbnail": "thumbs/index-S2.png",
+      "children": [
+        {
+          "ref": "rank-shadow-2",
+          "slot": "rank",
+          "label": "2 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "mini-suit",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-shadow-2",
+      "label": "2 · 黑色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-shadow-2"
+      },
+      "thumbnail": "thumbs/rank-shadow-2.png",
+      "children": []
+    },
+    {
+      "id": "card-S3",
+      "label": "黑桃 3",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "card-S3"
+      },
+      "thumbnail": "thumbs/card-S3.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-S3",
+          "slot": "obverse",
+          "label": "黑桃 3 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-S3",
+      "label": "黑桃 3 · 牌面装配",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "front-S3"
+      },
+      "thumbnail": "thumbs/front-S3.png",
+      "children": [
+        {
+          "ref": "index-S3",
+          "slot": "upper-left",
+          "label": "黑桃 3 · 角标"
+        },
+        {
+          "ref": "index-S3",
+          "slot": "lower-right",
+          "label": "黑桃 3 · 角标"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-1",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-2",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-3",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-S3",
+      "label": "黑桃 3 · 角标",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "index-S3"
+      },
+      "thumbnail": "thumbs/index-S3.png",
+      "children": [
+        {
+          "ref": "rank-shadow-3",
+          "slot": "rank",
+          "label": "3 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "mini-suit",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-shadow-3",
+      "label": "3 · 黑色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-shadow-3"
+      },
+      "thumbnail": "thumbs/rank-shadow-3.png",
+      "children": []
+    },
+    {
+      "id": "card-S4",
+      "label": "黑桃 4",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "card-S4"
+      },
+      "thumbnail": "thumbs/card-S4.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-S4",
+          "slot": "obverse",
+          "label": "黑桃 4 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-S4",
+      "label": "黑桃 4 · 牌面装配",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "front-S4"
+      },
+      "thumbnail": "thumbs/front-S4.png",
+      "children": [
+        {
+          "ref": "index-S4",
+          "slot": "upper-left",
+          "label": "黑桃 4 · 角标"
+        },
+        {
+          "ref": "index-S4",
+          "slot": "lower-right",
+          "label": "黑桃 4 · 角标"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-1",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-2",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-3",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-4",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-S4",
+      "label": "黑桃 4 · 角标",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "index-S4"
+      },
+      "thumbnail": "thumbs/index-S4.png",
+      "children": [
+        {
+          "ref": "rank-shadow-4",
+          "slot": "rank",
+          "label": "4 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "mini-suit",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-shadow-4",
+      "label": "4 · 黑色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-shadow-4"
+      },
+      "thumbnail": "thumbs/rank-shadow-4.png",
+      "children": []
+    },
+    {
+      "id": "card-S5",
+      "label": "黑桃 5",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "card-S5"
+      },
+      "thumbnail": "thumbs/card-S5.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-S5",
+          "slot": "obverse",
+          "label": "黑桃 5 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-S5",
+      "label": "黑桃 5 · 牌面装配",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "front-S5"
+      },
+      "thumbnail": "thumbs/front-S5.png",
+      "children": [
+        {
+          "ref": "index-S5",
+          "slot": "upper-left",
+          "label": "黑桃 5 · 角标"
+        },
+        {
+          "ref": "index-S5",
+          "slot": "lower-right",
+          "label": "黑桃 5 · 角标"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-1",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-2",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-3",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-4",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-5",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-S5",
+      "label": "黑桃 5 · 角标",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "index-S5"
+      },
+      "thumbnail": "thumbs/index-S5.png",
+      "children": [
+        {
+          "ref": "rank-shadow-5",
+          "slot": "rank",
+          "label": "5 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "mini-suit",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-shadow-5",
+      "label": "5 · 黑色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-shadow-5"
+      },
+      "thumbnail": "thumbs/rank-shadow-5.png",
+      "children": []
+    },
+    {
+      "id": "card-S6",
+      "label": "黑桃 6",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "card-S6"
+      },
+      "thumbnail": "thumbs/card-S6.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-S6",
+          "slot": "obverse",
+          "label": "黑桃 6 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-S6",
+      "label": "黑桃 6 · 牌面装配",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "front-S6"
+      },
+      "thumbnail": "thumbs/front-S6.png",
+      "children": [
+        {
+          "ref": "index-S6",
+          "slot": "upper-left",
+          "label": "黑桃 6 · 角标"
+        },
+        {
+          "ref": "index-S6",
+          "slot": "lower-right",
+          "label": "黑桃 6 · 角标"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-1",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-2",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-3",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-4",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-5",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-6",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-S6",
+      "label": "黑桃 6 · 角标",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "index-S6"
+      },
+      "thumbnail": "thumbs/index-S6.png",
+      "children": [
+        {
+          "ref": "rank-shadow-6",
+          "slot": "rank",
+          "label": "6 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "mini-suit",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-shadow-6",
+      "label": "6 · 黑色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-shadow-6"
+      },
+      "thumbnail": "thumbs/rank-shadow-6.png",
+      "children": []
+    },
+    {
+      "id": "card-S7",
+      "label": "黑桃 7",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "card-S7"
+      },
+      "thumbnail": "thumbs/card-S7.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-S7",
+          "slot": "obverse",
+          "label": "黑桃 7 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-S7",
+      "label": "黑桃 7 · 牌面装配",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "front-S7"
+      },
+      "thumbnail": "thumbs/front-S7.png",
+      "children": [
+        {
+          "ref": "index-S7",
+          "slot": "upper-left",
+          "label": "黑桃 7 · 角标"
+        },
+        {
+          "ref": "index-S7",
+          "slot": "lower-right",
+          "label": "黑桃 7 · 角标"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-1",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-2",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-3",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-4",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-5",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-6",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-7",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-S7",
+      "label": "黑桃 7 · 角标",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "index-S7"
+      },
+      "thumbnail": "thumbs/index-S7.png",
+      "children": [
+        {
+          "ref": "rank-shadow-7",
+          "slot": "rank",
+          "label": "7 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "mini-suit",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-shadow-7",
+      "label": "7 · 黑色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-shadow-7"
+      },
+      "thumbnail": "thumbs/rank-shadow-7.png",
+      "children": []
+    },
+    {
+      "id": "card-S8",
+      "label": "黑桃 8",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "card-S8"
+      },
+      "thumbnail": "thumbs/card-S8.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-S8",
+          "slot": "obverse",
+          "label": "黑桃 8 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-S8",
+      "label": "黑桃 8 · 牌面装配",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "front-S8"
+      },
+      "thumbnail": "thumbs/front-S8.png",
+      "children": [
+        {
+          "ref": "index-S8",
+          "slot": "upper-left",
+          "label": "黑桃 8 · 角标"
+        },
+        {
+          "ref": "index-S8",
+          "slot": "lower-right",
+          "label": "黑桃 8 · 角标"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-1",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-2",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-3",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-4",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-5",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-6",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-7",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-8",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-S8",
+      "label": "黑桃 8 · 角标",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "index-S8"
+      },
+      "thumbnail": "thumbs/index-S8.png",
+      "children": [
+        {
+          "ref": "rank-shadow-8",
+          "slot": "rank",
+          "label": "8 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "mini-suit",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-shadow-8",
+      "label": "8 · 黑色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-shadow-8"
+      },
+      "thumbnail": "thumbs/rank-shadow-8.png",
+      "children": []
+    },
+    {
+      "id": "card-S9",
+      "label": "黑桃 9",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "card-S9"
+      },
+      "thumbnail": "thumbs/card-S9.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-S9",
+          "slot": "obverse",
+          "label": "黑桃 9 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-S9",
+      "label": "黑桃 9 · 牌面装配",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "front-S9"
+      },
+      "thumbnail": "thumbs/front-S9.png",
+      "children": [
+        {
+          "ref": "index-S9",
+          "slot": "upper-left",
+          "label": "黑桃 9 · 角标"
+        },
+        {
+          "ref": "index-S9",
+          "slot": "lower-right",
+          "label": "黑桃 9 · 角标"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-1",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-2",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-3",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-4",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-5",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-6",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-7",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-8",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-9",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-S9",
+      "label": "黑桃 9 · 角标",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "index-S9"
+      },
+      "thumbnail": "thumbs/index-S9.png",
+      "children": [
+        {
+          "ref": "rank-shadow-9",
+          "slot": "rank",
+          "label": "9 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "mini-suit",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-shadow-9",
+      "label": "9 · 黑色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-shadow-9"
+      },
+      "thumbnail": "thumbs/rank-shadow-9.png",
+      "children": []
+    },
+    {
+      "id": "card-S10",
+      "label": "黑桃 10",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "card-S10"
+      },
+      "thumbnail": "thumbs/card-S10.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-S10",
+          "slot": "obverse",
+          "label": "黑桃 10 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-S10",
+      "label": "黑桃 10 · 牌面装配",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "front-S10"
+      },
+      "thumbnail": "thumbs/front-S10.png",
+      "children": [
+        {
+          "ref": "index-S10",
+          "slot": "upper-left",
+          "label": "黑桃 10 · 角标"
+        },
+        {
+          "ref": "index-S10",
+          "slot": "lower-right",
+          "label": "黑桃 10 · 角标"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-1",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-2",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-3",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-4",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-5",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-6",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-7",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-8",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-9",
+          "label": "黑桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "pip-10",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-S10",
+      "label": "黑桃 10 · 角标",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "index-S10"
+      },
+      "thumbnail": "thumbs/index-S10.png",
+      "children": [
+        {
+          "ref": "rank-shadow-10",
+          "slot": "rank",
+          "label": "10 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "mini-suit",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-shadow-10",
+      "label": "10 · 黑色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-shadow-10"
+      },
+      "thumbnail": "thumbs/rank-shadow-10.png",
+      "children": []
+    },
+    {
+      "id": "card-SJ",
+      "label": "黑桃 J",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "card-SJ"
+      },
+      "thumbnail": "thumbs/card-SJ.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-SJ",
+          "slot": "obverse",
+          "label": "黑桃 J · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-SJ",
+      "label": "黑桃 J · 牌面装配",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "front-SJ"
+      },
+      "thumbnail": "thumbs/front-SJ.png",
+      "children": [
+        {
+          "ref": "index-SJ",
+          "slot": "upper-left",
+          "label": "黑桃 J · 角标"
+        },
+        {
+          "ref": "index-SJ",
+          "slot": "lower-right",
+          "label": "黑桃 J · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-SJ",
+          "slot": "figure",
+          "label": "黑桃 J · 精卫衔石"
+        }
+      ]
+    },
+    {
+      "id": "index-SJ",
+      "label": "黑桃 J · 角标",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "index-SJ"
+      },
+      "thumbnail": "thumbs/index-SJ.png",
+      "children": [
+        {
+          "ref": "rank-shadow-J",
+          "slot": "rank",
+          "label": "J · 黑色点级字模"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "mini-suit",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-shadow-J",
+      "label": "J · 黑色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-shadow-J"
+      },
+      "thumbnail": "thumbs/rank-shadow-J.png",
+      "children": []
+    },
+    {
+      "id": "court-frame",
+      "label": "山海壁画 · 铜金回纹框",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "court-frame"
+      },
+      "thumbnail": "thumbs/court-frame.png",
+      "children": []
+    },
+    {
+      "id": "art-SJ",
+      "label": "黑桃 J · 精卫衔石",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-SJ"
+      },
+      "thumbnail": "thumbs/art-SJ.png",
+      "children": []
+    },
+    {
+      "id": "card-SQ",
+      "label": "黑桃 Q",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "card-SQ"
+      },
+      "thumbnail": "thumbs/card-SQ.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-SQ",
+          "slot": "obverse",
+          "label": "黑桃 Q · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-SQ",
+      "label": "黑桃 Q · 牌面装配",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "front-SQ"
+      },
+      "thumbnail": "thumbs/front-SQ.png",
+      "children": [
+        {
+          "ref": "index-SQ",
+          "slot": "upper-left",
+          "label": "黑桃 Q · 角标"
+        },
+        {
+          "ref": "index-SQ",
+          "slot": "lower-right",
+          "label": "黑桃 Q · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-SQ",
+          "slot": "figure",
+          "label": "黑桃 Q · 西王母"
+        }
+      ]
+    },
+    {
+      "id": "index-SQ",
+      "label": "黑桃 Q · 角标",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "index-SQ"
+      },
+      "thumbnail": "thumbs/index-SQ.png",
+      "children": [
+        {
+          "ref": "rank-shadow-Q",
+          "slot": "rank",
+          "label": "Q · 黑色点级字模"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "mini-suit",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-shadow-Q",
+      "label": "Q · 黑色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-shadow-Q"
+      },
+      "thumbnail": "thumbs/rank-shadow-Q.png",
+      "children": []
+    },
+    {
+      "id": "art-SQ",
+      "label": "黑桃 Q · 西王母",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-SQ"
+      },
+      "thumbnail": "thumbs/art-SQ.png",
+      "children": []
+    },
+    {
+      "id": "card-SK",
+      "label": "黑桃 K",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "card-SK"
+      },
+      "thumbnail": "thumbs/card-SK.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-SK",
+          "slot": "obverse",
+          "label": "黑桃 K · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-SK",
+      "label": "黑桃 K · 牌面装配",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "front-SK"
+      },
+      "thumbnail": "thumbs/front-SK.png",
+      "children": [
+        {
+          "ref": "index-SK",
+          "slot": "upper-left",
+          "label": "黑桃 K · 角标"
+        },
+        {
+          "ref": "index-SK",
+          "slot": "lower-right",
+          "label": "黑桃 K · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-SK",
+          "slot": "figure",
+          "label": "黑桃 K · 夸父逐日"
+        }
+      ]
+    },
+    {
+      "id": "index-SK",
+      "label": "黑桃 K · 角标",
+      "preview": {
+        "file": "parts/spades.glb",
+        "node": "index-SK"
+      },
+      "thumbnail": "thumbs/index-SK.png",
+      "children": [
+        {
+          "ref": "rank-shadow-K",
+          "slot": "rank",
+          "label": "K · 黑色点级字模"
+        },
+        {
+          "ref": "suit-S",
+          "slot": "mini-suit",
+          "label": "黑桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-shadow-K",
+      "label": "K · 黑色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-shadow-K"
+      },
+      "thumbnail": "thumbs/rank-shadow-K.png",
+      "children": []
+    },
+    {
+      "id": "art-SK",
+      "label": "黑桃 K · 夸父逐日",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-SK"
+      },
+      "thumbnail": "thumbs/art-SK.png",
+      "children": []
+    },
+    {
+      "id": "card-HA",
+      "label": "红桃 A",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "card-HA"
+      },
+      "thumbnail": "thumbs/card-HA.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-HA",
+          "slot": "obverse",
+          "label": "红桃 A · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-HA",
+      "label": "红桃 A · 牌面装配",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "front-HA"
+      },
+      "thumbnail": "thumbs/front-HA.png",
+      "children": [
+        {
+          "ref": "index-HA",
+          "slot": "upper-left",
+          "label": "红桃 A · 角标"
+        },
+        {
+          "ref": "index-HA",
+          "slot": "lower-right",
+          "label": "红桃 A · 角标"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-1",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-HA",
+      "label": "红桃 A · 角标",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "index-HA"
+      },
+      "thumbnail": "thumbs/index-HA.png",
+      "children": [
+        {
+          "ref": "rank-red-A",
+          "slot": "rank",
+          "label": "A · 红色点级字模"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "mini-suit",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-red-A",
+      "label": "A · 红色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-red-A"
+      },
+      "thumbnail": "thumbs/rank-red-A.png",
+      "children": []
+    },
+    {
+      "id": "card-H2",
+      "label": "红桃 2",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "card-H2"
+      },
+      "thumbnail": "thumbs/card-H2.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-H2",
+          "slot": "obverse",
+          "label": "红桃 2 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-H2",
+      "label": "红桃 2 · 牌面装配",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "front-H2"
+      },
+      "thumbnail": "thumbs/front-H2.png",
+      "children": [
+        {
+          "ref": "index-H2",
+          "slot": "upper-left",
+          "label": "红桃 2 · 角标"
+        },
+        {
+          "ref": "index-H2",
+          "slot": "lower-right",
+          "label": "红桃 2 · 角标"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-1",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-2",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-H2",
+      "label": "红桃 2 · 角标",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "index-H2"
+      },
+      "thumbnail": "thumbs/index-H2.png",
+      "children": [
+        {
+          "ref": "rank-red-2",
+          "slot": "rank",
+          "label": "2 · 红色点级字模"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "mini-suit",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-red-2",
+      "label": "2 · 红色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-red-2"
+      },
+      "thumbnail": "thumbs/rank-red-2.png",
+      "children": []
+    },
+    {
+      "id": "card-H3",
+      "label": "红桃 3",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "card-H3"
+      },
+      "thumbnail": "thumbs/card-H3.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-H3",
+          "slot": "obverse",
+          "label": "红桃 3 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-H3",
+      "label": "红桃 3 · 牌面装配",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "front-H3"
+      },
+      "thumbnail": "thumbs/front-H3.png",
+      "children": [
+        {
+          "ref": "index-H3",
+          "slot": "upper-left",
+          "label": "红桃 3 · 角标"
+        },
+        {
+          "ref": "index-H3",
+          "slot": "lower-right",
+          "label": "红桃 3 · 角标"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-1",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-2",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-3",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-H3",
+      "label": "红桃 3 · 角标",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "index-H3"
+      },
+      "thumbnail": "thumbs/index-H3.png",
+      "children": [
+        {
+          "ref": "rank-red-3",
+          "slot": "rank",
+          "label": "3 · 红色点级字模"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "mini-suit",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-red-3",
+      "label": "3 · 红色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-red-3"
+      },
+      "thumbnail": "thumbs/rank-red-3.png",
+      "children": []
+    },
+    {
+      "id": "card-H4",
+      "label": "红桃 4",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "card-H4"
+      },
+      "thumbnail": "thumbs/card-H4.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-H4",
+          "slot": "obverse",
+          "label": "红桃 4 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-H4",
+      "label": "红桃 4 · 牌面装配",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "front-H4"
+      },
+      "thumbnail": "thumbs/front-H4.png",
+      "children": [
+        {
+          "ref": "index-H4",
+          "slot": "upper-left",
+          "label": "红桃 4 · 角标"
+        },
+        {
+          "ref": "index-H4",
+          "slot": "lower-right",
+          "label": "红桃 4 · 角标"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-1",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-2",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-3",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-4",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-H4",
+      "label": "红桃 4 · 角标",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "index-H4"
+      },
+      "thumbnail": "thumbs/index-H4.png",
+      "children": [
+        {
+          "ref": "rank-red-4",
+          "slot": "rank",
+          "label": "4 · 红色点级字模"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "mini-suit",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-red-4",
+      "label": "4 · 红色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-red-4"
+      },
+      "thumbnail": "thumbs/rank-red-4.png",
+      "children": []
+    },
+    {
+      "id": "card-H5",
+      "label": "红桃 5",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "card-H5"
+      },
+      "thumbnail": "thumbs/card-H5.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-H5",
+          "slot": "obverse",
+          "label": "红桃 5 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-H5",
+      "label": "红桃 5 · 牌面装配",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "front-H5"
+      },
+      "thumbnail": "thumbs/front-H5.png",
+      "children": [
+        {
+          "ref": "index-H5",
+          "slot": "upper-left",
+          "label": "红桃 5 · 角标"
+        },
+        {
+          "ref": "index-H5",
+          "slot": "lower-right",
+          "label": "红桃 5 · 角标"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-1",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-2",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-3",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-4",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-5",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-H5",
+      "label": "红桃 5 · 角标",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "index-H5"
+      },
+      "thumbnail": "thumbs/index-H5.png",
+      "children": [
+        {
+          "ref": "rank-red-5",
+          "slot": "rank",
+          "label": "5 · 红色点级字模"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "mini-suit",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-red-5",
+      "label": "5 · 红色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-red-5"
+      },
+      "thumbnail": "thumbs/rank-red-5.png",
+      "children": []
+    },
+    {
+      "id": "card-H6",
+      "label": "红桃 6",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "card-H6"
+      },
+      "thumbnail": "thumbs/card-H6.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-H6",
+          "slot": "obverse",
+          "label": "红桃 6 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-H6",
+      "label": "红桃 6 · 牌面装配",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "front-H6"
+      },
+      "thumbnail": "thumbs/front-H6.png",
+      "children": [
+        {
+          "ref": "index-H6",
+          "slot": "upper-left",
+          "label": "红桃 6 · 角标"
+        },
+        {
+          "ref": "index-H6",
+          "slot": "lower-right",
+          "label": "红桃 6 · 角标"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-1",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-2",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-3",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-4",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-5",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-6",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-H6",
+      "label": "红桃 6 · 角标",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "index-H6"
+      },
+      "thumbnail": "thumbs/index-H6.png",
+      "children": [
+        {
+          "ref": "rank-red-6",
+          "slot": "rank",
+          "label": "6 · 红色点级字模"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "mini-suit",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-red-6",
+      "label": "6 · 红色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-red-6"
+      },
+      "thumbnail": "thumbs/rank-red-6.png",
+      "children": []
+    },
+    {
+      "id": "card-H7",
+      "label": "红桃 7",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "card-H7"
+      },
+      "thumbnail": "thumbs/card-H7.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-H7",
+          "slot": "obverse",
+          "label": "红桃 7 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-H7",
+      "label": "红桃 7 · 牌面装配",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "front-H7"
+      },
+      "thumbnail": "thumbs/front-H7.png",
+      "children": [
+        {
+          "ref": "index-H7",
+          "slot": "upper-left",
+          "label": "红桃 7 · 角标"
+        },
+        {
+          "ref": "index-H7",
+          "slot": "lower-right",
+          "label": "红桃 7 · 角标"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-1",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-2",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-3",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-4",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-5",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-6",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-7",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-H7",
+      "label": "红桃 7 · 角标",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "index-H7"
+      },
+      "thumbnail": "thumbs/index-H7.png",
+      "children": [
+        {
+          "ref": "rank-red-7",
+          "slot": "rank",
+          "label": "7 · 红色点级字模"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "mini-suit",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-red-7",
+      "label": "7 · 红色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-red-7"
+      },
+      "thumbnail": "thumbs/rank-red-7.png",
+      "children": []
+    },
+    {
+      "id": "card-H8",
+      "label": "红桃 8",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "card-H8"
+      },
+      "thumbnail": "thumbs/card-H8.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-H8",
+          "slot": "obverse",
+          "label": "红桃 8 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-H8",
+      "label": "红桃 8 · 牌面装配",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "front-H8"
+      },
+      "thumbnail": "thumbs/front-H8.png",
+      "children": [
+        {
+          "ref": "index-H8",
+          "slot": "upper-left",
+          "label": "红桃 8 · 角标"
+        },
+        {
+          "ref": "index-H8",
+          "slot": "lower-right",
+          "label": "红桃 8 · 角标"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-1",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-2",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-3",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-4",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-5",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-6",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-7",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-8",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-H8",
+      "label": "红桃 8 · 角标",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "index-H8"
+      },
+      "thumbnail": "thumbs/index-H8.png",
+      "children": [
+        {
+          "ref": "rank-red-8",
+          "slot": "rank",
+          "label": "8 · 红色点级字模"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "mini-suit",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-red-8",
+      "label": "8 · 红色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-red-8"
+      },
+      "thumbnail": "thumbs/rank-red-8.png",
+      "children": []
+    },
+    {
+      "id": "card-H9",
+      "label": "红桃 9",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "card-H9"
+      },
+      "thumbnail": "thumbs/card-H9.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-H9",
+          "slot": "obverse",
+          "label": "红桃 9 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-H9",
+      "label": "红桃 9 · 牌面装配",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "front-H9"
+      },
+      "thumbnail": "thumbs/front-H9.png",
+      "children": [
+        {
+          "ref": "index-H9",
+          "slot": "upper-left",
+          "label": "红桃 9 · 角标"
+        },
+        {
+          "ref": "index-H9",
+          "slot": "lower-right",
+          "label": "红桃 9 · 角标"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-1",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-2",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-3",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-4",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-5",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-6",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-7",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-8",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-9",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-H9",
+      "label": "红桃 9 · 角标",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "index-H9"
+      },
+      "thumbnail": "thumbs/index-H9.png",
+      "children": [
+        {
+          "ref": "rank-red-9",
+          "slot": "rank",
+          "label": "9 · 红色点级字模"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "mini-suit",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-red-9",
+      "label": "9 · 红色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-red-9"
+      },
+      "thumbnail": "thumbs/rank-red-9.png",
+      "children": []
+    },
+    {
+      "id": "card-H10",
+      "label": "红桃 10",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "card-H10"
+      },
+      "thumbnail": "thumbs/card-H10.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-H10",
+          "slot": "obverse",
+          "label": "红桃 10 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-H10",
+      "label": "红桃 10 · 牌面装配",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "front-H10"
+      },
+      "thumbnail": "thumbs/front-H10.png",
+      "children": [
+        {
+          "ref": "index-H10",
+          "slot": "upper-left",
+          "label": "红桃 10 · 角标"
+        },
+        {
+          "ref": "index-H10",
+          "slot": "lower-right",
+          "label": "红桃 10 · 角标"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-1",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-2",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-3",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-4",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-5",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-6",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-7",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-8",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-9",
+          "label": "红桃珐琅嵌件"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "pip-10",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-H10",
+      "label": "红桃 10 · 角标",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "index-H10"
+      },
+      "thumbnail": "thumbs/index-H10.png",
+      "children": [
+        {
+          "ref": "rank-red-10",
+          "slot": "rank",
+          "label": "10 · 红色点级字模"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "mini-suit",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-red-10",
+      "label": "10 · 红色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-red-10"
+      },
+      "thumbnail": "thumbs/rank-red-10.png",
+      "children": []
+    },
+    {
+      "id": "card-HJ",
+      "label": "红桃 J",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "card-HJ"
+      },
+      "thumbnail": "thumbs/card-HJ.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-HJ",
+          "slot": "obverse",
+          "label": "红桃 J · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-HJ",
+      "label": "红桃 J · 牌面装配",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "front-HJ"
+      },
+      "thumbnail": "thumbs/front-HJ.png",
+      "children": [
+        {
+          "ref": "index-HJ",
+          "slot": "upper-left",
+          "label": "红桃 J · 角标"
+        },
+        {
+          "ref": "index-HJ",
+          "slot": "lower-right",
+          "label": "红桃 J · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-HJ",
+          "slot": "figure",
+          "label": "红桃 J · 青丘九尾狐"
+        }
+      ]
+    },
+    {
+      "id": "index-HJ",
+      "label": "红桃 J · 角标",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "index-HJ"
+      },
+      "thumbnail": "thumbs/index-HJ.png",
+      "children": [
+        {
+          "ref": "rank-red-J",
+          "slot": "rank",
+          "label": "J · 红色点级字模"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "mini-suit",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-red-J",
+      "label": "J · 红色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-red-J"
+      },
+      "thumbnail": "thumbs/rank-red-J.png",
+      "children": []
+    },
+    {
+      "id": "art-HJ",
+      "label": "红桃 J · 青丘九尾狐",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-HJ"
+      },
+      "thumbnail": "thumbs/art-HJ.png",
+      "children": []
+    },
+    {
+      "id": "card-HQ",
+      "label": "红桃 Q",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "card-HQ"
+      },
+      "thumbnail": "thumbs/card-HQ.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-HQ",
+          "slot": "obverse",
+          "label": "红桃 Q · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-HQ",
+      "label": "红桃 Q · 牌面装配",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "front-HQ"
+      },
+      "thumbnail": "thumbs/front-HQ.png",
+      "children": [
+        {
+          "ref": "index-HQ",
+          "slot": "upper-left",
+          "label": "红桃 Q · 角标"
+        },
+        {
+          "ref": "index-HQ",
+          "slot": "lower-right",
+          "label": "红桃 Q · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-HQ",
+          "slot": "figure",
+          "label": "红桃 Q · 羲和浴日"
+        }
+      ]
+    },
+    {
+      "id": "index-HQ",
+      "label": "红桃 Q · 角标",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "index-HQ"
+      },
+      "thumbnail": "thumbs/index-HQ.png",
+      "children": [
+        {
+          "ref": "rank-red-Q",
+          "slot": "rank",
+          "label": "Q · 红色点级字模"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "mini-suit",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-red-Q",
+      "label": "Q · 红色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-red-Q"
+      },
+      "thumbnail": "thumbs/rank-red-Q.png",
+      "children": []
+    },
+    {
+      "id": "art-HQ",
+      "label": "红桃 Q · 羲和浴日",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-HQ"
+      },
+      "thumbnail": "thumbs/art-HQ.png",
+      "children": []
+    },
+    {
+      "id": "card-HK",
+      "label": "红桃 K",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "card-HK"
+      },
+      "thumbnail": "thumbs/card-HK.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-HK",
+          "slot": "obverse",
+          "label": "红桃 K · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-HK",
+      "label": "红桃 K · 牌面装配",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "front-HK"
+      },
+      "thumbnail": "thumbs/front-HK.png",
+      "children": [
+        {
+          "ref": "index-HK",
+          "slot": "upper-left",
+          "label": "红桃 K · 角标"
+        },
+        {
+          "ref": "index-HK",
+          "slot": "lower-right",
+          "label": "红桃 K · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-HK",
+          "slot": "figure",
+          "label": "红桃 K · 祝融乘龙"
+        }
+      ]
+    },
+    {
+      "id": "index-HK",
+      "label": "红桃 K · 角标",
+      "preview": {
+        "file": "parts/hearts.glb",
+        "node": "index-HK"
+      },
+      "thumbnail": "thumbs/index-HK.png",
+      "children": [
+        {
+          "ref": "rank-red-K",
+          "slot": "rank",
+          "label": "K · 红色点级字模"
+        },
+        {
+          "ref": "suit-H",
+          "slot": "mini-suit",
+          "label": "红桃珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "rank-red-K",
+      "label": "K · 红色点级字模",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "rank-red-K"
+      },
+      "thumbnail": "thumbs/rank-red-K.png",
+      "children": []
+    },
+    {
+      "id": "art-HK",
+      "label": "红桃 K · 祝融乘龙",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-HK"
+      },
+      "thumbnail": "thumbs/art-HK.png",
+      "children": []
+    },
+    {
+      "id": "card-CA",
+      "label": "梅花 A",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "card-CA"
+      },
+      "thumbnail": "thumbs/card-CA.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-CA",
+          "slot": "obverse",
+          "label": "梅花 A · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-CA",
+      "label": "梅花 A · 牌面装配",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "front-CA"
+      },
+      "thumbnail": "thumbs/front-CA.png",
+      "children": [
+        {
+          "ref": "index-CA",
+          "slot": "upper-left",
+          "label": "梅花 A · 角标"
+        },
+        {
+          "ref": "index-CA",
+          "slot": "lower-right",
+          "label": "梅花 A · 角标"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-1",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-CA",
+      "label": "梅花 A · 角标",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "index-CA"
+      },
+      "thumbnail": "thumbs/index-CA.png",
+      "children": [
+        {
+          "ref": "rank-shadow-A",
+          "slot": "rank",
+          "label": "A · 黑色点级字模"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "mini-suit",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-C2",
+      "label": "梅花 2",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "card-C2"
+      },
+      "thumbnail": "thumbs/card-C2.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-C2",
+          "slot": "obverse",
+          "label": "梅花 2 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-C2",
+      "label": "梅花 2 · 牌面装配",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "front-C2"
+      },
+      "thumbnail": "thumbs/front-C2.png",
+      "children": [
+        {
+          "ref": "index-C2",
+          "slot": "upper-left",
+          "label": "梅花 2 · 角标"
+        },
+        {
+          "ref": "index-C2",
+          "slot": "lower-right",
+          "label": "梅花 2 · 角标"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-1",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-2",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-C2",
+      "label": "梅花 2 · 角标",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "index-C2"
+      },
+      "thumbnail": "thumbs/index-C2.png",
+      "children": [
+        {
+          "ref": "rank-shadow-2",
+          "slot": "rank",
+          "label": "2 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "mini-suit",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-C3",
+      "label": "梅花 3",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "card-C3"
+      },
+      "thumbnail": "thumbs/card-C3.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-C3",
+          "slot": "obverse",
+          "label": "梅花 3 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-C3",
+      "label": "梅花 3 · 牌面装配",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "front-C3"
+      },
+      "thumbnail": "thumbs/front-C3.png",
+      "children": [
+        {
+          "ref": "index-C3",
+          "slot": "upper-left",
+          "label": "梅花 3 · 角标"
+        },
+        {
+          "ref": "index-C3",
+          "slot": "lower-right",
+          "label": "梅花 3 · 角标"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-1",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-2",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-3",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-C3",
+      "label": "梅花 3 · 角标",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "index-C3"
+      },
+      "thumbnail": "thumbs/index-C3.png",
+      "children": [
+        {
+          "ref": "rank-shadow-3",
+          "slot": "rank",
+          "label": "3 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "mini-suit",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-C4",
+      "label": "梅花 4",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "card-C4"
+      },
+      "thumbnail": "thumbs/card-C4.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-C4",
+          "slot": "obverse",
+          "label": "梅花 4 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-C4",
+      "label": "梅花 4 · 牌面装配",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "front-C4"
+      },
+      "thumbnail": "thumbs/front-C4.png",
+      "children": [
+        {
+          "ref": "index-C4",
+          "slot": "upper-left",
+          "label": "梅花 4 · 角标"
+        },
+        {
+          "ref": "index-C4",
+          "slot": "lower-right",
+          "label": "梅花 4 · 角标"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-1",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-2",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-3",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-4",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-C4",
+      "label": "梅花 4 · 角标",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "index-C4"
+      },
+      "thumbnail": "thumbs/index-C4.png",
+      "children": [
+        {
+          "ref": "rank-shadow-4",
+          "slot": "rank",
+          "label": "4 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "mini-suit",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-C5",
+      "label": "梅花 5",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "card-C5"
+      },
+      "thumbnail": "thumbs/card-C5.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-C5",
+          "slot": "obverse",
+          "label": "梅花 5 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-C5",
+      "label": "梅花 5 · 牌面装配",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "front-C5"
+      },
+      "thumbnail": "thumbs/front-C5.png",
+      "children": [
+        {
+          "ref": "index-C5",
+          "slot": "upper-left",
+          "label": "梅花 5 · 角标"
+        },
+        {
+          "ref": "index-C5",
+          "slot": "lower-right",
+          "label": "梅花 5 · 角标"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-1",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-2",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-3",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-4",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-5",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-C5",
+      "label": "梅花 5 · 角标",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "index-C5"
+      },
+      "thumbnail": "thumbs/index-C5.png",
+      "children": [
+        {
+          "ref": "rank-shadow-5",
+          "slot": "rank",
+          "label": "5 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "mini-suit",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-C6",
+      "label": "梅花 6",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "card-C6"
+      },
+      "thumbnail": "thumbs/card-C6.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-C6",
+          "slot": "obverse",
+          "label": "梅花 6 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-C6",
+      "label": "梅花 6 · 牌面装配",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "front-C6"
+      },
+      "thumbnail": "thumbs/front-C6.png",
+      "children": [
+        {
+          "ref": "index-C6",
+          "slot": "upper-left",
+          "label": "梅花 6 · 角标"
+        },
+        {
+          "ref": "index-C6",
+          "slot": "lower-right",
+          "label": "梅花 6 · 角标"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-1",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-2",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-3",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-4",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-5",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-6",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-C6",
+      "label": "梅花 6 · 角标",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "index-C6"
+      },
+      "thumbnail": "thumbs/index-C6.png",
+      "children": [
+        {
+          "ref": "rank-shadow-6",
+          "slot": "rank",
+          "label": "6 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "mini-suit",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-C7",
+      "label": "梅花 7",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "card-C7"
+      },
+      "thumbnail": "thumbs/card-C7.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-C7",
+          "slot": "obverse",
+          "label": "梅花 7 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-C7",
+      "label": "梅花 7 · 牌面装配",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "front-C7"
+      },
+      "thumbnail": "thumbs/front-C7.png",
+      "children": [
+        {
+          "ref": "index-C7",
+          "slot": "upper-left",
+          "label": "梅花 7 · 角标"
+        },
+        {
+          "ref": "index-C7",
+          "slot": "lower-right",
+          "label": "梅花 7 · 角标"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-1",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-2",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-3",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-4",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-5",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-6",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-7",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-C7",
+      "label": "梅花 7 · 角标",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "index-C7"
+      },
+      "thumbnail": "thumbs/index-C7.png",
+      "children": [
+        {
+          "ref": "rank-shadow-7",
+          "slot": "rank",
+          "label": "7 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "mini-suit",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-C8",
+      "label": "梅花 8",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "card-C8"
+      },
+      "thumbnail": "thumbs/card-C8.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-C8",
+          "slot": "obverse",
+          "label": "梅花 8 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-C8",
+      "label": "梅花 8 · 牌面装配",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "front-C8"
+      },
+      "thumbnail": "thumbs/front-C8.png",
+      "children": [
+        {
+          "ref": "index-C8",
+          "slot": "upper-left",
+          "label": "梅花 8 · 角标"
+        },
+        {
+          "ref": "index-C8",
+          "slot": "lower-right",
+          "label": "梅花 8 · 角标"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-1",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-2",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-3",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-4",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-5",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-6",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-7",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-8",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-C8",
+      "label": "梅花 8 · 角标",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "index-C8"
+      },
+      "thumbnail": "thumbs/index-C8.png",
+      "children": [
+        {
+          "ref": "rank-shadow-8",
+          "slot": "rank",
+          "label": "8 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "mini-suit",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-C9",
+      "label": "梅花 9",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "card-C9"
+      },
+      "thumbnail": "thumbs/card-C9.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-C9",
+          "slot": "obverse",
+          "label": "梅花 9 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-C9",
+      "label": "梅花 9 · 牌面装配",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "front-C9"
+      },
+      "thumbnail": "thumbs/front-C9.png",
+      "children": [
+        {
+          "ref": "index-C9",
+          "slot": "upper-left",
+          "label": "梅花 9 · 角标"
+        },
+        {
+          "ref": "index-C9",
+          "slot": "lower-right",
+          "label": "梅花 9 · 角标"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-1",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-2",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-3",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-4",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-5",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-6",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-7",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-8",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-9",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-C9",
+      "label": "梅花 9 · 角标",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "index-C9"
+      },
+      "thumbnail": "thumbs/index-C9.png",
+      "children": [
+        {
+          "ref": "rank-shadow-9",
+          "slot": "rank",
+          "label": "9 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "mini-suit",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-C10",
+      "label": "梅花 10",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "card-C10"
+      },
+      "thumbnail": "thumbs/card-C10.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-C10",
+          "slot": "obverse",
+          "label": "梅花 10 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-C10",
+      "label": "梅花 10 · 牌面装配",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "front-C10"
+      },
+      "thumbnail": "thumbs/front-C10.png",
+      "children": [
+        {
+          "ref": "index-C10",
+          "slot": "upper-left",
+          "label": "梅花 10 · 角标"
+        },
+        {
+          "ref": "index-C10",
+          "slot": "lower-right",
+          "label": "梅花 10 · 角标"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-1",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-2",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-3",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-4",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-5",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-6",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-7",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-8",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-9",
+          "label": "梅花珐琅嵌件"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "pip-10",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-C10",
+      "label": "梅花 10 · 角标",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "index-C10"
+      },
+      "thumbnail": "thumbs/index-C10.png",
+      "children": [
+        {
+          "ref": "rank-shadow-10",
+          "slot": "rank",
+          "label": "10 · 黑色点级字模"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "mini-suit",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-CJ",
+      "label": "梅花 J",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "card-CJ"
+      },
+      "thumbnail": "thumbs/card-CJ.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-CJ",
+          "slot": "obverse",
+          "label": "梅花 J · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-CJ",
+      "label": "梅花 J · 牌面装配",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "front-CJ"
+      },
+      "thumbnail": "thumbs/front-CJ.png",
+      "children": [
+        {
+          "ref": "index-CJ",
+          "slot": "upper-left",
+          "label": "梅花 J · 角标"
+        },
+        {
+          "ref": "index-CJ",
+          "slot": "lower-right",
+          "label": "梅花 J · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-CJ",
+          "slot": "figure",
+          "label": "梅花 J · 毕方"
+        }
+      ]
+    },
+    {
+      "id": "index-CJ",
+      "label": "梅花 J · 角标",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "index-CJ"
+      },
+      "thumbnail": "thumbs/index-CJ.png",
+      "children": [
+        {
+          "ref": "rank-shadow-J",
+          "slot": "rank",
+          "label": "J · 黑色点级字模"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "mini-suit",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "art-CJ",
+      "label": "梅花 J · 毕方",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-CJ"
+      },
+      "thumbnail": "thumbs/art-CJ.png",
+      "children": []
+    },
+    {
+      "id": "card-CQ",
+      "label": "梅花 Q",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "card-CQ"
+      },
+      "thumbnail": "thumbs/card-CQ.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-CQ",
+          "slot": "obverse",
+          "label": "梅花 Q · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-CQ",
+      "label": "梅花 Q · 牌面装配",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "front-CQ"
+      },
+      "thumbnail": "thumbs/front-CQ.png",
+      "children": [
+        {
+          "ref": "index-CQ",
+          "slot": "upper-left",
+          "label": "梅花 Q · 角标"
+        },
+        {
+          "ref": "index-CQ",
+          "slot": "lower-right",
+          "label": "梅花 Q · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-CQ",
+          "slot": "figure",
+          "label": "梅花 Q · 常羲浴月"
+        }
+      ]
+    },
+    {
+      "id": "index-CQ",
+      "label": "梅花 Q · 角标",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "index-CQ"
+      },
+      "thumbnail": "thumbs/index-CQ.png",
+      "children": [
+        {
+          "ref": "rank-shadow-Q",
+          "slot": "rank",
+          "label": "Q · 黑色点级字模"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "mini-suit",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "art-CQ",
+      "label": "梅花 Q · 常羲浴月",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-CQ"
+      },
+      "thumbnail": "thumbs/art-CQ.png",
+      "children": []
+    },
+    {
+      "id": "card-CK",
+      "label": "梅花 K",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "card-CK"
+      },
+      "thumbnail": "thumbs/card-CK.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-CK",
+          "slot": "obverse",
+          "label": "梅花 K · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-CK",
+      "label": "梅花 K · 牌面装配",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "front-CK"
+      },
+      "thumbnail": "thumbs/front-CK.png",
+      "children": [
+        {
+          "ref": "index-CK",
+          "slot": "upper-left",
+          "label": "梅花 K · 角标"
+        },
+        {
+          "ref": "index-CK",
+          "slot": "lower-right",
+          "label": "梅花 K · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-CK",
+          "slot": "figure",
+          "label": "梅花 K · 大禹治水"
+        }
+      ]
+    },
+    {
+      "id": "index-CK",
+      "label": "梅花 K · 角标",
+      "preview": {
+        "file": "parts/clubs.glb",
+        "node": "index-CK"
+      },
+      "thumbnail": "thumbs/index-CK.png",
+      "children": [
+        {
+          "ref": "rank-shadow-K",
+          "slot": "rank",
+          "label": "K · 黑色点级字模"
+        },
+        {
+          "ref": "suit-C",
+          "slot": "mini-suit",
+          "label": "梅花珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "art-CK",
+      "label": "梅花 K · 大禹治水",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-CK"
+      },
+      "thumbnail": "thumbs/art-CK.png",
+      "children": []
+    },
+    {
+      "id": "card-DA",
+      "label": "方块 A",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "card-DA"
+      },
+      "thumbnail": "thumbs/card-DA.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-DA",
+          "slot": "obverse",
+          "label": "方块 A · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-DA",
+      "label": "方块 A · 牌面装配",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "front-DA"
+      },
+      "thumbnail": "thumbs/front-DA.png",
+      "children": [
+        {
+          "ref": "index-DA",
+          "slot": "upper-left",
+          "label": "方块 A · 角标"
+        },
+        {
+          "ref": "index-DA",
+          "slot": "lower-right",
+          "label": "方块 A · 角标"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-1",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-DA",
+      "label": "方块 A · 角标",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "index-DA"
+      },
+      "thumbnail": "thumbs/index-DA.png",
+      "children": [
+        {
+          "ref": "rank-red-A",
+          "slot": "rank",
+          "label": "A · 红色点级字模"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "mini-suit",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-D2",
+      "label": "方块 2",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "card-D2"
+      },
+      "thumbnail": "thumbs/card-D2.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-D2",
+          "slot": "obverse",
+          "label": "方块 2 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-D2",
+      "label": "方块 2 · 牌面装配",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "front-D2"
+      },
+      "thumbnail": "thumbs/front-D2.png",
+      "children": [
+        {
+          "ref": "index-D2",
+          "slot": "upper-left",
+          "label": "方块 2 · 角标"
+        },
+        {
+          "ref": "index-D2",
+          "slot": "lower-right",
+          "label": "方块 2 · 角标"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-1",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-2",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-D2",
+      "label": "方块 2 · 角标",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "index-D2"
+      },
+      "thumbnail": "thumbs/index-D2.png",
+      "children": [
+        {
+          "ref": "rank-red-2",
+          "slot": "rank",
+          "label": "2 · 红色点级字模"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "mini-suit",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-D3",
+      "label": "方块 3",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "card-D3"
+      },
+      "thumbnail": "thumbs/card-D3.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-D3",
+          "slot": "obverse",
+          "label": "方块 3 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-D3",
+      "label": "方块 3 · 牌面装配",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "front-D3"
+      },
+      "thumbnail": "thumbs/front-D3.png",
+      "children": [
+        {
+          "ref": "index-D3",
+          "slot": "upper-left",
+          "label": "方块 3 · 角标"
+        },
+        {
+          "ref": "index-D3",
+          "slot": "lower-right",
+          "label": "方块 3 · 角标"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-1",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-2",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-3",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-D3",
+      "label": "方块 3 · 角标",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "index-D3"
+      },
+      "thumbnail": "thumbs/index-D3.png",
+      "children": [
+        {
+          "ref": "rank-red-3",
+          "slot": "rank",
+          "label": "3 · 红色点级字模"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "mini-suit",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-D4",
+      "label": "方块 4",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "card-D4"
+      },
+      "thumbnail": "thumbs/card-D4.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-D4",
+          "slot": "obverse",
+          "label": "方块 4 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-D4",
+      "label": "方块 4 · 牌面装配",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "front-D4"
+      },
+      "thumbnail": "thumbs/front-D4.png",
+      "children": [
+        {
+          "ref": "index-D4",
+          "slot": "upper-left",
+          "label": "方块 4 · 角标"
+        },
+        {
+          "ref": "index-D4",
+          "slot": "lower-right",
+          "label": "方块 4 · 角标"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-1",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-2",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-3",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-4",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-D4",
+      "label": "方块 4 · 角标",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "index-D4"
+      },
+      "thumbnail": "thumbs/index-D4.png",
+      "children": [
+        {
+          "ref": "rank-red-4",
+          "slot": "rank",
+          "label": "4 · 红色点级字模"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "mini-suit",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-D5",
+      "label": "方块 5",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "card-D5"
+      },
+      "thumbnail": "thumbs/card-D5.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-D5",
+          "slot": "obverse",
+          "label": "方块 5 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-D5",
+      "label": "方块 5 · 牌面装配",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "front-D5"
+      },
+      "thumbnail": "thumbs/front-D5.png",
+      "children": [
+        {
+          "ref": "index-D5",
+          "slot": "upper-left",
+          "label": "方块 5 · 角标"
+        },
+        {
+          "ref": "index-D5",
+          "slot": "lower-right",
+          "label": "方块 5 · 角标"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-1",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-2",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-3",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-4",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-5",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-D5",
+      "label": "方块 5 · 角标",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "index-D5"
+      },
+      "thumbnail": "thumbs/index-D5.png",
+      "children": [
+        {
+          "ref": "rank-red-5",
+          "slot": "rank",
+          "label": "5 · 红色点级字模"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "mini-suit",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-D6",
+      "label": "方块 6",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "card-D6"
+      },
+      "thumbnail": "thumbs/card-D6.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-D6",
+          "slot": "obverse",
+          "label": "方块 6 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-D6",
+      "label": "方块 6 · 牌面装配",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "front-D6"
+      },
+      "thumbnail": "thumbs/front-D6.png",
+      "children": [
+        {
+          "ref": "index-D6",
+          "slot": "upper-left",
+          "label": "方块 6 · 角标"
+        },
+        {
+          "ref": "index-D6",
+          "slot": "lower-right",
+          "label": "方块 6 · 角标"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-1",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-2",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-3",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-4",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-5",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-6",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-D6",
+      "label": "方块 6 · 角标",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "index-D6"
+      },
+      "thumbnail": "thumbs/index-D6.png",
+      "children": [
+        {
+          "ref": "rank-red-6",
+          "slot": "rank",
+          "label": "6 · 红色点级字模"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "mini-suit",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-D7",
+      "label": "方块 7",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "card-D7"
+      },
+      "thumbnail": "thumbs/card-D7.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-D7",
+          "slot": "obverse",
+          "label": "方块 7 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-D7",
+      "label": "方块 7 · 牌面装配",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "front-D7"
+      },
+      "thumbnail": "thumbs/front-D7.png",
+      "children": [
+        {
+          "ref": "index-D7",
+          "slot": "upper-left",
+          "label": "方块 7 · 角标"
+        },
+        {
+          "ref": "index-D7",
+          "slot": "lower-right",
+          "label": "方块 7 · 角标"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-1",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-2",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-3",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-4",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-5",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-6",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-7",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-D7",
+      "label": "方块 7 · 角标",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "index-D7"
+      },
+      "thumbnail": "thumbs/index-D7.png",
+      "children": [
+        {
+          "ref": "rank-red-7",
+          "slot": "rank",
+          "label": "7 · 红色点级字模"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "mini-suit",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-D8",
+      "label": "方块 8",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "card-D8"
+      },
+      "thumbnail": "thumbs/card-D8.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-D8",
+          "slot": "obverse",
+          "label": "方块 8 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-D8",
+      "label": "方块 8 · 牌面装配",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "front-D8"
+      },
+      "thumbnail": "thumbs/front-D8.png",
+      "children": [
+        {
+          "ref": "index-D8",
+          "slot": "upper-left",
+          "label": "方块 8 · 角标"
+        },
+        {
+          "ref": "index-D8",
+          "slot": "lower-right",
+          "label": "方块 8 · 角标"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-1",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-2",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-3",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-4",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-5",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-6",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-7",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-8",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-D8",
+      "label": "方块 8 · 角标",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "index-D8"
+      },
+      "thumbnail": "thumbs/index-D8.png",
+      "children": [
+        {
+          "ref": "rank-red-8",
+          "slot": "rank",
+          "label": "8 · 红色点级字模"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "mini-suit",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-D9",
+      "label": "方块 9",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "card-D9"
+      },
+      "thumbnail": "thumbs/card-D9.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-D9",
+          "slot": "obverse",
+          "label": "方块 9 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-D9",
+      "label": "方块 9 · 牌面装配",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "front-D9"
+      },
+      "thumbnail": "thumbs/front-D9.png",
+      "children": [
+        {
+          "ref": "index-D9",
+          "slot": "upper-left",
+          "label": "方块 9 · 角标"
+        },
+        {
+          "ref": "index-D9",
+          "slot": "lower-right",
+          "label": "方块 9 · 角标"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-1",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-2",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-3",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-4",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-5",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-6",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-7",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-8",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-9",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-D9",
+      "label": "方块 9 · 角标",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "index-D9"
+      },
+      "thumbnail": "thumbs/index-D9.png",
+      "children": [
+        {
+          "ref": "rank-red-9",
+          "slot": "rank",
+          "label": "9 · 红色点级字模"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "mini-suit",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-D10",
+      "label": "方块 10",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "card-D10"
+      },
+      "thumbnail": "thumbs/card-D10.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-D10",
+          "slot": "obverse",
+          "label": "方块 10 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-D10",
+      "label": "方块 10 · 牌面装配",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "front-D10"
+      },
+      "thumbnail": "thumbs/front-D10.png",
+      "children": [
+        {
+          "ref": "index-D10",
+          "slot": "upper-left",
+          "label": "方块 10 · 角标"
+        },
+        {
+          "ref": "index-D10",
+          "slot": "lower-right",
+          "label": "方块 10 · 角标"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-1",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-2",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-3",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-4",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-5",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-6",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-7",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-8",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-9",
+          "label": "方块珐琅嵌件"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "pip-10",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "index-D10",
+      "label": "方块 10 · 角标",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "index-D10"
+      },
+      "thumbnail": "thumbs/index-D10.png",
+      "children": [
+        {
+          "ref": "rank-red-10",
+          "slot": "rank",
+          "label": "10 · 红色点级字模"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "mini-suit",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "card-DJ",
+      "label": "方块 J",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "card-DJ"
+      },
+      "thumbnail": "thumbs/card-DJ.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-DJ",
+          "slot": "obverse",
+          "label": "方块 J · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-DJ",
+      "label": "方块 J · 牌面装配",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "front-DJ"
+      },
+      "thumbnail": "thumbs/front-DJ.png",
+      "children": [
+        {
+          "ref": "index-DJ",
+          "slot": "upper-left",
+          "label": "方块 J · 角标"
+        },
+        {
+          "ref": "index-DJ",
+          "slot": "lower-right",
+          "label": "方块 J · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-DJ",
+          "slot": "figure",
+          "label": "方块 J · 鹿蜀"
+        }
+      ]
+    },
+    {
+      "id": "index-DJ",
+      "label": "方块 J · 角标",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "index-DJ"
+      },
+      "thumbnail": "thumbs/index-DJ.png",
+      "children": [
+        {
+          "ref": "rank-red-J",
+          "slot": "rank",
+          "label": "J · 红色点级字模"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "mini-suit",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "art-DJ",
+      "label": "方块 J · 鹿蜀",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-DJ"
+      },
+      "thumbnail": "thumbs/art-DJ.png",
+      "children": []
+    },
+    {
+      "id": "card-DQ",
+      "label": "方块 Q",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "card-DQ"
+      },
+      "thumbnail": "thumbs/card-DQ.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-DQ",
+          "slot": "obverse",
+          "label": "方块 Q · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-DQ",
+      "label": "方块 Q · 牌面装配",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "front-DQ"
+      },
+      "thumbnail": "thumbs/front-DQ.png",
+      "children": [
+        {
+          "ref": "index-DQ",
+          "slot": "upper-left",
+          "label": "方块 Q · 角标"
+        },
+        {
+          "ref": "index-DQ",
+          "slot": "lower-right",
+          "label": "方块 Q · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-DQ",
+          "slot": "figure",
+          "label": "方块 Q · 女娲补天"
+        }
+      ]
+    },
+    {
+      "id": "index-DQ",
+      "label": "方块 Q · 角标",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "index-DQ"
+      },
+      "thumbnail": "thumbs/index-DQ.png",
+      "children": [
+        {
+          "ref": "rank-red-Q",
+          "slot": "rank",
+          "label": "Q · 红色点级字模"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "mini-suit",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "art-DQ",
+      "label": "方块 Q · 女娲补天",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-DQ"
+      },
+      "thumbnail": "thumbs/art-DQ.png",
+      "children": []
+    },
+    {
+      "id": "card-DK",
+      "label": "方块 K",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "card-DK"
+      },
+      "thumbnail": "thumbs/card-DK.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-DK",
+          "slot": "obverse",
+          "label": "方块 K · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-DK",
+      "label": "方块 K · 牌面装配",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "front-DK"
+      },
+      "thumbnail": "thumbs/front-DK.png",
+      "children": [
+        {
+          "ref": "index-DK",
+          "slot": "upper-left",
+          "label": "方块 K · 角标"
+        },
+        {
+          "ref": "index-DK",
+          "slot": "lower-right",
+          "label": "方块 K · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-DK",
+          "slot": "figure",
+          "label": "方块 K · 帝俊与二鸟"
+        }
+      ]
+    },
+    {
+      "id": "index-DK",
+      "label": "方块 K · 角标",
+      "preview": {
+        "file": "parts/diamonds.glb",
+        "node": "index-DK"
+      },
+      "thumbnail": "thumbs/index-DK.png",
+      "children": [
+        {
+          "ref": "rank-red-K",
+          "slot": "rank",
+          "label": "K · 红色点级字模"
+        },
+        {
+          "ref": "suit-D",
+          "slot": "mini-suit",
+          "label": "方块珐琅嵌件"
+        }
+      ]
+    },
+    {
+      "id": "art-DK",
+      "label": "方块 K · 帝俊与二鸟",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-DK"
+      },
+      "thumbnail": "thumbs/art-DK.png",
+      "children": []
+    },
+    {
+      "id": "card-joker-black",
+      "label": "小王",
+      "preview": {
+        "file": "parts/jokers.glb",
+        "node": "card-joker-black"
+      },
+      "thumbnail": "thumbs/card-joker-black.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-joker-black",
+          "slot": "obverse",
+          "label": "小王 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-joker-black",
+      "label": "小王 · 牌面装配",
+      "preview": {
+        "file": "parts/jokers.glb",
+        "node": "front-joker-black"
+      },
+      "thumbnail": "thumbs/front-joker-black.png",
+      "children": [
+        {
+          "ref": "index-joker-black",
+          "slot": "upper-left",
+          "label": "小王 · 角标"
+        },
+        {
+          "ref": "index-joker-black",
+          "slot": "lower-right",
+          "label": "小王 · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-joker-black",
+          "slot": "figure",
+          "label": "小王 · 夔"
+        }
+      ]
+    },
+    {
+      "id": "index-joker-black",
+      "label": "小王 · 角标",
+      "preview": {
+        "file": "parts/jokers.glb",
+        "node": "index-joker-black"
+      },
+      "thumbnail": "thumbs/index-joker-black.png",
+      "children": [
+        {
+          "ref": "mark-joker-black",
+          "slot": "letters",
+          "label": "小王 · JOKER 字标"
+        }
+      ]
+    },
+    {
+      "id": "mark-joker-black",
+      "label": "小王 · JOKER 字标",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "mark-joker-black"
+      },
+      "thumbnail": "thumbs/mark-joker-black.png",
+      "children": []
+    },
+    {
+      "id": "art-joker-black",
+      "label": "小王 · 夔",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-joker-black"
+      },
+      "thumbnail": "thumbs/art-joker-black.png",
+      "children": []
+    },
+    {
+      "id": "card-joker-red",
+      "label": "大王",
+      "preview": {
+        "file": "parts/jokers.glb",
+        "node": "card-joker-red"
+      },
+      "thumbnail": "thumbs/card-joker-red.png",
+      "children": [
+        {
+          "ref": "blank",
+          "slot": "steel",
+          "label": "拉丝钢牌坯与抛光倒角"
+        },
+        {
+          "ref": "back",
+          "slot": "reverse",
+          "label": "双龙山海纹 · 共用牌背"
+        },
+        {
+          "ref": "front-joker-red",
+          "slot": "obverse",
+          "label": "大王 · 牌面装配"
+        }
+      ]
+    },
+    {
+      "id": "front-joker-red",
+      "label": "大王 · 牌面装配",
+      "preview": {
+        "file": "parts/jokers.glb",
+        "node": "front-joker-red"
+      },
+      "thumbnail": "thumbs/front-joker-red.png",
+      "children": [
+        {
+          "ref": "index-joker-red",
+          "slot": "upper-left",
+          "label": "大王 · 角标"
+        },
+        {
+          "ref": "index-joker-red",
+          "slot": "lower-right",
+          "label": "大王 · 角标"
+        },
+        {
+          "ref": "court-frame",
+          "slot": "border",
+          "label": "山海壁画 · 铜金回纹框"
+        },
+        {
+          "ref": "art-joker-red",
+          "slot": "figure",
+          "label": "大王 · 丹穴凤皇"
+        }
+      ]
+    },
+    {
+      "id": "index-joker-red",
+      "label": "大王 · 角标",
+      "preview": {
+        "file": "parts/jokers.glb",
+        "node": "index-joker-red"
+      },
+      "thumbnail": "thumbs/index-joker-red.png",
+      "children": [
+        {
+          "ref": "mark-joker-red",
+          "slot": "letters",
+          "label": "大王 · JOKER 字标"
+        }
+      ]
+    },
+    {
+      "id": "mark-joker-red",
+      "label": "大王 · JOKER 字标",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "mark-joker-red"
+      },
+      "thumbnail": "thumbs/mark-joker-red.png",
+      "children": []
+    },
+    {
+      "id": "art-joker-red",
+      "label": "大王 · 丹穴凤皇",
+      "preview": {
+        "file": "parts/masters.glb",
+        "node": "art-joker-red"
+      },
+      "thumbnail": "thumbs/art-joker-red.png",
+      "children": []
+    }
+  ]
+}

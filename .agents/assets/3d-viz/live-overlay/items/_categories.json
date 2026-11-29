@@ -1,0 +1,99 @@
+[
+  {
+    "id": "vehicles",
+    "name": "载具与无人机",
+    "subcategories": [
+      "uav",
+      "tracked"
+    ]
+  },
+  {
+    "id": "campus",
+    "name": "深圳大学城生态",
+    "subcategories": [
+      "trees",
+      "lawn",
+      "flora",
+      "fish",
+      "river",
+      "street"
+    ]
+  },
+  {
+    "id": "mountain",
+    "name": "莲花山 106 m 公园",
+    "subcategories": [
+      "summit",
+      "architecture",
+      "trails",
+      "forest",
+      "kitelawn"
+    ]
+  },
+  {
+    "id": "combat",
+    "name": "特战兵种与武器",
+    "subcategories": [
+      "characters",
+      "weapons"
+    ]
+  },
+  {
+    "id": "robots",
+    "name": "机器人",
+    "subcategories": [
+      "humanoid"
+    ]
+  },
+  {
+    "id": "architecture",
+    "name": "建筑",
+    "subcategories": [
+      "photoreal-buildings",
+      "fantasy-megastructures"
+    ]
+  },
+  {
+    "id": "space",
+    "name": "航天",
+    "subcategories": [
+      "earth-moon-sf"
+    ]
+  },
+  {
+    "id": "plants",
+    "name": "植物与趣味模型",
+    "subcategories": [
+      "pvz"
+    ]
+  },
+  {
+    "id": "chess",
+    "name": "巨型国际象棋",
+    "subcategories": [
+      "board"
+    ]
+  },
+  {
+    "id": "creatures",
+    "name": "生物",
+    "subcategories": [
+      "loong"
+    ]
+  },
+  {
+    "id": "cards",
+    "name": "纸牌与卡牌",
+    "subcategories": [
+      "playing-cards"
+    ]
+  },
+  {
+    "id": "jewelry",
+    "name": "珠宝",
+    "subcategories": [
+      "裸石",
+      "镶嵌珠饰"
+    ]
+  }
+]

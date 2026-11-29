@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.flora.flowerbed",
+  "name": "校园绣球花圃",
+  "category": "campus",
+  "subcategory": "flora",
+  "glb": "./assets/campus/flora/flowerbed.glb",
+  "path": "campus/flora/flowerbed.glb",
+  "description": "多色绣球与景观花境组合簇",
+  "tags": [
+    "flower",
+    "hydrangea",
+    "flowerbed"
+  ],
+  "requiredNodes": [
+    "UT_Flora_Flowerbed"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 354380,
+    "meshes": 1,
+    "triangles": 800,
+    "bboxMeters": {
+      "w": 1.35,
+      "h": 0.62,
+      "d": 1.3,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/flora/flowerbed.py",
+  "showcase": "outputs/renders/campus/utsz_flora_showcase.png"
+}

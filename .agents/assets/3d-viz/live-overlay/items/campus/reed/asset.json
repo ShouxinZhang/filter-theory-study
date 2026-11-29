@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.river.reed",
+  "name": "滨河芦苇丛",
+  "category": "campus",
+  "subcategory": "river",
+  "glb": "./assets/campus/river/reed.glb",
+  "path": "campus/river/reed.glb",
+  "description": "河岸浅滩湿生芦苇与香蒲丛",
+  "tags": [
+    "reed",
+    "river",
+    "foliage"
+  ],
+  "requiredNodes": [
+    "UT_River_Reed"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 97920,
+    "meshes": 3,
+    "triangles": 2060,
+    "bboxMeters": {
+      "w": 2.573,
+      "h": 2.132,
+      "d": 2.241,
+      "minY": -0.181
+    }
+  },
+  "pipeline": "pipeline/campus/river/reed.py",
+  "showcase": "outputs/renders/campus/utsz_river_bridge_showcase.png"
+}

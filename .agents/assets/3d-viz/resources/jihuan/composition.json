@@ -1,0 +1,807 @@
+{
+  "version": 1,
+  "root": "earth-moon",
+  "nodes": [
+    {
+      "id": "station",
+      "label": "霁环 · 卫星道具",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "station"
+      },
+      "children": [
+        {
+          "ref": "station-hab",
+          "slot": "station-hab",
+          "label": "中央舱体"
+        },
+        {
+          "ref": "station-crown",
+          "slot": "station-crown",
+          "label": "前部封闭冠饰"
+        },
+        {
+          "ref": "station-thermal",
+          "slot": "station-thermal",
+          "label": "热控外衣与后舱"
+        },
+        {
+          "ref": "station-service",
+          "slot": "station-service",
+          "label": "舱外饰面"
+        },
+        {
+          "ref": "station-port-wing",
+          "slot": "station-port-wing",
+          "label": "左太阳翼"
+        },
+        {
+          "ref": "station-starboard-wing",
+          "slot": "station-starboard-wing",
+          "label": "右太阳翼"
+        }
+      ],
+      "thumbnail": "thumbs/station.webp"
+    },
+    {
+      "id": "station-hab",
+      "label": "中央舱体",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "station-hab"
+      },
+      "children": [
+        {
+          "ref": "hab-drum",
+          "slot": "hab-drum",
+          "label": "承力舱鼓与端缘"
+        },
+        {
+          "ref": "hab-tile",
+          "slot": "hab-tile",
+          "label": "鼓面板 01"
+        },
+        {
+          "ref": "hab-tile",
+          "slot": "hab-tile--02",
+          "label": "鼓面板 02"
+        },
+        {
+          "ref": "hab-tile",
+          "slot": "hab-tile--03",
+          "label": "鼓面板 03"
+        },
+        {
+          "ref": "hab-tile",
+          "slot": "hab-tile--04",
+          "label": "鼓面板 04"
+        },
+        {
+          "ref": "hab-tile",
+          "slot": "hab-tile--05",
+          "label": "鼓面板 05"
+        },
+        {
+          "ref": "hab-tile",
+          "slot": "hab-tile--06",
+          "label": "鼓面板 06"
+        },
+        {
+          "ref": "hab-tile",
+          "slot": "hab-tile--07",
+          "label": "鼓面板 07"
+        },
+        {
+          "ref": "hab-tile",
+          "slot": "hab-tile--08",
+          "label": "鼓面板 08"
+        },
+        {
+          "ref": "hab-tile",
+          "slot": "hab-tile--09",
+          "label": "鼓面板 09"
+        },
+        {
+          "ref": "hab-tile",
+          "slot": "hab-tile--10",
+          "label": "鼓面板 10"
+        },
+        {
+          "ref": "hab-trim",
+          "slot": "hab-trim",
+          "label": "舱段腰带与端部过渡"
+        },
+        {
+          "ref": "hab-window",
+          "slot": "hab-window",
+          "label": "舷窗检修盖"
+        }
+      ],
+      "thumbnail": "thumbs/station-hab.webp"
+    },
+    {
+      "id": "station-crown",
+      "label": "前部封闭冠饰",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "station-crown"
+      },
+      "children": [
+        {
+          "ref": "crown-spine",
+          "slot": "crown-spine",
+          "label": "直筒窗架与陶白纵梁"
+        },
+        {
+          "ref": "crown-glass",
+          "slot": "crown-glass",
+          "label": "透明蓝晶观察筒"
+        },
+        {
+          "ref": "core-end-fittings",
+          "slot": "core-end-fittings",
+          "label": "玻璃内端环与细支棱"
+        },
+        {
+          "ref": "core-latitude",
+          "slot": "core-latitude",
+          "label": "核心纬向银环"
+        },
+        {
+          "ref": "core-meridian",
+          "slot": "core-meridian",
+          "label": "核心斜向银环"
+        },
+        {
+          "ref": "core-orb",
+          "slot": "core-orb",
+          "label": "发光蓝釉核心球"
+        },
+        {
+          "ref": "halo-carrier",
+          "slot": "halo-carrier",
+          "label": "巨型环饰与双唇镶边"
+        },
+        {
+          "ref": "halo-brackets",
+          "slot": "halo-brackets",
+          "label": "环饰后侧连接杆"
+        },
+        {
+          "ref": "halo-standby",
+          "slot": "halo-standby",
+          "label": "小型蓝色待机指示灯"
+        },
+        {
+          "ref": "halo-pulse",
+          "slot": "halo-pulse",
+          "label": "渐变旋转光带"
+        },
+        {
+          "ref": "crown-collars",
+          "slot": "crown-collars",
+          "label": "台阶肩部与过渡饰圈"
+        },
+        {
+          "ref": "crown-petal",
+          "slot": "crown-petal",
+          "label": "细管分缝陶瓷外衣"
+        },
+        {
+          "ref": "crown-guards",
+          "slot": "crown-guards",
+          "label": "短护片 · 0°"
+        },
+        {
+          "ref": "crown-guards",
+          "slot": "crown-guards--02",
+          "label": "短护片 · 120°"
+        },
+        {
+          "ref": "crown-guards",
+          "slot": "crown-guards--03",
+          "label": "短护片 · 240°"
+        },
+        {
+          "ref": "crown-bezel",
+          "slot": "crown-bezel",
+          "label": "封闭端帽的分段装饰壳"
+        },
+        {
+          "ref": "crown-seal",
+          "slot": "crown-seal",
+          "label": "烟晶封闭端盘"
+        }
+      ],
+      "thumbnail": "thumbs/station-crown.webp"
+    },
+    {
+      "id": "station-thermal",
+      "label": "热控外衣与后舱",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "station-thermal"
+      },
+      "children": [
+        {
+          "ref": "thermal-tail",
+          "slot": "thermal-tail",
+          "label": "后舱端盖与固定框"
+        },
+        {
+          "ref": "thermal-foil",
+          "slot": "thermal-foil",
+          "label": "金箔毯位 1"
+        },
+        {
+          "ref": "thermal-foil",
+          "slot": "thermal-foil--02",
+          "label": "金箔毯位 2"
+        },
+        {
+          "ref": "thermal-foil",
+          "slot": "thermal-foil--03",
+          "label": "金箔毯位 3"
+        },
+        {
+          "ref": "thermal-foil",
+          "slot": "thermal-foil--04",
+          "label": "金箔毯位 4"
+        },
+        {
+          "ref": "thermal-foil",
+          "slot": "thermal-foil--05",
+          "label": "金箔毯位 5"
+        },
+        {
+          "ref": "thermal-foil",
+          "slot": "thermal-foil--06",
+          "label": "金箔毯位 6"
+        },
+        {
+          "ref": "thermal-foil",
+          "slot": "thermal-foil--07",
+          "label": "金箔毯位 7"
+        },
+        {
+          "ref": "thermal-foil",
+          "slot": "thermal-foil--08",
+          "label": "金箔毯位 8"
+        },
+        {
+          "ref": "thermal-binding",
+          "slot": "thermal-binding",
+          "label": "约束带与缝合边"
+        },
+        {
+          "ref": "thermal-cap",
+          "slot": "thermal-cap",
+          "label": "尾端检修挡片"
+        }
+      ],
+      "thumbnail": "thumbs/station-thermal.webp"
+    },
+    {
+      "id": "station-service",
+      "label": "舱外饰面",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "station-service"
+      },
+      "children": [
+        {
+          "ref": "service-grips",
+          "slot": "service-grips",
+          "label": "扶手段 1"
+        },
+        {
+          "ref": "service-grips",
+          "slot": "service-grips--02",
+          "label": "扶手段 2"
+        },
+        {
+          "ref": "service-grips",
+          "slot": "service-grips--03",
+          "label": "扶手段 3"
+        },
+        {
+          "ref": "service-radiator",
+          "slot": "service-radiator",
+          "label": "百叶区 1"
+        },
+        {
+          "ref": "service-radiator",
+          "slot": "service-radiator--02",
+          "label": "百叶区 2"
+        },
+        {
+          "ref": "service-loom",
+          "slot": "service-loom",
+          "label": "舱外包覆线束及卡箍"
+        },
+        {
+          "ref": "service-dish",
+          "slot": "service-dish",
+          "label": "通讯碟与三脚支架"
+        },
+        {
+          "ref": "service-plate",
+          "slot": "service-plate",
+          "label": "编号铭牌 1"
+        },
+        {
+          "ref": "service-plate",
+          "slot": "service-plate--02",
+          "label": "编号铭牌 2"
+        }
+      ],
+      "thumbnail": "thumbs/station-service.webp"
+    },
+    {
+      "id": "station-port-wing",
+      "label": "左太阳翼",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "station-port-wing"
+      },
+      "children": [
+        {
+          "ref": "solar-hinge",
+          "slot": "solar-hinge",
+          "label": "翼根转轴外壳"
+        },
+        {
+          "ref": "solar-yoke",
+          "slot": "solar-yoke",
+          "label": "翼根展开支架"
+        },
+        {
+          "ref": "solar-frame",
+          "slot": "solar-frame",
+          "label": "双面太阳翼承边框"
+        },
+        {
+          "ref": "solar-panel",
+          "slot": "solar-panel",
+          "label": "蓝晶太阳翼板"
+        },
+        {
+          "ref": "solar-braces",
+          "slot": "solar-braces",
+          "label": "翼背加强筋与斜撑"
+        }
+      ],
+      "thumbnail": "thumbs/station-port-wing.webp"
+    },
+    {
+      "id": "station-starboard-wing",
+      "label": "右太阳翼",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "station-starboard-wing"
+      },
+      "children": [
+        {
+          "ref": "solar-hinge",
+          "slot": "solar-hinge--02",
+          "label": "翼根转轴外壳"
+        },
+        {
+          "ref": "solar-yoke",
+          "slot": "solar-yoke--02",
+          "label": "翼根展开支架"
+        },
+        {
+          "ref": "solar-frame",
+          "slot": "solar-frame--02",
+          "label": "双面太阳翼承边框"
+        },
+        {
+          "ref": "solar-panel",
+          "slot": "solar-panel--02",
+          "label": "蓝晶太阳翼板"
+        },
+        {
+          "ref": "solar-braces",
+          "slot": "solar-braces--02",
+          "label": "翼背加强筋与斜撑"
+        }
+      ],
+      "thumbnail": "thumbs/station-starboard-wing.webp"
+    },
+    {
+      "id": "hab-drum",
+      "label": "承力舱鼓与端缘",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "hab-drum"
+      },
+      "thumbnail": "thumbs/hab-drum.webp"
+    },
+    {
+      "id": "hab-tile",
+      "label": "陶白防护板 · 角部锁扣",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "hab-tile"
+      },
+      "thumbnail": "thumbs/hab-tile.webp"
+    },
+    {
+      "id": "hab-trim",
+      "label": "舱段腰带与端部过渡",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "hab-trim"
+      },
+      "thumbnail": "thumbs/hab-trim.webp"
+    },
+    {
+      "id": "hab-window",
+      "label": "舷窗检修盖",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "hab-window"
+      },
+      "thumbnail": "thumbs/hab-window.webp"
+    },
+    {
+      "id": "crown-spine",
+      "label": "直筒窗架与陶白纵梁",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "crown-spine"
+      },
+      "thumbnail": "thumbs/crown-spine.webp"
+    },
+    {
+      "id": "crown-glass",
+      "label": "透明蓝晶观察筒",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "crown-glass"
+      },
+      "thumbnail": "thumbs/crown-glass.webp"
+    },
+    {
+      "id": "core-end-fittings",
+      "label": "玻璃内端环与细支棱",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "core-end-fittings"
+      },
+      "thumbnail": "thumbs/core-end-fittings.webp"
+    },
+    {
+      "id": "core-latitude",
+      "label": "核心纬向银环",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "core-latitude"
+      },
+      "thumbnail": "thumbs/core-latitude.webp"
+    },
+    {
+      "id": "core-meridian",
+      "label": "核心斜向银环",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "core-meridian"
+      },
+      "thumbnail": "thumbs/core-meridian.webp"
+    },
+    {
+      "id": "core-orb",
+      "label": "发光蓝釉核心球",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "core-orb"
+      },
+      "thumbnail": "thumbs/core-orb.webp"
+    },
+    {
+      "id": "halo-carrier",
+      "label": "巨型环饰与双唇镶边",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "halo-carrier"
+      },
+      "thumbnail": "thumbs/halo-carrier.webp"
+    },
+    {
+      "id": "halo-brackets",
+      "label": "环饰后侧连接杆",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "halo-brackets"
+      },
+      "thumbnail": "thumbs/halo-brackets.webp"
+    },
+    {
+      "id": "halo-standby",
+      "label": "小型蓝色待机指示灯",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "halo-standby"
+      },
+      "thumbnail": "thumbs/halo-standby.webp"
+    },
+    {
+      "id": "halo-pulse",
+      "label": "渐变旋转光带",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "halo-pulse"
+      },
+      "thumbnail": "thumbs/halo-pulse.webp"
+    },
+    {
+      "id": "crown-collars",
+      "label": "台阶肩部与过渡饰圈",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "crown-collars"
+      },
+      "thumbnail": "thumbs/crown-collars.webp"
+    },
+    {
+      "id": "crown-petal",
+      "label": "细管分缝陶瓷外衣",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "crown-petal"
+      },
+      "thumbnail": "thumbs/crown-petal.webp"
+    },
+    {
+      "id": "crown-guards",
+      "label": "短护片与锚座",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "crown-guards"
+      },
+      "thumbnail": "thumbs/crown-guards.webp"
+    },
+    {
+      "id": "crown-bezel",
+      "label": "封闭端帽的分段装饰壳",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "crown-bezel"
+      },
+      "thumbnail": "thumbs/crown-bezel.webp"
+    },
+    {
+      "id": "crown-seal",
+      "label": "烟晶封闭端盘",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "crown-seal"
+      },
+      "thumbnail": "thumbs/crown-seal.webp"
+    },
+    {
+      "id": "thermal-tail",
+      "label": "后舱端盖与固定框",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "thermal-tail"
+      },
+      "thumbnail": "thumbs/thermal-tail.webp"
+    },
+    {
+      "id": "thermal-foil",
+      "label": "折皱金色隔热毯片",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "thermal-foil"
+      },
+      "thumbnail": "thumbs/thermal-foil.webp"
+    },
+    {
+      "id": "thermal-binding",
+      "label": "约束带与缝合边",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "thermal-binding"
+      },
+      "thumbnail": "thumbs/thermal-binding.webp"
+    },
+    {
+      "id": "thermal-cap",
+      "label": "尾端检修挡片",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "thermal-cap"
+      },
+      "thumbnail": "thumbs/thermal-cap.webp"
+    },
+    {
+      "id": "service-grips",
+      "label": "舱外抓扶环",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "service-grips"
+      },
+      "thumbnail": "thumbs/service-grips.webp"
+    },
+    {
+      "id": "service-radiator",
+      "label": "错片散热百叶外饰",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "service-radiator"
+      },
+      "thumbnail": "thumbs/service-radiator.webp"
+    },
+    {
+      "id": "service-loom",
+      "label": "舱外包覆线束及卡箍",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "service-loom"
+      },
+      "thumbnail": "thumbs/service-loom.webp"
+    },
+    {
+      "id": "service-dish",
+      "label": "通讯碟与三脚支架",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "service-dish"
+      },
+      "thumbnail": "thumbs/service-dish.webp"
+    },
+    {
+      "id": "service-plate",
+      "label": "JI HUAN 型号铭牌",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "service-plate"
+      },
+      "thumbnail": "thumbs/service-plate.webp"
+    },
+    {
+      "id": "solar-hinge",
+      "label": "翼根转轴外壳",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "solar-hinge"
+      },
+      "thumbnail": "thumbs/solar-hinge.webp"
+    },
+    {
+      "id": "solar-yoke",
+      "label": "翼根展开支架",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "solar-yoke"
+      },
+      "thumbnail": "thumbs/solar-yoke.webp"
+    },
+    {
+      "id": "solar-frame",
+      "label": "双面太阳翼承边框",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "solar-frame"
+      },
+      "thumbnail": "thumbs/solar-frame.webp"
+    },
+    {
+      "id": "solar-panel",
+      "label": "蓝晶太阳翼板",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "solar-panel"
+      },
+      "thumbnail": "thumbs/solar-panel.webp"
+    },
+    {
+      "id": "solar-braces",
+      "label": "翼背加强筋与斜撑",
+      "preview": {
+        "file": "../../assets/space/jihuan.glb",
+        "node": "solar-braces"
+      },
+      "thumbnail": "thumbs/solar-braces.webp"
+    },
+    {
+      "id": "earth-moon",
+      "label": "霁环 · 地月系统",
+      "children": [
+        {
+          "ref": "station",
+          "slot": "station",
+          "label": "轨道站"
+        },
+        {
+          "ref": "earth",
+          "slot": "earth",
+          "label": "地球"
+        },
+        {
+          "ref": "moon",
+          "slot": "moon",
+          "label": "月球"
+        }
+      ],
+      "thumbnail": "thumbs/earth-moon.webp"
+    },
+    {
+      "id": "earth",
+      "label": "地球",
+      "preview": {
+        "file": "earth.glb"
+      },
+      "children": [
+        {
+          "ref": "earth-surface",
+          "slot": "earth-surface",
+          "label": "海陆地表"
+        },
+        {
+          "ref": "earth-clouds",
+          "slot": "earth-clouds",
+          "label": "云层"
+        },
+        {
+          "ref": "earth-air",
+          "slot": "earth-air",
+          "label": "大气薄层"
+        }
+      ],
+      "thumbnail": "thumbs/earth.webp"
+    },
+    {
+      "id": "earth-surface",
+      "label": "海陆地表",
+      "preview": {
+        "file": "earth.glb",
+        "node": "EarthSurface"
+      },
+      "thumbnail": "thumbs/earth-surface.webp"
+    },
+    {
+      "id": "earth-clouds",
+      "label": "云层",
+      "preview": {
+        "file": "earth.glb",
+        "node": "EarthClouds"
+      },
+      "thumbnail": "thumbs/earth-clouds.webp"
+    },
+    {
+      "id": "earth-air",
+      "label": "大气薄层",
+      "preview": {
+        "file": "earth.glb",
+        "node": "EarthAtmosphere"
+      },
+      "thumbnail": "thumbs/earth-air.webp"
+    },
+    {
+      "id": "moon",
+      "label": "月球",
+      "preview": {
+        "file": "moon.glb"
+      },
+      "children": [
+        {
+          "ref": "tycho",
+          "slot": "tycho",
+          "label": "第谷坑近景"
+        }
+      ],
+      "thumbnail": "thumbs/moon.webp"
+    },
+    {
+      "id": "tycho",
+      "label": "第谷坑地形",
+      "preview": {
+        "file": "tycho.glb"
+      },
+      "thumbnail": "thumbs/tycho.webp"
+    }
+  ]
+}

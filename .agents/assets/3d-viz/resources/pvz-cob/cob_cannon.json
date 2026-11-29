@@ -1,0 +1,2931 @@
+{
+  "version": 1,
+  "root": "cannon",
+  "nodes": [
+    {
+      "id": "cart",
+      "label": "机械木车总成",
+      "preview": {
+        "file": "cart_only.glb",
+        "node": "CartRoot"
+      },
+      "children": [
+        {
+          "slot": "frame",
+          "ref": "cart-frame",
+          "label": "车体"
+        },
+        {
+          "slot": "saddle",
+          "ref": "cart-saddle",
+          "label": "穗托摇架"
+        },
+        {
+          "slot": "BackLeft",
+          "ref": "cart-wheel",
+          "label": "后左轮"
+        },
+        {
+          "slot": "BackRight",
+          "ref": "cart-wheel",
+          "label": "后右轮"
+        },
+        {
+          "slot": "ForeLeft",
+          "ref": "cart-wheel",
+          "label": "前左轮"
+        },
+        {
+          "slot": "ForeRight",
+          "ref": "cart-wheel",
+          "label": "前右轮"
+        }
+      ],
+      "thumbnail": "thumbs/cart.webp"
+    },
+    {
+      "id": "cart-frame",
+      "label": "承载木架与固定轴座",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartFrame"
+      },
+      "children": [
+        {
+          "slot": "CartLongRails",
+          "ref": "CartLongRails",
+          "label": "左右纵梁与侧面木纹"
+        },
+        {
+          "slot": "CartCrossMembers",
+          "ref": "CartCrossMembers",
+          "label": "三道横梁与底面交叉拉条"
+        },
+        {
+          "slot": "CartBoardDeck",
+          "ref": "CartBoardDeck",
+          "label": "五块木甲板与端面年轮"
+        },
+        {
+          "slot": "CartWearBands",
+          "ref": "CartWearBands",
+          "label": "包边、铜钉与压条"
+        },
+        {
+          "slot": "CartAxleBeds",
+          "ref": "CartAxleBeds",
+          "label": "前后轴、固定轴座与衬套"
+        },
+        {
+          "slot": "CartPivotStays",
+          "ref": "CartPivotStays",
+          "label": "叶形支耳和固定轴承环"
+        }
+      ],
+      "thumbnail": "thumbs/cart-frame.webp"
+    },
+    {
+      "id": "cart-saddle",
+      "label": "独立摆动鞍架",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartRockingSaddle"
+      },
+      "thumbnail": "thumbs/cart-saddle.webp"
+    },
+    {
+      "id": "cart-wheel",
+      "label": "铜芯拼木车轮",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartWheelBackLeft"
+      },
+      "children": [
+        {
+          "slot": "Felloe",
+          "ref": "wheel-Felloe",
+          "label": "拼木轮圈与端纹"
+        },
+        {
+          "slot": "Tyre",
+          "ref": "wheel-Tyre",
+          "label": "深铁外箍与定位纹"
+        },
+        {
+          "slot": "Spokes",
+          "ref": "wheel-Spokes",
+          "label": "八枝木辐条"
+        },
+        {
+          "slot": "Hub",
+          "ref": "wheel-Hub",
+          "label": "双肩烤漆轮毂"
+        },
+        {
+          "slot": "Bushing",
+          "ref": "wheel-Bushing",
+          "label": "黄铜轴套"
+        },
+        {
+          "slot": "Cap",
+          "ref": "wheel-Cap",
+          "label": "八角止帽与销槽"
+        }
+      ],
+      "previewFx": "pvz-wheel-exploded",
+      "thumbnail": "thumbs/cart-wheel.webp"
+    },
+    {
+      "id": "CartLongRails",
+      "label": "左右纵梁与侧面木纹",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartLongRails"
+      },
+      "thumbnail": "thumbs/CartLongRails.webp"
+    },
+    {
+      "id": "CartCrossMembers",
+      "label": "三道横梁与底面交叉拉条",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartCrossMembers"
+      },
+      "thumbnail": "thumbs/CartCrossMembers.webp"
+    },
+    {
+      "id": "CartBoardDeck",
+      "label": "五块木甲板与端面年轮",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartBoardDeck"
+      },
+      "thumbnail": "thumbs/CartBoardDeck.webp"
+    },
+    {
+      "id": "CartWearBands",
+      "label": "包边、铜钉与压条",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartWearBands"
+      },
+      "thumbnail": "thumbs/CartWearBands.webp"
+    },
+    {
+      "id": "CartAxleBeds",
+      "label": "前后轴、固定轴座与衬套",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartAxleBeds"
+      },
+      "thumbnail": "thumbs/CartAxleBeds.webp"
+    },
+    {
+      "id": "CartPivotStays",
+      "label": "叶形支耳和固定轴承环",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartPivotStays"
+      },
+      "thumbnail": "thumbs/CartPivotStays.webp"
+    },
+    {
+      "id": "wheel-Felloe",
+      "label": "拼木轮圈与端纹",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartWheelBackLeftFelloe"
+      },
+      "thumbnail": "thumbs/wheel-Felloe.webp"
+    },
+    {
+      "id": "wheel-Tyre",
+      "label": "深铁外箍与定位纹",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartWheelBackLeftTyre"
+      },
+      "thumbnail": "thumbs/wheel-Tyre.webp"
+    },
+    {
+      "id": "wheel-Spokes",
+      "label": "八枝木辐条",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartWheelBackLeftSpokes"
+      },
+      "thumbnail": "thumbs/wheel-Spokes.webp"
+    },
+    {
+      "id": "wheel-Hub",
+      "label": "双肩烤漆轮毂",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartWheelBackLeftHub"
+      },
+      "thumbnail": "thumbs/wheel-Hub.webp"
+    },
+    {
+      "id": "wheel-Bushing",
+      "label": "黄铜轴套",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartWheelBackLeftBushing"
+      },
+      "thumbnail": "thumbs/wheel-Bushing.webp"
+    },
+    {
+      "id": "wheel-Cap",
+      "label": "八角止帽与销槽",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb",
+        "node": "CartWheelBackLeftCap"
+      },
+      "thumbnail": "thumbs/wheel-Cap.webp"
+    },
+    {
+      "id": "cob-ear",
+      "label": "整穗 · 芯与四区籽粒",
+      "preview": {
+        "node": "CobEar",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "cob-core",
+          "slot": "spindle",
+          "label": "芯 · 裸芯总成"
+        },
+        {
+          "ref": "corn-root",
+          "slot": "root",
+          "label": "根圈籽粒"
+        },
+        {
+          "ref": "corn-belly",
+          "slot": "belly",
+          "label": "中腹籽粒"
+        },
+        {
+          "ref": "corn-shoulder",
+          "slot": "shoulder",
+          "label": "肩部籽粒"
+        },
+        {
+          "ref": "corn-tip",
+          "slot": "tip",
+          "label": "穗尖籽粒"
+        }
+      ],
+      "thumbnail": "thumbs/cob-ear.webp"
+    },
+    {
+      "id": "cob-core",
+      "label": "分节玉米芯",
+      "preview": {
+        "node": "CobSpindle",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "cob-core-root",
+          "slot": "root",
+          "label": "根部芯节"
+        },
+        {
+          "ref": "cob-core-mid",
+          "slot": "mid",
+          "label": "主锥形芯节"
+        },
+        {
+          "ref": "cob-core-nose",
+          "slot": "nose",
+          "label": "尖端芯节"
+        },
+        {
+          "ref": "cob-sockets",
+          "slot": "empty-seats",
+          "label": "背侧裸露籽座"
+        }
+      ],
+      "thumbnail": "thumbs/cob-core.webp"
+    },
+    {
+      "id": "cob-core-root",
+      "label": "根部芯节",
+      "preview": {
+        "node": "CobSpindle_root",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-core-root.webp"
+    },
+    {
+      "id": "cob-core-mid",
+      "label": "主锥形芯节",
+      "preview": {
+        "node": "CobSpindle_mid",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-core-mid.webp"
+    },
+    {
+      "id": "cob-core-nose",
+      "label": "尖端芯节",
+      "preview": {
+        "node": "CobSpindle_nose",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-core-nose.webp"
+    },
+    {
+      "id": "corn-root",
+      "label": "根圈籽粒分区",
+      "preview": {
+        "node": "CobKernels_root",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "corn-ring-01",
+          "slot": "ring-1",
+          "label": "第 01 圈"
+        },
+        {
+          "ref": "corn-ring-02",
+          "slot": "ring-2",
+          "label": "第 02 圈"
+        },
+        {
+          "ref": "corn-ring-03",
+          "slot": "ring-3",
+          "label": "第 03 圈"
+        },
+        {
+          "ref": "corn-ring-04",
+          "slot": "ring-4",
+          "label": "第 04 圈"
+        }
+      ],
+      "thumbnail": "thumbs/corn-root.webp"
+    },
+    {
+      "id": "corn-belly",
+      "label": "中腹籽粒分区",
+      "preview": {
+        "node": "CobKernels_belly",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "corn-ring-05",
+          "slot": "ring-5",
+          "label": "第 05 圈"
+        },
+        {
+          "ref": "corn-ring-06",
+          "slot": "ring-6",
+          "label": "第 06 圈"
+        },
+        {
+          "ref": "corn-ring-07",
+          "slot": "ring-7",
+          "label": "第 07 圈"
+        },
+        {
+          "ref": "corn-ring-08",
+          "slot": "ring-8",
+          "label": "第 08 圈"
+        },
+        {
+          "ref": "corn-ring-09",
+          "slot": "ring-9",
+          "label": "第 09 圈"
+        },
+        {
+          "ref": "corn-ring-10",
+          "slot": "ring-10",
+          "label": "第 10 圈"
+        },
+        {
+          "ref": "corn-ring-11",
+          "slot": "ring-11",
+          "label": "第 11 圈"
+        },
+        {
+          "ref": "corn-ring-12",
+          "slot": "ring-12",
+          "label": "第 12 圈"
+        },
+        {
+          "ref": "corn-ring-13",
+          "slot": "ring-13",
+          "label": "第 13 圈"
+        }
+      ],
+      "thumbnail": "thumbs/corn-belly.webp"
+    },
+    {
+      "id": "corn-shoulder",
+      "label": "肩部籽粒分区",
+      "preview": {
+        "node": "CobKernels_shoulder",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "corn-ring-14",
+          "slot": "ring-14",
+          "label": "第 14 圈"
+        },
+        {
+          "ref": "corn-ring-15",
+          "slot": "ring-15",
+          "label": "第 15 圈"
+        },
+        {
+          "ref": "corn-ring-16",
+          "slot": "ring-16",
+          "label": "第 16 圈"
+        },
+        {
+          "ref": "corn-ring-17",
+          "slot": "ring-17",
+          "label": "第 17 圈"
+        },
+        {
+          "ref": "corn-ring-18",
+          "slot": "ring-18",
+          "label": "第 18 圈"
+        }
+      ],
+      "thumbnail": "thumbs/corn-shoulder.webp"
+    },
+    {
+      "id": "corn-tip",
+      "label": "穗尖籽粒分区",
+      "preview": {
+        "node": "CobKernels_tip",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "corn-ring-19",
+          "slot": "ring-19",
+          "label": "第 19 圈"
+        },
+        {
+          "ref": "corn-ring-20",
+          "slot": "ring-20",
+          "label": "第 20 圈"
+        },
+        {
+          "ref": "corn-ring-21",
+          "slot": "ring-21",
+          "label": "第 21 圈"
+        },
+        {
+          "ref": "corn-ring-22",
+          "slot": "ring-22",
+          "label": "第 22 圈"
+        }
+      ],
+      "thumbnail": "thumbs/corn-tip.webp"
+    },
+    {
+      "id": "corn-ring-01",
+      "label": "根圈 · 第 01 圈",
+      "preview": {
+        "node": "CobRing_01",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-root-1",
+          "slot": "r01-p01",
+          "label": "粒位 01"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r01-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r01-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r01-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r01-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r01-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r01-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r01-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r01-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r01-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r01-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r01-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r01-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r01-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-01.webp"
+    },
+    {
+      "id": "kernel-root-1",
+      "label": "根圈籽粒 · 圆冠",
+      "preview": {
+        "node": "CobKernel_root_1",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/kernel-root-1.webp"
+    },
+    {
+      "id": "kernel-root-2",
+      "label": "根圈籽粒 · 刻纹",
+      "preview": {
+        "node": "CobKernel_root_2",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/kernel-root-2.webp"
+    },
+    {
+      "id": "corn-ring-02",
+      "label": "根圈 · 第 02 圈",
+      "preview": {
+        "node": "CobRing_02",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-root-2",
+          "slot": "r02-p01",
+          "label": "粒位 01"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r02-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r02-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r02-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r02-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r02-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r02-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r02-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r02-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r02-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r02-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r02-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r02-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r02-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-02.webp"
+    },
+    {
+      "id": "corn-ring-03",
+      "label": "根圈 · 第 03 圈",
+      "preview": {
+        "node": "CobRing_03",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-root-1",
+          "slot": "r03-p01",
+          "label": "粒位 01"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r03-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r03-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r03-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r03-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r03-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r03-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r03-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r03-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r03-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r03-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r03-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r03-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r03-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-03.webp"
+    },
+    {
+      "id": "corn-ring-04",
+      "label": "根圈 · 第 04 圈",
+      "preview": {
+        "node": "CobRing_04",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-root-2",
+          "slot": "r04-p01",
+          "label": "粒位 01"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r04-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r04-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r04-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r04-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r04-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r04-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r04-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r04-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r04-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r04-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r04-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-root-2",
+          "slot": "r04-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-root-1",
+          "slot": "r04-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-04.webp"
+    },
+    {
+      "id": "corn-ring-05",
+      "label": "中腹 · 第 05 圈",
+      "preview": {
+        "node": "CobRing_05",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r05-p01",
+          "label": "粒位 01"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r05-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r05-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r05-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r05-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r05-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r05-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r05-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r05-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r05-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r05-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r05-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r05-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r05-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-05.webp"
+    },
+    {
+      "id": "kernel-belly-1",
+      "label": "中腹籽粒 · 圆冠",
+      "preview": {
+        "node": "CobKernel_belly_1",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/kernel-belly-1.webp"
+    },
+    {
+      "id": "kernel-belly-2",
+      "label": "中腹籽粒 · 刻纹",
+      "preview": {
+        "node": "CobKernel_belly_2",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/kernel-belly-2.webp"
+    },
+    {
+      "id": "corn-ring-06",
+      "label": "中腹 · 第 06 圈",
+      "preview": {
+        "node": "CobRing_06",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r06-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r06-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r06-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r06-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r06-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r06-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r06-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r06-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r06-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r06-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r06-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r06-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r06-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-06.webp"
+    },
+    {
+      "id": "corn-ring-07",
+      "label": "中腹 · 第 07 圈",
+      "preview": {
+        "node": "CobRing_07",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r07-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r07-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r07-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r07-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r07-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r07-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r07-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r07-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r07-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r07-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r07-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r07-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r07-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-07.webp"
+    },
+    {
+      "id": "corn-ring-08",
+      "label": "中腹 · 第 08 圈",
+      "preview": {
+        "node": "CobRing_08",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r08-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r08-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r08-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r08-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r08-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r08-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r08-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r08-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r08-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r08-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r08-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r08-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r08-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-08.webp"
+    },
+    {
+      "id": "corn-ring-09",
+      "label": "中腹 · 第 09 圈",
+      "preview": {
+        "node": "CobRing_09",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r09-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r09-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r09-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r09-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r09-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r09-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r09-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r09-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r09-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r09-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r09-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r09-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-09.webp"
+    },
+    {
+      "id": "corn-ring-10",
+      "label": "中腹 · 第 10 圈",
+      "preview": {
+        "node": "CobRing_10",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r10-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r10-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r10-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r10-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r10-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r10-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r10-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r10-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r10-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r10-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r10-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r10-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-10.webp"
+    },
+    {
+      "id": "corn-ring-11",
+      "label": "中腹 · 第 11 圈",
+      "preview": {
+        "node": "CobRing_11",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r11-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r11-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r11-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r11-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r11-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r11-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r11-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r11-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r11-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r11-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r11-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r11-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-11.webp"
+    },
+    {
+      "id": "corn-ring-12",
+      "label": "中腹 · 第 12 圈",
+      "preview": {
+        "node": "CobRing_12",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r12-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r12-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r12-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r12-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r12-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r12-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r12-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r12-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r12-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r12-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r12-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r12-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r12-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-12.webp"
+    },
+    {
+      "id": "corn-ring-13",
+      "label": "中腹 · 第 13 圈",
+      "preview": {
+        "node": "CobRing_13",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r13-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r13-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r13-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r13-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r13-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r13-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r13-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r13-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r13-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r13-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r13-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-belly-1",
+          "slot": "r13-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-belly-2",
+          "slot": "r13-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-13.webp"
+    },
+    {
+      "id": "corn-ring-14",
+      "label": "肩部 · 第 14 圈",
+      "preview": {
+        "node": "CobRing_14",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r14-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r14-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r14-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r14-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r14-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r14-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r14-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r14-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r14-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r14-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r14-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r14-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r14-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-14.webp"
+    },
+    {
+      "id": "kernel-shoulder-1",
+      "label": "肩部籽粒 · 圆冠",
+      "preview": {
+        "node": "CobKernel_shoulder_1",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/kernel-shoulder-1.webp"
+    },
+    {
+      "id": "kernel-shoulder-2",
+      "label": "肩部籽粒 · 刻纹",
+      "preview": {
+        "node": "CobKernel_shoulder_2",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/kernel-shoulder-2.webp"
+    },
+    {
+      "id": "corn-ring-15",
+      "label": "肩部 · 第 15 圈",
+      "preview": {
+        "node": "CobRing_15",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r15-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r15-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r15-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r15-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r15-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r15-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r15-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r15-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r15-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r15-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r15-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r15-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r15-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-15.webp"
+    },
+    {
+      "id": "corn-ring-16",
+      "label": "肩部 · 第 16 圈",
+      "preview": {
+        "node": "CobRing_16",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r16-p01",
+          "label": "粒位 01"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r16-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r16-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r16-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r16-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r16-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r16-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r16-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r16-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r16-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r16-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r16-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r16-p13",
+          "label": "粒位 13"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r16-p14",
+          "label": "粒位 14"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-16.webp"
+    },
+    {
+      "id": "corn-ring-17",
+      "label": "肩部 · 第 17 圈",
+      "preview": {
+        "node": "CobRing_17",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r17-p01",
+          "label": "粒位 01"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r17-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r17-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r17-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r17-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r17-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r17-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r17-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r17-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r17-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r17-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r17-p12",
+          "label": "粒位 12"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r17-p13",
+          "label": "粒位 13"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-17.webp"
+    },
+    {
+      "id": "corn-ring-18",
+      "label": "肩部 · 第 18 圈",
+      "preview": {
+        "node": "CobRing_18",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r18-p01",
+          "label": "粒位 01"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r18-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r18-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r18-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r18-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r18-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r18-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r18-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r18-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r18-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-shoulder-2",
+          "slot": "r18-p11",
+          "label": "粒位 11"
+        },
+        {
+          "ref": "kernel-shoulder-1",
+          "slot": "r18-p12",
+          "label": "粒位 12"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-18.webp"
+    },
+    {
+      "id": "corn-ring-19",
+      "label": "穗尖 · 第 19 圈",
+      "preview": {
+        "node": "CobRing_19",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r19-p01",
+          "label": "粒位 01"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r19-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r19-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r19-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r19-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r19-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r19-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r19-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r19-p09",
+          "label": "粒位 09"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r19-p10",
+          "label": "粒位 10"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r19-p11",
+          "label": "粒位 11"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-19.webp"
+    },
+    {
+      "id": "kernel-tip-1",
+      "label": "穗尖籽粒 · 圆冠",
+      "preview": {
+        "node": "CobKernel_tip_1",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/kernel-tip-1.webp"
+    },
+    {
+      "id": "kernel-tip-2",
+      "label": "穗尖籽粒 · 刻纹",
+      "preview": {
+        "node": "CobKernel_tip_2",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/kernel-tip-2.webp"
+    },
+    {
+      "id": "corn-ring-20",
+      "label": "穗尖 · 第 20 圈",
+      "preview": {
+        "node": "CobRing_20",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r20-p01",
+          "label": "粒位 01"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r20-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r20-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r20-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r20-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r20-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r20-p07",
+          "label": "粒位 07"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r20-p08",
+          "label": "粒位 08"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r20-p09",
+          "label": "粒位 09"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-20.webp"
+    },
+    {
+      "id": "corn-ring-21",
+      "label": "穗尖 · 第 21 圈",
+      "preview": {
+        "node": "CobRing_21",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r21-p01",
+          "label": "粒位 01"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r21-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r21-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r21-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r21-p05",
+          "label": "粒位 05"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r21-p06",
+          "label": "粒位 06"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r21-p07",
+          "label": "粒位 07"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-21.webp"
+    },
+    {
+      "id": "corn-ring-22",
+      "label": "穗尖 · 第 22 圈",
+      "preview": {
+        "node": "CobRing_22",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r22-p01",
+          "label": "粒位 01"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r22-p02",
+          "label": "粒位 02"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r22-p03",
+          "label": "粒位 03"
+        },
+        {
+          "ref": "kernel-tip-1",
+          "slot": "r22-p04",
+          "label": "粒位 04"
+        },
+        {
+          "ref": "kernel-tip-2",
+          "slot": "r22-p05",
+          "label": "粒位 05"
+        }
+      ],
+      "thumbnail": "thumbs/corn-ring-22.webp"
+    },
+    {
+      "id": "cob-sockets",
+      "label": "脱粒位 · 凹形芯槽与固持芽夹",
+      "preview": {
+        "node": "CobSpindle_SocketCells",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-sockets.webp"
+    },
+    {
+      "id": "cob-husks",
+      "label": "铰接苞叶与根冠",
+      "preview": {
+        "node": "CobHuskCrown",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "cob-husk-collet",
+          "slot": "collet",
+          "label": "叶根环箍"
+        },
+        {
+          "ref": "cob-leaf-1",
+          "slot": "leaf-1",
+          "label": "苞叶 01"
+        },
+        {
+          "ref": "cob-leaf-2",
+          "slot": "leaf-2",
+          "label": "苞叶 02"
+        },
+        {
+          "ref": "cob-leaf-3",
+          "slot": "leaf-3",
+          "label": "苞叶 03"
+        },
+        {
+          "ref": "cob-leaf-4",
+          "slot": "leaf-4",
+          "label": "苞叶 04"
+        },
+        {
+          "ref": "cob-leaf-5",
+          "slot": "leaf-5",
+          "label": "苞叶 05"
+        },
+        {
+          "ref": "cob-leaf-6",
+          "slot": "leaf-6",
+          "label": "苞叶 06"
+        },
+        {
+          "ref": "cob-leaf-7",
+          "slot": "leaf-7",
+          "label": "苞叶 07"
+        },
+        {
+          "ref": "cob-leaf-8",
+          "slot": "leaf-8",
+          "label": "苞叶 08"
+        },
+        {
+          "ref": "cob-leaf-9",
+          "slot": "leaf-9",
+          "label": "苞叶 09"
+        }
+      ],
+      "thumbnail": "thumbs/cob-husks.webp"
+    },
+    {
+      "id": "cob-husk-collet",
+      "label": "叶根环箍",
+      "preview": {
+        "node": "CobHuskCollet",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-husk-collet.webp"
+    },
+    {
+      "id": "cob-leaf-1",
+      "label": "铰接苞叶 01",
+      "preview": {
+        "node": "CobHuskJointRoot_01",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "cob-leaf-1-base",
+          "slot": "blade",
+          "label": "近端叶甲"
+        },
+        {
+          "ref": "cob-leaf-1-tip",
+          "slot": "tip",
+          "label": "外翻叶尖"
+        }
+      ],
+      "thumbnail": "thumbs/cob-leaf-1.webp"
+    },
+    {
+      "id": "cob-leaf-1-base",
+      "label": "叶根与叶脉",
+      "preview": {
+        "node": "CobHuskBlade_01_1",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-1-base.webp"
+    },
+    {
+      "id": "cob-leaf-1-tip",
+      "label": "叶尖分片",
+      "preview": {
+        "node": "CobHuskBlade_01_2",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-1-tip.webp"
+    },
+    {
+      "id": "cob-leaf-2",
+      "label": "铰接苞叶 02",
+      "preview": {
+        "node": "CobHuskJointRoot_02",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "cob-leaf-2-base",
+          "slot": "blade",
+          "label": "近端叶甲"
+        },
+        {
+          "ref": "cob-leaf-2-tip",
+          "slot": "tip",
+          "label": "外翻叶尖"
+        }
+      ],
+      "thumbnail": "thumbs/cob-leaf-2.webp"
+    },
+    {
+      "id": "cob-leaf-2-base",
+      "label": "叶根与叶脉",
+      "preview": {
+        "node": "CobHuskBlade_02_1",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-2-base.webp"
+    },
+    {
+      "id": "cob-leaf-2-tip",
+      "label": "叶尖分片",
+      "preview": {
+        "node": "CobHuskBlade_02_2",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-2-tip.webp"
+    },
+    {
+      "id": "cob-leaf-3",
+      "label": "铰接苞叶 03",
+      "preview": {
+        "node": "CobHuskJointRoot_03",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "cob-leaf-3-base",
+          "slot": "blade",
+          "label": "近端叶甲"
+        },
+        {
+          "ref": "cob-leaf-3-tip",
+          "slot": "tip",
+          "label": "外翻叶尖"
+        }
+      ],
+      "thumbnail": "thumbs/cob-leaf-3.webp"
+    },
+    {
+      "id": "cob-leaf-3-base",
+      "label": "叶根与叶脉",
+      "preview": {
+        "node": "CobHuskBlade_03_1",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-3-base.webp"
+    },
+    {
+      "id": "cob-leaf-3-tip",
+      "label": "叶尖分片",
+      "preview": {
+        "node": "CobHuskBlade_03_2",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-3-tip.webp"
+    },
+    {
+      "id": "cob-leaf-4",
+      "label": "铰接苞叶 04",
+      "preview": {
+        "node": "CobHuskJointRoot_04",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "cob-leaf-4-base",
+          "slot": "blade",
+          "label": "近端叶甲"
+        },
+        {
+          "ref": "cob-leaf-4-tip",
+          "slot": "tip",
+          "label": "外翻叶尖"
+        }
+      ],
+      "thumbnail": "thumbs/cob-leaf-4.webp"
+    },
+    {
+      "id": "cob-leaf-4-base",
+      "label": "叶根与叶脉",
+      "preview": {
+        "node": "CobHuskBlade_04_1",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-4-base.webp"
+    },
+    {
+      "id": "cob-leaf-4-tip",
+      "label": "叶尖分片",
+      "preview": {
+        "node": "CobHuskBlade_04_2",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-4-tip.webp"
+    },
+    {
+      "id": "cob-leaf-5",
+      "label": "铰接苞叶 05",
+      "preview": {
+        "node": "CobHuskJointRoot_05",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "cob-leaf-5-base",
+          "slot": "blade",
+          "label": "近端叶甲"
+        },
+        {
+          "ref": "cob-leaf-5-tip",
+          "slot": "tip",
+          "label": "外翻叶尖"
+        }
+      ],
+      "thumbnail": "thumbs/cob-leaf-5.webp"
+    },
+    {
+      "id": "cob-leaf-5-base",
+      "label": "叶根与叶脉",
+      "preview": {
+        "node": "CobHuskBlade_05_1",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-5-base.webp"
+    },
+    {
+      "id": "cob-leaf-5-tip",
+      "label": "叶尖分片",
+      "preview": {
+        "node": "CobHuskBlade_05_2",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-5-tip.webp"
+    },
+    {
+      "id": "cob-leaf-6",
+      "label": "铰接苞叶 06",
+      "preview": {
+        "node": "CobHuskJointRoot_06",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "cob-leaf-6-base",
+          "slot": "blade",
+          "label": "近端叶甲"
+        },
+        {
+          "ref": "cob-leaf-6-tip",
+          "slot": "tip",
+          "label": "外翻叶尖"
+        }
+      ],
+      "thumbnail": "thumbs/cob-leaf-6.webp"
+    },
+    {
+      "id": "cob-leaf-6-base",
+      "label": "叶根与叶脉",
+      "preview": {
+        "node": "CobHuskBlade_06_1",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-6-base.webp"
+    },
+    {
+      "id": "cob-leaf-6-tip",
+      "label": "叶尖分片",
+      "preview": {
+        "node": "CobHuskBlade_06_2",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-6-tip.webp"
+    },
+    {
+      "id": "cob-leaf-7",
+      "label": "铰接苞叶 07",
+      "preview": {
+        "node": "CobHuskJointRoot_07",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "cob-leaf-7-base",
+          "slot": "blade",
+          "label": "近端叶甲"
+        },
+        {
+          "ref": "cob-leaf-7-tip",
+          "slot": "tip",
+          "label": "外翻叶尖"
+        }
+      ],
+      "thumbnail": "thumbs/cob-leaf-7.webp"
+    },
+    {
+      "id": "cob-leaf-7-base",
+      "label": "叶根与叶脉",
+      "preview": {
+        "node": "CobHuskBlade_07_1",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-7-base.webp"
+    },
+    {
+      "id": "cob-leaf-7-tip",
+      "label": "叶尖分片",
+      "preview": {
+        "node": "CobHuskBlade_07_2",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-7-tip.webp"
+    },
+    {
+      "id": "cob-leaf-8",
+      "label": "铰接苞叶 08",
+      "preview": {
+        "node": "CobHuskJointRoot_08",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "cob-leaf-8-base",
+          "slot": "blade",
+          "label": "近端叶甲"
+        },
+        {
+          "ref": "cob-leaf-8-tip",
+          "slot": "tip",
+          "label": "外翻叶尖"
+        }
+      ],
+      "thumbnail": "thumbs/cob-leaf-8.webp"
+    },
+    {
+      "id": "cob-leaf-8-base",
+      "label": "叶根与叶脉",
+      "preview": {
+        "node": "CobHuskBlade_08_1",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-8-base.webp"
+    },
+    {
+      "id": "cob-leaf-8-tip",
+      "label": "叶尖分片",
+      "preview": {
+        "node": "CobHuskBlade_08_2",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-8-tip.webp"
+    },
+    {
+      "id": "cob-leaf-9",
+      "label": "铰接苞叶 09",
+      "preview": {
+        "node": "CobHuskJointRoot_09",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "cob-leaf-9-base",
+          "slot": "blade",
+          "label": "近端叶甲"
+        },
+        {
+          "ref": "cob-leaf-9-tip",
+          "slot": "tip",
+          "label": "外翻叶尖"
+        }
+      ],
+      "thumbnail": "thumbs/cob-leaf-9.webp"
+    },
+    {
+      "id": "cob-leaf-9-base",
+      "label": "叶根与叶脉",
+      "preview": {
+        "node": "CobHuskBlade_09_1",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-9-base.webp"
+    },
+    {
+      "id": "cob-leaf-9-tip",
+      "label": "叶尖分片",
+      "preview": {
+        "node": "CobHuskBlade_09_2",
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [],
+      "thumbnail": "thumbs/cob-leaf-9-tip.webp"
+    },
+    {
+      "id": "cannon",
+      "label": "机械玉米加农炮",
+      "preview": {
+        "file": "../../assets/plants/cob_cannon.glb"
+      },
+      "children": [
+        {
+          "ref": "cart",
+          "slot": "carriage",
+          "label": "机械炮车"
+        },
+        {
+          "ref": "cob-ear",
+          "slot": "loaded-ear",
+          "label": "分区玉米穗"
+        },
+        {
+          "ref": "cob-husks",
+          "slot": "husk-set",
+          "label": "开合苞叶"
+        },
+        {
+          "ref": "burst",
+          "slot": "popcorn-fx",
+          "label": "游乐场落点特效 · 爆米花绽放"
+        }
+      ],
+      "thumbnail": "thumbs/cannon.webp"
+    },
+    {
+      "id": "burst",
+      "label": "爆米花绽放",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "BurstRoot"
+      },
+      "children": [
+        {
+          "slot": "flower",
+          "label": "奶油花冠",
+          "ref": "burst-flower"
+        },
+        {
+          "slot": "cup",
+          "label": "金黄裂壳芯",
+          "ref": "burst-cup"
+        },
+        {
+          "slot": "flakes",
+          "label": "翻飞薄壳与叶屑",
+          "ref": "burst-flakes"
+        },
+        {
+          "slot": "rings",
+          "label": "双层地面扩散环",
+          "ref": "burst-rings"
+        },
+        {
+          "slot": "dust",
+          "label": "低掠尘团",
+          "ref": "burst-dust"
+        },
+        {
+          "slot": "stars",
+          "label": "金黄闪花",
+          "ref": "burst-stars"
+        },
+        {
+          "slot": "satellites",
+          "label": "外散爆米花粒",
+          "ref": "burst-satellites"
+        }
+      ],
+      "thumbnail": "thumbs/burst.webp"
+    },
+    {
+      "id": "burst-flower",
+      "label": "奶油花冠",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_FlowerCrown"
+      },
+      "children": [
+        {
+          "slot": "flower-veined",
+          "label": "皱褶爆花 · 扁瓣",
+          "ref": "burst-flower-veined"
+        },
+        {
+          "slot": "flower-curled",
+          "label": "皱褶爆花 · 卷瓣",
+          "ref": "burst-flower-curled"
+        },
+        {
+          "slot": "flower-ridged",
+          "label": "皱褶爆花 · 斜冠",
+          "ref": "burst-flower-ridged"
+        },
+        {
+          "slot": "flower-wide",
+          "label": "皱褶爆花 · 阔瓣",
+          "ref": "burst-flower-wide"
+        }
+      ],
+      "thumbnail": "thumbs/burst-flower.webp"
+    },
+    {
+      "id": "burst-flower-veined",
+      "label": "皱褶爆花 · 扁瓣",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Crown_Petal_00"
+      },
+      "thumbnail": "thumbs/burst-flower-veined.webp"
+    },
+    {
+      "id": "burst-flower-curled",
+      "label": "皱褶爆花 · 卷瓣",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Crown_Petal_01"
+      },
+      "thumbnail": "thumbs/burst-flower-curled.webp"
+    },
+    {
+      "id": "burst-flower-ridged",
+      "label": "皱褶爆花 · 斜冠",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Crown_Petal_02"
+      },
+      "thumbnail": "thumbs/burst-flower-ridged.webp"
+    },
+    {
+      "id": "burst-flower-wide",
+      "label": "皱褶爆花 · 阔瓣",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Crown_Petal_03"
+      },
+      "thumbnail": "thumbs/burst-flower-wide.webp"
+    },
+    {
+      "id": "burst-cup",
+      "label": "金黄裂壳芯",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_ShellCup"
+      },
+      "children": [
+        {
+          "slot": "cup-shell",
+          "label": "破开的籽壳瓣",
+          "ref": "burst-cup-shell"
+        }
+      ],
+      "thumbnail": "thumbs/burst-cup.webp"
+    },
+    {
+      "id": "burst-cup-shell",
+      "label": "破开的籽壳瓣",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Cracked_Cup_00"
+      },
+      "thumbnail": "thumbs/burst-cup-shell.webp"
+    },
+    {
+      "id": "burst-flakes",
+      "label": "翻飞薄壳与叶屑",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_TumblingFlakes"
+      },
+      "children": [
+        {
+          "slot": "greenflake",
+          "label": "青绿苞叶屑",
+          "ref": "burst-greenflake"
+        },
+        {
+          "slot": "goldflake",
+          "label": "焦糖壳屑",
+          "ref": "burst-goldflake"
+        }
+      ],
+      "thumbnail": "thumbs/burst-flakes.webp"
+    },
+    {
+      "id": "burst-greenflake",
+      "label": "青绿苞叶屑",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Flying_Bract_00"
+      },
+      "thumbnail": "thumbs/burst-greenflake.webp"
+    },
+    {
+      "id": "burst-goldflake",
+      "label": "焦糖壳屑",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Flying_Bract_01"
+      },
+      "thumbnail": "thumbs/burst-goldflake.webp"
+    },
+    {
+      "id": "burst-rings",
+      "label": "双层地面扩散环",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_RippleBands"
+      },
+      "children": [
+        {
+          "slot": "goldwave",
+          "label": "奶油亮环",
+          "ref": "burst-goldwave"
+        },
+        {
+          "slot": "dustwave",
+          "label": "蜜色尘环",
+          "ref": "burst-dustwave"
+        }
+      ],
+      "thumbnail": "thumbs/burst-rings.webp"
+    },
+    {
+      "id": "burst-goldwave",
+      "label": "奶油亮环",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Ground_Wave_00"
+      },
+      "thumbnail": "thumbs/burst-goldwave.webp"
+    },
+    {
+      "id": "burst-dustwave",
+      "label": "蜜色尘环",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Ground_Wave_01"
+      },
+      "thumbnail": "thumbs/burst-dustwave.webp"
+    },
+    {
+      "id": "burst-dust",
+      "label": "低掠尘团",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_GroundPuffs"
+      },
+      "children": [
+        {
+          "slot": "dustpuff",
+          "label": "带暖色的尘团",
+          "ref": "burst-dustpuff"
+        }
+      ],
+      "thumbnail": "thumbs/burst-dust.webp"
+    },
+    {
+      "id": "burst-dustpuff",
+      "label": "带暖色的尘团",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Butter_Dust_00"
+      },
+      "thumbnail": "thumbs/burst-dustpuff.webp"
+    },
+    {
+      "id": "burst-stars",
+      "label": "金黄闪花",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_PollenStars"
+      },
+      "children": [
+        {
+          "slot": "glint",
+          "label": "四瓣糖晶",
+          "ref": "burst-glint"
+        }
+      ],
+      "thumbnail": "thumbs/burst-stars.webp"
+    },
+    {
+      "id": "burst-glint",
+      "label": "四瓣糖晶",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Pollen_Flash_00"
+      },
+      "thumbnail": "thumbs/burst-glint.webp"
+    },
+    {
+      "id": "burst-satellites",
+      "label": "外散爆米花粒",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Burst_LittlePops"
+      },
+      "children": [
+        {
+          "slot": "littlepuff",
+          "label": "微型爆花",
+          "ref": "burst-littlepuff"
+        }
+      ],
+      "thumbnail": "thumbs/burst-satellites.webp"
+    },
+    {
+      "id": "burst-littlepuff",
+      "label": "微型爆花",
+      "preview": {
+        "file": "../../assets/plants/popcorn_burst.glb",
+        "node": "Little_Pop_00"
+      },
+      "thumbnail": "thumbs/burst-littlepuff.webp"
+    }
+  ]
+}

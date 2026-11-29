@@ -1,0 +1,40 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "mountain.architecture.north_gate",
+  "name": "莲花山公园北门牌坊",
+  "category": "mountain",
+  "subcategory": "architecture",
+  "glb": "./assets/mountain/architecture/north_gate.glb",
+  "path": "mountain/architecture/north_gate.glb",
+  "description": "可穿飞花岗岩莲花山公园主入口牌坊门楼",
+  "tags": [
+    "mountain",
+    "gate",
+    "landmark",
+    "architecture"
+  ],
+  "requiredNodes": [
+    "LHS_North_Gate"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 729708,
+    "meshes": 7,
+    "triangles": 9000,
+    "bboxMeters": {
+      "w": 10.5,
+      "h": 8.272,
+      "d": 3.78,
+      "minY": -2.85
+    }
+  },
+  "pipeline": "pipeline/mountain/architecture/north_gate.py",
+  "showcase": "outputs/renders/mountain/lhs_pavilions_showcase.png"
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.street.bollard",
+  "name": "花岗岩阻车石球",
+  "category": "campus",
+  "subcategory": "street",
+  "glb": "./assets/campus/street/bollard.glb",
+  "path": "campus/street/bollard.glb",
+  "description": "人行道口与广场边缘花岗岩阻车石球",
+  "tags": [
+    "street",
+    "bollard",
+    "granite"
+  ],
+  "requiredNodes": [
+    "UT_Prop_Bollard"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 175304,
+    "meshes": 1,
+    "triangles": 660,
+    "bboxMeters": {
+      "w": 0.236,
+      "h": 0.85,
+      "d": 0.236,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/street/bollard.py",
+  "showcase": "outputs/renders/campus/utsz_street_props_showcase.png"
+}

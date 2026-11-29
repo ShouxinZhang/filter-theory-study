@@ -1,0 +1,41 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "campus.trees.banyan",
+  "name": "岭南大榕树",
+  "category": "campus",
+  "subcategory": "trees",
+  "glb": "./assets/campus/trees/banyan.glb",
+  "path": "campus/trees/banyan.glb",
+  "description": "深圳大学城标志性宽冠大榕树（独立树干与树冠网格）",
+  "tags": [
+    "tree",
+    "campus",
+    "lingnan",
+    "foliage"
+  ],
+  "requiredNodes": [
+    "UT_Tree_Banyan_Foliage",
+    "UT_Tree_Banyan_Trunk"
+  ],
+  "animations": [],
+  "render": null,
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 885116,
+    "meshes": 2,
+    "triangles": 2605,
+    "bboxMeters": {
+      "w": 11.042,
+      "h": 10.415,
+      "d": 9.812,
+      "minY": 0.0
+    }
+  },
+  "pipeline": "pipeline/campus/trees/banyan.py",
+  "showcase": "outputs/renders/campus/utsz_trees_showcase.png"
+}

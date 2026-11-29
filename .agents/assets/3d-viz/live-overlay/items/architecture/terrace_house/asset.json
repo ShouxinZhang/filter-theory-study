@@ -1,0 +1,69 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "architecture.terrace_house",
+  "name": "云庭公寓 · Terrace House",
+  "category": "architecture",
+  "subcategory": "photoreal-buildings",
+  "glb": "./assets/architecture/terrace-house.glb?rev=f208f3b64f31",
+  "path": "architecture/terrace-house.glb",
+  "description": "十层公寓。首层售楼大厅、二层露台花园、三至十层共 32 户住宅。在楼内导览中选择楼层、房间或乘梯。",
+  "tags": [
+    "超写实楼",
+    "住宅",
+    "售楼大厅",
+    "花园",
+    "电梯",
+    "楼梯",
+    "家具"
+  ],
+  "requiredNodes": [
+    "F01_Forecourt",
+    "F02_GardenPavilion",
+    "F10_WindowWall",
+    "Roof_Crown",
+    "Car1_Body",
+    "Car2_Body"
+  ],
+  "animations": [],
+  "render": {
+    "studio": {
+      "bg": 11977930,
+      "exposure": 1.02,
+      "hemiIntensity": 0.88,
+      "envIntensity": 0.68,
+      "keyIntensity": 2.0,
+      "fillIntensity": 0.72,
+      "rimIntensity": 0.48,
+      "rimColor": 16770751
+    },
+    "camera": {
+      "azimuth": 29,
+      "elevation": 17,
+      "distanceFactor": 0.93
+    }
+  },
+  "entries": {
+    "showcase": "./items/architecture/terrace_house/showcase.js",
+    "playtest": null,
+    "composition": "./architecture-packs/terrace-house/composition.json"
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 9503908,
+    "meshes": 79,
+    "triangles": 359759
+  },
+  "pipeline": "pipeline/architecture/terrace-house.py",
+  "showcase": "outputs/renders/architecture/terrace-house.png",
+  "buildingTour": {
+    "sky": "./architecture-packs/terrace-house/sky.jpg",
+    "site": "./architecture-packs/terrace-house/site.glb?rev=40a519f70765",
+    "packs": {
+      "lobby": "./architecture-packs/terrace-house/lobby.glb?rev=a2dc58a203e1",
+      "garden": "./architecture-packs/terrace-house/garden.glb?rev=a78611cbcdc7",
+      "home-a": "./architecture-packs/terrace-house/home-a.glb?rev=d322361d6237",
+      "home-b": "./architecture-packs/terrace-house/home-b.glb?rev=c8f4e622679a"
+    }
+  },
+  "legacyComposition": "../architecture-packs/terrace-house/composition.json"
+}
