@@ -45,3 +45,43 @@
 2. 给每个叶原型提供 `preview`。装配节点可以只声明子件；需要整件预览时也可提供几何。预览资源可共享。
 3. 路径使用相对本地文件名并限定于站点内。可以从 `assets/` 引用同级的发布资源目录。使用原始文件名，包括中文与空格。资源文件必须存在，预览节点名须精确匹配导出的名称。
 4. 运行 `manifest_sync.py`。它沿根核对节点可达性、重复 ID、重复放置、循环、几何和缩略图；被引用的 GLB 及缩略图计入现有孤儿文件检查。未声明 `composition` 的 v2 条目仍按原有资产契约检查。
+
+## 双向依赖索引（`dependsOn` / `usedBy` / `compositionMeta`）
+
+在 v3.0.0 只读总表聚合阶段，`build_registry.py --sync` 会自动扫描全部资产的 `entries.composition`（`composition.json`），递归展开跨资产引用计数（按 `edge.count` 沿祖先链相乘并防循环），为每条资产自动注入双向索引字段，无需人工维护反向引用：
+
+```json
+{
+  "id": "furniture.sofa_3seat",
+  "compositionMeta": {
+    "role": "atomic_part",
+    "dependsOnCount": 0,
+    "usedByCount": 2
+  },
+  "dependsOn": [],
+  "usedBy": [
+    {
+      "id": "architecture.lounge_hall",
+      "title": "会客大厅",
+      "category": "architecture",
+      "count": 4,
+      "thumbnail": "./items/architecture/lounge_hall/thumb.webp"
+    }
+  ]
+}
+```
+
+### 字段与角色语义
+
+| 字段 / 角色 | 语义与生成规则 |
+| --- | --- |
+| `dependsOn` | 向下依赖列表：`[{ id, count }]`，仅收录在 `registry.json` 中真实存在且 `id != self` 的外部子资产，按 `(-count, id)` 降序稳定排列 |
+| `usedBy` | 向上被复用列表：`[{ id, title, category, count, thumbnail? }]`，由所有父装配体的 `composition.json` 反向汇总；若父清单根节点声明了本地合法 `thumbnail`，自动归一化为 `./` 相对站点路径 |
+| `compositionMeta.role` | 自动判定资产在依赖图中的角色：<br>- `assembly`：自身声明了 `entries.composition`（总装体或中层子装配体，可同时拥有 `dependsOn` 与 `usedBy`）；<br>- `atomic_part`：无自身 `composition`，但 `usedBy.length > 0`（叶子原子件）；<br>- `standalone`：既无 `composition` 也未被其他资产引用（独立资产） |
+| `compositionMeta.dependsOnCount` / `usedByCount` | 分别等于 `len(dependsOn)` 与 `len(usedBy)`，供图鉴列表徽章与筛选器零遍历读取 |
+
+### 叶子原子件反查契约
+
+- 叶子原子件（`role === "atomic_part"`）无需重复编写空的 `composition.json`；
+- 只要任意父资产的 `composition.json` 中节点边的 `ref` 命中该原子件的全局 `id`，`build_registry.py --sync` 就会自动在原子件条目生成 `usedBy`；
+- 图鉴前端依据 `Boolean(entries.composition) || usedBy.length > 0` 点亮依赖图入口按钮，使修改任意原子件前即可反向追溯全部受影响的父装配体并一键跳转检视。

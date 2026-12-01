@@ -21,7 +21,8 @@
     "@viz3d/kit-uav-flight": "./kits/uav-flight/index.js",
     "@viz3d/kit-tour-walkthrough": "./kits/tour-walkthrough/index.js",
     "@viz3d/kit-composition": "./kits/composition/index.js",
-    "@viz3d/kit-anim-library": "./kits/anim-library/index.js"
+    "@viz3d/kit-anim-library": "./kits/anim-library/index.js",
+    "@viz3d/kit-materials": "./kits/materials/index.js"
   }
 }
 </script>
@@ -41,5 +42,6 @@
 | `@viz3d/kit-tour-walkthrough` | `./kits/tour-walkthrough/index.js` | 室内/建筑漫游引擎（`BuildingTour` / `PalaceTour` / `TaiheTour` / `CameraWaypointTour`）+ `MeshoptDecoder` |
 | `@viz3d/kit-composition` | `./kits/composition/index.js` | 子模型 DAG 拆解图 `CompositionGraph` + 可插拔预览特效注册表 `registerPreviewFx()` |
 | `@viz3d/kit-anim-library` | `./kits/anim-library/index.js` | 独立骨骼动画库运行时：`animations/registry.json` 缓存拉取、骨名映射重绑（含 Root X/Z 锁定）、并发加载与热覆盖合并 |
+| `@viz3d/kit-materials` | `./kits/materials/index.js` | 公共 PBR 材质库与实时换肤运行时：`assets/materials/registry.json` 缓存、单例贴图/材质池、槽位巡检、单槽热替换、幂等风格预设、无损还原与 JSON 配方导入导出 |
 
 > 所有包只依赖 `'three'`、`'three/addons/...'` 或其他 `'@viz3d/kit-*'`，绝不反向依赖任何图鉴或试玩宿主代码与具体资产路径。

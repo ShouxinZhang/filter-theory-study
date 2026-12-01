@@ -22,18 +22,23 @@
 - **右侧契约体检面板**：实时统计三角面、顶点、网格、材质、纹理、精确长宽高与 `minY` 贴地徽章；支持点击场景节点树高亮/孤立单个子网格、展示 `sourceUrl` 来源链接与内置 `AnimationMixer` 动画片段播放器。
 - **试玩微内核宿主（`playtest_host.js`）**：支持 URL 参数 `?asset=<id>&world=<worldId>` 与运行期无刷新切换独立大世界；对缺少 `entries.playtest` 的静态资产自动回退至 `createDefaultPlaytestActor(asset)`，保证全量图鉴资产零报错可进入检视。
 
-## 组合模型检视
+## 组合模型检视与双向依赖 UI 契约
 
-为根资产在 `asset.json`（`entries.composition`）或 `manifest.json`（`composition`）配置依赖清单路径。图鉴通过 `@viz3d/kit-composition` 的 `CompositionGraph` 与可插拔特效注册表 `registerPreviewFx()` / `runPreviewFx()` 展示原型树、反查全部使用位置并打开独立 3D 部件预览，无需在 `composition_panel.js` 中硬编码任何具体资产逻辑。
+为根资产在 `asset.json`（`entries.composition`）或 `manifest.json`（`composition`）配置依赖清单路径；`build_registry.py --sync` 会自动扫描全部装配清单并向只读 `assets/registry.json` 写入 `dependsOn`、`usedBy` 与 `compositionMeta`（详见 [组合模型与双向依赖规范](../../asset-pipeline/references/composition.md)）。
 
-例如 `gallery.html?asset=house&part=living.sofa` 可直达沙发原型；`gallery_host.js` 会在 `composition.setAsset()` 之前预先等待该资产 `showcase.js` 完成模块级 `registerPreviewFx()` 注册。关闭弹窗后自动释放独立摄影棚与预览特效。
+- **双向入口点亮**：图鉴通过 `Boolean(entries.composition) || usedBy.length > 0` 决定是否显示 `#btn-composition`（「模型依赖图」按钮）。因此**叶子原子件即使没有自身 `composition.json`，只要被任意父装配体引用，同样点亮入口按钮**。
+- **角色徽章与向上反查卡片**：目录列表与依赖弹窗头部依据 `compositionMeta.role`（`assembly` / `atomic_part` / `standalone`）显示总装/中层装配体/原子件徽章；弹窗顶部渲染「向上被复用（Used-By）」反向引用卡片条（含父资产名、复用次数 `×N` 与可选缩略图），点击任意卡片即可一键跳转至对应父装配体图鉴页。
+- **原型树与可插拔预览特效**：图鉴通过 `@viz3d/kit-composition` 的 `CompositionGraph` 与 `registerPreviewFx()` / `runPreviewFx()` 展示原型树、反查全部使用位置并打开独立 3D 部件预览，无需在 `composition_panel.js` 硬编码任何具体资产逻辑。例如 `gallery.html?asset=house&part=living.sofa` 可直达沙发原型；`gallery_host.js` 会在 `composition.setAsset()` 之前等待该资产 `showcase.js` 完成模块级 `registerPreviewFx()` 注册。关闭弹窗后自动释放独立摄影棚与预览特效。
 
 [资产清单与 v3.0.0 分片注册表规范](../../asset-pipeline/references/spec.md)
 
-## 材质与贴图
+## 材质与贴图（检视 + `@viz3d/kit-materials` 实时换肤）
 
 打开右侧「材质与贴图」，选择当前模型使用的材质即可查看材质球、基础色、粗糙度、金属度、透射、折射率和使用部件。选择贴图槽位可查看相应通道的缩略图、像素尺寸、色彩空间、UV 集及共用该图像的槽位。未绑定贴图时面板显示「纯参数材质」。
 
 GLTFLoader 加载模型后，StudioViewer 按网格收集材质的引用关系，material_audit.js 按 Three.js 的 Texture.source 归并图像，保留每个槽位的采样器语义。例如同一张金属度／粗糙度图像在金属度槽读取 B，在粗糙度槽读取 G。材质球使用当前摄影棚的环境反射，展示加载器还原的基础材质。资产专用的展示效果可以继续放在各自的 showcase.js 中。
+
+- **公共 PBR 材质库一键换肤**：当站点存在 `assets/materials/registry.json` 时，图鉴可接入 `@viz3d/kit-materials` 提供 160px Swatch 色卡选材、单槽位热替换（`applyMaterialOverride`）、五套幂等风格预设一键切换（`applyThemePreset`）、无损重置（`resetMaterialOverrides`）与 JSON 换肤配方导入导出（`exportMaterialOverrides` / `importMaterialOverrides`）。
+- **切模型显存护栏**：在 `gallery_host.js` 切换当前资产、重加载模型或销毁页面前，必须先调用 `materialPanel.detachModel()`（内部执行 `resetMaterialOverrides(root)`）将模型恢复至原始私有材质，防止 `StudioViewer._clearCurrentModel()` 误释放全局共享单例纹理。
 
 单个部件可在 `preview.views` 声明一组按钮，如 `[{"label":"成品"},{"label":"原画","fx":"example.ink"}]`。第一项为默认视图。图鉴在同一模型和相机上叠加所选项的已注册特效，切换前调用其清理回调。部件基础特效持续到离开部件。

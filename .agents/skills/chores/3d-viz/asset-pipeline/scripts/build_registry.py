@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -20,6 +22,183 @@ SCHEMA_ID = "viz3d.registry/3.0.0"
 SCHEMA_VERSION = "3.0.0"
 ASSET_SCHEMA_ID = "viz3d.asset/3.0.0"
 EXTRA_META_KEYS = ("credits", "sourceUrl", "buildingTour", "palaceTour", "taiheTour", "orbitalScene")
+
+
+def atomic_write(target: Path, content: str) -> None:
+    """Atomically write UTF-8 text via sibling temporary file + os.replace."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.parent / f".{target.name}.tmp.{os.getpid()}"
+    tmp.write_text(content, encoding="utf-8")
+    os.replace(tmp, target)
+
+
+def resolve_composition_file(raw_comp: str | None, web_root: Path) -> Path | None:
+    """Resolve a composition manifest path declared in `entries.composition`."""
+    if not raw_comp or not isinstance(raw_comp, str):
+        return None
+    if raw_comp.startswith("../"):
+        candidate = (web_root / "assets" / raw_comp).resolve()
+        return candidate if candidate.is_file() else None
+    candidate = (web_root / raw_comp.lstrip("./")).resolve()
+    if candidate.is_file():
+        return candidate
+    if not raw_comp.startswith("./"):
+        fallback = (web_root / "assets" / raw_comp).resolve()
+        if fallback.is_file():
+            return fallback
+    return None
+
+
+def resolve_root_thumbnail(comp_file: Path, comp_data: dict[str, Any], web_root: Path) -> str | None:
+    """Extract and validate root node thumbnail from a composition manifest."""
+    nodes = comp_data.get("nodes")
+    if not isinstance(nodes, list):
+        return None
+    root_id = comp_data.get("root")
+    root_node = next((n for n in nodes if isinstance(n, dict) and n.get("id") == root_id), None)
+    if not root_node:
+        return None
+    raw_thumb = root_node.get("thumbnail")
+    if not raw_thumb or not isinstance(raw_thumb, str):
+        return None
+    if raw_thumb.startswith(("http://", "https://", "data:")):
+        return raw_thumb
+    resolved = (comp_file.parent / raw_thumb).resolve()
+    if not resolved.is_file():
+        return None
+    try:
+        return "./" + resolved.relative_to(web_root.resolve()).as_posix()
+    except ValueError:
+        return None
+
+
+def compute_composition_relations(assets_out: list[dict[str, Any]], web_root: Path) -> tuple[int, int]:
+    """
+    Scan all assets' `entries.composition` manifests and populate bidirectional indices:
+      - `dependsOn`: [{ id, count }] (cross-asset external dependencies in registry, id != self)
+      - `usedBy`: [{ id, title, category, count, thumbnail? }] (reverse references from parent assets)
+      - `compositionMeta`: { role: 'assembly'|'atomic_part'|'standalone', dependsOnCount, usedByCount }
+    Returns (depends_on_non_empty_count, used_by_non_empty_count).
+    """
+    reg_by_id: dict[str, dict[str, Any]] = {a["id"]: a for a in assets_out}
+    dep_counts: dict[str, Counter[str]] = defaultdict(Counter)
+    used_by_counts: dict[str, Counter[str]] = defaultdict(Counter)
+    asset_thumbs: dict[str, str] = {}
+
+    for record in assets_out:
+        aid = record["id"]
+        raw_comp = (record.get("entries") or {}).get("composition") or record.get("composition")
+        comp_file = resolve_composition_file(raw_comp, web_root)
+        if not comp_file:
+            continue
+        try:
+            comp_data = json.loads(comp_file.read_text(encoding="utf-8"))
+        except Exception as exc:
+            print(f"[WARN] Failed to parse composition for {aid} ({comp_file}): {exc}", file=sys.stderr)
+            continue
+
+        thumb = resolve_root_thumbnail(comp_file, comp_data, web_root)
+        if thumb:
+            asset_thumbs[aid] = thumb
+
+        nodes = comp_data.get("nodes")
+        if not isinstance(nodes, list):
+            continue
+        node_map = {n["id"]: n for n in nodes if isinstance(n, dict) and isinstance(n.get("id"), str)}
+        root_id = comp_data.get("root")
+
+        local_counts: Counter[str] = Counter()
+
+        def visit(node_id: str, mult: int, stack: tuple[str, ...]) -> None:
+            if node_id in stack:
+                return
+            node = node_map.get(node_id)
+            if not node:
+                return
+            children = node.get("children")
+            if not isinstance(children, list):
+                return
+            next_stack = stack + (node_id,)
+            for edge in children:
+                if not isinstance(edge, dict):
+                    continue
+                ref = edge.get("ref")
+                if not isinstance(ref, str) or not ref:
+                    continue
+                raw_qty = edge.get("count", 1)
+                qty = raw_qty if isinstance(raw_qty, int) and raw_qty > 0 else 1
+                edge_mult = mult * qty
+                if ref in reg_by_id and ref != aid:
+                    local_counts[ref] += edge_mult
+                if ref in node_map:
+                    visit(ref, edge_mult, next_stack)
+
+        if isinstance(root_id, str) and root_id in node_map:
+            visit(root_id, 1, ())
+        else:
+            for node in nodes:
+                if not isinstance(node, dict):
+                    continue
+                for edge in node.get("children") or []:
+                    if not isinstance(edge, dict):
+                        continue
+                    ref = edge.get("ref")
+                    if isinstance(ref, str) and ref in reg_by_id and ref != aid:
+                        raw_qty = edge.get("count", 1)
+                        qty = raw_qty if isinstance(raw_qty, int) and raw_qty > 0 else 1
+                        local_counts[ref] += qty
+
+        for target_id, cnt in local_counts.items():
+            dep_counts[aid][target_id] += cnt
+            used_by_counts[target_id][aid] += cnt
+
+    dep_non_empty = 0
+    used_non_empty = 0
+
+    for record in assets_out:
+        aid = record["id"]
+        has_comp = bool((record.get("entries") or {}).get("composition"))
+
+        deps = [
+            {"id": dep_id, "count": cnt}
+            for dep_id, cnt in sorted(dep_counts.get(aid, {}).items(), key=lambda kv: (-kv[1], kv[0]))
+        ]
+        used_list: list[dict[str, Any]] = []
+        for parent_id, cnt in sorted(used_by_counts.get(aid, {}).items(), key=lambda kv: (-kv[1], kv[0])):
+            parent = reg_by_id.get(parent_id)
+            if not parent:
+                continue
+            item: dict[str, Any] = {
+                "id": parent_id,
+                "title": parent.get("name", parent_id),
+                "category": parent.get("category", "uncategorized"),
+                "count": cnt,
+            }
+            if parent_id in asset_thumbs:
+                item["thumbnail"] = asset_thumbs[parent_id]
+            used_list.append(item)
+
+        if deps:
+            dep_non_empty += 1
+        if used_list:
+            used_non_empty += 1
+
+        if has_comp:
+            role = "assembly"
+        elif used_list:
+            role = "atomic_part"
+        else:
+            role = "standalone"
+
+        record["compositionMeta"] = {
+            "role": role,
+            "dependsOnCount": len(deps),
+            "usedByCount": len(used_list),
+        }
+        record["dependsOn"] = deps
+        record["usedBy"] = used_list
+
+    return dep_non_empty, used_non_empty
 
 
 def derive_shard_rel(asset: dict[str, Any], used: set[tuple[str, str]]) -> tuple[str, str]:
@@ -274,6 +453,8 @@ def cmd_sync(web_root: Path, verify: bool = True) -> int:
         )
     )
 
+    dep_non_empty, used_non_empty = compute_composition_relations(assets_out, web_root)
+
     registry = {
         "schema": SCHEMA_ID,
         "schemaVersion": SCHEMA_VERSION,
@@ -286,13 +467,13 @@ def cmd_sync(web_root: Path, verify: bool = True) -> int:
         "assets": assets_out,
     }
 
-    registry_path.parent.mkdir(parents=True, exist_ok=True)
-    registry_path.write_text(
-        json.dumps(registry, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    serialized = json.dumps(registry, ensure_ascii=False, indent=2) + "\n"
+    atomic_write(registry_path, serialized)
 
-    print(f"[sync] Wrote {registry_path} (schema={SCHEMA_ID}, totalAssets={len(assets_out)})")
+    print(
+        f"[sync] Wrote {registry_path} (schema={SCHEMA_ID}, totalAssets={len(assets_out)}, "
+        f"dependsOn={dep_non_empty}, usedBy={used_non_empty})"
+    )
 
     if verify and manifest_assets:
         reg_by_id = {a["id"]: a for a in assets_out}

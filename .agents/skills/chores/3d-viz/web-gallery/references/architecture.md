@@ -9,7 +9,7 @@
 | Layer 1: @viz3d/kit-* 公共行为包库（浏览器原生 <script type="importmap"> 零构建）    |
 |   kits/importmap.json + kits/{registry, camera-gta, locomotion-track,             |
 |     locomotion-wheel, turret-weapon, biped-parkour, uav-flight,                   |
-|     tour-walkthrough, composition, anim-library}/index.js                         |
+|     tour-walkthrough, composition, anim-library, materials}/index.js              |
 |   铁律: 仅依赖 three / three/addons / 其他 @viz3d/kit-*，严禁反向依赖宿主或具体资产  |
 +-----------------------------------------+-----------------------------------------+
                                           ^ 按需 import（单向无环）
@@ -37,7 +37,7 @@
 
 ## Layer 1：`@viz3d/kit-*` 公共行为包（`kits/`）
 
-通过 HTML `<script type="importmap">` 映射 `kits/importmap.json` 全部 12 项（`three`、`three/addons/` 与 10 个行为包），零 bundler 直跑：
+通过 HTML `<script type="importmap">` 映射 `kits/importmap.json` 全部 13 项（`three`、`three/addons/` 与 11 个行为包），零 bundler 直跑：
 
 | 包名 | 入口 | 核心能力 |
 | --- | --- | --- |
@@ -51,6 +51,15 @@
 | `@viz3d/kit-tour-walkthrough` | `./kits/tour-walkthrough/index.js` | `MeshoptDecoder`、`BuildingTour`、`PalaceTour`、`TaiheTour`、`CameraWaypointTour` |
 | `@viz3d/kit-composition` | `./kits/composition/index.js` | `CompositionGraph` + 可插拔预览特效注册表 `registerPreviewFx` / `runPreviewFx`（彻底消除具体资产硬耦合） |
 | `@viz3d/kit-anim-library` | `./kits/anim-library/index.js` | 独立骨骼动画库运行时：`fetchAnimRegistry`、`buildBoneNameIndex`、`retargetClipToRoot`、`loadRigAnimations`、`mergeAnimationClips`（仅依赖 `'three'`） |
+| `@viz3d/kit-materials` | `./kits/materials/index.js` | 公共 PBR 材质库与实时换肤运行时：`loadMaterialRegistry`、`getSharedMaterial`、`resolveMaterialIdFromName`、`inspectModelMaterialSlots`、`applyMaterialOverride`、`applyThemePreset`、`resetMaterialOverrides`、`exportMaterialOverrides`/`importMaterialOverrides`（仅依赖 `'three'`） |
+
+### `@viz3d/kit-materials` 公共材质库、显存护栏与大世界隔离换肤
+
+为在图鉴单模型检视与开放大世界建筑群之间零重复解码复用 512px 无缝 PBR 贴图（规范见 [公共 PBR 材质库契约](../../asset-pipeline/references/materials.md)），`@viz3d/kit-materials` 维护全局单例纹理池（`_textureCache`）与共享材质池（`_sharedMaterialCache`，单张 `orm.webp` 同时绑定 `aoMap`/`roughnessMap`/`metalnessMap`），并通过 `WeakMap` 按 `Object3D` 根节点无损保存出厂材质快照（完整兼容单材质与多材质数组）：
+
+- **显存防误毁护栏（铁律）**：全局共享单例材质与贴图带有 `userData.viz3dSharedMaterial = true` / `userData.viz3dSharedTexture = true` 标记。**切换、卸载或重新加载任何模型前，宿主必须先调用材质面板 `detachModel()` 或直接调用 `resetMaterialOverrides(root)`** 将网格恢复为原始私有材质引用，绝不可在网格仍挂着共享单例材质时执行 `StudioViewer._clearCurrentModel()` 或 `disposeObject3D()`，否则会误销毁全局共享纹理导致后续模型黑屏/丢贴图。
+- **大世界一键换肤 Target Group 物理隔离守则**：在开放世界（`IWorldMount`）中调用 `applyThemePreset(targetRoot, presetId)` 时，**`targetRoot` 必须严格限定在建筑群独立 Group（以及延迟异步加载的建筑子树）**，严禁对整个 `worldGroup` 或 `scene` 递归换肤，彻底防止误伤地形、水体、山体岩石、天空穹顶、植被树木与交通路面。延迟加载完成的建筑子树在挂载后若当前存在激活主题，应立即对其单独补刷一次 `applyThemePreset(lateRoot, activeThemeId)`。
+- **夜光与特殊材质保护**：默认 `skipEmissive: true` 保护 `WindowGlow_*` / 航标灯等自发光通道（仅 `materialMap` 显式映射时切换色温）；内置有机/专有贴图白名单保护水体、草坪、织物、电子屏不被关键字规则误刷，同时保持 `castShadow` / `receiveShadow` / `shadowSide` 不变。
 
 ### `@viz3d/kit-anim-library` 独立动画库运行时、热覆盖与 `refSpeed` 防滑步
 
@@ -139,5 +148,13 @@ export default createWorld;
 对于含离线/主仿真应用的项目，内部仍遵循单向无环分层：**L0 公共底座 (`src/core/`) → L1 纯物理 (`src/sim/`，零 Three.js) → L2 世界 (`src/worlds/`) → L3 实体 (`src/entities/`) → L4 交互仪表 (`src/ui/`) → L5 薄入口 (`src/main.js`)**，并严格执行三条性能铁律：
 
 - **零每帧分配**：禁止在 `animate()`、`update()` 或碰撞热循环中调用 `new THREE.Vector3/Quaternion/Matrix4/Euler`，全部预分配模块级或实例级暂存对象。
-- **显存闭环回收**：模式切换、资产卸载或世界卸载时必须调用 `disposeObject3D()` 递归释放 Geometry、Material 与 Texture，并清理私有 DOM 浮层。
+- **显存闭环回收**：模式切换、资产卸载或世界卸载时必须调用 `disposeObject3D()` 递归释放 Geometry、Material 与 Texture，并清理私有 DOM 浮层；若挂接了 `@viz3d/kit-materials` 共享换肤材质，回收前必须先 `detachModel()` / `resetMaterialOverrides(root)` 避免误毁全局共享单例纹理。
 - **单一资产真源**：业务模块一律通过 `@viz3d/kit-registry` 或 `assetRegistry` 读取 `registry.json` / `manifest.json`，禁止散落 `"./assets/*.glb"` 字面量。
+
+## 大型开放世界 3 层加速缓存架构
+
+当 `IWorldMount` 需装配数十栋高精度建筑 GLB、上百张 PBR 贴图与大尺度地形网格时，采用三层缓存管线将二次进入耗时压至亚秒级并消除重复显存占用：
+
+1. **L1 传输层（HTTP `ETag` / `304 Not Modified`）**：本地开发服务器（`server.py`）基于文件 `mtime + size` 或内容指纹生成强 `ETag`，配合 `Cache-Control: no-cache` 响应 `If-None-Match` → `304`，保证大体积 `.glb` / `.webp` / `.json` 在未改动时零重复带宽传输且修改即刻生效。
+2. **L2 解码层（`GLTFLoader` 字节哈希 WebP 去重插件）**：通过 `gltfLoader.register(pluginFactory)` 拦截 `loadTextureImage` / 二进制图片 buffer，对多栋建筑 GLB 中内嵌的相同 WebP/PNG 贴图按原始字节哈希（`byteKey`）做内存级去重缓存，同一纹理仅执行一次 `createImageBitmap` 解码并全局共享 `THREE.Texture`（同时把唯一 Blob 异步落盘至 L3）。
+3. **L3 持久化层（IndexedDB 预合批快照 + 指纹自动失效）**：在 IndexedDB 持久化缓存地形顶点缓冲、去重 WebP Blob 与预合批建筑几何快照（structured-cloneable `Float32Array` / 索引缓冲）；缓存键必须联合拼入 `assets/materials/registry.json` 的 `revision` 与世界 `map_layout.json` 布局指纹（含版本号），只要公共材质库或场景布局任意变更即自动失效重建，严禁使用永不过期的静态缓存键。

@@ -189,6 +189,101 @@ class RegistryBuilderTests(unittest.TestCase):
         self.assertNotEqual(dup.returncode, 0)
         self.assertIn("Duplicate asset id", dup.stderr)
 
+    def test_bidirectional_composition_relations(self):
+        # Bootstrap shards first
+        subprocess.run(
+            [sys.executable, str(REGISTRY_CLI), "--web-dir", str(self.web_dir), "--bootstrap", "--sync"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        # vehicles.demo_tank (assembly) -> 2x weapon_pod (intermediate node) -> 3x combat.weapons.demo (atomic_part)
+        #                               -> 1x self-ref cycle guard
+        # combat.props.demo remains standalone
+        tank_shard = self.web_dir / "items" / "vehicles" / "demo_tank"
+        (tank_shard / "thumb.webp").write_bytes(b"RIFF\x00\x00\x00\x00WEBP")
+        (tank_shard / "composition.json").write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "root": "vehicles.demo_tank",
+                    "nodes": [
+                        {
+                            "id": "vehicles.demo_tank",
+                            "label": "演示坦克",
+                            "thumbnail": "thumb.webp",
+                            "children": [
+                                {"slot": "pod_group", "ref": "weapon_pod", "count": 2},
+                                {"slot": "self_guard", "ref": "vehicles.demo_tank", "count": 1},
+                            ],
+                        },
+                        {
+                            "id": "weapon_pod",
+                            "label": "武器挂架",
+                            "children": [
+                                {"slot": "launcher", "ref": "combat.weapons.demo", "count": 3},
+                            ],
+                        },
+                        {
+                            "id": "combat.weapons.demo",
+                            "label": "演示武器",
+                        },
+                    ],
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+
+        res = subprocess.run(
+            [sys.executable, str(REGISTRY_CLI), "--web-dir", str(self.web_dir), "--sync"],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn("dependsOn=1, usedBy=1", res.stdout)
+
+        reg = json.loads((self.web_dir / "assets" / "registry.json").read_text(encoding="utf-8"))
+        by_id = {a["id"]: a for a in reg["assets"]}
+
+        tank = by_id["vehicles.demo_tank"]
+        self.assertEqual(
+            tank["compositionMeta"],
+            {"role": "assembly", "dependsOnCount": 1, "usedByCount": 0},
+        )
+        self.assertEqual(tank["dependsOn"], [{"id": "combat.weapons.demo", "count": 6}])
+        self.assertEqual(tank["usedBy"], [])
+
+        weapon = by_id["combat.weapons.demo"]
+        self.assertEqual(
+            weapon["compositionMeta"],
+            {"role": "atomic_part", "dependsOnCount": 0, "usedByCount": 1},
+        )
+        self.assertEqual(weapon["dependsOn"], [])
+        self.assertEqual(
+            weapon["usedBy"],
+            [
+                {
+                    "id": "vehicles.demo_tank",
+                    "title": "演示坦克",
+                    "category": "vehicles",
+                    "count": 6,
+                    "thumbnail": "./items/vehicles/demo_tank/thumb.webp",
+                }
+            ],
+        )
+
+        prop = by_id["combat.props.demo"]
+        self.assertEqual(
+            prop["compositionMeta"],
+            {"role": "standalone", "dependsOnCount": 0, "usedByCount": 0},
+        )
+        self.assertEqual(prop["dependsOn"], [])
+        self.assertEqual(prop["usedBy"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

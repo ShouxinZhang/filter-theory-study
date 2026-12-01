@@ -66,6 +66,7 @@ class WebGalleryTests(unittest.TestCase):
         self.assertTrue((web_dir / "kits" / "importmap.json").is_file())
         self.assertTrue((web_dir / "kits" / "biped-parkour" / "anim_fsm.js").is_file())
         self.assertTrue((web_dir / "kits" / "anim-library" / "index.js").is_file())
+        self.assertTrue((web_dir / "kits" / "materials" / "index.js").is_file())
 
         # Single source of truth: directly copied from sibling chores/frontend-style
         self.assertEqual(
@@ -181,6 +182,21 @@ class WebGalleryTests(unittest.TestCase):
         for sym in ("fetchAnimRegistry", "buildBoneNameIndex", "retargetClipToRoot", "loadRigAnimations", "mergeAnimationClips"):
             self.assertIn(sym, anim_lib_src)
 
+        mat_lib_tpl = TPL_KITS / "materials" / "index.js"
+        self.assertTrue(mat_lib_tpl.is_file(), f"Missing template kit file: {mat_lib_tpl}")
+        mat_lib_src = mat_lib_tpl.read_text(encoding="utf-8")
+        for sym in (
+            "loadMaterialRegistry",
+            "getSharedMaterial",
+            "inspectModelMaterialSlots",
+            "applyMaterialOverride",
+            "applyThemePreset",
+            "resetMaterialOverrides",
+            "exportMaterialOverrides",
+            "importMaterialOverrides",
+        ):
+            self.assertIn(sym, mat_lib_src)
+
         for kf in sorted(TPL_KITS.rglob("*.js")):
             content = kf.read_text(encoding="utf-8")
             rev_hits = FORBIDDEN_KIT_REVERSE_DEPS.findall(content)
@@ -189,6 +205,7 @@ class WebGalleryTests(unittest.TestCase):
     def test_html_importmaps_match_kits_importmap(self):
         expected = json.loads((TPL_KITS / "importmap.json").read_text(encoding="utf-8"))
         self.assertEqual(expected["imports"].get("@viz3d/kit-anim-library"), "./kits/anim-library/index.js")
+        self.assertEqual(expected["imports"].get("@viz3d/kit-materials"), "./kits/materials/index.js")
         for page in ("gallery.html", "playtest.html"):
             actual = extract_html_importmap(TPL_GAL / page)
             self.assertEqual(actual, expected, f"Importmap mismatch in template {page}")
