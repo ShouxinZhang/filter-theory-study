@@ -11,7 +11,7 @@
       "id": "f_classic_pf",
       "name": "经典与粒子滤波",
       "parentId": "f_classic",
-      "open": false,
+      "open": true,
       "items": [
         "线性滤波与预测1960/html",
         "自举粒子滤波1993/html",
@@ -75,6 +75,7 @@
     }
   ],
   "root": [
-    "非线性滤波/html"
+    "非线性滤波/html",
+    "数据结构测试文档/html"
   ]
 }
