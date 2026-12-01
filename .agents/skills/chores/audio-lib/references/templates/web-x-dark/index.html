@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>__TITLE__</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/layout_workbench.css">
+  <link rel="stylesheet" href="styles/gallery_audio.css">
+  <script type="module" src="icons/fs-icon.js"></script>
+  <script src="js/theme_bridge.js" defer></script>
+  <script src="js/waveform_canvas.js" defer></script>
+  <script src="js/audio_engine.js" defer></script>
+  <script src="js/gallery_host.js" defer></script>
+</head>
+<body class="al-shell">
+  <header class="al-topbar">
+    <div class="al-brand">
+      <fs-icon class="al-brand-icon" name="layers" size="18"></fs-icon>
+      <span class="al-brand-title">__TITLE__</span>
+      <span class="fs-badge al-count-badge" id="al-total-badge">0 条资产</span>
+    </div>
+
+    <div class="al-search-wrap">
+      <fs-icon class="al-search-icon" name="search" size="15"></fs-icon>
+      <input id="al-search-input" class="al-search-input" type="search"
+             placeholder="搜索标题、标签、调性或配方参数…" autocomplete="off"
+             aria-label="搜索音频资产">
+      <button id="al-search-clear" class="fs-icon-btn al-search-clear" type="button"
+              data-fs-tooltip="清空搜索" aria-label="清空搜索" hidden>
+        <fs-icon name="close" size="15"></fs-icon>
+      </button>
+    </div>
+
+    <div class="al-top-actions">
+      <button id="al-filter-stems" class="fs-btn al-chip-btn" type="button" aria-pressed="false">含分轨</button>
+      <button id="al-filter-loop" class="fs-btn al-chip-btn" type="button" aria-pressed="false">可循环</button>
+      <div class="al-vol-box">
+        <button id="al-mute-btn" class="fs-icon-btn" type="button" data-fs-tooltip="静音 / 取消静音" aria-label="静音切换">
+          <fs-icon id="al-mute-icon" name="volume-on" size="17"></fs-icon>
+        </button>
+        <input id="al-master-vol" class="al-range" type="range" min="0" max="1" step="0.02" value="0.9"
+               aria-label="主音量">
+      </div>
+      <button id="al-reload-btn" class="fs-icon-btn" type="button" data-fs-tooltip="重新加载索引" aria-label="重新加载索引">
+        <fs-icon name="refresh" size="17"></fs-icon>
+      </button>
+    </div>
+  </header>
+
+  <div class="al-workspace">
+    <!-- Left Rail: Categories, Banks & Compositions -->
+    <aside class="al-rail" aria-label="资产分类导航">
+      <section class="al-rail-section">
+        <h2 class="al-rail-heading">资产分类</h2>
+        <nav id="al-cat-nav" class="al-nav-list"></nav>
+      </section>
+
+      <section class="al-rail-section">
+        <h2 class="al-rail-heading">组合配方（DAG）</h2>
+        <div id="al-comp-list" class="al-mini-list"></div>
+      </section>
+
+      <section class="al-rail-section">
+        <h2 class="al-rail-heading">共享原料仓</h2>
+        <div id="al-bank-list" class="al-mini-list"></div>
+      </section>
+
+      <section class="al-rail-section al-shortcuts">
+        <h2 class="al-rail-heading">快捷键</h2>
+        <div class="al-kbd-row"><kbd class="fs-kbd">Space</kbd><span>播放 / 暂停</span></div>
+        <div class="al-kbd-row"><kbd class="fs-kbd">↑</kbd><kbd class="fs-kbd">↓</kbd><span>切换条目</span></div>
+        <div class="al-kbd-row"><kbd class="fs-kbd">L</kbd><span>循环开关</span></div>
+      </section>
+    </aside>
+
+    <!-- Center Column: High-Density Audition Feed -->
+    <main class="al-feed-col" aria-label="音频波形扫听列表">
+      <div class="al-feed-header">
+        <span id="al-feed-title" class="al-feed-title">全部资产</span>
+        <span id="al-feed-meta" class="al-feed-meta"></span>
+      </div>
+      <div id="al-feed-list" class="al-feed-list" role="listbox" aria-label="音频资产列表"></div>
+    </main>
+
+    <!-- Right Column: Transparent Inspector -->
+    <aside class="al-inspector" aria-label="音频透明解剖检视器">
+      <div id="al-inspector-empty" class="al-empty">请选择左侧条目开始试听与透明检视</div>
+      <div id="al-inspector-body" class="al-inspector-body" hidden>
+        <div class="al-insp-head">
+          <div class="al-insp-titles">
+            <div class="al-insp-kicker">
+              <span id="al-insp-cat" class="fs-badge"></span>
+              <span id="al-insp-id" class="al-mono-muted"></span>
+            </div>
+            <h1 id="al-insp-title" class="al-insp-title"></h1>
+            <p id="al-insp-subtitle" class="al-insp-subtitle"></p>
+          </div>
+        </div>
+
+        <!-- Primary Transport Bar -->
+        <div class="al-transport">
+          <button id="al-play-btn" class="fs-btn fs-btn-primary al-play-pill" type="button">
+            <fs-icon id="al-play-icon" name="play" size="15"></fs-icon>
+            <span id="al-play-label">播放</span>
+          </button>
+          <button id="al-stop-btn" class="fs-icon-btn" type="button" data-fs-tooltip="回到起点" aria-label="回到起点">
+            <fs-icon name="reset" size="16"></fs-icon>
+          </button>
+          <button id="al-loop-btn" class="fs-btn al-chip-btn" type="button" aria-pressed="false">循环</button>
+          <span id="al-time-readout" class="al-time-readout">00:00.0 / 00:00.0</span>
+          <a id="al-download-btn" class="fs-icon-btn al-ml-auto" download data-fs-tooltip="下载成品 MP3" aria-label="下载成品 MP3">
+            <fs-icon name="download" size="16"></fs-icon>
+          </a>
+        </div>
+
+        <!-- Visual Stage: Interactive Waveform vs Log Spectrogram -->
+        <section class="al-card">
+          <div class="al-card-head">
+            <div class="al-tabs" role="tablist">
+              <button id="al-tab-wave" class="al-tab is-active" type="button" role="tab" aria-selected="true">交互波形</button>
+              <button id="al-tab-spec" class="al-tab" type="button" role="tab" aria-selected="false">对数时频谱</button>
+            </div>
+            <span id="al-stage-hint" class="al-mono-muted">点击波形任意位置跳转</span>
+          </div>
+          <div id="al-stage-wave" class="al-stage-wave">
+            <canvas id="al-detail-canvas" class="al-detail-canvas"></canvas>
+          </div>
+          <div id="al-stage-spec" class="al-stage-spec" hidden>
+            <img id="al-spec-img" class="al-spec-img" alt="声学时频诊断图">
+            <div id="al-spec-empty" class="al-spec-empty" hidden>该条目暂无预渲染时频诊断图</div>
+          </div>
+        </section>
+
+        <!-- Transparent Stems Audition -->
+        <section id="al-stems-card" class="al-card" hidden>
+          <div class="al-card-head">
+            <span class="al-card-title">透明分轨试听（Stems）</span>
+            <div class="al-stem-head-actions">
+              <span id="al-stem-mode-badge" class="fs-badge">完整成片</span>
+              <button id="al-stem-reset-btn" class="fs-btn al-chip-btn" type="button">恢复全轨</button>
+            </div>
+          </div>
+          <div id="al-stems-list" class="al-stems-list"></div>
+        </section>
+
+        <!-- Acoustic Audit Metrics -->
+        <section class="al-card">
+          <div class="al-card-head">
+            <span class="al-card-title">声学体检指标</span>
+            <span id="al-license-badge" class="al-mono-muted"></span>
+          </div>
+          <div id="al-metrics-grid" class="al-metrics-grid"></div>
+          <div id="al-bands-bar" class="al-bands-wrap" hidden></div>
+        </section>
+
+        <!-- Agent-Transparent Recipe & Composition Lineage -->
+        <section class="al-card">
+          <div class="al-card-head">
+            <span class="al-card-title">透明配方与复用接口（Agent Contract）</span>
+            <button id="al-copy-id-btn" class="fs-icon-btn" type="button" data-fs-tooltip="复制资产 ID 与 JSON 路径" aria-label="复制资产 ID">
+              <fs-icon name="copy" size="16"></fs-icon>
+            </button>
+          </div>
+          <p id="al-insp-desc" class="al-desc"></p>
+          <div id="al-lineage" class="al-lineage"></div>
+          <div id="al-recipe-params" class="al-code-block"></div>
+          <div id="al-recipe-files" class="al-file-links"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <div id="al-toast" class="al-toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

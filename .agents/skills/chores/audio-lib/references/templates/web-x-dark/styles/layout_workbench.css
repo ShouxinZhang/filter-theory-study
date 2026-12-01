@@ -1,0 +1,154 @@
+/* L2 Layout Archetype: X Dark Three-Column Audio Workbench (pure spatial topology, zero visual literals) */
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.al-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.al-topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--fs-gap-md);
+  height: 56px;
+  padding: 0 var(--fs-gap-md);
+  flex-shrink: 0;
+  position: relative;
+  z-index: var(--fs-z-header);
+}
+
+.al-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--fs-gap-sm);
+  min-width: 210px;
+  flex-shrink: 0;
+}
+
+.al-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  max-width: 460px;
+}
+
+.al-top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--fs-gap-sm);
+  margin-left: auto;
+}
+
+.al-vol-box {
+  display: flex;
+  align-items: center;
+  gap: var(--fs-gap-xs);
+}
+
+.al-workspace {
+  display: grid;
+  grid-template-columns: 224px minmax(360px, 1fr) minmax(420px, 480px);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.al-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fs-gap-lg);
+  padding: var(--fs-gap-md);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.al-feed-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.al-feed-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--fs-gap-sm) var(--fs-gap-md);
+  flex-shrink: 0;
+}
+
+.al-feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fs-gap-sm);
+  padding: var(--fs-gap-sm) var(--fs-gap-md) var(--fs-gap-lg);
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.al-inspector {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  min-height: 0;
+  padding: var(--fs-gap-md);
+}
+
+.al-inspector-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fs-gap-md);
+}
+
+.al-transport {
+  display: flex;
+  align-items: center;
+  gap: var(--fs-gap-sm);
+  flex-wrap: wrap;
+}
+
+.al-ml-auto {
+  margin-left: auto;
+}
+
+.al-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fs-gap-sm);
+}
+
+.al-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--fs-gap-sm);
+}
+
+@media (max-width: 1120px) {
+  .al-workspace {
+    grid-template-columns: 200px 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .al-inspector {
+    grid-column: 1 / -1;
+  }
+}

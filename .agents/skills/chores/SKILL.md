@@ -1,6 +1,6 @@
 ---
 name: chores
-description: '杂务总入口: 本机运维、工具排障、Google Colab 远程 GPU/TPU 实验闭环（colab-run，默认 colab --auth adc + gdrive 零残留断点同步，colab-mcp 备选）、前端风格体系（frontend-style）、3D 可视化与资产工程（3d-viz）、Draw.io 双态架构图与图鉴素材库（drawio）、PDF 视觉 OCR 重建 TeX（pdf-tex-rebuild）、HTML+TeX 无页混合排版（html-tex-doc）与开发工具维护，按场景路由到对应子技能。'
+description: '杂务总入口: 本机运维、工具排障、Google Colab 远程 GPU/TPU 实验闭环（colab-run，默认 colab --auth adc + gdrive 零残留断点同步，colab-mcp 备选）、前端风格体系（frontend-style）、3D 可视化与资产工程（3d-viz）、透明音频与音乐图鉴（audio-lib）、Draw.io 双态架构图与图鉴素材库（drawio）、PDF 视觉 OCR 重建 TeX（pdf-tex-rebuild）、HTML+TeX 无页混合排版（html-tex-doc）与开发工具维护，按场景路由到对应子技能。'
 ---
 
 # chores
@@ -15,6 +15,7 @@ description: '杂务总入口: 本机运维、工具排障、Google Colab 远程
 | 无分页 HTML/受控 Markdown + TeX standalone 出图与算法的混合排版工作流，内置 import-tex/export-tex 毫秒级 TeX 双向互换与最小差异回写，支持可折叠目录、Web 双栏编辑器、全文搜索及 Ctrl+Click 双向高亮对齐。 | html-tex-doc | [html-tex-doc/SKILL.md](html-tex-doc/SKILL.md) |
 | 从论文 PDF 视觉 OCR 逆向回溯可编辑 TeX 重建稿，抽取公式/图/表/算法锚点、恢复引用关系、自动裁图并生成 BibTeX。 | pdf-tex-rebuild | [pdf-tex-rebuild/SKILL.md](pdf-tex-rebuild/SKILL.md) |
 | 融合 L1 Blender 运维/bpy 建模渲染（须先询问用户）、L2 原子 GLB 拆包与 manifest v2 契约校验、L3 复用 frontend-style X Dark 的独立 Web 3D 资产图鉴与 L4 零 GC 架构规范。 | 3d-viz | [3d-viz/SKILL.md](3d-viz/SKILL.md) |
+| 透明音频与音乐图鉴（Audio Atlas）：面向 Agent 的分片契约（items/ + stems/ + recipe/ + banks/ + compositions/ → registry.json v1.0）与复用 frontend-style X Dark 的三栏波形扫听、分轨独奏试听与时频谱检视前端。 | audio-lib | [audio-lib/SKILL.md](audio-lib/SKILL.md) |
 | Antigravity/agy 升级、LaTeX Workshop 构建失败、Codex 出现 Claude 对话或删除后侧栏仍显示 | dev-tool-maintenance | [dev-tool-maintenance/SKILL.md](dev-tool-maintenance/SKILL.md) |
 
 ## 目录
@@ -40,6 +41,7 @@ chores/
 │   └── scripts/             # html_tex_doc.py (init/build/serve/import-tex/export-tex), htd/texsync/
 ├── pdf-tex-rebuild/         # PDF 视觉 OCR 逆向重建可编辑 TeX 工作流
 ├── 3d-viz/                  # 四层 3D 可视化子技能（L1 Blender 须先询问用户 + L2 原子 GLB 管线 + L3 X Dark 资产图鉴）
+├── audio-lib/               # 透明音频与音乐图鉴子技能（items/stems/recipe/compositions 契约 + X Dark 波形扫听与分轨试听宿主）
 ├── drawio/                  # 图鉴式双态 .drawio.svg 子技能（3 套主题包 + 原生 mxlibrary 素材库 + lint/render/gallery CLI）
 │   ├── SKILL.md
 │   ├── assets/              # themes/{slate-light,x-dark,academic-mono}.json, stencils/{infra,agent,badges}.xml
