@@ -1,4 +1,4 @@
-/* L4 Audio Atlas Workbench Host — binds registry.json, search/filter, waveform seek, stem & DAG composition audition */
+/* L4 Audio Atlas Workbench Host — registry.json, series folders, search/filter, waveform seek, stem & live DAG/sandbox audition */
 (function (global) {
   "use strict";
 
@@ -40,16 +40,20 @@
       registry: null,
       items: [],
       itemsById: new Map(),
+      series: [],
       compositions: [],
       filtered: [],
       category: "all",
+      seriesId: null,
       query: "",
       onlyStems: false,
       onlyLoop: false,
-      selectedType: "item", // "item" | "composition"
+      selectedType: "item", // "item" | "composition" | "sandbox"
       selectedId: null,
       selectedCompId: null,
       stageTab: "wave",
+      sandboxDuration: 36,
+      sandboxTracks: [], // [{ source_item, stem, offset_s, gain_db, loop }]
     };
 
     const rowCanvases = new Map();
@@ -64,13 +68,45 @@
     }
 
     function getSelectedComposition() {
+      if (state.selectedType === "sandbox") {
+        return buildSandboxComp();
+      }
       if (state.selectedType !== "composition") return null;
       return state.compositions.find((c) => c.id === state.selectedCompId) || null;
+    }
+
+    function buildSandboxComp() {
+      return {
+        schema: "audiolib.composition/1.0",
+        id: "comp/live-sandbox",
+        title: "自由组合台（自定义实时混音）",
+        description: "从左侧或列表中点击“+ 组合”自由叠加多条素材，现场调节音量、循环、起始秒数与分轨，满意后可一键复制标准 DAG 配方 JSON。",
+        duration_s: state.sandboxDuration,
+        tracks: state.sandboxTracks.map((t) => ({
+          source_item: t.source_item,
+          stem: t.stem || null,
+          offset_s: Number(t.offset_s) || 0,
+          gain_db: Number(t.gain_db) || 0,
+          loop: Boolean(t.loop),
+        })),
+      };
+    }
+
+    function updateSandboxChip() {
+      const btn = document.getElementById("al-sandbox-btn");
+      if (!btn) return;
+      const n = state.sandboxTracks.length;
+      btn.textContent = `自由组合台 (${n})`;
+      btn.classList.toggle("has-tracks", n > 0);
+      btn.setAttribute("aria-pressed", String(state.selectedType === "sandbox"));
     }
 
     function applyFilter() {
       const q = state.query.trim().toLowerCase();
       state.filtered = state.items.filter((it) => {
+        if (state.seriesId) {
+          if (!it.series || it.series.id !== state.seriesId) return false;
+        }
         if (state.category !== "all" && it.category !== state.category) return false;
         if (state.onlyStems && (!it.stems || it.stems.length === 0)) return false;
         if (state.onlyLoop && !(it.audio && it.audio.loopable)) return false;
@@ -81,6 +117,7 @@
             it.subtitle,
             it.description,
             (it.tags || []).join(" "),
+            it.series ? it.series.title + " " + it.series.id : "",
             it.musical && it.musical.key ? it.musical.key : "",
             JSON.stringify((it.recipe && it.recipe.params) || {}),
           ]
@@ -109,14 +146,45 @@
       for (const c of cats) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "al-nav-item" + (state.category === c.id ? " is-active" : "");
+        btn.className = "al-nav-item" + (!state.seriesId && state.category === c.id ? " is-active" : "");
         btn.innerHTML = `<span>${c.label}</span><span class="al-nav-count">${c.count}</span>`;
         btn.addEventListener("click", () => {
           state.category = c.id;
+          state.seriesId = null;
           renderRail();
           applyFilter();
         });
         nav.appendChild(btn);
+      }
+
+      // Series / Theme Folders section
+      const seriesSec = document.getElementById("al-series-section");
+      const seriesNav = document.getElementById("al-series-nav");
+      if (seriesSec && seriesNav) {
+        seriesNav.innerHTML = "";
+        if (state.series.length === 0) {
+          seriesSec.hidden = true;
+        } else {
+          seriesSec.hidden = false;
+          for (const ser of state.series) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "al-nav-item" + (state.seriesId === ser.id ? " is-active" : "");
+            btn.dataset.seriesId = ser.id;
+            btn.innerHTML = `<span>${ser.title}</span><span class="al-nav-count">${ser.count}</span>`;
+            btn.addEventListener("click", () => {
+              if (state.seriesId === ser.id) {
+                state.seriesId = null;
+              } else {
+                state.seriesId = ser.id;
+                state.category = "all";
+              }
+              renderRail();
+              applyFilter();
+            });
+            seriesNav.appendChild(btn);
+          }
+        }
       }
 
       // Clickable Compositions (DAG) list
@@ -172,12 +240,39 @@
       }
     }
 
+    function addItemToSandbox(item) {
+      const isLoop = Boolean(item.audio && item.audio.loopable);
+      state.sandboxTracks.push({
+        source_item: item.id,
+        stem: null,
+        offset_s: 0.0,
+        gain_db: isLoop ? -4.0 : 0.0,
+        loop: isLoop,
+      });
+      const itemDur = (item.audio && Number(item.audio.duration_s)) || 0;
+      if (itemDur > state.sandboxDuration && itemDur <= 90) {
+        state.sandboxDuration = Math.ceil(itemDur);
+      }
+      updateSandboxChip();
+      renderFeed();
+      if (state.selectedType === "sandbox") {
+        openSandbox(false, true);
+      } else {
+        showToast(`已加入自由组合台: ${item.title}`);
+      }
+    }
+
     function renderFeed() {
       const titleEl = document.getElementById("al-feed-title");
       const metaEl = document.getElementById("al-feed-meta");
       const listEl = document.getElementById("al-feed-list");
 
-      titleEl.textContent = CAT_LABELS[state.category] || state.category;
+      if (state.seriesId) {
+        const ser = state.series.find((s) => s.id === state.seriesId);
+        titleEl.textContent = ser ? `文件夹 · ${ser.title}` : state.seriesId;
+      } else {
+        titleEl.textContent = CAT_LABELS[state.category] || state.category;
+      }
       metaEl.textContent = `显示 ${state.filtered.length} / ${state.items.length} 条`;
 
       listEl.innerHTML = "";
@@ -189,6 +284,7 @@
       }
 
       const audioState = engine.getState();
+      const inSandboxSet = new Set(state.sandboxTracks.map((t) => t.source_item));
 
       for (const item of state.filtered) {
         const row = document.createElement("div");
@@ -196,7 +292,9 @@
         row.setAttribute("role", "option");
         row.dataset.itemId = item.id;
         if (state.selectedType === "item" && item.id === state.selectedId) row.classList.add("is-selected");
-        if (audioState.itemId === item.id && audioState.isPlaying) row.classList.add("is-playing");
+        if (audioState.mode !== "composition" && audioState.itemId === item.id && audioState.isPlaying) {
+          row.classList.add("is-playing");
+        }
 
         const durText = item.audio && item.audio.duration_s ? `${item.audio.duration_s.toFixed(1)}s` : "--";
         const stemCount = (item.stems || []).length;
@@ -206,11 +304,12 @@
           item.musical && item.musical.key
             ? `<span class="al-pill al-pill-accent">${item.musical.key}</span>`
             : "";
+        const inSb = inSandboxSet.has(item.id);
 
         row.innerHTML = `
           <div class="al-row-top">
             <button class="fs-icon-btn al-row-play" type="button" data-fs-tooltip="播放 / 暂停" aria-label="播放 ${item.title}">
-              <fs-icon name="${audioState.itemId === item.id && audioState.isPlaying ? "pause" : "play"}" size="15"></fs-icon>
+              <fs-icon name="${audioState.mode !== "composition" && audioState.itemId === item.id && audioState.isPlaying ? "pause" : "play"}" size="15"></fs-icon>
             </button>
             <div class="al-row-meta">
               <span class="al-row-title">${item.title}</span>
@@ -220,6 +319,7 @@
               ${keyBadge}
               ${stemBadge}
               <span class="al-pill">${durText}</span>
+              <button class="al-row-add-btn${inSb ? " is-in-sandbox" : ""}" type="button" title="加入自由组合台实时叠听">${inSb ? "+ 再叠" : "+ 组合"}</button>
             </div>
           </div>
           <div class="al-row-wave-wrap">
@@ -235,6 +335,12 @@
           } else {
             engine.togglePlay();
           }
+        });
+
+        const addBtn = row.querySelector(".al-row-add-btn");
+        addBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          addItemToSandbox(item);
         });
 
         const canvas = row.querySelector(".al-row-canvas");
@@ -273,6 +379,7 @@
           state.selectedType === "composition" && el.dataset.compId === state.selectedCompId
         );
       });
+      updateSandboxChip();
     }
 
     function selectItem(itemId, autoplay) {
@@ -293,14 +400,43 @@
       state.selectedType = "composition";
       state.selectedCompId = compId;
       setStageTab("wave");
-      await engine.selectComposition(comp, state.itemsById, false);
-      renderCompositionInspector(comp, engine.getState().compTracks);
+      await engine.selectComposition(comp, state.itemsById, false, false);
+      renderCompositionInspector(comp, engine.getState().compTracks, false);
       syncSelectionHighlights();
       redrawAllWaveforms(engine.getState());
       if (autoplay) {
         showToast("正在加载多轨混播: " + (comp.title || comp.id));
         await engine.play();
       }
+    }
+
+    async function openSandbox(autoplay, forceRebuild) {
+      state.selectedType = "sandbox";
+      state.selectedCompId = "comp/live-sandbox";
+      setStageTab("wave");
+      const comp = buildSandboxComp();
+      await engine.selectComposition(comp, state.itemsById, false, Boolean(forceRebuild));
+      renderCompositionInspector(comp, engine.getState().compTracks, true);
+      syncSelectionHighlights();
+      redrawAllWaveforms(engine.getState());
+      if (autoplay && state.sandboxTracks.length > 0) {
+        await engine.play();
+      }
+    }
+
+    function loadPresetIntoSandbox(comp) {
+      state.sandboxDuration = Math.max(12, Math.round(Number(comp.duration_s) || 24));
+      state.sandboxTracks = (comp.tracks || []).map((t) => ({
+        source_item: t.source_item,
+        stem: t.stem || null,
+        offset_s: Number(t.offset_s) || 0,
+        gain_db: Number(t.gain_db) || 0,
+        loop: Boolean(t.loop),
+      }));
+      updateSandboxChip();
+      renderFeed();
+      openSandbox(false, true);
+      showToast("已载入自由组合台，可自由增删轨与调音量");
     }
 
     function renderInspector(item) {
@@ -314,7 +450,6 @@
       document.getElementById("al-license-badge").textContent = item.license || "";
       document.getElementById("al-insp-desc").textContent = item.description || "";
 
-      // Restore single-asset stage labels & download button
       document.getElementById("al-tab-wave").textContent = "交互波形";
       document.getElementById("al-tab-spec").hidden = false;
       document.getElementById("al-stage-hint").textContent = "点击波形任意位置跳转";
@@ -327,7 +462,6 @@
         dl.hidden = true;
       }
 
-      // Spectrogram view
       const specImg = document.getElementById("al-spec-img");
       const specEmpty = document.getElementById("al-spec-empty");
       if (item.preview && item.preview.spectrogram_url) {
@@ -339,7 +473,6 @@
         specEmpty.hidden = false;
       }
 
-      // Stems panel
       const stemsCard = document.getElementById("al-stems-card");
       const stemsTitle = stemsCard.querySelector(".al-card-title");
       if (stemsTitle) stemsTitle.textContent = "透明分轨试听（Stems）";
@@ -367,7 +500,6 @@
         stemsCard.hidden = true;
       }
 
-      // Metrics grid
       const m = item.metrics || {};
       const mGrid = document.getElementById("al-metrics-grid");
       const cells = [
@@ -385,7 +517,6 @@
         .map(([k, v]) => `<div class="al-metric-cell"><span class="al-metric-k">${k}</span><span class="al-metric-v">${v}</span></div>`)
         .join("");
 
-      // Frequency band bars
       const bandsWrap = document.getElementById("al-bands-bar");
       const bands = m.bands || null;
       if (bands) {
@@ -407,9 +538,11 @@
         bandsWrap.hidden = true;
       }
 
-      // Lineage badges
       const linEl = document.getElementById("al-lineage");
       const badges = [];
+      if (item.series && item.series.title) {
+        badges.push(`<span class="al-pill al-pill-accent">文件夹: ${item.series.title}</span>`);
+      }
       if (item.origin) badges.push(`<span class="al-pill">来源: ${item.origin}</span>`);
       if (item.used_by && item.used_by.length > 0) {
         badges.push(`<span class="al-pill al-pill-accent">被引用: ${item.used_by.join(", ")}</span>`);
@@ -419,7 +552,6 @@
       }
       linEl.innerHTML = badges.join("");
 
-      // Recipe params JSON + files
       const paramsEl = document.getElementById("al-recipe-params");
       const recipe = item.recipe || {};
       paramsEl.textContent = JSON.stringify(
@@ -443,7 +575,7 @@
       filesEl.innerHTML = links.join("");
     }
 
-    function renderCompositionInspector(comp, resolvedTracks) {
+    function renderCompositionInspector(comp, resolvedTracks, isSandbox) {
       document.getElementById("al-inspector-empty").hidden = true;
       document.getElementById("al-inspector-body").hidden = false;
 
@@ -452,44 +584,150 @@
       const loopCount = tracks.filter((t) => t.loop).length;
       const oneshotCount = tracks.length - loopCount;
 
-      document.getElementById("al-insp-cat").textContent = "组合配方 (DAG)";
+      document.getElementById("al-insp-cat").textContent = isSandbox ? "自由组合台 (Live Sandbox)" : "组合配方 (DAG)";
       document.getElementById("al-insp-id").textContent = comp.id;
       document.getElementById("al-insp-title").textContent = comp.title || comp.id;
-      document.getElementById("al-insp-subtitle").textContent =
-        `${tracks.length} 轨 · ${dur.toFixed(1)}s · 浏览器 Web Audio 实时多轨混播`;
+      document.getElementById("al-insp-subtitle").textContent = isSandbox
+        ? `${tracks.length} 轨 · ${dur.toFixed(1)}s · 随时调音量/偏移/循环并实时混播`
+        : `${tracks.length} 轨 · ${dur.toFixed(1)}s · 浏览器 Web Audio 实时多轨混播`;
       document.getElementById("al-license-badge").textContent = comp.schema || "audiolib.composition/1.0";
       document.getElementById("al-insp-desc").textContent = comp.description || "";
 
-      // Hide download MP3 & spectrogram tab in live DAG mode
       document.getElementById("al-download-btn").hidden = true;
       document.getElementById("al-tab-wave").textContent = "多轨时间轴";
       document.getElementById("al-tab-spec").hidden = true;
       document.getElementById("al-stage-hint").textContent = "点击时间轴任意位置跳转";
 
-      // Reuse stems panel for live composition track Solo/Mute + source jump
       const stemsCard = document.getElementById("al-stems-card");
       const stemsTitle = stemsCard.querySelector(".al-card-title");
-      if (stemsTitle) stemsTitle.textContent = "组合轨道试听（DAG Tracks）";
+      if (stemsTitle) stemsTitle.textContent = isSandbox ? "自由组合轨道（实时可调）" : "组合轨道试听（DAG Tracks）";
       const stemsList = document.getElementById("al-stems-list");
       stemsList.innerHTML = "";
-      stemsCard.hidden = tracks.length === 0;
+      stemsCard.hidden = false;
 
-      for (const tk of tracks) {
+      if (isSandbox) {
+        // Sandbox toolbar (duration selector, clear, copy JSON)
+        const bar = document.createElement("div");
+        bar.className = "al-sandbox-bar";
+        bar.innerHTML = `
+          <span class="al-mono-muted">总时长</span>
+          <select class="al-sandbox-select" id="al-sb-dur">
+            ${[16, 24, 36, 48, 60, 84].map((d) => `<option value="${d}"${state.sandboxDuration === d ? " selected" : ""}>${d}s</option>`).join("")}
+          </select>
+          <button class="fs-btn al-chip-btn" type="button" id="al-sb-copy">复制配方 JSON</button>
+          <button class="fs-btn al-chip-btn" type="button" id="al-sb-clear">清空轨道</button>
+        `;
+        bar.querySelector("#al-sb-dur").addEventListener("change", (ev) => {
+          state.sandboxDuration = Number(ev.target.value) || 36;
+          openSandbox(false, true);
+        });
+        bar.querySelector("#al-sb-copy").addEventListener("click", async () => {
+          const jsonText = JSON.stringify(buildSandboxComp(), null, 2);
+          try {
+            await navigator.clipboard.writeText(jsonText);
+            showToast("已复制自由组合配方 JSON");
+          } catch (_e) {
+            showToast("请从下方配方框手动复制 JSON");
+          }
+        });
+        bar.querySelector("#al-sb-clear").addEventListener("click", () => {
+          state.sandboxTracks = [];
+          engine.stop();
+          updateSandboxChip();
+          renderFeed();
+          openSandbox(false, true);
+          showToast("已清空自由组合台");
+        });
+        stemsList.appendChild(bar);
+      }
+
+      if (tracks.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "al-mini-item";
+        empty.textContent = "组合台暂无轨道：在中间任意资产卡片右侧点“+ 组合”即可实时叠加混听！";
+        stemsList.appendChild(empty);
+      }
+
+      tracks.forEach((tk, idx) => {
         const row = document.createElement("div");
-        row.className = "al-stem-row";
+        row.className = "al-stem-row" + (isSandbox ? " is-sandbox-row" : "");
         row.dataset.stemId = tk.id;
         const gainStr = `${tk.gain_db >= 0 ? "+" : ""}${tk.gain_db.toFixed(1)} dB`;
         const stemTag = tk.stem ? ` · 分轨 ${tk.stem_label || tk.stem}` : " · 完整母带";
         const modeTag = tk.loop ? "循环" : "单次";
-        row.innerHTML = `
-          <div class="al-stem-info">
-            <span class="al-stem-label">${tk.source_title}</span>
-            <span class="al-stem-note">t=${tk.offset_s.toFixed(1)}s · ${gainStr} · ${modeTag}${stemTag}</span>
-          </div>
-          <button class="al-track-jump-btn" data-act="jump" type="button" title="跳转检视源资产">源</button>
-          <button class="al-stem-btn" data-act="solo" type="button" title="独奏该轨道">S</button>
-          <button class="al-stem-btn" data-act="mute" type="button" title="静音该轨道">M</button>
-        `;
+
+        if (!isSandbox) {
+          row.innerHTML = `
+            <div class="al-stem-info">
+              <span class="al-stem-label">${tk.source_title}</span>
+              <span class="al-stem-note">t=${tk.offset_s.toFixed(1)}s · ${gainStr} · ${modeTag}${stemTag}</span>
+            </div>
+            <button class="al-track-jump-btn" data-act="jump" type="button" title="跳转检视源资产">源</button>
+            <button class="al-stem-btn" data-act="solo" type="button" title="独奏该轨道">S</button>
+            <button class="al-stem-btn" data-act="mute" type="button" title="静音该轨道">M</button>
+          `;
+        } else {
+          const srcItem = state.itemsById.get(tk.source_item);
+          const stemOpts = ['<option value="">完整母带</option>'];
+          if (srcItem && Array.isArray(srcItem.stems)) {
+            for (const s of srcItem.stems) {
+              const sel = tk.stem === s.id ? " selected" : "";
+              stemOpts.push(`<option value="${s.id}"${sel}>${s.label || s.id}</option>`);
+            }
+          }
+          row.innerHTML = `
+            <div class="al-sandbox-row-top">
+              <div class="al-stem-info">
+                <span class="al-stem-label">${tk.source_title}</span>
+              </div>
+              <button class="al-track-jump-btn" data-act="jump" type="button" title="跳转检视源资产">源</button>
+              <button class="al-stem-btn" data-act="solo" type="button" title="独奏该轨道">S</button>
+              <button class="al-stem-btn" data-act="mute" type="button" title="静音该轨道">M</button>
+              <button class="al-sandbox-remove-btn" data-act="remove" type="button" title="移除该轨道">×</button>
+            </div>
+            <div class="al-sandbox-row-ctrl">
+              <select class="al-sandbox-select" data-act="stem" aria-label="选择分轨">${stemOpts.join("")}</select>
+              <label>起点 <input class="al-sandbox-num" data-act="offset" type="number" min="0" max="${dur}" step="0.5" value="${tk.offset_s.toFixed(1)}">s</label>
+              <button class="fs-btn al-chip-btn" data-act="loop" type="button" aria-pressed="${tk.loop}">循环</button>
+              <input class="al-sandbox-gain" data-act="gain" type="range" min="-24" max="6" step="0.5" value="${tk.gain_db.toFixed(1)}" aria-label="轨道音量">
+              <span class="al-sandbox-db">${gainStr}</span>
+            </div>
+          `;
+          row.querySelector('[data-act="remove"]').addEventListener("click", () => {
+            state.sandboxTracks.splice(idx, 1);
+            updateSandboxChip();
+            renderFeed();
+            openSandbox(false, true);
+          });
+          row.querySelector('[data-act="stem"]').addEventListener("change", (ev) => {
+            state.sandboxTracks[idx].stem = ev.target.value || null;
+            openSandbox(false, true);
+          });
+          row.querySelector('[data-act="offset"]').addEventListener("change", (ev) => {
+            const v = Math.max(0, Number(ev.target.value) || 0);
+            state.sandboxTracks[idx].offset_s = v;
+            engine.setCompTrackOffset(tk.id, v);
+            refreshSandboxJsonPreview();
+          });
+          const loopBtn = row.querySelector('[data-act="loop"]');
+          loopBtn.addEventListener("click", () => {
+            const next = !state.sandboxTracks[idx].loop;
+            state.sandboxTracks[idx].loop = next;
+            loopBtn.setAttribute("aria-pressed", String(next));
+            engine.setCompTrackLoop(tk.id, next);
+            refreshSandboxJsonPreview();
+          });
+          const gainRange = row.querySelector('[data-act="gain"]');
+          const dbSpan = row.querySelector(".al-sandbox-db");
+          gainRange.addEventListener("input", (ev) => {
+            const v = Number(ev.target.value) || 0;
+            state.sandboxTracks[idx].gain_db = v;
+            dbSpan.textContent = `${v >= 0 ? "+" : ""}${v.toFixed(1)} dB`;
+            engine.setCompTrackGainDb(tk.id, v);
+            refreshSandboxJsonPreview();
+          });
+        }
+
         row.querySelector('[data-act="jump"]').addEventListener("click", () => {
           if (state.itemsById.has(tk.source_item)) {
             selectItem(tk.source_item, false);
@@ -498,9 +736,8 @@
         row.querySelector('[data-act="solo"]').addEventListener("click", () => engine.toggleStemSolo(tk.id));
         row.querySelector('[data-act="mute"]').addEventListener("click", () => engine.toggleStemMute(tk.id));
         stemsList.appendChild(row);
-      }
+      });
 
-      // Metrics grid for DAG summary
       const mGrid = document.getElementById("al-metrics-grid");
       const cells = [
         ["总时长", `${dur.toFixed(1)} s`],
@@ -515,13 +752,11 @@
         .join("");
       document.getElementById("al-bands-bar").hidden = true;
 
-      // Lineage badges
       const linEl = document.getElementById("al-lineage");
       linEl.innerHTML = tracks
         .map((tk) => `<span class="al-pill al-pill-accent">${tk.source_item}${tk.stem ? "#" + tk.stem : ""}</span>`)
         .join("");
 
-      // Full DAG JSON + file link
       document.getElementById("al-recipe-params").textContent = JSON.stringify(
         {
           id: comp.id,
@@ -533,9 +768,34 @@
       );
 
       const filesEl = document.getElementById("al-recipe-files");
-      filesEl.innerHTML = comp.file_url
-        ? `<a class="al-file-link" href="/${comp.file_url.replace(/^\/+/, "")}" target="_blank" rel="noopener">${comp.file_url}</a>`
-        : "";
+      filesEl.innerHTML = "";
+      if (!isSandbox) {
+        if (comp.file_url) {
+          const a = document.createElement("a");
+          a.className = "al-file-link";
+          a.href = "/" + comp.file_url.replace(/^\/+/, "");
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = comp.file_url;
+          filesEl.appendChild(a);
+        }
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "al-file-link";
+        editBtn.textContent = "载入自由组合台微调";
+        editBtn.addEventListener("click", () => loadPresetIntoSandbox(comp));
+        filesEl.appendChild(editBtn);
+      }
+    }
+
+    function refreshSandboxJsonPreview() {
+      if (state.selectedType !== "sandbox") return;
+      const comp = buildSandboxComp();
+      document.getElementById("al-recipe-params").textContent = JSON.stringify(
+        { id: comp.id, duration_s: comp.duration_s, tracks: comp.tracks },
+        null,
+        2
+      );
     }
 
     function syncPlaybackUI(audioState) {
@@ -550,7 +810,8 @@
         const playingSelected =
           audioState.isPlaying &&
           ((state.selectedType === "item" && audioState.itemId === state.selectedId) ||
-            (state.selectedType === "composition" && audioState.compId === state.selectedCompId));
+            ((state.selectedType === "composition" || state.selectedType === "sandbox") &&
+              audioState.compId === state.selectedCompId));
         setIcon(playIcon, playingSelected ? "pause" : "play");
         playLabel.textContent = playingSelected ? "暂停" : "播放";
       }
@@ -565,13 +826,12 @@
       }
       if (modeBadge) {
         if (audioState.mode === "composition") {
-          modeBadge.textContent = audioState.isPlaying ? "实时多轨混播中" : "实时 DAG 就绪";
+          modeBadge.textContent = audioState.isPlaying ? "实时多轨混播中" : "实时多轨就绪";
         } else {
           modeBadge.textContent = audioState.mode === "stems" ? "分轨混音中" : "完整成片";
         }
       }
 
-      // Sync center row play buttons
       document.querySelectorAll(".al-row").forEach((row) => {
         const id = row.dataset.itemId;
         const active = audioState.mode !== "composition" && audioState.itemId === id && audioState.isPlaying;
@@ -580,7 +840,6 @@
         if (iconEl) setIcon(iconEl, active ? "pause" : "play");
       });
 
-      // Sync left-rail composition buttons
       document.querySelectorAll(".al-comp-btn").forEach((btn) => {
         const cid = btn.dataset.compId;
         const active = audioState.mode === "composition" && audioState.compId === cid && audioState.isPlaying;
@@ -589,7 +848,6 @@
         if (iconEl) setIcon(iconEl, active ? "pause" : "play");
       });
 
-      // Sync stem or composition track S/M buttons
       const activeMap = audioState.mode === "composition" ? audioState.compTrackStates : audioState.stemStates;
       document.querySelectorAll(".al-stem-row").forEach((row) => {
         const sid = row.dataset.stemId;
@@ -597,8 +855,10 @@
         if (!st) return;
         row.classList.toggle("is-solo", st.solo);
         row.classList.toggle("is-muted", st.muted);
-        row.querySelector('[data-act="solo"]').classList.toggle("is-solo-on", st.solo);
-        row.querySelector('[data-act="mute"]').classList.toggle("is-mute-on", st.muted);
+        const sb = row.querySelector('[data-act="solo"]');
+        const mb = row.querySelector('[data-act="mute"]');
+        if (sb) sb.classList.toggle("is-solo-on", st.solo);
+        if (mb) mb.classList.toggle("is-mute-on", st.muted);
       });
 
       redrawAllWaveforms(audioState);
@@ -622,7 +882,7 @@
       }
 
       if (detailCanvas && state.stageTab === "wave") {
-        if (state.selectedType === "composition") {
+        if (state.selectedType === "composition" || state.selectedType === "sandbox") {
           const comp = getSelectedComposition();
           if (comp && global.AudioLibWaveform.drawCompositionTimeline) {
             global.AudioLibWaveform.drawCompositionTimeline(
@@ -668,6 +928,13 @@
       searchClear.hidden = true;
       applyFilter();
     });
+
+    const sandboxBtn = document.getElementById("al-sandbox-btn");
+    if (sandboxBtn) {
+      sandboxBtn.addEventListener("click", () => {
+        openSandbox(false, true);
+      });
+    }
 
     const stemsFilterBtn = document.getElementById("al-filter-stems");
     stemsFilterBtn.addEventListener("click", () => {
@@ -718,7 +985,10 @@
     document.getElementById("al-copy-id-btn").addEventListener("click", async () => {
       let text = "";
       let label = "";
-      if (state.selectedType === "composition") {
+      if (state.selectedType === "sandbox") {
+        label = "自由组合配方 JSON";
+        text = JSON.stringify(buildSandboxComp(), null, 2);
+      } else if (state.selectedType === "composition") {
         const comp = getSelectedComposition();
         if (!comp) return;
         label = comp.id;
@@ -739,10 +1009,9 @@
 
     document.getElementById("al-reload-btn").addEventListener("click", () => loadRegistry(true));
 
-    // Keyboard shortcuts (Space play/pause, Up/Down navigate, L loop)
     document.addEventListener("keydown", (ev) => {
       const tag = (ev.target && ev.target.tagName) || "";
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (ev.code === "Space") {
         ev.preventDefault();
         engine.togglePlay();
@@ -769,10 +1038,14 @@
         state.registry = reg;
         state.items = reg.items || [];
         state.itemsById = new Map(state.items.map((it) => [it.id, it]));
+        state.series = reg.series || [];
         state.compositions = reg.compositions || [];
         renderRail();
         applyFilter();
-        if (state.selectedType === "composition" && state.compositions.some((c) => c.id === state.selectedCompId)) {
+        updateSandboxChip();
+        if (state.selectedType === "sandbox") {
+          await openSandbox(false, true);
+        } else if (state.selectedType === "composition" && state.compositions.some((c) => c.id === state.selectedCompId)) {
           await selectComposition(state.selectedCompId, false);
         } else if (state.items.length > 0) {
           const keep = state.items.some((x) => x.id === state.selectedId);

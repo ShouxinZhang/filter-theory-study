@@ -285,6 +285,20 @@ def scan_and_build(assets_dir: Path, sync: bool = False) -> tuple[dict[str, Any]
                     except Exception as exc:
                         errors.append(f"{prefix}/{peaks_rel}: invalid JSON ({exc})")
 
+            # Optional series / folder grouping metadata
+            raw_series = data.get("series")
+            norm_series: dict[str, str] | None = None
+            if isinstance(raw_series, str) and raw_series.strip():
+                sid_s = raw_series.strip()
+                norm_series = {"id": sid_s, "title": sid_s, "subtitle": ""}
+            elif isinstance(raw_series, dict) and raw_series.get("id"):
+                sid_s = str(raw_series["id"]).strip()
+                norm_series = {
+                    "id": sid_s,
+                    "title": str(raw_series.get("title") or sid_s),
+                    "subtitle": str(raw_series.get("subtitle") or ""),
+                }
+
             # Build normalized registry entry with site-relative URLs
             entry = {
                 "id": expected_id,
@@ -296,6 +310,7 @@ def scan_and_build(assets_dir: Path, sync: bool = False) -> tuple[dict[str, Any]
                 "license": data.get("license", "unknown"),
                 "origin": data.get("origin", "unknown"),
                 "tags": list(data.get("tags") or []),
+                "series": norm_series,
                 "audio": {
                     **audio,
                     "master_url": f"items/{cat}/{slug}/{master_rel}" if master_rel else None,
@@ -405,10 +420,25 @@ def scan_and_build(assets_dir: Path, sync: bool = False) -> tuple[dict[str, Any]
     for entry in items_list:
         entry["used_by"] = sorted(set(entry["used_by"]))
 
-    # Category counts summary
+    # Category & series counts summary
     counts = {c: 0 for c in VALID_CATEGORIES}
+    series_map: dict[str, dict[str, Any]] = {}
     for entry in items_list:
         counts[entry["category"]] += 1
+        ser = entry.get("series")
+        if ser and ser.get("id"):
+            sid_s = ser["id"]
+            if sid_s not in series_map:
+                series_map[sid_s] = {
+                    "id": sid_s,
+                    "title": ser.get("title") or sid_s,
+                    "subtitle": ser.get("subtitle") or "",
+                    "count": 0,
+                    "item_ids": [],
+                }
+            series_map[sid_s]["count"] += 1
+            series_map[sid_s]["item_ids"].append(entry["id"])
+    series_list = sorted(series_map.values(), key=lambda x: x["title"])
 
     registry = {
         "schema": "audiolib.registry/1.0",
@@ -418,6 +448,7 @@ def scan_and_build(assets_dir: Path, sync: bool = False) -> tuple[dict[str, Any]
             "total_items": len(items_list),
             "banks": len(banks_list),
             "compositions": len(compositions_list),
+            "series": len(series_list),
         },
         "categories": [
             {"id": "atoms", "label": "原子声源"},
@@ -425,6 +456,7 @@ def scan_and_build(assets_dir: Path, sync: bool = False) -> tuple[dict[str, Any]
             {"id": "music", "label": "乐曲与乐段"},
             {"id": "ambience", "label": "环境底噪"},
         ],
+        "series": series_list,
         "items": items_list,
         "banks": banks_list,
         "compositions": compositions_list,

@@ -162,9 +162,17 @@
       return resolved;
     }
 
-    async selectComposition(comp, itemsById, autoplay) {
-      const same = this.mode === "composition" && this.currentComp && comp && this.currentComp.id === comp.id;
+    async selectComposition(comp, itemsById, autoplay, forceRebuild) {
+      const same =
+        !forceRebuild &&
+        this.mode === "composition" &&
+        this.currentComp &&
+        comp &&
+        this.currentComp.id === comp.id;
       if (!same) {
+        const prevPlaying = Boolean(forceRebuild && this.isPlaying);
+        const prevPos = forceRebuild ? this.getCurrentTime() : 0;
+        const prevStates = forceRebuild ? new Map(this.compTrackStates) : null;
         this.stop();
         this.currentItem = null;
         this.stemStates.clear();
@@ -174,17 +182,63 @@
         this.compTrackStates.clear();
         let maxEnd = Number(comp && comp.duration_s) || 0;
         for (const tk of this.compTracks) {
-          this.compTrackStates.set(tk.id, { muted: false, solo: false, gain: tk.gain_lin });
+          const old = prevStates && prevStates.get(tk.id);
+          this.compTrackStates.set(tk.id, {
+            muted: old ? old.muted : false,
+            solo: old ? old.solo : false,
+            gain: tk.gain_lin,
+          });
           if (!maxEnd && tk.item_duration_s > 0) {
             maxEnd = Math.max(maxEnd, tk.offset_s + tk.item_duration_s);
           }
         }
         this.duration = Math.max(0.5, maxEnd || 10);
-        this.currentTime = 0;
-        this.stemOffset = 0;
+        this.currentTime = Math.min(prevPos, Math.max(0, this.duration - 0.05));
+        this.stemOffset = this.currentTime;
+        if (prevPlaying && !autoplay) {
+          await this.play();
+          return;
+        }
       }
       if (autoplay) {
         await this.play();
+      } else {
+        this.onUpdate(this.getState());
+      }
+    }
+
+    setCompTrackGainDb(trackId, gainDb) {
+      if (this.mode !== "composition") return;
+      const tk = this.compTracks.find((t) => t.id === trackId);
+      const st = this.compTrackStates.get(trackId);
+      if (!tk || !st) return;
+      const clamped = Math.max(-36, Math.min(12, Number(gainDb) || 0));
+      tk.gain_db = clamped;
+      tk.gain_lin = Math.pow(10, clamped / 20);
+      st.gain = tk.gain_lin;
+      this._updateLiveCompGains();
+      this.onUpdate(this.getState());
+    }
+
+    setCompTrackLoop(trackId, loopBool) {
+      if (this.mode !== "composition") return;
+      const tk = this.compTracks.find((t) => t.id === trackId);
+      if (!tk) return;
+      tk.loop = Boolean(loopBool);
+      if (this.isPlaying) {
+        this._restartCompositionFrom(this.getCurrentTime());
+      } else {
+        this.onUpdate(this.getState());
+      }
+    }
+
+    setCompTrackOffset(trackId, offsetSec) {
+      if (this.mode !== "composition") return;
+      const tk = this.compTracks.find((t) => t.id === trackId);
+      if (!tk) return;
+      tk.offset_s = Math.max(0, Math.min(this.duration, Number(offsetSec) || 0));
+      if (this.isPlaying) {
+        this._restartCompositionFrom(this.getCurrentTime());
       } else {
         this.onUpdate(this.getState());
       }

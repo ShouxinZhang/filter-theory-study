@@ -37,7 +37,13 @@ def _write_test_wav(path: Path, freq_hz: float = 440.0, dur_s: float = 0.25, sr:
         wf.writeframes(bytes(frames))
 
 
-def _make_item(root: Path, cat: str, slug: str, uses_items: list[str] | None = None) -> Path:
+def _make_item(
+    root: Path,
+    cat: str,
+    slug: str,
+    uses_items: list[str] | None = None,
+    series: dict[str, str] | None = None,
+) -> Path:
     item_dir = root / "items" / cat / slug
     _write_test_wav(item_dir / "master.wav")
     _write_test_wav(item_dir / "stems" / "s1.wav", freq_hz=220.0)
@@ -66,6 +72,8 @@ def _make_item(root: Path, cat: str, slug: str, uses_items: list[str] | None = N
         "preview": {"peaks": "preview/peaks.json", "spectrogram": None},
         "composition": {"uses_banks": [], "uses_items": uses_items or []},
     }
+    if series:
+        meta["series"] = series
     (item_dir / "item.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return item_dir
 
@@ -74,8 +82,9 @@ class AudioLibTests(unittest.TestCase):
     def test_sync_and_verify_roundtrip(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            _make_item(root, "sfx", "boom")
-            _make_item(root, "music", "piano")
+            ser = {"id": "palace", "title": "风雪天帝宫", "subtitle": "巨构天阙"}
+            _make_item(root, "sfx", "boom", series=ser)
+            _make_item(root, "music", "piano", series=ser)
             (root / "compositions").mkdir(parents=True, exist_ok=True)
             (root / "compositions" / "mix1.json").write_text(
                 json.dumps(
@@ -98,6 +107,8 @@ class AudioLibTests(unittest.TestCase):
             self.assertTrue((root / "registry.json").is_file())
             self.assertEqual(reg["counts"]["total_items"], 2)
             self.assertEqual(reg["counts"]["compositions"], 1)
+            self.assertEqual(reg["counts"]["series"], 1)
+            self.assertEqual(reg["series"][0]["count"], 2)
 
             # Reverse used_by populated
             by_id = {x["id"]: x for x in reg["items"]}
