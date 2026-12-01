@@ -37,6 +37,8 @@
       <button id="al-sandbox-btn" class="fs-btn al-chip-btn al-sandbox-chip" type="button" aria-pressed="false">自由组合台 (0)</button>
       <button id="al-filter-stems" class="fs-btn al-chip-btn" type="button" aria-pressed="false">含分轨</button>
       <button id="al-filter-loop" class="fs-btn al-chip-btn" type="button" aria-pressed="false">可循环</button>
+      <button id="al-norm-btn" class="fs-btn al-chip-btn" type="button" aria-pressed="true"
+              data-fs-tooltip="开启后按 -16 LUFS 统一试听响度，防止大动态音效炸耳">统一响度</button>
       <div class="al-vol-box">
         <button id="al-mute-btn" class="fs-icon-btn" type="button" data-fs-tooltip="静音 / 取消静音" aria-label="静音切换">
           <fs-icon id="al-mute-icon" name="volume-on" size="17"></fs-icon>
@@ -136,6 +138,40 @@
           <div id="al-stage-spec" class="al-stage-spec" hidden>
             <img id="al-spec-img" class="al-spec-img" alt="声学时频诊断图">
             <div id="al-spec-empty" class="al-spec-empty" hidden>该条目暂无预渲染时频诊断图</div>
+          </div>
+        </section>
+
+        <!-- Sandbox Venue, Distance, Aesthetic & Export Console (sandbox mode only) -->
+        <section id="al-sandbox-master-card" class="al-card" hidden>
+          <div class="al-card-head">
+            <span class="al-card-title">场地与审美调音台</span>
+            <span id="al-sb-master-summary" class="al-mono-muted">干声直通 · -14 LUFS</span>
+          </div>
+          <div class="al-master-grid">
+            <div class="al-master-row">
+              <label class="al-master-label" for="al-sb-venue">场地空间</label>
+              <select id="al-sb-venue" class="al-sandbox-select al-master-select" aria-label="场地空间"></select>
+              <label class="al-master-wet-wrap" for="al-sb-wet">
+                <span>湿声</span>
+                <input id="al-sb-wet" class="al-sandbox-gain al-master-wet" type="range" min="0" max="0.6" step="0.01" value="0.22" aria-label="场地湿声比例">
+                <span id="al-sb-wet-val" class="al-master-wet-val">22%</span>
+              </label>
+            </div>
+            <div class="al-master-row">
+              <label class="al-master-label" for="al-sb-distance">远近距离</label>
+              <select id="al-sb-distance" class="al-sandbox-select al-master-select" aria-label="远近距离"></select>
+              <span class="al-pill al-master-lufs-pill">成片 -14 LUFS</span>
+            </div>
+          </div>
+          <div id="al-sb-aes-group" class="al-aes-group" role="group" aria-label="审美音色预设"></div>
+          <div class="al-sb-export-bar">
+            <input id="al-sb-title" class="al-sandbox-input" type="text"
+                   placeholder="配方名称（如：古殿夜雨独行）" autocomplete="off" aria-label="配方名称">
+            <div class="al-sb-action-btns">
+              <button id="al-sb-save-btn" class="fs-btn fs-btn-primary al-sb-btn" type="button">保存为配方</button>
+              <button id="al-sb-export-mp3" class="fs-btn al-chip-btn al-sb-btn" type="button">导出 MP3</button>
+              <button id="al-sb-export-wav" class="fs-btn al-chip-btn al-sb-btn" type="button">导出 WAV</button>
+            </div>
           </div>
         </section>
 

@@ -10,6 +10,58 @@
     ambience: "环境底噪",
   };
 
+  const AES_SHORT_LABELS = {
+    neutral: "标准",
+    darker: "更暗沉",
+    ethereal: "更空灵",
+    epic: "更宏大",
+    intimate: "更贴耳",
+    punchy: "更劲爆",
+  };
+
+  const FALLBACK_PRESETS = {
+    venues: [
+      { id: "dry_studio", label: "棚录极干参考", rt60_s: 0.16 },
+      { id: "dark_study", label: "暗木书房", rt60_s: 0.65 },
+      { id: "concrete_alley", label: "混凝土巷战窄街", rt60_s: 1.15 },
+      { id: "steel_turret", label: "密闭厚钢装甲炮塔", rt60_s: 0.55 },
+      { id: "carrier_deck", label: "航母开阔海面钢甲板", rt60_s: 1.65 },
+      { id: "mountain_valley", label: "高原山脊与深谷", rt60_s: 3.8 },
+      { id: "celestial_hall", label: "白玉巨构圣殿", rt60_s: 4.2 },
+      { id: "underground_bunker", label: "地下混凝土军械掩体", rt60_s: 2.2 },
+    ],
+    distances: [
+      { id: "close", label: "贴脸近场" },
+      { id: "mid_100m", label: "100 m 中距" },
+      { id: "far_500m", label: "500 m 远谷" },
+      { id: "occluded", label: "隔墙/掩体遮挡" },
+    ],
+    aesthetics: [
+      { id: "neutral", label: "标准平衡", summary: "直通无染色，忠实还原原始音色与空间比例。" },
+      { id: "darker", label: "更暗沉深邃", summary: "低频厚实下潜，高频柔和滚降，削去锋利亮刺。" },
+      { id: "ethereal", label: "更空灵圣洁", summary: "轻柔去闷并提升空气亮度，拓展立体声空间。" },
+      { id: "epic", label: "更宏大史诗", summary: "强化超低频体量与中高频冲击力，开阔声场。" },
+      { id: "intimate", label: "更贴耳干爽", summary: "收束侧信号、提升贴耳存在感并克制湿声尾韵。" },
+      { id: "punchy", label: "更劲爆脆利", summary: "强化低频重击与瞬态清晰度，微动态更凌厉。" },
+    ],
+  };
+
+  function defaultMastering() {
+    return {
+      venue_ir: "none",
+      reverb_mix: 0.22,
+      distance: "close",
+      aesthetic: "neutral",
+      target_lufs: -14.0,
+    };
+  }
+
+  function parseDispositionFilename(header, fallback) {
+    if (!header) return fallback;
+    const m = /filename="?([^";]+)"?/i.exec(header);
+    return (m && m[1]) ? m[1].trim() : fallback;
+  }
+
   function fmtTime(sec) {
     const s = Math.max(0, Number(sec) || 0);
     const m = Math.floor(s / 60);
@@ -53,7 +105,16 @@
       selectedCompId: null,
       stageTab: "wave",
       sandboxDuration: 36,
+      sandboxTitle: "",
       sandboxTracks: [], // [{ source_item, stem, offset_s, gain_db, loop }]
+      sandboxMastering: defaultMastering(),
+      presets: {
+        venues: FALLBACK_PRESETS.venues.slice(),
+        distances: FALLBACK_PRESETS.distances.slice(),
+        aesthetics: FALLBACK_PRESETS.aesthetics.slice(),
+      },
+      isSaving: false,
+      isExporting: false,
     };
 
     const rowCanvases = new Map();
@@ -75,21 +136,142 @@
       return state.compositions.find((c) => c.id === state.selectedCompId) || null;
     }
 
-    function buildSandboxComp() {
+    function getEffectiveSandboxMastering() {
+      const m = state.sandboxMastering;
+      const vid = m.venue_ir || "none";
       return {
-        schema: "audiolib.composition/1.0",
-        id: "comp/live-sandbox",
-        title: "自由组合台（自定义实时混音）",
-        description: "从左侧或列表中点击“+ 组合”自由叠加多条素材，现场调节音量、循环、起始秒数与分轨，满意后可一键复制标准 DAG 配方 JSON。",
-        duration_s: state.sandboxDuration,
-        tracks: state.sandboxTracks.map((t) => ({
+        venue_ir: vid,
+        reverb_mix: vid === "none" ? 0.0 : Number(m.reverb_mix) || 0.0,
+        distance: m.distance || "close",
+        aesthetic: m.aesthetic || "neutral",
+        target_lufs: Number.isFinite(Number(m.target_lufs)) ? Number(m.target_lufs) : -14.0,
+      };
+    }
+
+    function buildSandboxComp(includeMixFlags) {
+      const customTitle = (state.sandboxTitle || "").trim();
+      const tracks = state.sandboxTracks.map((t, idx) => {
+        const entry = {
           source_item: t.source_item,
           stem: t.stem || null,
           offset_s: Number(t.offset_s) || 0,
           gain_db: Number(t.gain_db) || 0,
           loop: Boolean(t.loop),
-        })),
+        };
+        if (includeMixFlags && state.selectedType === "sandbox") {
+          const st = engine.compTrackStates.get("track-" + idx);
+          if (st && st.muted) entry.muted = true;
+          if (st && st.solo) entry.solo = true;
+        }
+        return entry;
+      });
+      return {
+        schema: "audiolib.composition/1.0",
+        id: "comp/live-sandbox",
+        title: customTitle || "自由组合台（自定义实时混音）",
+        description: "从左侧或列表中点击“+ 组合”自由叠加多条素材，现场调制场地空间、距离与审美音色，支持一键保存为标准 DAG 配方或导出 48 kHz 成片。",
+        duration_s: state.sandboxDuration,
+        tracks,
+        mastering: getEffectiveSandboxMastering(),
       };
+    }
+
+    function venueLabelById(vid) {
+      if (!vid || vid === "none" || vid === "dry") return "无场地";
+      const found = state.presets.venues.find((v) => v.id === vid);
+      return found ? found.label : vid;
+    }
+
+    function distanceLabelById(did) {
+      const found = state.presets.distances.find((d) => d.id === did);
+      return found ? found.label : (did || "贴脸近场");
+    }
+
+    function aestheticShortLabel(aid) {
+      if (AES_SHORT_LABELS[aid]) return AES_SHORT_LABELS[aid];
+      const found = state.presets.aesthetics.find((a) => a.id === aid);
+      return found ? found.label : (aid || "标准");
+    }
+
+    function populatePresetControls() {
+      const venueSel = document.getElementById("al-sb-venue");
+      if (venueSel) {
+        const opts = ['<option value="none">无场地（干声直通）</option>'];
+        for (const v of state.presets.venues) {
+          const rt = typeof v.rt60_s === "number" ? ` (${v.rt60_s.toFixed(1)}s)` : "";
+          opts.push(`<option value="${v.id}">${v.label}${rt}</option>`);
+        }
+        venueSel.innerHTML = opts.join("");
+      }
+
+      const distSel = document.getElementById("al-sb-distance");
+      if (distSel) {
+        distSel.innerHTML = state.presets.distances
+          .map((d) => `<option value="${d.id}">${d.label}</option>`)
+          .join("");
+      }
+
+      const aesGroup = document.getElementById("al-sb-aes-group");
+      if (aesGroup) {
+        aesGroup.innerHTML = "";
+        for (const a of state.presets.aesthetics) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "fs-btn al-chip-btn al-aes-btn";
+          btn.dataset.aesthetic = a.id;
+          btn.textContent = aestheticShortLabel(a.id);
+          if (a.summary) btn.setAttribute("data-fs-tooltip", a.summary);
+          btn.addEventListener("click", () => {
+            state.sandboxMastering.aesthetic = a.id;
+            syncSandboxMasterUI();
+            if (state.selectedType === "sandbox") {
+              engine.setMastering(getEffectiveSandboxMastering());
+              refreshSandboxJsonPreview();
+            }
+          });
+          aesGroup.appendChild(btn);
+        }
+      }
+      syncSandboxMasterUI();
+    }
+
+    function syncSandboxMasterUI() {
+      const m = state.sandboxMastering;
+      const venueSel = document.getElementById("al-sb-venue");
+      const wetRange = document.getElementById("al-sb-wet");
+      const wetVal = document.getElementById("al-sb-wet-val");
+      const distSel = document.getElementById("al-sb-distance");
+      const titleInput = document.getElementById("al-sb-title");
+      const summaryEl = document.getElementById("al-sb-master-summary");
+
+      if (venueSel) venueSel.value = m.venue_ir || "none";
+      const wetClamped = Math.max(0, Math.min(0.6, Number(m.reverb_mix) || 0));
+      if (wetRange) wetRange.value = wetClamped.toFixed(2);
+      if (wetVal) wetVal.textContent = `${Math.round(wetClamped * 100)}%`;
+      if (distSel) distSel.value = m.distance || "close";
+      if (titleInput && document.activeElement !== titleInput) {
+        titleInput.value = state.sandboxTitle || "";
+      }
+
+      document.querySelectorAll("#al-sb-aes-group .al-aes-btn").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.aesthetic === (m.aesthetic || "neutral")));
+      });
+
+      if (summaryEl) {
+        const parts = [];
+        if (m.venue_ir && m.venue_ir !== "none") {
+          parts.push(`${venueLabelById(m.venue_ir)} ${Math.round(wetClamped * 100)}%`);
+        } else {
+          parts.push("干声直通");
+        }
+        if (m.distance && m.distance !== "close") {
+          parts.push(distanceLabelById(m.distance));
+        }
+        if (m.aesthetic && m.aesthetic !== "neutral") {
+          parts.push(aestheticShortLabel(m.aesthetic));
+        }
+        summaryEl.textContent = parts.join(" · ");
+      }
     }
 
     function updateSandboxChip() {
@@ -426,6 +608,7 @@
 
     function loadPresetIntoSandbox(comp) {
       state.sandboxDuration = Math.max(12, Math.round(Number(comp.duration_s) || 24));
+      state.sandboxTitle = (comp.title || "").trim();
       state.sandboxTracks = (comp.tracks || []).map((t) => ({
         source_item: t.source_item,
         stem: t.stem || null,
@@ -433,15 +616,28 @@
         gain_db: Number(t.gain_db) || 0,
         loop: Boolean(t.loop),
       }));
+      const m = comp.mastering || {};
+      const vid = (m.venue_ir && m.venue_ir !== "dry") ? String(m.venue_ir) : "none";
+      const rawWet = Number(m.reverb_mix);
+      state.sandboxMastering = {
+        venue_ir: vid,
+        reverb_mix: (vid !== "none" && Number.isFinite(rawWet)) ? Math.max(0, Math.min(0.6, rawWet)) : 0.22,
+        distance: m.distance ? String(m.distance) : "close",
+        aesthetic: m.aesthetic ? String(m.aesthetic).toLowerCase() : "neutral",
+        target_lufs: Number.isFinite(Number(m.target_lufs)) ? Number(m.target_lufs) : -14.0,
+      };
+      syncSandboxMasterUI();
       updateSandboxChip();
       renderFeed();
       openSandbox(false, true);
-      showToast("已载入自由组合台，可自由增删轨与调音量");
+      showToast("已载入自由组合台（含场地与审美参数）");
     }
 
     function renderInspector(item) {
       document.getElementById("al-inspector-empty").hidden = true;
       document.getElementById("al-inspector-body").hidden = false;
+      const masterCard = document.getElementById("al-sandbox-master-card");
+      if (masterCard) masterCard.hidden = true;
 
       document.getElementById("al-insp-cat").textContent = CAT_LABELS[item.category] || item.category;
       document.getElementById("al-insp-id").textContent = item.id;
@@ -502,10 +698,13 @@
 
       const m = item.metrics || {};
       const mGrid = document.getElementById("al-metrics-grid");
+      const hasLufs = m.lufs !== undefined && m.lufs !== null && Number.isFinite(Number(m.lufs));
       const cells = [
         ["时长", item.audio && item.audio.duration_s ? `${item.audio.duration_s.toFixed(2)} s` : "--"],
         ["采样率", item.audio && item.audio.sample_rate ? `${(item.audio.sample_rate / 1000).toFixed(0)} kHz` : "--"],
-        ["RMS", m.rms_db !== undefined ? `${Number(m.rms_db).toFixed(1)} dBFS` : "--"],
+        hasLufs
+          ? ["响度 LUFS", `${Number(m.lufs).toFixed(1)} LUFS`]
+          : ["RMS", m.rms_db !== undefined ? `${Number(m.rms_db).toFixed(1)} dBFS` : "--"],
         ["Peak", m.peak_db !== undefined ? `${Number(m.peak_db).toFixed(2)} dBFS` : "--"],
         ["Crest", m.crest_db !== undefined ? `${Number(m.crest_db).toFixed(1)} dB` : "--"],
         ["L/R 相关", m.lr_corr !== undefined ? `${Number(m.lr_corr) >= 0 ? "+" : ""}${Number(m.lr_corr).toFixed(2)}` : "--"],
@@ -578,6 +777,11 @@
     function renderCompositionInspector(comp, resolvedTracks, isSandbox) {
       document.getElementById("al-inspector-empty").hidden = true;
       document.getElementById("al-inspector-body").hidden = false;
+      const masterCard = document.getElementById("al-sandbox-master-card");
+      if (masterCard) {
+        masterCard.hidden = !isSandbox;
+        if (isSandbox) syncSandboxMasterUI();
+      }
 
       const tracks = resolvedTracks || [];
       const dur = Number(comp.duration_s) || engine.getState().duration || 0;
@@ -588,7 +792,7 @@
       document.getElementById("al-insp-id").textContent = comp.id;
       document.getElementById("al-insp-title").textContent = comp.title || comp.id;
       document.getElementById("al-insp-subtitle").textContent = isSandbox
-        ? `${tracks.length} 轨 · ${dur.toFixed(1)}s · 随时调音量/偏移/循环并实时混播`
+        ? `${tracks.length} 轨 · ${dur.toFixed(1)}s · 随时调场地/距离/审美/音量并一键导出`
         : `${tracks.length} 轨 · ${dur.toFixed(1)}s · 浏览器 Web Audio 实时多轨混播`;
       document.getElementById("al-license-badge").textContent = comp.schema || "audiolib.composition/1.0";
       document.getElementById("al-insp-desc").textContent = comp.description || "";
@@ -753,19 +957,33 @@
       document.getElementById("al-bands-bar").hidden = true;
 
       const linEl = document.getElementById("al-lineage");
-      linEl.innerHTML = tracks
-        .map((tk) => `<span class="al-pill al-pill-accent">${tk.source_item}${tk.stem ? "#" + tk.stem : ""}</span>`)
-        .join("");
-
-      document.getElementById("al-recipe-params").textContent = JSON.stringify(
-        {
-          id: comp.id,
-          duration_s: comp.duration_s,
-          tracks: comp.tracks || [],
-        },
-        null,
-        2
+      const linPills = tracks.map(
+        (tk) => `<span class="al-pill al-pill-accent">${tk.source_item}${tk.stem ? "#" + tk.stem : ""}</span>`
       );
+      if (comp.mastering) {
+        const cm = comp.mastering;
+        if (cm.venue_ir && cm.venue_ir !== "none" && cm.venue_ir !== "dry") {
+          const pct = Math.round((Number(cm.reverb_mix) || 0) * 100);
+          linPills.push(`<span class="al-pill al-pill-success">场地: ${venueLabelById(cm.venue_ir)} ${pct}%</span>`);
+        }
+        if (cm.distance && cm.distance !== "close") {
+          linPills.push(`<span class="al-pill">距离: ${distanceLabelById(cm.distance)}</span>`);
+        }
+        if (cm.aesthetic && cm.aesthetic !== "neutral") {
+          linPills.push(`<span class="al-pill">审美: ${aestheticShortLabel(cm.aesthetic)}</span>`);
+        }
+      }
+      linEl.innerHTML = linPills.join("");
+
+      const previewDoc = {
+        id: comp.id,
+        duration_s: comp.duration_s,
+        tracks: comp.tracks || [],
+      };
+      if (comp.mastering) {
+        previewDoc.mastering = comp.mastering;
+      }
+      document.getElementById("al-recipe-params").textContent = JSON.stringify(previewDoc, null, 2);
 
       const filesEl = document.getElementById("al-recipe-files");
       filesEl.innerHTML = "";
@@ -791,11 +1009,133 @@
     function refreshSandboxJsonPreview() {
       if (state.selectedType !== "sandbox") return;
       const comp = buildSandboxComp();
+      document.getElementById("al-insp-title").textContent = comp.title;
       document.getElementById("al-recipe-params").textContent = JSON.stringify(
-        { id: comp.id, duration_s: comp.duration_s, tracks: comp.tracks },
+        {
+          id: comp.id,
+          title: comp.title,
+          duration_s: comp.duration_s,
+          tracks: comp.tracks,
+          mastering: comp.mastering,
+        },
         null,
         2
       );
+    }
+
+    async function saveSandboxComposition() {
+      if (state.isSaving) return;
+      if (state.sandboxTracks.length === 0) {
+        showToast("请先添加至少一条轨道再保存配方");
+        return;
+      }
+      const saveBtn = document.getElementById("al-sb-save-btn");
+      const titleInput = document.getElementById("al-sb-title");
+      const rawTitle = (titleInput ? titleInput.value : state.sandboxTitle).trim();
+      state.sandboxTitle = rawTitle;
+
+      state.isSaving = true;
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "保存中…";
+      }
+      try {
+        const comp = buildSandboxComp(false);
+        const resp = await fetch("/api/save-composition", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: rawTitle || "自定义组合配方",
+            description: `自由组合台实时编排（${comp.tracks.length} 轨，${comp.duration_s}s）`,
+            duration_s: comp.duration_s,
+            tracks: comp.tracks,
+            mastering: comp.mastering,
+          }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.error || ("HTTP " + resp.status));
+        }
+        await loadRegistry(false);
+        showToast("已保存配方: " + data.id);
+      } catch (err) {
+        showToast("保存配方失败: " + err.message);
+      } finally {
+        state.isSaving = false;
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "保存为配方";
+        }
+      }
+    }
+
+    async function exportSandboxAudio(fmt) {
+      if (state.isExporting) return;
+      if (state.sandboxTracks.length === 0) {
+        showToast("请先添加至少一条轨道再导出成片");
+        return;
+      }
+      const mp3Btn = document.getElementById("al-sb-export-mp3");
+      const wavBtn = document.getElementById("al-sb-export-wav");
+      const activeBtn = fmt === "wav" ? wavBtn : mp3Btn;
+      const titleInput = document.getElementById("al-sb-title");
+      const rawTitle = (titleInput ? titleInput.value : state.sandboxTitle).trim();
+      state.sandboxTitle = rawTitle;
+
+      state.isExporting = true;
+      if (mp3Btn) mp3Btn.disabled = true;
+      if (wavBtn) wavBtn.disabled = true;
+      if (activeBtn) activeBtn.textContent = "渲染中…";
+
+      try {
+        const comp = buildSandboxComp(true);
+        const resp = await fetch("/api/render-composition", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            format: fmt,
+            filename: rawTitle || "custom-mix",
+            composition: {
+              title: comp.title,
+              duration_s: comp.duration_s,
+              tracks: comp.tracks,
+              mastering: comp.mastering,
+            },
+          }),
+        });
+        if (!resp.ok) {
+          const errData = await resp.json().catch(() => ({}));
+          throw new Error(errData.error || ("HTTP " + resp.status));
+        }
+        const blob = await resp.blob();
+        const dlName = parseDispositionFilename(
+          resp.headers.get("Content-Disposition"),
+          "custom-mix." + fmt
+        );
+        const lufsHdr = resp.headers.get("X-Audio-LUFS");
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = dlName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        const lufsInfo = lufsHdr ? ` · ${Number(lufsHdr).toFixed(1)} LUFS` : "";
+        showToast(`已导出 48 kHz ${fmt.toUpperCase()}: ${dlName}${lufsInfo}`);
+      } catch (err) {
+        showToast("渲染导出失败: " + err.message);
+      } finally {
+        state.isExporting = false;
+        if (mp3Btn) {
+          mp3Btn.disabled = false;
+          mp3Btn.textContent = "导出 MP3";
+        }
+        if (wavBtn) {
+          wavBtn.disabled = false;
+          wavBtn.textContent = "导出 WAV";
+        }
+      }
     }
 
     function syncPlaybackUI(audioState) {
@@ -803,6 +1143,7 @@
       const playLabel = document.getElementById("al-play-label");
       const timeEl = document.getElementById("al-time-readout");
       const loopBtn = document.getElementById("al-loop-btn");
+      const normBtn = document.getElementById("al-norm-btn");
       const muteIcon = document.getElementById("al-mute-icon");
       const modeBadge = document.getElementById("al-stem-mode-badge");
 
@@ -820,6 +1161,9 @@
       }
       if (loopBtn) {
         loopBtn.setAttribute("aria-pressed", String(audioState.loop));
+      }
+      if (normBtn) {
+        normBtn.setAttribute("aria-pressed", String(Boolean(audioState.normalizeLoudness)));
       }
       if (muteIcon) {
         setIcon(muteIcon, audioState.muted ? "volume-off" : "volume-on");
@@ -950,6 +1294,72 @@
       applyFilter();
     });
 
+    const normBtn = document.getElementById("al-norm-btn");
+    if (normBtn) {
+      normBtn.addEventListener("click", () => {
+        engine.toggleLoudnessNorm();
+        showToast(engine.normalizeLoudness ? "已开启统一响度 (-16 LUFS)" : "已关闭统一响度（原始 0 dB）");
+      });
+    }
+
+    // Bind sandbox mastering & export controls
+    const sbVenueSel = document.getElementById("al-sb-venue");
+    if (sbVenueSel) {
+      sbVenueSel.addEventListener("change", (ev) => {
+        state.sandboxMastering.venue_ir = ev.target.value || "none";
+        syncSandboxMasterUI();
+        if (state.selectedType === "sandbox") {
+          engine.setMastering(getEffectiveSandboxMastering());
+          refreshSandboxJsonPreview();
+        }
+      });
+    }
+
+    const sbWetRange = document.getElementById("al-sb-wet");
+    if (sbWetRange) {
+      sbWetRange.addEventListener("input", (ev) => {
+        state.sandboxMastering.reverb_mix = Math.max(0, Math.min(0.6, Number(ev.target.value) || 0));
+        syncSandboxMasterUI();
+        if (state.selectedType === "sandbox") {
+          engine.setMastering(getEffectiveSandboxMastering());
+          refreshSandboxJsonPreview();
+        }
+      });
+    }
+
+    const sbDistSel = document.getElementById("al-sb-distance");
+    if (sbDistSel) {
+      sbDistSel.addEventListener("change", (ev) => {
+        state.sandboxMastering.distance = ev.target.value || "close";
+        syncSandboxMasterUI();
+        if (state.selectedType === "sandbox") {
+          engine.setMastering(getEffectiveSandboxMastering());
+          refreshSandboxJsonPreview();
+        }
+      });
+    }
+
+    const sbTitleInput = document.getElementById("al-sb-title");
+    if (sbTitleInput) {
+      sbTitleInput.addEventListener("input", (ev) => {
+        state.sandboxTitle = ev.target.value;
+        refreshSandboxJsonPreview();
+      });
+    }
+
+    const sbSaveBtn = document.getElementById("al-sb-save-btn");
+    if (sbSaveBtn) {
+      sbSaveBtn.addEventListener("click", () => saveSandboxComposition());
+    }
+    const sbExportMp3 = document.getElementById("al-sb-export-mp3");
+    if (sbExportMp3) {
+      sbExportMp3.addEventListener("click", () => exportSandboxAudio("mp3"));
+    }
+    const sbExportWav = document.getElementById("al-sb-export-wav");
+    if (sbExportWav) {
+      sbExportWav.addEventListener("click", () => exportSandboxAudio("wav"));
+    }
+
     document.getElementById("al-mute-btn").addEventListener("click", () => engine.toggleMute());
     document.getElementById("al-master-vol").addEventListener("input", (ev) => {
       engine.setVolume(ev.target.value);
@@ -1030,6 +1440,21 @@
 
     global.addEventListener("resize", () => redrawAllWaveforms(engine.getState()));
 
+    async function loadPresets() {
+      populatePresetControls();
+      try {
+        const resp = await fetch("/api/presets");
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (Array.isArray(data.venues) && data.venues.length > 0) state.presets.venues = data.venues;
+        if (Array.isArray(data.distances) && data.distances.length > 0) state.presets.distances = data.distances;
+        if (Array.isArray(data.aesthetics) && data.aesthetics.length > 0) state.presets.aesthetics = data.aesthetics;
+        populatePresetControls();
+      } catch (_err) {
+        // Keep built-in fallback presets
+      }
+    }
+
     async function loadRegistry(notify) {
       try {
         const resp = await fetch("/registry.json?t=" + Date.now());
@@ -1057,6 +1482,7 @@
       }
     }
 
+    loadPresets();
     loadRegistry(false);
   });
 })(window);

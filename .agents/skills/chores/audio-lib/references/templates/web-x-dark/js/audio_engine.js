@@ -1,6 +1,64 @@
-/* L4 Audio Engine: instant HTML5 master playback + synchronized Web Audio multi-stem & DAG composition audition */
+/* L4 Audio Engine: unified-loudness single playback + real-time venue/distance/aesthetic Web Audio multi-track mixer */
 (function (global) {
   "use strict";
+
+  const DISTANCE_PROFILES = {
+    close: { shelfHz: 12000, shelfDb: 0, lpHz: 20000, peakHz: 135, peakQ: 1.1, peakDb: 0, trim: 1.0 },
+    mid_100m: { shelfHz: 2800, shelfDb: -4.8, lpHz: 7600, peakHz: 135, peakQ: 1.1, peakDb: 0, trim: 0.85 },
+    far_500m: { shelfHz: 950, shelfDb: -8.5, lpHz: 2350, peakHz: 135, peakQ: 1.1, peakDb: 0, trim: 0.72 },
+    occluded: { shelfHz: 420, shelfDb: -14.5, lpHz: 620, peakHz: 135, peakQ: 1.1, peakDb: 3.2, trim: 0.78 },
+  };
+
+  const AESTHETIC_PROFILES = {
+    neutral: {
+      wetScale: 1.0,
+      eq1: { type: "peaking", freq: 1000, q: 1.0, gain: 0 },
+      eq2: { type: "peaking", freq: 4000, q: 1.0, gain: 0 },
+    },
+    darker: {
+      wetScale: 1.0,
+      eq1: { type: "lowshelf", freq: 120, q: 0.72, gain: 2.5 },
+      eq2: { type: "highshelf", freq: 3500, q: 0.68, gain: -4.5 },
+    },
+    ethereal: {
+      wetScale: 1.15,
+      eq1: { type: "peaking", freq: 280, q: 1.15, gain: -2.5 },
+      eq2: { type: "highshelf", freq: 6000, q: 0.72, gain: 2.5 },
+    },
+    epic: {
+      wetScale: 1.05,
+      eq1: { type: "lowshelf", freq: 75, q: 0.75, gain: 3.0 },
+      eq2: { type: "peaking", freq: 2800, q: 1.25, gain: 2.0 },
+    },
+    intimate: {
+      wetScale: 0.42,
+      eq1: { type: "peaking", freq: 3200, q: 1.4, gain: 2.0 },
+      eq2: { type: "lowshelf", freq: 110, q: 0.7, gain: 1.0 },
+    },
+    punchy: {
+      wetScale: 0.85,
+      eq1: { type: "peaking", freq: 110, q: 1.3, gain: 2.5 },
+      eq2: { type: "peaking", freq: 4500, q: 1.35, gain: 3.0 },
+    },
+  };
+
+  function clamp(val, lo, hi) {
+    return Math.max(lo, Math.min(hi, val));
+  }
+
+  function setAudioParam(param, val, now, immediate) {
+    if (!param) return;
+    try {
+      if (immediate) {
+        param.cancelScheduledValues(now);
+        param.setValueAtTime(val, now);
+      } else {
+        param.setTargetAtTime(val, now, 0.02);
+      }
+    } catch (_e) {
+      param.value = val;
+    }
+  }
 
   class AudioAtlasEngine {
     constructor(onUpdate) {
@@ -10,6 +68,39 @@
 
       this.ctx = null;
       this.masterGain = null;
+      this.safetyLimiter = null;
+
+      // Single-asset loudness normalization bus
+      this.mediaSource = null;
+      this.singleBus = null;
+      this.singleNormGain = null;
+      this.singleRawGain = null;
+      this.normalizeLoudness = true;
+
+      // Composition real-time mastering bus:
+      // mixBus -> distanceFilter -> aestheticEqChain -> (dryGain + ConvolverNode(wetGain)) -> safetyLimiter -> masterGain
+      this.mixBus = null;
+      this.distShelf = null;
+      this.distLowpass = null;
+      this.distBodyPeak = null;
+      this.distTrimGain = null;
+      this.aesEq1 = null;
+      this.aesEq2 = null;
+      this.reverbDryGain = null;
+      this.convolver = null;
+      this.reverbWetGain = null;
+
+      this.mastering = {
+        venue_ir: "none",
+        reverb_mix: 0.0,
+        distance: "close",
+        aesthetic: "neutral",
+        target_lufs: -14.0,
+      };
+      this.venueIrCache = new Map();
+      this.loadedVenueIr = null;
+      this._venueLoadSeq = 0;
+
       this.volume = 0.9;
       this.muted = false;
       this.loop = false;
@@ -53,18 +144,217 @@
       if (!this.ctx) {
         const AudioCtx = global.AudioContext || global.webkitAudioContext;
         this.ctx = new AudioCtx();
+
         this.masterGain = this.ctx.createGain();
         this.masterGain.gain.value = this.muted ? 0 : this.volume;
         this.masterGain.connect(this.ctx.destination);
+
+        this.safetyLimiter = this.ctx.createDynamicsCompressor();
+        this.safetyLimiter.threshold.value = -1.5;
+        this.safetyLimiter.knee.value = 3.0;
+        this.safetyLimiter.ratio.value = 18.0;
+        this.safetyLimiter.attack.value = 0.002;
+        this.safetyLimiter.release.value = 0.06;
+        this.safetyLimiter.connect(this.masterGain);
+
+        // Single-asset unified loudness + raw bypass routing
+        this.singleBus = this.ctx.createGain();
+        this.singleNormGain = this.ctx.createGain();
+        this.singleRawGain = this.ctx.createGain();
+        this.singleBus.connect(this.singleNormGain);
+        this.singleNormGain.connect(this.safetyLimiter);
+        this.singleBus.connect(this.singleRawGain);
+        this.singleRawGain.connect(this.masterGain);
+
+        // Attach HTML5 media element once into Web Audio graph
+        try {
+          this.mediaSource = this.ctx.createMediaElementSource(this.masterAudio);
+          this.mediaSource.connect(this.singleBus);
+          this.masterAudio.volume = 1.0;
+        } catch (_e) {
+          this.mediaSource = null;
+        }
+
+        // Composition real-time mastering chain
+        this.mixBus = this.ctx.createGain();
+        this.distShelf = this.ctx.createBiquadFilter();
+        this.distShelf.type = "highshelf";
+        this.distLowpass = this.ctx.createBiquadFilter();
+        this.distLowpass.type = "lowpass";
+        this.distLowpass.Q.value = 0.7071;
+        this.distBodyPeak = this.ctx.createBiquadFilter();
+        this.distBodyPeak.type = "peaking";
+        this.distTrimGain = this.ctx.createGain();
+
+        this.aesEq1 = this.ctx.createBiquadFilter();
+        this.aesEq2 = this.ctx.createBiquadFilter();
+
+        this.reverbDryGain = this.ctx.createGain();
+        this.convolver = this.ctx.createConvolver();
+        this.convolver.normalize = true;
+        this.reverbWetGain = this.ctx.createGain();
+
+        this.mixBus.connect(this.distShelf);
+        this.distShelf.connect(this.distLowpass);
+        this.distLowpass.connect(this.distBodyPeak);
+        this.distBodyPeak.connect(this.distTrimGain);
+        this.distTrimGain.connect(this.aesEq1);
+        this.aesEq1.connect(this.aesEq2);
+
+        this.aesEq2.connect(this.reverbDryGain);
+        this.reverbDryGain.connect(this.safetyLimiter);
+
+        this.aesEq2.connect(this.convolver);
+        this.convolver.connect(this.reverbWetGain);
+        this.reverbWetGain.connect(this.safetyLimiter);
+
+        this._applySingleLoudnessNodes(true);
+        this._applyMasteringNodes(true);
       }
       if (this.ctx.state === "suspended") {
         this.ctx.resume();
       }
     }
 
+    _computeSingleNormDb(item) {
+      if (!this.normalizeLoudness || !item || !item.metrics) return 0;
+      const raw = item.metrics.lufs;
+      if (raw === null || raw === undefined || raw === "") return 0;
+      const lufs = Number(raw);
+      if (!Number.isFinite(lufs)) return 0;
+      return clamp(-16.0 - lufs, -12.0, 9.0);
+    }
+
+    _applySingleLoudnessNodes(immediate) {
+      if (!this.ctx || !this.singleNormGain || !this.singleRawGain) return;
+      const now = this.ctx.currentTime;
+      if (this.normalizeLoudness) {
+        const db = this._computeSingleNormDb(this.currentItem);
+        const lin = Math.pow(10, db / 20);
+        setAudioParam(this.singleNormGain.gain, lin, now, immediate);
+        setAudioParam(this.singleRawGain.gain, 0, now, immediate);
+      } else {
+        setAudioParam(this.singleNormGain.gain, 0, now, immediate);
+        setAudioParam(this.singleRawGain.gain, 1.0, now, immediate);
+      }
+    }
+
+    setLoudnessNorm(enabled) {
+      this.normalizeLoudness = Boolean(enabled);
+      this._applySingleLoudnessNodes(false);
+      this.onUpdate(this.getState());
+    }
+
+    toggleLoudnessNorm() {
+      this.setLoudnessNorm(!this.normalizeLoudness);
+    }
+
+    _applyMasteringNodes(immediate) {
+      if (!this.ctx || !this.mixBus) return;
+      const now = this.ctx.currentTime;
+
+      const distKey = this.mastering.distance || "close";
+      const dp = DISTANCE_PROFILES[distKey] || DISTANCE_PROFILES.close;
+      setAudioParam(this.distShelf.frequency, dp.shelfHz, now, immediate);
+      setAudioParam(this.distShelf.gain, dp.shelfDb, now, immediate);
+      setAudioParam(this.distLowpass.frequency, dp.lpHz, now, immediate);
+      setAudioParam(this.distBodyPeak.frequency, dp.peakHz, now, immediate);
+      setAudioParam(this.distBodyPeak.Q, dp.peakQ, now, immediate);
+      setAudioParam(this.distBodyPeak.gain, dp.peakDb, now, immediate);
+      setAudioParam(this.distTrimGain.gain, dp.trim, now, immediate);
+
+      const aesKey = this.mastering.aesthetic || "neutral";
+      const ap = AESTHETIC_PROFILES[aesKey] || AESTHETIC_PROFILES.neutral;
+      this.aesEq1.type = ap.eq1.type;
+      setAudioParam(this.aesEq1.frequency, ap.eq1.freq, now, immediate);
+      setAudioParam(this.aesEq1.Q, ap.eq1.q, now, immediate);
+      setAudioParam(this.aesEq1.gain, ap.eq1.gain, now, immediate);
+
+      this.aesEq2.type = ap.eq2.type;
+      setAudioParam(this.aesEq2.frequency, ap.eq2.freq, now, immediate);
+      setAudioParam(this.aesEq2.Q, ap.eq2.q, now, immediate);
+      setAudioParam(this.aesEq2.gain, ap.eq2.gain, now, immediate);
+
+      const vid = this.mastering.venue_ir || "none";
+      const hasVenue = Boolean(vid && vid !== "none" && vid !== "dry" && this.loadedVenueIr === vid && this.convolver.buffer);
+      const rawWet = clamp(Number(this.mastering.reverb_mix) || 0, 0, 1);
+      const effWet = hasVenue ? clamp(rawWet * ap.wetScale, 0, 1) : 0;
+      const dryG = Math.cos(0.5 * Math.PI * effWet);
+      const wetG = Math.sin(0.5 * Math.PI * effWet);
+      setAudioParam(this.reverbDryGain.gain, dryG, now, immediate);
+      setAudioParam(this.reverbWetGain.gain, wetG, now, immediate);
+    }
+
+    async _ensureVenueIrLoaded(venueId) {
+      const vid = (venueId || "none").trim();
+      if (!vid || vid === "none" || vid === "dry") {
+        this._applyMasteringNodes(false);
+        return;
+      }
+      this._ensureContext();
+      if (this.venueIrCache.has(vid)) {
+        if (this.mastering.venue_ir === vid) {
+          this.convolver.buffer = this.venueIrCache.get(vid);
+          this.loadedVenueIr = vid;
+          this._applyMasteringNodes(false);
+        }
+        return;
+      }
+      const seq = ++this._venueLoadSeq;
+      try {
+        const resp = await fetch("/api/venue-ir/" + encodeURIComponent(vid) + ".wav");
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const arr = await resp.arrayBuffer();
+        const buf = await this.ctx.decodeAudioData(arr);
+        this.venueIrCache.set(vid, buf);
+        if (seq === this._venueLoadSeq && this.mastering.venue_ir === vid) {
+          this.convolver.buffer = buf;
+          this.loadedVenueIr = vid;
+          this._applyMasteringNodes(false);
+          this.onUpdate(this.getState());
+        }
+      } catch (_err) {
+        if (seq === this._venueLoadSeq && this.mastering.venue_ir === vid) {
+          this.loadedVenueIr = null;
+          this._applyMasteringNodes(false);
+        }
+      }
+    }
+
+    async setMastering(partial) {
+      const next = partial || {};
+      if (next.venue_ir !== undefined) {
+        this.mastering.venue_ir = String(next.venue_ir || "none").trim() || "none";
+      }
+      if (next.reverb_mix !== undefined) {
+        this.mastering.reverb_mix = clamp(Number(next.reverb_mix) || 0, 0, 1);
+      }
+      if (next.distance !== undefined) {
+        this.mastering.distance = String(next.distance || "close").trim() || "close";
+      }
+      if (next.aesthetic !== undefined) {
+        const k = String(next.aesthetic || "neutral").trim().toLowerCase();
+        this.mastering.aesthetic = AESTHETIC_PROFILES[k] ? k : "neutral";
+      }
+      if (next.target_lufs !== undefined) {
+        const lv = Number(next.target_lufs);
+        if (Number.isFinite(lv)) this.mastering.target_lufs = lv;
+      }
+
+      if (this.ctx) {
+        this._applyMasteringNodes(false);
+        if (this.mastering.venue_ir && this.mastering.venue_ir !== "none" && this.mastering.venue_ir !== "dry") {
+          await this._ensureVenueIrLoaded(this.mastering.venue_ir);
+        }
+      }
+      this.onUpdate(this.getState());
+    }
+
     setVolume(v) {
-      this.volume = Math.max(0, Math.min(1, Number(v) || 0));
-      this.masterAudio.volume = this.muted ? 0 : this.volume;
+      this.volume = clamp(Number(v) || 0, 0, 1);
+      if (!this.mediaSource) {
+        this.masterAudio.volume = this.muted ? 0 : this.volume;
+      }
       if (this.masterGain) {
         this.masterGain.gain.value = this.muted ? 0 : this.volume;
       }
@@ -73,7 +363,9 @@
 
     toggleMute() {
       this.muted = !this.muted;
-      this.masterAudio.volume = this.muted ? 0 : this.volume;
+      if (!this.mediaSource) {
+        this.masterAudio.volume = this.muted ? 0 : this.volume;
+      }
       if (this.masterGain) {
         this.masterGain.gain.value = this.muted ? 0 : this.volume;
       }
@@ -111,8 +403,9 @@
         if (item && item.audio && item.audio.master_url) {
           this.masterAudio.src = "/" + item.audio.master_url.replace(/^\/+/, "");
           this.masterAudio.loop = this.loop;
-          this.masterAudio.volume = this.muted ? 0 : this.volume;
+          this.masterAudio.volume = this.mediaSource ? 1.0 : (this.muted ? 0 : this.volume);
         }
+        this._applySingleLoudnessNodes(true);
       }
       if (autoplay) {
         this.play();
@@ -169,6 +462,21 @@
         this.currentComp &&
         comp &&
         this.currentComp.id === comp.id;
+
+      const m = (comp && comp.mastering) || {};
+      this.mastering = {
+        venue_ir: String(m.venue_ir || "none").trim() || "none",
+        reverb_mix: clamp(Number(m.reverb_mix) || 0, 0, 1),
+        distance: String(m.distance || "close").trim() || "close",
+        aesthetic: AESTHETIC_PROFILES[String(m.aesthetic || "neutral").toLowerCase()]
+          ? String(m.aesthetic || "neutral").toLowerCase()
+          : "neutral",
+        target_lufs: Number.isFinite(Number(m.target_lufs)) ? Number(m.target_lufs) : -14.0,
+      };
+      if (this.ctx) {
+        this._applyMasteringNodes(true);
+      }
+
       if (!same) {
         const prevPlaying = Boolean(forceRebuild && this.isPlaying);
         const prevPos = forceRebuild ? this.getCurrentTime() : 0;
@@ -212,7 +520,7 @@
       const tk = this.compTracks.find((t) => t.id === trackId);
       const st = this.compTrackStates.get(trackId);
       if (!tk || !st) return;
-      const clamped = Math.max(-36, Math.min(12, Number(gainDb) || 0));
+      const clamped = clamp(Number(gainDb) || 0, -36, 12);
       tk.gain_db = clamped;
       tk.gain_lin = Math.pow(10, clamped / 20);
       st.gain = tk.gain_lin;
@@ -236,7 +544,7 @@
       if (this.mode !== "composition") return;
       const tk = this.compTracks.find((t) => t.id === trackId);
       if (!tk) return;
-      tk.offset_s = Math.max(0, Math.min(this.duration, Number(offsetSec) || 0));
+      tk.offset_s = clamp(Number(offsetSec) || 0, 0, this.duration);
       if (this.isPlaying) {
         this._restartCompositionFrom(this.getCurrentTime());
       } else {
@@ -371,6 +679,9 @@
       const tasks = this.compTracks
         .filter((tk) => Boolean(tk.url))
         .map((tk) => this._decodeUrl(tk.url));
+      if (this.mastering.venue_ir && this.mastering.venue_ir !== "none" && this.mastering.venue_ir !== "dry") {
+        tasks.push(this._ensureVenueIrLoaded(this.mastering.venue_ir));
+      }
       await Promise.all(tasks);
     }
 
@@ -410,6 +721,7 @@
       if (!this.currentItem) return;
       this._ensureContext();
       this._stopStemSources();
+      this._applySingleLoudnessNodes(true);
 
       const dur = Math.max(0.1, this.duration || 1);
       const startAt = Math.max(0, Math.min(offsetSec, dur - 0.02));
@@ -427,7 +739,7 @@
         const gain = this.ctx.createGain();
         gain.gain.value = this._computeStemGain(st.id);
         src.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.singleBus);
 
         if (!leadAssigned) {
           leadAssigned = true;
@@ -456,6 +768,7 @@
       if (!this.currentComp) return;
       this._ensureContext();
       this._stopStemSources();
+      this._applyMasteringNodes(true);
 
       const dur = Math.max(0.2, this.duration || 10);
       const startAt = Math.max(0, Math.min(offsetSec, dur - 0.02));
@@ -503,7 +816,7 @@
         const gain = this.ctx.createGain();
         gain.gain.value = this._computeGainFromMap(this.compTrackStates, tk.id);
         src.connect(gain);
-        gain.connect(this.masterGain);
+        gain.connect(this.mixBus);
 
         src.start(when, bufOffset, playDur);
         this.activeSources.push({ id: tk.id, src, gain });
@@ -534,6 +847,8 @@
         return;
       }
       try {
+        this._ensureContext();
+        this._applySingleLoudnessNodes(true);
         if (this.masterAudio.ended || this.currentTime >= this.duration - 0.04) {
           this.masterAudio.currentTime = 0;
         }
@@ -674,6 +989,9 @@
         loop: this.loop,
         muted: this.muted,
         volume: this.volume,
+        normalizeLoudness: this.normalizeLoudness,
+        currentNormDb: this._computeSingleNormDb(this.currentItem),
+        mastering: { ...this.mastering },
         currentTime: t,
         duration: d,
         progress: d > 0 ? Math.min(1, t / d) : 0,

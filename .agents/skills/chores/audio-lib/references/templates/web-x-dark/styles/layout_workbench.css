@@ -54,6 +54,7 @@ body {
   align-items: center;
   gap: var(--fs-gap-sm);
   margin-left: auto;
+  flex-shrink: 0;
 }
 
 .al-vol-box {
@@ -140,6 +141,43 @@ body {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--fs-gap-sm);
+}
+
+.al-master-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fs-gap-xs);
+}
+
+.al-master-row {
+  display: flex;
+  align-items: center;
+  gap: var(--fs-gap-xs);
+}
+
+.al-master-wet-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fs-gap-xs);
+  flex-shrink: 0;
+}
+
+.al-aes-group {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.al-sb-export-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fs-gap-xs);
+}
+
+.al-sb-action-btns {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: var(--fs-gap-xs);
 }
 
 @media (max-width: 1120px) {
