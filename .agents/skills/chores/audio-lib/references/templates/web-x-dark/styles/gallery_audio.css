@@ -176,6 +176,81 @@ body.al-shell {
   font-family: var(--fs-font-mono);
 }
 
+.al-comp-btn {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  font-family: var(--fs-font-sans);
+  cursor: pointer;
+  transition: border-color var(--fs-t-fast), background var(--fs-t-fast);
+}
+
+.al-comp-btn:hover {
+  border-color: var(--fs-border-strong);
+  background: var(--fs-hover);
+}
+
+.al-comp-btn.is-selected {
+  border-color: var(--fs-accent);
+  background: var(--fs-accent-soft);
+}
+
+.al-comp-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.al-comp-play-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  border-radius: var(--fs-r-pill);
+  border: 1px solid var(--fs-border-strong);
+  background: var(--fs-bg);
+  color: var(--fs-fg-muted);
+}
+
+.al-comp-btn.is-selected .al-comp-play-badge {
+  border-color: var(--fs-accent);
+  color: var(--fs-accent);
+}
+
+.al-comp-btn.is-playing .al-comp-play-badge {
+  background: var(--fs-accent);
+  border-color: var(--fs-accent);
+  color: var(--fs-accent-fg);
+}
+
+.al-comp-title {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.al-track-jump-btn {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: var(--fs-r-xs);
+  border: 1px solid var(--fs-border);
+  background: var(--fs-bg);
+  color: var(--fs-fg-muted);
+  font-family: var(--fs-font-sans);
+  font-size: var(--fs-text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.al-track-jump-btn:hover {
+  border-color: var(--fs-accent);
+  color: var(--fs-accent);
+}
+
 .al-shortcuts {
   margin-top: auto;
   padding-top: var(--fs-gap-md);

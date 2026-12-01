@@ -1,4 +1,4 @@
-/* L4 Audio Atlas Workbench Host — binds registry.json, search/filter, waveform seek & stem audition */
+/* L4 Audio Atlas Workbench Host — binds registry.json, search/filter, waveform seek, stem & DAG composition audition */
 (function (global) {
   "use strict";
 
@@ -32,20 +32,23 @@
     clearTimeout(showToast._timer);
     showToast._timer = setTimeout(() => {
       el.hidden = true;
-    }, 2000);
+    }, 2200);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-
     const state = {
       registry: null,
       items: [],
+      itemsById: new Map(),
+      compositions: [],
       filtered: [],
       category: "all",
       query: "",
       onlyStems: false,
       onlyLoop: false,
+      selectedType: "item", // "item" | "composition"
       selectedId: null,
+      selectedCompId: null,
       stageTab: "wave",
     };
 
@@ -57,7 +60,12 @@
     });
 
     function getSelectedItem() {
-      return state.items.find((x) => x.id === state.selectedId) || null;
+      return state.selectedType === "item" ? (state.itemsById.get(state.selectedId) || null) : null;
+    }
+
+    function getSelectedComposition() {
+      if (state.selectedType !== "composition") return null;
+      return state.compositions.find((c) => c.id === state.selectedCompId) || null;
     }
 
     function applyFilter() {
@@ -111,19 +119,40 @@
         nav.appendChild(btn);
       }
 
-      // Compositions list
+      // Clickable Compositions (DAG) list
       const compBox = document.getElementById("al-comp-list");
       compBox.innerHTML = "";
-      const comps = reg.compositions || [];
+      const comps = state.compositions;
+      const audioState = engine.getState();
       if (comps.length === 0) {
         compBox.innerHTML = `<div class="al-mini-item">暂无组合配方</div>`;
       } else {
         for (const cp of comps) {
-          const div = document.createElement("div");
-          div.className = "al-mini-item";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "al-mini-item al-comp-btn";
+          btn.dataset.compId = cp.id;
+          const isSel = state.selectedType === "composition" && state.selectedCompId === cp.id;
+          const isPlay = audioState.mode === "composition" && audioState.compId === cp.id && audioState.isPlaying;
+          if (isSel) btn.classList.add("is-selected");
+          if (isPlay) btn.classList.add("is-playing");
+
           const tracks = (cp.tracks || []).length;
-          div.innerHTML = `<strong>${cp.title || cp.id}</strong><span class="al-mini-sub">${tracks} 轨 · ${cp.duration_s || "?"}s</span>`;
-          compBox.appendChild(div);
+          btn.innerHTML = `
+            <div class="al-comp-top">
+              <span class="al-comp-play-badge"><fs-icon name="${isPlay ? "pause" : "play"}" size="11"></fs-icon></span>
+              <strong class="al-comp-title">${cp.title || cp.id}</strong>
+            </div>
+            <span class="al-mini-sub">${tracks} 轨 · ${cp.duration_s || "?"}s · 点击实时混播</span>
+          `;
+          btn.addEventListener("click", () => {
+            if (state.selectedType === "composition" && state.selectedCompId === cp.id) {
+              engine.togglePlay();
+            } else {
+              selectComposition(cp.id, true);
+            }
+          });
+          compBox.appendChild(btn);
         }
       }
 
@@ -166,7 +195,7 @@
         row.className = "al-row";
         row.setAttribute("role", "option");
         row.dataset.itemId = item.id;
-        if (item.id === state.selectedId) row.classList.add("is-selected");
+        if (state.selectedType === "item" && item.id === state.selectedId) row.classList.add("is-selected");
         if (audioState.itemId === item.id && audioState.isPlaying) row.classList.add("is-playing");
 
         const durText = item.audio && item.audio.duration_s ? `${item.audio.duration_s.toFixed(1)}s` : "--";
@@ -201,7 +230,7 @@
         const playBtn = row.querySelector(".al-row-play");
         playBtn.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          if (state.selectedId !== item.id) {
+          if (state.selectedType !== "item" || state.selectedId !== item.id) {
             selectItem(item.id, true);
           } else {
             engine.togglePlay();
@@ -214,7 +243,7 @@
           ev.stopPropagation();
           const rect = waveWrap.getBoundingClientRect();
           const frac = (ev.clientX - rect.left) / Math.max(1, rect.width);
-          if (state.selectedId !== item.id) {
+          if (state.selectedType !== "item" || state.selectedId !== item.id) {
             selectItem(item.id, false);
           }
           engine.seekFraction(frac, true);
@@ -231,16 +260,47 @@
       redrawAllWaveforms(engine.getState());
     }
 
+    function syncSelectionHighlights() {
+      document.querySelectorAll(".al-row").forEach((el) => {
+        el.classList.toggle(
+          "is-selected",
+          state.selectedType === "item" && el.dataset.itemId === state.selectedId
+        );
+      });
+      document.querySelectorAll(".al-comp-btn").forEach((el) => {
+        el.classList.toggle(
+          "is-selected",
+          state.selectedType === "composition" && el.dataset.compId === state.selectedCompId
+        );
+      });
+    }
+
     function selectItem(itemId, autoplay) {
-      const item = state.items.find((x) => x.id === itemId);
+      const item = state.itemsById.get(itemId);
       if (!item) return;
+      state.selectedType = "item";
       state.selectedId = itemId;
+      state.selectedCompId = null;
       engine.selectItem(item, autoplay);
       renderInspector(item);
-      document.querySelectorAll(".al-row").forEach((el) => {
-        el.classList.toggle("is-selected", el.dataset.itemId === itemId);
-      });
+      syncSelectionHighlights();
       redrawAllWaveforms(engine.getState());
+    }
+
+    async function selectComposition(compId, autoplay) {
+      const comp = state.compositions.find((c) => c.id === compId);
+      if (!comp) return;
+      state.selectedType = "composition";
+      state.selectedCompId = compId;
+      setStageTab("wave");
+      await engine.selectComposition(comp, state.itemsById, false);
+      renderCompositionInspector(comp, engine.getState().compTracks);
+      syncSelectionHighlights();
+      redrawAllWaveforms(engine.getState());
+      if (autoplay) {
+        showToast("正在加载多轨混播: " + (comp.title || comp.id));
+        await engine.play();
+      }
     }
 
     function renderInspector(item) {
@@ -254,10 +314,17 @@
       document.getElementById("al-license-badge").textContent = item.license || "";
       document.getElementById("al-insp-desc").textContent = item.description || "";
 
+      // Restore single-asset stage labels & download button
+      document.getElementById("al-tab-wave").textContent = "交互波形";
+      document.getElementById("al-tab-spec").hidden = false;
+      document.getElementById("al-stage-hint").textContent = "点击波形任意位置跳转";
       const dl = document.getElementById("al-download-btn");
       if (item.audio && item.audio.master_url) {
+        dl.hidden = false;
         dl.href = "/" + item.audio.master_url.replace(/^\/+/, "");
         dl.setAttribute("download", `${item.slug}.mp3`);
+      } else {
+        dl.hidden = true;
       }
 
       // Spectrogram view
@@ -274,6 +341,8 @@
 
       // Stems panel
       const stemsCard = document.getElementById("al-stems-card");
+      const stemsTitle = stemsCard.querySelector(".al-card-title");
+      if (stemsTitle) stemsTitle.textContent = "透明分轨试听（Stems）";
       const stemsList = document.getElementById("al-stems-list");
       stemsList.innerHTML = "";
       if (item.stems && item.stems.length > 0) {
@@ -374,6 +443,101 @@
       filesEl.innerHTML = links.join("");
     }
 
+    function renderCompositionInspector(comp, resolvedTracks) {
+      document.getElementById("al-inspector-empty").hidden = true;
+      document.getElementById("al-inspector-body").hidden = false;
+
+      const tracks = resolvedTracks || [];
+      const dur = Number(comp.duration_s) || engine.getState().duration || 0;
+      const loopCount = tracks.filter((t) => t.loop).length;
+      const oneshotCount = tracks.length - loopCount;
+
+      document.getElementById("al-insp-cat").textContent = "组合配方 (DAG)";
+      document.getElementById("al-insp-id").textContent = comp.id;
+      document.getElementById("al-insp-title").textContent = comp.title || comp.id;
+      document.getElementById("al-insp-subtitle").textContent =
+        `${tracks.length} 轨 · ${dur.toFixed(1)}s · 浏览器 Web Audio 实时多轨混播`;
+      document.getElementById("al-license-badge").textContent = comp.schema || "audiolib.composition/1.0";
+      document.getElementById("al-insp-desc").textContent = comp.description || "";
+
+      // Hide download MP3 & spectrogram tab in live DAG mode
+      document.getElementById("al-download-btn").hidden = true;
+      document.getElementById("al-tab-wave").textContent = "多轨时间轴";
+      document.getElementById("al-tab-spec").hidden = true;
+      document.getElementById("al-stage-hint").textContent = "点击时间轴任意位置跳转";
+
+      // Reuse stems panel for live composition track Solo/Mute + source jump
+      const stemsCard = document.getElementById("al-stems-card");
+      const stemsTitle = stemsCard.querySelector(".al-card-title");
+      if (stemsTitle) stemsTitle.textContent = "组合轨道试听（DAG Tracks）";
+      const stemsList = document.getElementById("al-stems-list");
+      stemsList.innerHTML = "";
+      stemsCard.hidden = tracks.length === 0;
+
+      for (const tk of tracks) {
+        const row = document.createElement("div");
+        row.className = "al-stem-row";
+        row.dataset.stemId = tk.id;
+        const gainStr = `${tk.gain_db >= 0 ? "+" : ""}${tk.gain_db.toFixed(1)} dB`;
+        const stemTag = tk.stem ? ` · 分轨 ${tk.stem_label || tk.stem}` : " · 完整母带";
+        const modeTag = tk.loop ? "循环" : "单次";
+        row.innerHTML = `
+          <div class="al-stem-info">
+            <span class="al-stem-label">${tk.source_title}</span>
+            <span class="al-stem-note">t=${tk.offset_s.toFixed(1)}s · ${gainStr} · ${modeTag}${stemTag}</span>
+          </div>
+          <button class="al-track-jump-btn" data-act="jump" type="button" title="跳转检视源资产">源</button>
+          <button class="al-stem-btn" data-act="solo" type="button" title="独奏该轨道">S</button>
+          <button class="al-stem-btn" data-act="mute" type="button" title="静音该轨道">M</button>
+        `;
+        row.querySelector('[data-act="jump"]').addEventListener("click", () => {
+          if (state.itemsById.has(tk.source_item)) {
+            selectItem(tk.source_item, false);
+          }
+        });
+        row.querySelector('[data-act="solo"]').addEventListener("click", () => engine.toggleStemSolo(tk.id));
+        row.querySelector('[data-act="mute"]').addEventListener("click", () => engine.toggleStemMute(tk.id));
+        stemsList.appendChild(row);
+      }
+
+      // Metrics grid for DAG summary
+      const mGrid = document.getElementById("al-metrics-grid");
+      const cells = [
+        ["总时长", `${dur.toFixed(1)} s`],
+        ["参与轨道", `${tracks.length} 轨`],
+        ["循环底噪轨", `${loopCount} 轨`],
+        ["触发事件轨", `${oneshotCount} 轨`],
+        ["混播引擎", "Web Audio 实时"],
+        ["渲染开销", "零预渲染残留"],
+      ];
+      mGrid.innerHTML = cells
+        .map(([k, v]) => `<div class="al-metric-cell"><span class="al-metric-k">${k}</span><span class="al-metric-v">${v}</span></div>`)
+        .join("");
+      document.getElementById("al-bands-bar").hidden = true;
+
+      // Lineage badges
+      const linEl = document.getElementById("al-lineage");
+      linEl.innerHTML = tracks
+        .map((tk) => `<span class="al-pill al-pill-accent">${tk.source_item}${tk.stem ? "#" + tk.stem : ""}</span>`)
+        .join("");
+
+      // Full DAG JSON + file link
+      document.getElementById("al-recipe-params").textContent = JSON.stringify(
+        {
+          id: comp.id,
+          duration_s: comp.duration_s,
+          tracks: comp.tracks || [],
+        },
+        null,
+        2
+      );
+
+      const filesEl = document.getElementById("al-recipe-files");
+      filesEl.innerHTML = comp.file_url
+        ? `<a class="al-file-link" href="/${comp.file_url.replace(/^\/+/, "")}" target="_blank" rel="noopener">${comp.file_url}</a>`
+        : "";
+    }
+
     function syncPlaybackUI(audioState) {
       const playIcon = document.getElementById("al-play-icon");
       const playLabel = document.getElementById("al-play-label");
@@ -383,7 +547,10 @@
       const modeBadge = document.getElementById("al-stem-mode-badge");
 
       if (playIcon && playLabel) {
-        const playingSelected = audioState.isPlaying && audioState.itemId === state.selectedId;
+        const playingSelected =
+          audioState.isPlaying &&
+          ((state.selectedType === "item" && audioState.itemId === state.selectedId) ||
+            (state.selectedType === "composition" && audioState.compId === state.selectedCompId));
         setIcon(playIcon, playingSelected ? "pause" : "play");
         playLabel.textContent = playingSelected ? "暂停" : "播放";
       }
@@ -397,24 +564,36 @@
         setIcon(muteIcon, audioState.muted ? "volume-off" : "volume-on");
       }
       if (modeBadge) {
-        modeBadge.textContent = audioState.mode === "stems" ? "分轨混音中" : "完整成片";
+        if (audioState.mode === "composition") {
+          modeBadge.textContent = audioState.isPlaying ? "实时多轨混播中" : "实时 DAG 就绪";
+        } else {
+          modeBadge.textContent = audioState.mode === "stems" ? "分轨混音中" : "完整成片";
+        }
       }
 
-      // Sync row play buttons & active highlight
+      // Sync center row play buttons
       document.querySelectorAll(".al-row").forEach((row) => {
         const id = row.dataset.itemId;
-        const active = audioState.itemId === id && audioState.isPlaying;
+        const active = audioState.mode !== "composition" && audioState.itemId === id && audioState.isPlaying;
         row.classList.toggle("is-playing", active);
         const iconEl = row.querySelector(".al-row-play fs-icon");
-        if (iconEl) {
-          setIcon(iconEl, active ? "pause" : "play");
-        }
+        if (iconEl) setIcon(iconEl, active ? "pause" : "play");
       });
 
-      // Sync stem S/M buttons
+      // Sync left-rail composition buttons
+      document.querySelectorAll(".al-comp-btn").forEach((btn) => {
+        const cid = btn.dataset.compId;
+        const active = audioState.mode === "composition" && audioState.compId === cid && audioState.isPlaying;
+        btn.classList.toggle("is-playing", active);
+        const iconEl = btn.querySelector(".al-comp-play-badge fs-icon");
+        if (iconEl) setIcon(iconEl, active ? "pause" : "play");
+      });
+
+      // Sync stem or composition track S/M buttons
+      const activeMap = audioState.mode === "composition" ? audioState.compTrackStates : audioState.stemStates;
       document.querySelectorAll(".al-stem-row").forEach((row) => {
         const sid = row.dataset.stemId;
-        const st = audioState.stemStates.get(sid);
+        const st = activeMap && activeMap.get(sid);
         if (!st) return;
         row.classList.toggle("is-solo", st.solo);
         row.classList.toggle("is-muted", st.muted);
@@ -429,7 +608,7 @@
       if (!global.AudioLibWaveform) return;
       for (const [id, entry] of rowCanvases.entries()) {
         const peaks = (entry.item.preview && entry.item.preview.peaks_inline) || [];
-        const prog = audioState.itemId === id ? audioState.progress : 0;
+        const prog = audioState.mode !== "composition" && audioState.itemId === id ? audioState.progress : 0;
         const dur = (entry.item.audio && entry.item.audio.duration_s) || 0;
         const anc =
           entry.item.audio && typeof entry.item.audio.anchor_s === "number" && dur > 0
@@ -442,19 +621,36 @@
         });
       }
 
-      const sel = getSelectedItem();
-      if (sel && detailCanvas && state.stageTab === "wave") {
-        const peaks = (sel.preview && sel.preview.peaks_inline) || [];
-        const dur = (sel.audio && sel.audio.duration_s) || 0;
-        const anc =
-          sel.audio && typeof sel.audio.anchor_s === "number" && dur > 0
-            ? sel.audio.anchor_s / dur
-            : null;
-        global.AudioLibWaveform.drawWaveform(detailCanvas, peaks, {
-          progress: audioState.itemId === sel.id ? audioState.progress : 0,
-          anchorFrac: anc,
-          stemMode: audioState.itemId === sel.id && audioState.mode === "stems",
-        });
+      if (detailCanvas && state.stageTab === "wave") {
+        if (state.selectedType === "composition") {
+          const comp = getSelectedComposition();
+          if (comp && global.AudioLibWaveform.drawCompositionTimeline) {
+            global.AudioLibWaveform.drawCompositionTimeline(
+              detailCanvas,
+              audioState.compTracks || [],
+              audioState.duration || comp.duration_s || 10,
+              {
+                progress: audioState.compId === comp.id ? audioState.progress : 0,
+                trackStates: audioState.compTrackStates,
+              }
+            );
+          }
+        } else {
+          const sel = getSelectedItem();
+          if (sel) {
+            const peaks = (sel.preview && sel.preview.peaks_inline) || [];
+            const dur = (sel.audio && sel.audio.duration_s) || 0;
+            const anc =
+              sel.audio && typeof sel.audio.anchor_s === "number" && dur > 0
+                ? sel.audio.anchor_s / dur
+                : null;
+            global.AudioLibWaveform.drawWaveform(detailCanvas, peaks, {
+              progress: audioState.itemId === sel.id ? audioState.progress : 0,
+              anchorFrac: anc,
+              stemMode: audioState.itemId === sel.id && audioState.mode === "stems",
+            });
+          }
+        }
       }
     }
 
@@ -520,12 +716,22 @@
     tabSpec.addEventListener("click", () => setStageTab("spec"));
 
     document.getElementById("al-copy-id-btn").addEventListener("click", async () => {
-      const sel = getSelectedItem();
-      if (!sel) return;
-      const text = `${sel.id} (${sel.item_json_url})`;
+      let text = "";
+      let label = "";
+      if (state.selectedType === "composition") {
+        const comp = getSelectedComposition();
+        if (!comp) return;
+        label = comp.id;
+        text = `${comp.id} (${comp.file_url || ""})`;
+      } else {
+        const sel = getSelectedItem();
+        if (!sel) return;
+        label = sel.id;
+        text = `${sel.id} (${sel.item_json_url})`;
+      }
       try {
         await navigator.clipboard.writeText(text);
-        showToast("已复制: " + sel.id);
+        showToast("已复制: " + label);
       } catch (_e) {
         showToast(text);
       }
@@ -562,9 +768,13 @@
         const reg = await resp.json();
         state.registry = reg;
         state.items = reg.items || [];
+        state.itemsById = new Map(state.items.map((it) => [it.id, it]));
+        state.compositions = reg.compositions || [];
         renderRail();
         applyFilter();
-        if (state.items.length > 0) {
+        if (state.selectedType === "composition" && state.compositions.some((c) => c.id === state.selectedCompId)) {
+          await selectComposition(state.selectedCompId, false);
+        } else if (state.items.length > 0) {
           const keep = state.items.some((x) => x.id === state.selectedId);
           selectItem(keep ? state.selectedId : state.items[0].id, false);
         }
