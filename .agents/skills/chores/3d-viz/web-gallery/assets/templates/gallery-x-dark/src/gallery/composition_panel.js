@@ -338,6 +338,8 @@ export class CompositionPanel {
         this.viewer.loader = this.loader;
       }
       const url = new URL(preview.file, this.graphURL);
+      const assetURL = new URL(this.entry.glb || this.entry.url || '', document.baseURI);
+      if (!url.search && url.origin === assetURL.origin && url.pathname === assetURL.pathname) url.search = assetURL.search;
       const presentation = { camera: { azimuth: -38, elevation: 20, distanceFactor: 1.12 } };
       const audit = await this.viewer.loadAsset(url.href, presentation, preview);
       if (!audit || this.revision !== rev) return;
