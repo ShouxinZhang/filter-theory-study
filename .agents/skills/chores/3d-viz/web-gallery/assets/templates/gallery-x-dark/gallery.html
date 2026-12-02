@@ -21,6 +21,8 @@
         "@viz3d/kit-composition": "./kits/composition/index.js",
         "@viz3d/kit-anim-library": "./kits/anim-library/index.js",
         "@viz3d/kit-materials": "./kits/materials/index.js",
+        "@viz3d/kit-terrain-biomes": "./kits/terrain-biomes/index.js",
+        "@viz3d/kit-world-sim": "./kits/world-sim/index.js",
         "@viz3d/kit-physics": "./kits/physics/index.js",
         "@viz3d/kit-wardrobe": "./kits/wardrobe/index.js"
       }
@@ -43,15 +45,16 @@
             </span>
             <h1 class="catalog-title">资产图鉴</h1>
           </div>
-          <a
-            href="__HOME_URL__"
-            class="fs-icon-btn fs-icon-btn--round"
-            data-fs-tooltip="__HOME_LABEL__"
+          <button
+            id="btn-world-hub"
+            type="button"
+            class="fs-icon-btn fs-icon-btn--round world-hub-trigger"
+            data-fs-tooltip="大世界与沙盒大厅"
             data-fs-tooltip-pos="bottom"
-            aria-label="__HOME_LABEL__"
+            aria-label="打开世界大厅"
           >
-            <fs-icon name="arrow-left" size="18"></fs-icon>
-          </a>
+            <fs-icon name="globe" size="18"></fs-icon>
+          </button>
         </div>
         <div class="catalog-summary">
           <span id="catalog-total-count">加载清单中…</span>
@@ -122,11 +125,13 @@
           </div>
           <div class="popover-row">
             <span class="popover-label">检视辅助</span>
-            <div class="popover-actions">
+            <div class="popover-actions popover-actions--wrap">
               <button id="btn-toggle-wireframe" class="tb-btn" type="button" title="切换网格线框模式">线框</button>
               <button id="btn-toggle-bbox" class="tb-btn" type="button" title="显示整体包围盒 BoxHelper">包围盒</button>
               <button id="btn-toggle-axes" class="tb-btn" type="button" title="显示世界坐标轴 AxesHelper">坐标轴</button>
               <button id="btn-toggle-human" class="tb-btn" type="button" title="显示 1.80 m 参考人物比例尺">1.8m 参考人</button>
+              <button id="btn-toggle-skeleton" class="tb-btn" type="button" title="置顶透视骨骼、机械关节与 Socket 外挂点 (快捷键 B)">骨骼透视 (B)</button>
+              <button id="btn-toggle-xray" class="tb-btn" type="button" title="模型外皮 26% 半透明 X-Ray 幽灵态 (快捷键 X)">外皮半透 (X)</button>
             </div>
           </div>
         </div>
@@ -249,13 +254,22 @@
           <div id="node-tree-list" class="node-tree-list"></div>
         </section>
 
-        <!-- 动画片段播放器 -->
+        <!-- 动画与骨骼 -->
         <section class="insp-section">
           <div class="insp-sec-head">
-            <span class="insp-sec-title">动画片段播放器</span>
+            <span class="insp-sec-title">动画与骨骼</span>
             <span id="anim-count-badge" class="insp-sec-meta">0 Clips</span>
           </div>
-          <div id="anim-status-badge" class="anim-status-badge">静态 / 刚体分段模型（待接入骨骼蒙皮动画）</div>
+          <div id="rig-summary-bar" class="rig-summary-bar">
+            <div id="rig-stats-badges" class="rig-stats-badges">
+              <span class="rig-stat-chip muted">解析中…</span>
+            </div>
+            <div class="rig-quick-actions">
+              <button id="btn-insp-skeleton" class="rig-xray-btn" type="button" aria-pressed="false" title="置顶透视骨骼、机械关节与 Socket 挂点 (快捷键 B)">骨骼透视</button>
+              <button id="btn-insp-xray" class="rig-xray-btn" type="button" aria-pressed="false" title="外皮 26% 半透明幽灵态 (快捷键 X)">半透</button>
+            </div>
+          </div>
+          <div id="anim-status-badge" class="anim-status-badge">静态几何模型</div>
           <div id="anim-controls" class="anim-controls">
             <select id="anim-select" class="anim-select"></select>
             <div class="anim-row">

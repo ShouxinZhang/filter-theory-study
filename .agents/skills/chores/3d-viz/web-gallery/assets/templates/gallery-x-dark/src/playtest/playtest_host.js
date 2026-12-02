@@ -22,6 +22,7 @@ import {
 } from '@viz3d/kit-registry';
 import { GTACameraRig } from '@viz3d/kit-camera-gta';
 import { WeaponVfxSystem } from '@viz3d/kit-turret-weapon';
+import { createWorldHubModal, isMountableWorldEntry } from '../gallery/world_hub_modal.js';
 
 // ---------------------------------------------------------------------------
 // Generic Lighting & Camera Labels (World/Asset Agnostic)
@@ -826,8 +827,32 @@ function syncActorUi() {
 // World Registry & Dynamic World Switching
 // ---------------------------------------------------------------------------
 
+const worldHubModal = createWorldHubModal({
+  worldsUrl: './worlds/registry.json',
+  getSelectedAsset: () => currentAsset,
+  getCurrentWorldId: () => activeWorldBridge?.id || activeWorldEntry?.id || null,
+  onSelectWorld(entry) {
+    if (isMountableWorldEntry(entry)) {
+      switchWorld(entry.id);
+    } else if (entry?.launchUrl) {
+      window.location.href = entry.launchUrl;
+    }
+  },
+});
+
+function getMountableWorlds() {
+  return (worldsRegistry?.worlds || []).filter((w) => isMountableWorldEntry(w));
+}
+
+function getFeaturedWorlds() {
+  const mountable = getMountableWorlds();
+  const openWorlds = mountable.filter((w) => w.tier === 'open-world');
+  if (openWorlds.length > 0) return openWorlds.slice(0, 2);
+  return mountable.slice(0, 2);
+}
+
 function resolveWorldEntry(requestedId) {
-  const worlds = worldsRegistry?.worlds || [];
+  const worlds = getMountableWorlds();
   if (worlds.length === 0) return null;
   if (!requestedId) return worlds[0];
   const lower = String(requestedId).toLowerCase();
@@ -839,29 +864,78 @@ function resolveWorldEntry(requestedId) {
 }
 
 function renderWorldSwitcher() {
-  dom.worldSwitch.innerHTML = '';
-  const worlds = worldsRegistry?.worlds || [];
-  for (let i = 0; i < worlds.length; i++) {
-    const w = worlds[i];
+  dom.worldSwitch.replaceChildren();
+  const featured = getFeaturedWorlds();
+
+  for (let i = 0; i < featured.length; i++) {
+    const w = featured[i];
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `pt-world-btn${activeWorldEntry?.id === w.id ? ' active' : ''}`;
     btn.dataset.worldId = w.id;
-    btn.textContent = w.badge || w.name || w.id;
-    if (w.description) btn.title = w.description;
+    btn.textContent = w.shortBadge || w.badge || w.name || w.id;
+    if (w.description) btn.title = `${w.name || w.id} · ${w.description}`;
     btn.addEventListener('click', (e) => {
       e.currentTarget.blur();
       switchWorld(w.id);
     });
     dom.worldSwitch.appendChild(btn);
   }
+
+  if (featured.length > 0) {
+    const sep = document.createElement('span');
+    sep.className = 'pt-world-sep';
+    sep.setAttribute('aria-hidden', 'true');
+    dom.worldSwitch.appendChild(sep);
+  }
+
+  const hubBtn = document.createElement('button');
+  hubBtn.id = 'btn-pt-world-hub';
+  hubBtn.type = 'button';
+  hubBtn.className = 'pt-world-btn pt-world-hub-btn';
+  hubBtn.title = '打开三级世界大厅（旗舰大世界 / 专题沙盘 / 测试 Demo）';
+
+  const globeIcon = document.createElement('fs-icon');
+  globeIcon.setAttribute('name', 'globe');
+  globeIcon.setAttribute('size', '13');
+
+  const labelEl = document.createElement('span');
+  labelEl.id = 'pt-world-hub-label';
+  labelEl.textContent = '全部世界';
+
+  const caretIcon = document.createElement('fs-icon');
+  caretIcon.setAttribute('name', 'chevron-down');
+  caretIcon.setAttribute('size', '12');
+
+  hubBtn.append(globeIcon, labelEl, caretIcon);
+  hubBtn.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    worldHubModal.open({ currentWorldId: activeWorldBridge?.id || activeWorldEntry?.id || null });
+  });
+  dom.worldSwitch.appendChild(hubBtn);
+
+  syncWorldSwitcherActive(activeWorldBridge?.id || activeWorldEntry?.id || null);
 }
 
 function syncWorldSwitcherActive(worldId) {
-  const btns = dom.worldSwitch.querySelectorAll('.pt-world-btn');
+  const btns = dom.worldSwitch.querySelectorAll('.pt-world-btn[data-world-id]');
+  let matchedFeatured = false;
   for (let i = 0; i < btns.length; i++) {
-    btns[i].classList.toggle('active', btns[i].dataset.worldId === worldId);
+    const isMatch = Boolean(worldId && btns[i].dataset.worldId === worldId);
+    btns[i].classList.toggle('active', isMatch);
+    if (isMatch) matchedFeatured = true;
   }
+
+  const hubBtn = document.getElementById('btn-pt-world-hub');
+  const hubLabel = document.getElementById('pt-world-hub-label');
+  if (hubBtn && hubLabel) {
+    const isOtherWorld = Boolean(worldId && !matchedFeatured);
+    hubBtn.classList.toggle('active', isOtherWorld);
+    hubLabel.textContent = isOtherWorld
+      ? (activeWorldEntry?.shortBadge || activeWorldEntry?.badge || activeWorldBridge?.name || '全部世界')
+      : '全部世界';
+  }
+
   dom.worldNameSub.textContent = activeWorldBridge?.name || '世界环境';
 }
 
@@ -1114,7 +1188,7 @@ async function selectAsset(assetId, { requestedWorldId = null } = {}) {
           }
         }
       }
-      await switchWorld(desiredWorld || worldsRegistry?.worlds?.[0]?.id || 'fallback-ground', {
+      await switchWorld(desiredWorld || getMountableWorlds()[0]?.id || 'fallback-ground', {
         silent: true,
         updateUrl: Boolean(requestedWorldId),
       });
@@ -1320,6 +1394,7 @@ function bindEvents() {
 
   // Unified Keyboard Input Controller
   window.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]')) return;
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
       if (e.code === 'Escape') setPopoverOpen(false);
@@ -1611,7 +1686,7 @@ async function boot() {
     if (initialAssetId) {
       await selectAsset(initialAssetId, { requestedWorldId: requestedWorld });
     } else {
-      await switchWorld(requestedWorld || worldsRegistry.worlds[0]?.id || 'fallback-ground', {
+      await switchWorld(requestedWorld || getMountableWorlds()[0]?.id || 'fallback-ground', {
         silent: true,
         updateUrl: false,
       });

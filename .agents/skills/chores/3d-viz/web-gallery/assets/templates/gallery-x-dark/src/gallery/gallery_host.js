@@ -9,6 +9,7 @@ import { loadRigAnimations, mergeAnimationClips } from '@viz3d/kit-anim-library'
 import { CompositionPanel } from './composition_panel.js';
 import { StudioViewer } from './studio_viewer.js';
 import { InspectorPanel } from './inspector_panel.js';
+import { createWorldHubModal } from './world_hub_modal.js';
 import { refreshModelMaterialSlots } from '@viz3d/kit-materials';
 
 const SUBCATEGORY_LABELS = {
@@ -97,6 +98,7 @@ function syncDeepLink(assetId) {
 
 class AssetGalleryHost {
   constructor() {
+    this.btnWorldHub = document.getElementById('btn-world-hub');
     this.elTotalCount = document.getElementById('catalog-total-count');
     this.elTotalSize = document.getElementById('catalog-total-size');
     this.elSearch = document.getElementById('catalog-search');
@@ -134,6 +136,8 @@ class AssetGalleryHost {
     this.btnBBox = document.getElementById('btn-toggle-bbox');
     this.btnAxes = document.getElementById('btn-toggle-axes');
     this.btnHuman = document.getElementById('btn-toggle-human');
+    this.btnSkeleton = document.getElementById('btn-toggle-skeleton');
+    this.btnXray = document.getElementById('btn-toggle-xray');
 
     // Dedicated host slots for dynamically mounted single-asset showcase actors
     this.elShowcaseOverlay = document.createElement('div');
@@ -171,6 +175,8 @@ class AssetGalleryHost {
       bbox: false,
       axes: false,
       human: false,
+      skeleton: false,
+      xray: false,
       turntable: false,
       paused: false,
     };
@@ -210,14 +216,30 @@ class AssetGalleryHost {
       onAnimSpeed: (spd) => {
         this.viewer.setAnimationSpeed(spd);
       },
+      onToggleSkeletonXray: () => {
+        this._toggleSkeletonXray();
+      },
+      onToggleMeshXrayGhost: () => {
+        this._toggleMeshXrayGhost();
+      },
     });
 
     this.composition = new CompositionPanel(this.viewer.loader);
+    this.worldHub = createWorldHubModal({
+      worldsUrl: './worlds/registry.json',
+      getSelectedAsset: () => (this.selectedAssetId ? this.assetMap.get(this.selectedAssetId) || null : null),
+    });
     this._bindUI();
     this._init();
   }
 
   _bindUI() {
+    if (this.btnWorldHub) {
+      this.btnWorldHub.addEventListener('click', () => {
+        this.worldHub.open();
+      });
+    }
+
     this.elSearch.addEventListener('input', () => {
       this.searchQuery = this.elSearch.value.trim();
       this.btnSearchClear.classList.toggle('visible', this.searchQuery.length > 0);
@@ -296,6 +318,18 @@ class AssetGalleryHost {
       this._updateDockMoreBadge();
     });
 
+    if (this.btnSkeleton) {
+      this.btnSkeleton.addEventListener('click', () => {
+        this._toggleSkeletonXray();
+      });
+    }
+
+    if (this.btnXray) {
+      this.btnXray.addEventListener('click', () => {
+        this._toggleMeshXrayGhost();
+      });
+    }
+
     this.btnTurntable.addEventListener('click', () => {
       this.toggleState.turntable = !this.toggleState.turntable;
       this.viewer.setTurntable(this.toggleState.turntable);
@@ -326,6 +360,18 @@ class AssetGalleryHost {
       if (!inInput && (e.key === 'r' || e.key === 'R')) {
         e.preventDefault();
         this.viewer.resetView();
+        return;
+      }
+
+      if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'b' || e.key === 'B')) {
+        e.preventDefault();
+        this._toggleSkeletonXray();
+        return;
+      }
+
+      if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'x' || e.key === 'X')) {
+        e.preventDefault();
+        this._toggleMeshXrayGhost();
         return;
       }
 
@@ -374,12 +420,36 @@ class AssetGalleryHost {
     this.btnDockMore.setAttribute('aria-expanded', String(this.popoverOpen));
   }
 
+  _toggleSkeletonXray(forceState) {
+    this.toggleState.skeleton = typeof forceState === 'boolean' ? forceState : !this.toggleState.skeleton;
+    this.viewer.setSkeletonXray(this.toggleState.skeleton);
+    this.btnSkeleton?.classList.toggle('active-cyan', this.toggleState.skeleton);
+    this.inspector.setRigOverlayState({
+      skeletonXray: this.toggleState.skeleton,
+      meshXrayGhost: this.toggleState.xray,
+    });
+    this._updateDockMoreBadge();
+  }
+
+  _toggleMeshXrayGhost(forceState) {
+    this.toggleState.xray = typeof forceState === 'boolean' ? forceState : !this.toggleState.xray;
+    this.viewer.setMeshXrayGhost(this.toggleState.xray);
+    this.btnXray?.classList.toggle('active-cyan', this.toggleState.xray);
+    this.inspector.setRigOverlayState({
+      skeletonXray: this.toggleState.skeleton,
+      meshXrayGhost: this.toggleState.xray,
+    });
+    this._updateDockMoreBadge();
+  }
+
   _updateDockMoreBadge() {
     const activeCount =
       (this.toggleState.wireframe ? 1 : 0) +
       (this.toggleState.bbox ? 1 : 0) +
       (this.toggleState.axes ? 1 : 0) +
-      (this.toggleState.human ? 1 : 0);
+      (this.toggleState.human ? 1 : 0) +
+      (this.toggleState.skeleton ? 1 : 0) +
+      (this.toggleState.xray ? 1 : 0);
     if (activeCount > 0) {
       this.elDockMoreBadge.textContent = String(activeCount);
       this.elDockMoreBadge.hidden = false;
@@ -796,7 +866,11 @@ class AssetGalleryHost {
         if (token !== this._selectToken) return;
       }
 
-      const glbUrl = asset.glb || asset.url;
+      const rawGlbUrl = asset.glb || asset.url;
+      const cacheBytes = getAssetBytes(asset);
+      const cacheTris = getAssetTriangles(asset);
+      const cacheVer = cacheBytes > 0 ? `${cacheBytes}-${cacheTris || 0}` : '';
+      const glbUrl = cacheVer && rawGlbUrl && !rawGlbUrl.includes('?') ? `${rawGlbUrl}?v=${cacheVer}` : rawGlbUrl;
       const presentation = asset.render || asset.presentation || {};
       const audit = await this.viewer.loadAsset(glbUrl, presentation);
       if (!audit || token !== this._selectToken) return;
@@ -823,7 +897,7 @@ class AssetGalleryHost {
         }
       }
 
-      this.inspector.setLiveAudit(audit, asset);
+      this.inspector.setLiveAudit(audit, asset, { hasShowcase: Boolean(actor) });
 
       if (actor && typeof actor.mount === 'function') {
         this._activeShowcase = actor;
