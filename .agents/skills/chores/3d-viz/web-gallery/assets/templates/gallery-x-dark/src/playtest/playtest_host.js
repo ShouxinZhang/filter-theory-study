@@ -9,6 +9,7 @@
  *   keyboard/mouse input state, dynamic action dock, and telemetry HUD
  */
 import * as THREE from 'three';
+import { mountWorldPhysics } from './world_physics.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
@@ -351,7 +352,7 @@ function createFallbackGroundWorld() {
  * 3-arg ray `queryHit(origin, dir, maxDist)` or 2-arg segment `queryHit(prev, cur)`)
  * works seamlessly with zero world-specific logic in the host.
  */
-function createWorldBridge(rawWorld, entry, loadResult = {}) {
+function createWorldBridge(rawWorld, entry, loadResult = {}, physicalWorld = null) {
   const id = rawWorld?.id || entry?.id || 'world';
   const name = rawWorld?.name || entry?.name || id;
   const loadBounds = loadResult?.bounds || entry?.bounds || null;
@@ -359,12 +360,15 @@ function createWorldBridge(rawWorld, entry, loadResult = {}) {
 
   const bridge = {
     raw: rawWorld,
+    physics: physicalWorld?.physics || null,
     entry,
     id,
     name,
     activeWorld: id,
 
     queryGround(x, z, currentY = 0) {
+      const floor = physicalWorld?.physics.groundAt(x, z, currentY, {maxUp: 0.35, maxDown: 4});
+      if (floor) return floor.y;
       if (typeof rawWorld?.queryGround === 'function') {
         const gy = rawWorld.queryGround(x, z, currentY);
         if (Number.isFinite(gy)) return gy;
@@ -381,6 +385,8 @@ function createWorldBridge(rawWorld, entry, loadResult = {}) {
     },
 
     queryGroundNormal(x, z, currentY = 0, out = _scratchNormal) {
+      const floor = physicalWorld?.physics.groundAt(x, z, currentY, {maxUp: 0.35, maxDown: 4});
+      if (floor?.normal) return out.copy(floor.normal);
       if (typeof rawWorld?.queryGroundNormal === 'function') {
         const res = rawWorld.queryGroundNormal(x, z, currentY, out);
         if (res && res.isVector3) return res;
@@ -566,12 +572,11 @@ function createWorldBridge(rawWorld, entry, loadResult = {}) {
       if (typeof rawWorld?.update === 'function') {
         rawWorld.update(dt, ctx);
       }
+      physicalWorld?.update(dt);
     },
 
     dispose() {
-      if (typeof rawWorld?.dispose === 'function') {
-        rawWorld.dispose();
-      }
+      try { physicalWorld?.dispose(); } finally { rawWorld?.dispose?.(); }
     },
   };
 
@@ -881,6 +886,7 @@ async function switchWorld(worldId, { silent = false, updateUrl = true } = {}) {
   if (worldSwitching) return;
   if (activeWorldBridge && activeWorldBridge.id === resolvedId) return;
 
+  let pendingWorld = null;
   worldSwitching = true;
   setLoading(true, `正在加载世界：${targetEntry?.name || resolvedId}…`);
 
@@ -893,6 +899,7 @@ async function switchWorld(worldId, { silent = false, updateUrl = true } = {}) {
     lastTargetToastKey = '';
 
     const rawWorld = await instantiateWorldModule(targetEntry);
+    pendingWorld = rawWorld;
     const loadResult = await rawWorld.load({
       scene,
       renderer,
@@ -903,8 +910,10 @@ async function switchWorld(worldId, { silent = false, updateUrl = true } = {}) {
       },
     });
 
+    const physicalWorld = await mountWorldPhysics(targetEntry, rawWorld, scene);
     activeWorldEntry = targetEntry;
-    activeWorldBridge = createWorldBridge(rawWorld, targetEntry, loadResult || {});
+    activeWorldBridge = createWorldBridge(rawWorld, targetEntry, loadResult || {}, physicalWorld);
+    pendingWorld = null;
 
     if (loadResult?.lightingPreset || targetEntry?.lightingPreset) {
       applyLightingPreset(loadResult?.lightingPreset || targetEntry?.lightingPreset, loadResult?.skyColor);
@@ -936,11 +945,15 @@ async function switchWorld(worldId, { silent = false, updateUrl = true } = {}) {
       showToast(`已切换世界：${activeWorldBridge.name}`);
     }
   } catch (err) {
+    pendingWorld?.dispose?.();
     console.error('[PlaytestHost] Failed to switch world:', err);
     if (!activeWorldBridge) {
       const fb = createFallbackGroundWorld();
       const fbRes = await fb.load({ scene, renderer, camera, gltfLoader });
       activeWorldBridge = createWorldBridge(fb, null, fbRes);
+      currentSpawn = activeWorldBridge.getSpawnPoint(activeActor?.actorKind || 'default');
+      activeActor?.setWorld?.(activeWorldBridge);
+      activeActor?.placeAtSpawn?.(currentSpawn);
     }
     setLoading(false);
     showToast(`世界加载失败，已回退基础平地：${err.message || err}`);
@@ -1049,7 +1062,9 @@ function buildActorHostContext({ gltf, modelRoot, asset, spawn }) {
 }
 
 async function selectAsset(assetId, { requestedWorldId = null } = {}) {
-  const asset = assetRegistry?.getAsset(assetId);
+  const selected = assetRegistry?.getAsset(assetId);
+  const target = selected?.capabilities?.playtestTarget;
+  const asset = target ? assetRegistry?.getAsset(target.asset) : selected;
   if (!asset) {
     showToast(`未在注册表中找到资产：${assetId}`);
     return;
@@ -1061,6 +1076,12 @@ async function selectAsset(assetId, { requestedWorldId = null } = {}) {
   dom.backLink.href = `./gallery.html?asset=${encodeURIComponent(asset.id)}`;
 
   const nextUrl = new URL(window.location.href);
+  if (target) {
+    requestedWorldId = target.world || requestedWorldId;
+    for (const key of ['avatar','outfit']) {
+      if (target[key]) nextUrl.searchParams.set(key, target[key]);
+    }
+  }
   nextUrl.searchParams.set('asset', asset.id);
   window.history.replaceState({}, '', nextUrl.toString());
 
@@ -1465,6 +1486,10 @@ function tick(now) {
   const step = Math.min(dt, 0.05);
 
   frameCtx.world = activeWorldBridge;
+
+  // An actor can override cameraRig.update as well as update. Both retain
+  // the previous world until setWorld runs at the end of the switch.
+  if (worldSwitching || !activeWorldBridge) return;
 
   if (!paused) {
     elapsedSec += step;

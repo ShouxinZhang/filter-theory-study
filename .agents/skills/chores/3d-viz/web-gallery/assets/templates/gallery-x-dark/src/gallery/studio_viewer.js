@@ -390,11 +390,13 @@ export class StudioViewer {
   }
 
   _disposeObjectTree(root) {
+    const skeletons = new Set();
     const geometries = new Set();
     const materials = new Set();
     const textures = new Set();
 
     root.traverse((obj) => {
+      if (obj.isSkinnedMesh) skeletons.add(obj.skeleton);
       if (obj.geometry) {
         geometries.add(obj.geometry);
       }
@@ -412,6 +414,7 @@ export class StudioViewer {
       }
     });
 
+    for (const skeleton of skeletons) skeleton.dispose();
     for (const tex of textures) tex.dispose();
     for (const mat of materials) mat.dispose();
     for (const geo of geometries) geo.dispose();
@@ -463,6 +466,11 @@ export class StudioViewer {
       return null;
     }
 
+    return this.showLoadedAsset(gltf,presentation,partPreview);
+  }
+
+  showLoadedAsset(gltf, presentation = {}, partPreview = null) {
+    ++this._loadToken;
     this._clearCurrentModel();
     this._presentation = presentation;
     this.setLightingPreset(this._lightingPreset);
@@ -543,6 +551,15 @@ export class StudioViewer {
     }
 
     return audit;
+  }
+
+  refreshLiveAudit() {
+    const root = this._currentModel;
+    if (!root) return null;
+    this.selectNode(null);
+    this._nodeMap.clear();
+    const bounds = new THREE.Box3().setFromObject(root);
+    return this._collectAuditAndNodes(root,bounds,bounds.getSize(new THREE.Vector3()),this._clips);
   }
 
   _computeSmartCamera(center, radius) {

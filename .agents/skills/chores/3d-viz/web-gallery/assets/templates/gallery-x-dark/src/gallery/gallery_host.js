@@ -9,6 +9,7 @@ import { loadRigAnimations, mergeAnimationClips } from '@viz3d/kit-anim-library'
 import { CompositionPanel } from './composition_panel.js';
 import { StudioViewer } from './studio_viewer.js';
 import { InspectorPanel } from './inspector_panel.js';
+import { refreshModelMaterialSlots } from '@viz3d/kit-materials';
 
 const SUBCATEGORY_LABELS = {
   'fantasy-megastructures': '幻想巨构',
@@ -47,6 +48,18 @@ function getAssetBytes(asset) {
 
 function getAssetTriangles(asset) {
   return asset?.triangles ?? asset?.stats?.triangles ?? 0;
+}
+
+function playtestUrl(asset, outfit = null) {
+  const target = asset.capabilities?.playtestTarget;
+  const params = new URLSearchParams({asset: target?.asset || asset.id});
+  if (target) {
+    for (const key of ['world','avatar','outfit']) {
+      const value = key === 'outfit' ? outfit || target.outfit : target[key];
+      if (value) params.set(key,value);
+    }
+  }
+  return './playtest.html?' + params;
 }
 
 function isAssetPlayable(asset) {
@@ -690,14 +703,14 @@ class AssetGalleryHost {
     const playable = isAssetPlayable(asset);
     this.btnEnterPlaytest.hidden = !playable;
     if (playable) {
-      this.btnEnterPlaytest.href = `./playtest.html?asset=${encodeURIComponent(asset.id)}`;
+      this.btnEnterPlaytest.href = playtestUrl(asset);
     }
 
     this.inspector.setAssetMeta(asset, catName, subName);
     if (this.inspector.elPlaytestLink) {
       this.inspector.elPlaytestLink.hidden = !playable;
       if (playable) {
-        this.inspector.elPlaytestLink.href = `./playtest.html?asset=${encodeURIComponent(asset.id)}`;
+        this.inspector.elPlaytestLink.href = playtestUrl(asset);
       }
     }
 
@@ -736,6 +749,35 @@ class AssetGalleryHost {
         overlayEl: this.elShowcaseOverlay,
         asset,
         dockActionsSlot: this.elDockActionsSlot,
+        onToast: message => { if (token === this._selectToken) this._showToast(message); },
+        beforePreviewChange: () => {
+          if (token !== this._selectToken) return;
+          if (this.viewer._isolatedUuid) this._applyIsolateUI(this.viewer.clearIsolate());
+          this.viewer.selectNode(null);
+          refreshModelMaterialSlots(this.viewer._currentModel);
+        },
+        showPreview: gltf => {
+          if (token !== this._selectToken) return;
+          const audit = this.viewer.showLoadedAsset(gltf,asset.render || asset.presentation);
+          this.inspector.setLiveAudit(audit,asset);
+        },
+        refreshPreview: () => {
+          if (token !== this._selectToken) return;
+          const audit = this.viewer.refreshLiveAudit();
+          if (audit) {
+            const selectedClip = this.inspector.elAnimSelect.value;
+            const speed = this.inspector.elAnimSpeed.value;
+            this.inspector.setLiveAudit(audit,asset);
+            this.inspector.elAnimSelect.value = selectedClip;
+            this.inspector.elAnimSpeed.value = speed;
+            this.inspector.elAnimSpeedVal.textContent = Number(speed).toFixed(1) + 'x';
+          }
+        },
+        setPlaytestOutfit: outfit => {
+          if (token !== this._selectToken) return;
+          this.btnEnterPlaytest.href = playtestUrl(asset,outfit);
+          if (this.inspector.elPlaytestLink) this.inspector.elPlaytestLink.href = this.btnEnterPlaytest.href;
+        },
         onStatus: (text) => {
           if (token === this._selectToken && typeof text === 'string' && text) {
             this.elVpScaleBadge.textContent = text;

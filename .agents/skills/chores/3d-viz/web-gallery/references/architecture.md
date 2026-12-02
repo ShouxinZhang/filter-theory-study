@@ -158,3 +158,9 @@ export default createWorld;
 1. **L1 传输层（HTTP `ETag` / `304 Not Modified`）**：本地开发服务器（`server.py`）基于文件 `mtime + size` 或内容指纹生成强 `ETag`，配合 `Cache-Control: no-cache` 响应 `If-None-Match` → `304`，保证大体积 `.glb` / `.webp` / `.json` 在未改动时零重复带宽传输且修改即刻生效。
 2. **L2 解码层（`GLTFLoader` 字节哈希 WebP 去重插件）**：通过 `gltfLoader.register(pluginFactory)` 拦截 `loadTextureImage` / 二进制图片 buffer，对多栋建筑 GLB 中内嵌的相同 WebP/PNG 贴图按原始字节哈希（`byteKey`）做内存级去重缓存，同一纹理仅执行一次 `createImageBitmap` 解码并全局共享 `THREE.Texture`（同时把唯一 Blob 异步落盘至 L3）。
 3. **L3 持久化层（IndexedDB 预合批快照 + 指纹自动失效）**：在 IndexedDB 持久化缓存地形顶点缓冲、去重 WebP Blob 与预合批建筑几何快照（structured-cloneable `Float32Array` / 索引缓冲）；缓存键必须联合拼入 `assets/materials/registry.json` 的 `revision` 与世界 `map_layout.json` 布局指纹（含版本号），只要公共材质库或场景布局任意变更即自动失效重建，严禁使用永不过期的静态缓存键。
+
+## 世界碰撞与角色服装
+
+试玩世界可在 `worlds/registry.json` 中声明 `physicsProvider`，其值为相对网站根入口的 ESM 路径。该模块导出 `installWorldColliders(physics, rawWorld, scene, worldId)`，可异步登记与可见几何对齐的碰撞体，并返回可选的 `beforeStep(dt)`、`afterStep(dt)`、`dispose()`。宿主等待登记完成后激活世界，按固定时间步推进 Rapier；角色通过 `ctx.world.physics` 获取本世界的胶囊移动、支撑面与落脚净空查询。碰撞体的归属应随世界或分区卸载。单资产预览仍可使用自己的局部物理会话。
+
+服装分片通过 `capabilities.wardrobe` 提供 `rigId`、`slot` 和需要覆盖的原装材质名 `covers`。衣物保有独立可检视 GLB，试穿时由 `kits/wardrobe/` 对照骨名与逆绑定矩阵并装配到目标骨架。`src/gallery/wardrobe_panel.js` 接收角色加载方法，同一组件支持服装单览、原装和试穿。可选的 `capabilities.playtestTarget` 指定目标试玩资产及世界、角色与套装；图鉴及试玩直链读取同一声明。更新模型时应同时更新带内容哈希的 GLB URL。

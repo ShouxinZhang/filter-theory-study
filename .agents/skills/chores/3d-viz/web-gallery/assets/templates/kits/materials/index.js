@@ -781,6 +781,12 @@ function ensureRootState(root, registry = _activeRegistry) {
   return state;
 }
 
+export function refreshModelMaterialSlots(root) {
+  // A wardrobe swap changes the mesh topology of a still-live actor.
+  resetMaterialOverrides(root);
+  _rootStates.delete(root);
+}
+
 /**
  * Inspect all unique material slots under `root`, capturing a lossless snapshot on first visit.
  * @param {THREE.Object3D} root

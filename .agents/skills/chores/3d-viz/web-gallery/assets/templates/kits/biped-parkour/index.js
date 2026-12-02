@@ -5,6 +5,7 @@
  * Zero host coupling — depends only on 'three' and '@viz3d/kit-registry'.
  */
 import * as THREE from 'three';
+import { WALK_CAPSULE, verticalSpeedAfterMove } from './ground_motion.js';
 import { disposeObject3D } from '@viz3d/kit-registry';
 import { DragonFlight } from './dragon_flight.js';
 import { LayeredBipedAnimFSM, DEFAULT_BIPED_CLIP_LABELS } from './anim_fsm.js';
@@ -196,6 +197,8 @@ export class BipedParkourController {
     this._prevResetInput = false;
 
     // Pre-allocated scratch math objects (zero GC)
+    this._bodyCapsule = {...WALK_CAPSULE, motorId: this.root?.uuid || 'player'};
+    this._bodyDisplacement = new THREE.Vector3();
     this._posOut = new THREE.Vector3();
     this._vA = new THREE.Vector3();
     this._vB = new THREE.Vector3();
@@ -219,6 +222,7 @@ export class BipedParkourController {
   }
 
   setWorld(world) {
+    this.world?.physics?.resetCharacter(this._bodyCapsule.motorId);
     this.world = world;
     this.rangeStage = world;
     if (this._dragonAdapter) {
@@ -757,6 +761,7 @@ export class BipedParkourController {
 
   resetPosition() {
     if (!this.root) return;
+    this.world?.physics?.resetCharacter(this._bodyCapsule.motorId);
     let gy = this._spawnPos.y;
     if (this.world && typeof this.world.queryGroundY === 'function') {
       const queried = this.world.queryGroundY(this._spawnPos.x, this._spawnPos.z, gy);
@@ -1233,7 +1238,7 @@ export class BipedParkourController {
       const m = this._motionScratch;
       m.speed = this.loco.speed;
       m.maxSpeed = this.caps?.locomotion?.maxSpeed ?? 5.2;
-      m.hasMoveInput = this._hasMoveInput;
+      m.hasMoveInput = this._hasMoveInput && (!this.world?.physics || this.loco.speed > 0.05);
       m.sprint = Boolean(input.sprint);
       m.grounded = this.loco.grounded;
       m.velY = this.loco.velY;
@@ -1389,41 +1394,58 @@ export class BipedParkourController {
     let nx = THREE.MathUtils.clamp(prevX + (this.loco.vel.x + lungeVx) * dt, this._bounds.minX, this._bounds.maxX);
     let nz = THREE.MathUtils.clamp(prevZ + (this.loco.vel.z + lungeVz) * dt, this._bounds.minZ, this._bounds.maxZ);
 
-    if (this.world && typeof this.world.resolveHorizontalCollision === 'function') {
-      const horizCol = this.world.resolveHorizontalCollision(nx, nz, prevY, 0.45);
-      if (horizCol && horizCol.collided) {
-        nx = horizCol.x;
-        nz = horizCol.z;
-      }
-    }
-
-    const wasGrounded = this.loco.grounded;
-    const preLandVelY = this.loco.velY;
-    const groundY = this.world && typeof this.world.queryGroundY === 'function'
-      ? this.world.queryGroundY(nx, nz, prevY)
-      : 0;
     let ny = prevY;
-    if (!this.loco.grounded || prevY > groundY + 0.06) {
-      this.loco.grounded = false;
-      this.loco.velY -= GRAVITY * dt;
-      ny = prevY + this.loco.velY * dt;
-      if (ny <= groundY && this.loco.velY <= 0) {
-        const impactVy = Math.abs(this.loco.velY);
+    const physics = this.world?.physics;
+    if (physics) {
+      const wasGrounded = this.loco.grounded;
+      const velocityY = this.loco.velY - GRAVITY * dt;
+      this._bodyDisplacement.set(nx - prevX, velocityY * dt, nz - prevZ);
+      this._bodyCapsule.dt = dt;
+      const result = physics.moveCharacter(this.root.position, this._bodyDisplacement, this._bodyCapsule);
+      nx = result.x;
+      ny = result.y;
+      nz = result.z;
+      this.loco.grounded = result.grounded && velocityY <= 0;
+      this.loco.velY = verticalSpeedAfterMove(prevY, this._bodyDisplacement.y, velocityY, result);
+      if (!wasGrounded && this.loco.grounded && velocityY < -2.0) {
+        this.fsm?.notifyLanded(-velocityY);
+      }
+    } else {
+      if (this.world && typeof this.world.resolveHorizontalCollision === 'function') {
+        const horizCol = this.world.resolveHorizontalCollision(nx, nz, prevY, 0.45);
+        if (horizCol && horizCol.collided) {
+          nx = horizCol.x;
+          nz = horizCol.z;
+        }
+      }
+
+      const wasGrounded = this.loco.grounded;
+      const preLandVelY = this.loco.velY;
+      const groundY = this.world && typeof this.world.queryGroundY === 'function'
+        ? this.world.queryGroundY(nx, nz, prevY)
+        : 0;
+      if (!this.loco.grounded || prevY > groundY + 0.06) {
+        this.loco.grounded = false;
+        this.loco.velY -= GRAVITY * dt;
+        ny = prevY + this.loco.velY * dt;
+        if (ny <= groundY && this.loco.velY <= 0) {
+          const impactVy = Math.abs(this.loco.velY);
+          ny = groundY;
+          this.loco.velY = 0;
+          this.loco.grounded = true;
+          if (!wasGrounded && this.fsm && (impactVy > 2.0 || preLandVelY < -2.0)) {
+            this.fsm.notifyLanded(Math.max(impactVy, Math.abs(preLandVelY)));
+          }
+        }
+      } else {
         ny = groundY;
         this.loco.velY = 0;
         this.loco.grounded = true;
-        if (!wasGrounded && this.fsm && (impactVy > 2.0 || preLandVelY < -2.0)) {
-          this.fsm.notifyLanded(Math.max(impactVy, Math.abs(preLandVelY)));
-        }
       }
-    } else {
-      ny = groundY;
-      this.loco.velY = 0;
-      this.loco.grounded = true;
     }
 
     this.root.position.set(nx, ny, nz);
-    this.loco.speed = Math.hypot(this.loco.vel.x, this.loco.vel.z);
+    this.loco.speed = Math.hypot(nx - prevX, nz - prevZ) / dt;
 
     let pad = null;
     if (this.world && typeof this.world.queryJumpPad === 'function') {
@@ -1614,6 +1636,7 @@ export class BipedParkourController {
   }
 
   dispose() {
+    this.world?.physics?.resetCharacter(this._bodyCapsule.motorId);
     this.dragon = null;
     this._dragonAdapter = null;
     if (this.fsm) {
