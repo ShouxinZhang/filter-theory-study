@@ -1,17 +1,5 @@
 // Each actor owns its world; only the asynchronously initialized WASM module is shared.
-let engine;
-export function loadPhysics() {
-  if (!engine) {
-    engine = import('./vendor/rapier-0.21.0/rapier.mjs').then(async ({default: api}) => {
-      await api.init();
-      return api;
-    }).catch(error => {
-      engine = undefined;
-      throw error;
-    });
-  }
-  return engine;
-}
+export {loadPhysics} from './loader.js';
 
 export class PhysicsSession {
   constructor(api, hz = 60) {

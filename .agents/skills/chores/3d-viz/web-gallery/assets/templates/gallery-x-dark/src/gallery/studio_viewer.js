@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 import { textureKeys as TEXTURE_KEYS, describeMaterials } from './material_audit.js';
 import { drawMaterialSample } from './material_sample.js';
+import { RigXrayOverlay, collectRigStats } from './rig_xray_overlay.js';
 
 const LIGHTING_PRESETS = {
   day: {
@@ -150,6 +151,11 @@ export class StudioViewer {
     this._showBBox = false;
     this._showAxes = false;
     this._showHuman = false;
+    this._skeletonXray = false;
+    this._meshXrayGhost = false;
+    this._ghostSuspended = false;
+    this._rigOverlay = null;
+    this._rigStats = { boneCount: 0, skinnedMeshCount: 0, mechJointCount: 0, socketCount: 0 };
     this._turntable = false;
     this._paused = false;
     this._lightingPreset = 'studio';
@@ -262,6 +268,9 @@ export class StudioViewer {
     // 1.80 m 人物比例尺
     this._humanRef = createHumanSilhouette();
     this.scene.add(this._humanRef);
+
+    // 骨骼 / 机械关节 / Socket X-Ray 透视层
+    this._rigOverlay = new RigXrayOverlay(this.scene);
   }
 
   _initControls() {
@@ -350,6 +359,11 @@ export class StudioViewer {
 
   _clearCurrentModel() {
     this._restoreSelectionEmissive();
+    if (this._rigOverlay) {
+      this._rigOverlay.detach();
+    }
+    this._ghostSuspended = false;
+    this._rigStats = { boneCount: 0, skinnedMeshCount: 0, mechJointCount: 0, socketCount: 0 };
     this._selectedUuid = null;
     this._isolatedUuid = null;
     this._nodeMap.clear();
@@ -542,12 +556,24 @@ export class StudioViewer {
 
     // 收集实时几何审计和场景节点树
     const audit = this._collectAuditAndNodes(root, bbox, size, animations);
+    this._rigStats = audit.rigStats;
+
+    // 绑定骨骼 & 机械关节 X-Ray 透视层
+    if (this._rigOverlay) {
+      this._rigOverlay.attach(root, size);
+      this._rigOverlay.setSkeletonVisible(this._skeletonXray);
+      this._syncMeshXrayGhost();
+    }
 
     // 动画系统初始化
     if (animations.length > 0) {
       this._clips = animations;
       this._mixer = new THREE.AnimationMixer(root);
       this.playAnimation(0);
+    }
+
+    if (this._rigOverlay && this._skeletonXray) {
+      this._rigOverlay.update();
     }
 
     return audit;
@@ -558,8 +584,23 @@ export class StudioViewer {
     if (!root) return null;
     this.selectNode(null);
     this._nodeMap.clear();
-    const bounds = new THREE.Box3().setFromObject(root);
-    return this._collectAuditAndNodes(root,bounds,bounds.getSize(new THREE.Vector3()),this._clips);
+    const wasSuspended = this._ghostSuspended;
+    if (!wasSuspended) this.suspendMeshXrayGhost();
+    let audit = null;
+    try {
+      const bounds = new THREE.Box3().setFromObject(root);
+      const size = bounds.getSize(new THREE.Vector3());
+      this._modelBBox = bounds;
+      audit = this._collectAuditAndNodes(root, bounds, size, this._clips);
+      this._rigStats = audit.rigStats;
+      if (this._rigOverlay) {
+        this._rigOverlay.attach(root, size);
+        this._rigOverlay.setSkeletonVisible(this._skeletonXray);
+      }
+    } finally {
+      if (!wasSuspended) this.resumeMeshXrayGhost();
+    }
+    return audit;
   }
 
   _computeSmartCamera(center, radius) {
@@ -635,6 +676,7 @@ export class StudioViewer {
 
     walk(root, 0);
     const surfaces = describeMaterials(materialUsers);
+    const rigStats = collectRigStats(root);
 
     return {
       triangles,
@@ -643,6 +685,7 @@ export class StudioViewer {
       materials: surfaces.materials.length,
       textures: surfaces.imageCount,
       surfaces,
+      rigStats,
       drawMaterialSample: (mat, canvas) => drawMaterialSample(this, mat, canvas),
       bbox: {
         w: size.x,
@@ -672,6 +715,25 @@ export class StudioViewer {
     this._emissiveBackup.clear();
   }
 
+  _applySelectionEmissive(obj) {
+    if (!obj) return;
+    obj.traverse((child) => {
+      if (!child.isMesh || !child.material) return;
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      for (const mat of mats) {
+        if (!mat || !mat.emissive || this._emissiveBackup.has(mat)) continue;
+        this._emissiveBackup.set(mat, {
+          color: mat.emissive.clone(),
+          intensity: 'emissiveIntensity' in mat ? mat.emissiveIntensity : 1,
+        });
+        mat.emissive.setHex(0x1d9bf0);
+        if ('emissiveIntensity' in mat) {
+          mat.emissiveIntensity = Math.max(0.45, mat.emissiveIntensity);
+        }
+      }
+    });
+  }
+
   selectNode(uuid) {
     this._restoreSelectionEmissive();
     if (this._selectionBoxHelper) {
@@ -689,21 +751,7 @@ export class StudioViewer {
     this._selectedUuid = uuid;
 
     // 高亮选中节点及其子网格的 emissive
-    obj.traverse((child) => {
-      if (!child.isMesh || !child.material) return;
-      const mats = Array.isArray(child.material) ? child.material : [child.material];
-      for (const mat of mats) {
-        if (!mat || !mat.emissive || this._emissiveBackup.has(mat)) continue;
-        this._emissiveBackup.set(mat, {
-          color: mat.emissive.clone(),
-          intensity: 'emissiveIntensity' in mat ? mat.emissiveIntensity : 1,
-        });
-        mat.emissive.setHex(0x1d9bf0);
-        if ('emissiveIntensity' in mat) {
-          mat.emissiveIntensity = Math.max(0.45, mat.emissiveIntensity);
-        }
-      }
-    });
+    this._applySelectionEmissive(obj);
 
     // 包围盒辅助线
     const box = new THREE.Box3().setFromObject(obj);
@@ -794,7 +842,7 @@ export class StudioViewer {
       if (!obj.isMesh || !obj.material) return;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       for (const mat of mats) {
-        if (mat && 'wireframe' in mat) {
+        if (mat && 'wireframe' in mat && mat.wireframe !== this._wireframe) {
           mat.wireframe = this._wireframe;
         }
       }
@@ -820,6 +868,70 @@ export class StudioViewer {
     if (this._humanRef) {
       this._humanRef.visible = this._showHuman;
     }
+  }
+
+  _syncMeshXrayGhost() {
+    if (!this._rigOverlay || !this._currentModel) return;
+    const shouldGhost = this._meshXrayGhost && !this._ghostSuspended;
+    const selectedObj = this._selectedUuid ? this._nodeMap.get(this._selectedUuid) : null;
+    if (selectedObj) this._restoreSelectionEmissive();
+    this._rigOverlay.setMeshXrayGhost(shouldGhost);
+    this.setWireframe(this._wireframe);
+    if (selectedObj) this._applySelectionEmissive(selectedObj);
+  }
+
+  setSkeletonXray(enabled) {
+    this._skeletonXray = Boolean(enabled);
+    if (this._rigOverlay) {
+      this._rigOverlay.setSkeletonVisible(this._skeletonXray);
+      if (this._skeletonXray) this._rigOverlay.update();
+    }
+    return this._skeletonXray;
+  }
+
+  setMeshXrayGhost(enabled) {
+    this._meshXrayGhost = Boolean(enabled);
+    this._syncMeshXrayGhost();
+    return this._meshXrayGhost;
+  }
+
+  suspendMeshXrayGhost() {
+    this._ghostSuspended = true;
+    this._syncMeshXrayGhost();
+  }
+
+  resumeMeshXrayGhost() {
+    this._ghostSuspended = false;
+    this._syncMeshXrayGhost();
+  }
+
+  refreshRigOverlay() {
+    const root = this._currentModel;
+    if (!root || !this._rigOverlay) {
+      return { ...this._rigStats };
+    }
+    const wasSuspended = this._ghostSuspended;
+    if (!wasSuspended) this.suspendMeshXrayGhost();
+    try {
+      const bounds = new THREE.Box3().setFromObject(root);
+      const size = bounds.isEmpty() ? new THREE.Vector3(1, 1, 1) : bounds.getSize(new THREE.Vector3());
+      this._rigStats = this._rigOverlay.attach(root, size);
+      this._rigOverlay.setSkeletonVisible(this._skeletonXray);
+    } finally {
+      if (!wasSuspended) this.resumeMeshXrayGhost();
+    }
+    if (this._skeletonXray) {
+      this._rigOverlay.update();
+    }
+    return { ...this._rigStats };
+  }
+
+  getRigOverlayState() {
+    return {
+      skeletonXray: this._skeletonXray,
+      meshXrayGhost: this._meshXrayGhost,
+      rigStats: { ...this._rigStats },
+    };
   }
 
   setTurntable(enabled) {
@@ -933,6 +1045,10 @@ export class StudioViewer {
       }
     }
 
+    if (this._rigOverlay) {
+      this._rigOverlay.update();
+    }
+
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
   }
@@ -942,6 +1058,10 @@ export class StudioViewer {
     cancelAnimationFrame(this._rafId);
     if (this._resizeObserver) this._resizeObserver.disconnect();
     this._clearCurrentModel();
+    if (this._rigOverlay) {
+      this._rigOverlay.dispose();
+      this._rigOverlay = null;
+    }
     if (this._envRT) this._envRT.dispose();
     this.controls.dispose();
     this._disposeObjectTree(this.scene);

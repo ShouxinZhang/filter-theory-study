@@ -9,6 +9,7 @@ from pathlib import Path
 
 SUB_ROOT = Path(__file__).resolve().parents[1]
 SCAFFOLD_CLI = SUB_ROOT / "scripts" / "scaffold_gallery.py"
+DEPS_CLI = SUB_ROOT / "scripts" / "check_world_deps.py"
 FS_ROOT = SUB_ROOT.parents[1] / "frontend-style"
 FS_LINT_CLI = FS_ROOT / "scripts" / "frontend_style.py"
 TPL_ROOT = SUB_ROOT / "assets" / "templates"
@@ -61,12 +62,16 @@ class WebGalleryTests(unittest.TestCase):
         self.assertTrue((web_dir / "styles" / "playtest.css").is_file())
         self.assertTrue((web_dir / "icons" / "fs-icon.js").is_file())
         self.assertTrue((web_dir / "src" / "gallery" / "gallery_host.js").is_file())
+        self.assertTrue((web_dir / "src" / "gallery" / "rig_xray_overlay.js").is_file())
         self.assertTrue((web_dir / "src" / "playtest" / "playtest_host.js").is_file())
         self.assertTrue((web_dir / "src" / "core" / "asset_registry.js").is_file())
         self.assertTrue((web_dir / "kits" / "importmap.json").is_file())
         self.assertTrue((web_dir / "kits" / "biped-parkour" / "anim_fsm.js").is_file())
         self.assertTrue((web_dir / "kits" / "anim-library" / "index.js").is_file())
         self.assertTrue((web_dir / "kits" / "materials" / "index.js").is_file())
+        self.assertTrue((web_dir / "kits" / "terrain-biomes" / "index.js").is_file())
+        self.assertTrue((web_dir / "kits" / "world-sim" / "index.js").is_file())
+        self.assertTrue((web_dir / "kits" / "world-sim" / "contracts.js").is_file())
 
         # Single source of truth: directly copied from sibling chores/frontend-style
         self.assertEqual(
@@ -206,9 +211,51 @@ class WebGalleryTests(unittest.TestCase):
         expected = json.loads((TPL_KITS / "importmap.json").read_text(encoding="utf-8"))
         self.assertEqual(expected["imports"].get("@viz3d/kit-anim-library"), "./kits/anim-library/index.js")
         self.assertEqual(expected["imports"].get("@viz3d/kit-materials"), "./kits/materials/index.js")
+        self.assertEqual(expected["imports"].get("@viz3d/kit-terrain-biomes"), "./kits/terrain-biomes/index.js")
+        self.assertEqual(expected["imports"].get("@viz3d/kit-world-sim"), "./kits/world-sim/index.js")
         for page in ("gallery.html", "playtest.html"):
             actual = extract_html_importmap(TPL_GAL / page)
             self.assertEqual(actual, expected, f"Importmap mismatch in template {page}")
+
+    def test_check_world_deps_passes_templates_and_catches_all_three_rules(self):
+        res_ok = subprocess.run(
+            [sys.executable, str(DEPS_CLI), str(TPL_ROOT)],
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+
+        # Synthetic negative test: violate all 3 rules simultaneously
+        bad_dir = self.root / "bad-world-deps"
+        (bad_dir / "kits" / "world-sim").mkdir(parents=True)
+        (bad_dir / "kits" / "physics").mkdir(parents=True)
+        (bad_dir / "kits" / "terrain-biomes").mkdir(parents=True)
+        (bad_dir / "worlds" / "demo").mkdir(parents=True)
+        (bad_dir / "kits" / "world-sim" / "index.js").write_text(
+            "import '@viz3d/kit-physics';\n", encoding="utf-8"
+        )
+        (bad_dir / "kits" / "physics" / "index.js").write_text(
+            "import '../terrain-biomes/index.js';\n", encoding="utf-8"
+        )
+        (bad_dir / "kits" / "terrain-biomes" / "index.js").write_text(
+            "export const x = 1;\n", encoding="utf-8"
+        )
+        (bad_dir / "worlds" / "demo" / "a.js").write_text(
+            "import './b.js';\n", encoding="utf-8"
+        )
+        (bad_dir / "worlds" / "demo" / "b.js").write_text(
+            "import './a.js';\n", encoding="utf-8"
+        )
+
+        res_bad = subprocess.run(
+            [sys.executable, str(DEPS_CLI), str(bad_dir), "--json"],
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertNotEqual(res_bad.returncode, 0)
+        report = json.loads(res_bad.stdout)
+        rules = {v["rule"] for v in report["violations"]}
+        self.assertIn("L0_NO_UPWARD_DEP", rules)
+        self.assertIn("L1_NO_LATERAL_DEP", rules)
+        self.assertIn("DAG_NO_CYCLE", rules)
 
 
 if __name__ == "__main__":

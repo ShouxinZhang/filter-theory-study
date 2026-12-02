@@ -1,4 +1,4 @@
-import {loadPhysics} from './index.js';
+import {loadPhysics} from './loader.js';
 import {meshColliders} from './collider_registry.js';
 import {canStand, capsuleSize, CharacterMotor} from './character_motor.js';
 

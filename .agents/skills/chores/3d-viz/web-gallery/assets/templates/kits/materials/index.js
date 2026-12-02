@@ -28,6 +28,11 @@ import * as THREE from 'three';
  * @property {number} [envMapIntensity]
  * @property {number} [normalScale]
  * @property {number} [ior]
+ * @property {number} [clearcoat]
+ * @property {number} [clearcoatRoughness]
+ * @property {number} [iridescence]
+ * @property {number} [iridescenceIOR]
+ * @property {[number, number]} [iridescenceThicknessRange]
  */
 
 /**
@@ -68,6 +73,7 @@ import * as THREE from 'three';
  * @property {Array<{ id: string, label: string, order?: number }>} categories
  * @property {Record<string, MaterialEntry>} materials
  * @property {Record<string, ThemePreset>} presets
+ * @property {any} [terrainHdArrays]
  * @property {Map<string, MaterialEntry>} _byId
  * @property {Map<string, string>} _byLegacyLower
  * @property {Map<string, ThemePreset>} _presetsById
@@ -93,7 +99,7 @@ const UV_VARIANT_RE = /_uv[\d.]+$/i;
 const BLENDER_DEDUP_RE = /\.\d{3,}$/;
 const GLASS_NAME_RE = /glass|windowglass|glaz|crystal_clear|translucent|balustrade/i;
 const EMISSIVE_NAME_RE = /windowglow|nightglow|sanctumglow|lantern|beacon|runwaylight|streetlight|lampglow|navlight|led_|oled_|sacred_flame|solar_flame|emissive/i;
-const SPECIAL_PROTECTED_RE = /water|pond|poolwater|lotus|koi|coral|leaf|grass|lawn|carpet|rug|leather|velvet|linen|fabric|cushion|screen|editor|画面|display|signage|scoreboard|cloud|flame/i;
+const SPECIAL_PROTECTED_RE = /water|pond|poolwater|lotus|koi|coral|leaf|grass|lawn|carpet|rug|leather|velvet|linen|fabric|cushion|screen|editor|画面|display|signage|scoreboard|cloud|flame|skin|face|flesh|eyeball|bark|foliage|canopy|petal|optics_coating/i;
 
 /** @type {Map<string, Promise<MaterialRegistry|null>>} */
 const _registryPromiseCache = new Map();
@@ -350,6 +356,20 @@ function normalizeMaterialRegistry(raw, baseUrl, registryUrl) {
     categories: Array.isArray(raw.categories) ? raw.categories.slice() : [],
     materials,
     presets,
+    terrainHdArrays: raw.terrainHdArrays && typeof raw.terrainHdArrays === 'object'
+      ? {
+          ...raw.terrainHdArrays,
+          rhChannels: Array.isArray(raw.terrainHdArrays.rhChannels)
+            ? raw.terrainHdArrays.rhChannels.slice()
+            : ['roughness', 'height', 'ao'],
+          reservedMatIds: raw.terrainHdArrays.reservedMatIds && typeof raw.terrainHdArrays.reservedMatIds === 'object'
+            ? { ...raw.terrainHdArrays.reservedMatIds }
+            : {},
+          layers: Array.isArray(raw.terrainHdArrays.layers)
+            ? raw.terrainHdArrays.layers.map((l) => (l && typeof l === 'object' ? { ...l } : l))
+            : [],
+        }
+      : null,
     baseUrl: normalizedBase,
     registryUrl: registryUrl || `${normalizedBase}registry.json`,
     _byId: byId,
@@ -629,7 +649,7 @@ export function getSharedMaterial(matId, opts = {}) {
     const ns = Number.isFinite(pbr.normalScale) ? pbr.normalScale : 1.0;
     const isTransparent = Boolean(pbr.transparent || entry.isGlass || (Number.isFinite(pbr.opacity) && pbr.opacity < 0.999));
 
-    mat = new THREE.MeshStandardMaterial({
+    const matParams = {
       name: entry.id,
       color: new THREE.Color(pbr.color || DEFAULT_WHITE_RGB),
       roughness: Number.isFinite(pbr.roughness) ? pbr.roughness : 1.0,
@@ -646,7 +666,41 @@ export function getSharedMaterial(matId, opts = {}) {
       roughnessMap: ormTex,
       metalnessMap: ormTex,
       envMapIntensity: Number.isFinite(pbr.envMapIntensity) ? pbr.envMapIntensity : 1.0,
-    });
+    };
+
+    const needsPhysical = (Number.isFinite(pbr.clearcoat) && pbr.clearcoat > 0)
+      || (Number.isFinite(pbr.iridescence) && pbr.iridescence > 0);
+
+    if (needsPhysical && typeof THREE.MeshPhysicalMaterial === 'function') {
+      if (Number.isFinite(pbr.clearcoat)) {
+        matParams.clearcoat = pbr.clearcoat;
+      }
+      if (Number.isFinite(pbr.clearcoatRoughness)) {
+        matParams.clearcoatRoughness = pbr.clearcoatRoughness;
+      }
+      if (Number.isFinite(pbr.iridescence)) {
+        matParams.iridescence = pbr.iridescence;
+      }
+      if (Number.isFinite(pbr.iridescenceIOR)) {
+        matParams.iridescenceIOR = pbr.iridescenceIOR;
+      }
+      if (Number.isFinite(pbr.ior)) {
+        matParams.ior = pbr.ior;
+      }
+      mat = new THREE.MeshPhysicalMaterial(matParams);
+      if (Array.isArray(pbr.iridescenceThicknessRange) && pbr.iridescenceThicknessRange.length >= 2) {
+        const rMin = Number(pbr.iridescenceThicknessRange[0]);
+        const rMax = Number(pbr.iridescenceThicknessRange[1]);
+        if ('iridescenceThicknessMinimum' in mat && 'iridescenceThicknessMaximum' in mat) {
+          mat.iridescenceThicknessMinimum = rMin;
+          mat.iridescenceThicknessMaximum = rMax;
+        } else {
+          mat.iridescenceThicknessRange = [rMin, rMax];
+        }
+      }
+    } else {
+      mat = new THREE.MeshStandardMaterial(matParams);
+    }
 
     if (entry.isEmissive) {
       mat.emissive = new THREE.Color(pbr.emissive || DEFAULT_WHITE_RGB);

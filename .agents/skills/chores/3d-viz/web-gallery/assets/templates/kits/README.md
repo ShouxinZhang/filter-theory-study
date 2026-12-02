@@ -42,6 +42,10 @@
 | `@viz3d/kit-tour-walkthrough` | `./kits/tour-walkthrough/index.js` | 室内/建筑漫游引擎（`BuildingTour` / `PalaceTour` / `TaiheTour` / `CameraWaypointTour`）+ `MeshoptDecoder` |
 | `@viz3d/kit-composition` | `./kits/composition/index.js` | 子模型 DAG 拆解图 `CompositionGraph` + 可插拔预览特效注册表 `registerPreviewFx()` |
 | `@viz3d/kit-anim-library` | `./kits/anim-library/index.js` | 独立骨骼动画库运行时：`animations/registry.json` 缓存拉取、骨名映射重绑（含 Root X/Z 锁定）、并发加载与热覆盖合并 |
-| `@viz3d/kit-materials` | `./kits/materials/index.js` | 公共 PBR 材质库与实时换肤运行时：`assets/materials/registry.json` 缓存、单例贴图/材质池、槽位巡检、单槽热替换、幂等风格预设、无损还原与 JSON 配方导入导出 |
+| `@viz3d/kit-materials` | `./kits/materials/index.js` | 公共 PBR 材质库与实时换肤运行时：`assets/materials/registry.json` 缓存、单例贴图/材质池（含 `MeshPhysicalMaterial` 清漆/虹彩支持）、槽位巡检、单槽热替换、幂等风格预设、无损还原与 JSON 配方导入导出 |
+| `@viz3d/kit-terrain-biomes` | `./kits/terrain-biomes/index.js` | 高清多尺度 2.5D 地形与生态渲染包：WebGL2 `DataArrayTexture` 单例池、GLSL 300 es 斜坡自适应三平面/高度混合、Clipmap 足迹与 Poisson 蓝噪散布 |
+| `@viz3d/kit-world-sim` | `./kits/world-sim/index.js` | 极薄 L0 世界仿真微内核：6 大子系统契约校验、`DisposalBag`、`EventBus`、`WorldContext`、`WorldHost` 与 `LegacyWorldAdapter` |
+| `@viz3d/kit-physics` | `./kits/physics/index.js` | Rapier 0.21.0 WASM 物理世界会话、静态/运动学/动态刚体与角色运动控制器 |
+| `@viz3d/kit-wardrobe` | `./kits/wardrobe/index.js` | 角色衣橱/换装运行时 |
 
 > 所有包只依赖 `'three'`、`'three/addons/...'` 或其他 `'@viz3d/kit-*'`，绝不反向依赖任何图鉴或试玩宿主代码与具体资产路径。

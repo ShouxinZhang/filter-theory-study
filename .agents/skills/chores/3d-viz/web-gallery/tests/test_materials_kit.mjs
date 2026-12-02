@@ -66,6 +66,17 @@ export class MeshStandardMaterial {
   }
   dispose() { this.disposed = true; }
 }
+
+export class MeshPhysicalMaterial extends MeshStandardMaterial {
+  constructor(params = {}) {
+    super(params);
+    this.isMeshPhysicalMaterial = true;
+  }
+  clone() {
+    const copy = new MeshPhysicalMaterial({ ...this, userData: { ...this.userData } });
+    return copy;
+  }
+}
 `;
 
 const HOOK_SOURCE = `
@@ -329,4 +340,72 @@ test('slot inspection, per-slot override, idempotent preset, protection guards, 
   kit.resetMaterialOverrides(root);
   assert.equal(meshWall.material, matWall);
   assert.equal(meshMulti.material[0], matTrim);
+});
+
+test('MeshPhysicalMaterial (clearcoat/iridescence #43), fabric #44, and terrainHdArrays normalization', () => {
+  kit.clearMaterialLibraryCache();
+  const extendedRegistry = {
+    ...SAMPLE_REGISTRY,
+    terrainHdArrays: {
+      resolution: 1024,
+      rhChannels: ['roughness', 'height', 'ao'],
+      reservedMatIds: { soil: 0, rock: 1 },
+      layers: [{ id: 'soil', index: 0 }],
+    },
+    materials: {
+      ...SAMPLE_REGISTRY.materials,
+      armor_anti_laser_mirror_ceramic: {
+        id: 'armor_anti_laser_mirror_ceramic',
+        label: '反激光镜面陶瓷装甲',
+        category: 'metal_tech',
+        legacyNames: ['Mat_AntiLaserCeramic'],
+        pbr: {
+          color: '#ffffff',
+          previewColor: '#d9e2ec',
+          roughness: 0.12,
+          metalness: 0.85,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04,
+          iridescence: 0.68,
+          iridescenceIOR: 1.45,
+          iridescenceThicknessRange: [180, 520],
+          ior: 1.75,
+        },
+        maps: {
+          basecolor: 'textures/armor_anti_laser_mirror_ceramic/basecolor.webp',
+          normal: 'textures/armor_anti_laser_mirror_ceramic/normal.webp',
+          orm: 'textures/armor_anti_laser_mirror_ceramic/orm.webp',
+        },
+      },
+      fabric_tactical_cordura: {
+        id: 'fabric_tactical_cordura',
+        label: '战术考杜拉防撕裂布料',
+        category: 'facade',
+        legacyNames: ['Mat_TacticalCordura'],
+        pbr: { color: '#ffffff', previewColor: '#3f473d', roughness: 0.92, metalness: 0.0 },
+        maps: {
+          basecolor: 'textures/fabric_tactical_cordura/basecolor.webp',
+          normal: 'textures/fabric_tactical_cordura/normal.webp',
+          orm: 'textures/fabric_tactical_cordura/orm.webp',
+        },
+      },
+    },
+  };
+
+  const reg = kit.setMaterialRegistry(extendedRegistry, './assets/materials/');
+  assert.ok(reg.terrainHdArrays);
+  assert.equal(reg.terrainHdArrays.resolution, 1024);
+  assert.deepEqual(reg.terrainHdArrays.rhChannels, ['roughness', 'height', 'ao']);
+
+  const ceramic = kit.getSharedMaterial('armor_anti_laser_mirror_ceramic');
+  assert.equal(ceramic.isMeshPhysicalMaterial, true);
+  assert.equal(ceramic.clearcoat, 1.0);
+  assert.equal(ceramic.clearcoatRoughness, 0.04);
+  assert.equal(ceramic.iridescence, 0.68);
+  assert.equal(ceramic.iridescenceIOR, 1.45);
+  assert.deepEqual(ceramic.iridescenceThicknessRange, [180, 520]);
+
+  const cordura = kit.getSharedMaterial('fabric_tactical_cordura');
+  assert.equal(Boolean(cordura.isMeshPhysicalMaterial), false);
+  assert.equal(cordura.name, 'fabric_tactical_cordura');
 });

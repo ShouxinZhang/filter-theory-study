@@ -32,6 +32,15 @@ GALLERY_SEMANTIC_TOKENS = """
   --fs-success-bg: rgba(0, 186, 124, 0.14);
   --fs-success-ring: rgba(0, 186, 124, 0.48);
   --fs-warn-bg: rgba(255, 212, 0, 0.14);
+  --fs-rig-bone: #38bdf8;
+  --fs-rig-bone-bg: rgba(56, 189, 248, 0.14);
+  --fs-rig-bone-ring: rgba(56, 189, 248, 0.45);
+  --fs-rig-mech: #f472b6;
+  --fs-rig-mech-bg: rgba(244, 114, 182, 0.14);
+  --fs-rig-mech-ring: rgba(244, 114, 182, 0.45);
+  --fs-rig-socket: #22c55e;
+  --fs-rig-socket-bg: rgba(34, 197, 94, 0.14);
+  --fs-rig-socket-ring: rgba(34, 197, 94, 0.45);
   --fs-r-xs: 4px;
   --fs-r-dock: 20px;
   --fs-z-canvas: 2;

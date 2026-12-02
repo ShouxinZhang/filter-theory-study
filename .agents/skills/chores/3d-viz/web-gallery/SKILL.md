@@ -1,6 +1,6 @@
 ---
 name: web-gallery
-description: 独立 Web 3D 资产图鉴、试玩宿主与四层正交前端架构子技能：正交复用 chores/frontend-style X Dark 令牌，一键生成零构建、零硬编码的 gallery_host/playtest_host 与 @viz3d/kit-* 原生 ESM 行为包库。
+description: 独立 Web 3D 资产图鉴，并且包含一些衍生的丰富功能
 ---
 
 # 3d-viz / web-gallery

@@ -74,6 +74,9 @@ export class InspectorPanel {
     this.elNodeTreeList = document.getElementById('node-tree-list');
 
     this.elAnimCountBadge = document.getElementById('anim-count-badge');
+    this.elRigStatsBadges = document.getElementById('rig-stats-badges');
+    this.btnInspSkeleton = document.getElementById('btn-insp-skeleton');
+    this.btnInspXray = document.getElementById('btn-insp-xray');
     this.elAnimStatusBadge = document.getElementById('anim-status-badge');
     this.elAnimControls = document.getElementById('anim-controls');
     this.elAnimSelect = document.getElementById('anim-select');
@@ -86,6 +89,9 @@ export class InspectorPanel {
     this._currentUrl = '';
     this._selectedUuid = null;
     this._isolatedUuid = null;
+    this._lastRigStats = { boneCount: 0, skinnedMeshCount: 0, mechJointCount: 0, socketCount: 0 };
+    this._lastClips = [];
+    this._lastHasShowcase = false;
 
     this._bindEvents();
   }
@@ -112,6 +118,18 @@ export class InspectorPanel {
       this.elAnimSpeedVal.textContent = `${spd.toFixed(1)}x`;
       if (this.callbacks.onAnimSpeed) this.callbacks.onAnimSpeed(spd);
     });
+
+    if (this.btnInspSkeleton) {
+      this.btnInspSkeleton.addEventListener('click', () => {
+        if (this.callbacks.onToggleSkeletonXray) this.callbacks.onToggleSkeletonXray();
+      });
+    }
+
+    if (this.btnInspXray) {
+      this.btnInspXray.addEventListener('click', () => {
+        if (this.callbacks.onToggleMeshXrayGhost) this.callbacks.onToggleMeshXrayGhost();
+      });
+    }
   }
 
   setAssetMeta(asset, categoryLabel, subcategoryLabel) {
@@ -168,9 +186,19 @@ export class InspectorPanel {
 
     this.setSelectedNode(null);
     this.setIsolateState(null);
+    this._lastRigStats = { boneCount: 0, skinnedMeshCount: 0, mechJointCount: 0, socketCount: 0 };
+    this._lastClips = [];
+    this._lastHasShowcase = Boolean(asset?.entries?.showcase);
+    if (this.elRigStatsBadges) {
+      this.elRigStatsBadges.replaceChildren();
+      const span = document.createElement('span');
+      span.className = 'rig-stat-chip muted';
+      span.textContent = '解析中…';
+      this.elRigStatsBadges.appendChild(span);
+    }
   }
 
-  setLiveAudit(audit, manifestAsset) {
+  setLiveAudit(audit, manifestAsset, options = {}) {
     this.elStatSize.textContent = formatBytes(manifestAsset.bytes);
     setMaterialInspector(this.materialPanel, audit, () => {
       if (this._selectedUuid) this.callbacks.onNodeSelect?.(null);
@@ -190,8 +218,12 @@ export class InspectorPanel {
     this.elStatMinYBadge.textContent = grounded ? '贴地对齐' : '偏移检查';
     this.elStatMinYBadge.className = `ground-badge ${grounded ? 'ok' : 'warn'}`;
 
+    const hasShowcase = options.hasShowcase !== undefined
+      ? Boolean(options.hasShowcase)
+      : Boolean(manifestAsset?.entries?.showcase);
     this.setNodeTree(audit.nodes, manifestAsset.requiredNodes || []);
-    this.setAnimations(audit.animations || []);
+    this.setRigStats(audit.rigStats, { hasShowcase, skipAnimRefresh: true });
+    this.setAnimations(audit.animations || [], { rigStats: audit.rigStats, hasShowcase });
   }
 
   setNodeTree(nodes, requiredNodes = []) {
@@ -301,25 +333,94 @@ export class InspectorPanel {
     }
   }
 
-  setAnimations(clips) {
-    this.elAnimCountBadge.textContent = `${clips.length} Clips`;
+  setRigOverlayState({ skeletonXray = false, meshXrayGhost = false } = {}) {
+    if (this.btnInspSkeleton) {
+      this.btnInspSkeleton.classList.toggle('active', Boolean(skeletonXray));
+      this.btnInspSkeleton.setAttribute('aria-pressed', String(Boolean(skeletonXray)));
+    }
+    if (this.btnInspXray) {
+      this.btnInspXray.classList.toggle('active', Boolean(meshXrayGhost));
+      this.btnInspXray.setAttribute('aria-pressed', String(Boolean(meshXrayGhost)));
+    }
+  }
+
+  setRigStats(rigStats, options = {}) {
+    const stats = {
+      boneCount: Number(rigStats?.boneCount) || 0,
+      skinnedMeshCount: Number(rigStats?.skinnedMeshCount) || 0,
+      mechJointCount: Number(rigStats?.mechJointCount) || 0,
+      socketCount: Number(rigStats?.socketCount) || 0,
+    };
+    this._lastRigStats = stats;
+    if (options.hasShowcase !== undefined) {
+      this._lastHasShowcase = Boolean(options.hasShowcase);
+    }
+
+    if (this.elRigStatsBadges) {
+      this.elRigStatsBadges.replaceChildren();
+      const chips = [];
+      if (stats.boneCount > 0) {
+        chips.push({ cls: 'bone', text: `${stats.boneCount} 骨骼`, title: `${stats.boneCount} 根真实蒙皮骨骼（${stats.skinnedMeshCount} SkinnedMesh）` });
+      }
+      if (stats.mechJointCount > 0) {
+        chips.push({ cls: 'mech', text: `${stats.mechJointCount} 机械关节`, title: `${stats.mechJointCount} 个机械可动关节节点` });
+      }
+      if (stats.socketCount > 0) {
+        chips.push({ cls: 'socket', text: `${stats.socketCount} 挂点`, title: `${stats.socketCount} 个外挂 Socket / Mount 锚点` });
+      }
+      if (chips.length === 0) {
+        chips.push({ cls: 'muted', text: '无骨骼 / 挂点', title: '未检测到骨骼、机械关节或外挂 Socket' });
+      }
+      for (const c of chips) {
+        const span = document.createElement('span');
+        span.className = `rig-stat-chip ${c.cls}`;
+        span.textContent = c.text;
+        span.title = c.title;
+        this.elRigStatsBadges.appendChild(span);
+      }
+    }
+
+    if (!options.skipAnimRefresh && (!this._lastClips || this._lastClips.length === 0)) {
+      this._renderEmptyAnimStatus(stats, this._lastHasShowcase);
+    }
+  }
+
+  _renderEmptyAnimStatus(rigStats, hasShowcase) {
+    const boneCount = Number(rigStats?.boneCount) || 0;
+    const mechJointCount = Number(rigStats?.mechJointCount) || 0;
+    if (boneCount > 0) {
+      this.elAnimStatusBadge.textContent = `检测到 ${boneCount} 根骨骼（当前无激活剪辑）`;
+    } else if (mechJointCount > 0 || hasShowcase) {
+      this.elAnimStatusBadge.textContent = '刚体机械关节模型（底栏可交互驱动，无内置 glTF 剪辑）';
+    } else {
+      this.elAnimStatusBadge.textContent = '静态几何模型';
+    }
+  }
+
+  setAnimations(clips, options = {}) {
+    const list = Array.isArray(clips) ? clips : [];
+    this._lastClips = list;
+    const rigStats = options.rigStats || this._lastRigStats;
+    const hasShowcase = options.hasShowcase !== undefined ? Boolean(options.hasShowcase) : this._lastHasShowcase;
+
+    this.elAnimCountBadge.textContent = `${list.length} Clips`;
     this.elAnimSelect.innerHTML = '';
 
-    if (!clips || clips.length === 0) {
-      this.elAnimStatusBadge.textContent = '静态 / 刚体分段模型（待接入骨骼蒙皮动画）';
+    if (list.length === 0) {
+      this._renderEmptyAnimStatus(rigStats, hasShowcase);
       this.elAnimStatusBadge.classList.remove('has-clips');
       this.elAnimControls.classList.remove('visible');
       return;
     }
 
-    const externalCount = clips.filter((c) => c && c.source === 'external').length;
+    const externalCount = list.filter((c) => c && c.source === 'external').length;
     this.elAnimStatusBadge.textContent = externalCount > 0
-      ? `检测到 ${clips.length} 段骨骼动画（含 ${externalCount} 段独立动画库热挂载）`
-      : `检测到 ${clips.length} 段内嵌动画，已自动循环播放`;
+      ? `检测到 ${list.length} 段骨骼动画（含 ${externalCount} 段独立动画库热挂载）`
+      : `检测到 ${list.length} 段内嵌动画，已自动循环播放`;
     this.elAnimStatusBadge.classList.add('has-clips');
     this.elAnimControls.classList.add('visible');
 
-    for (const clip of clips) {
+    for (const clip of list) {
       const opt = document.createElement('option');
       opt.value = String(clip.index);
       const extTag = clip.source === 'external' ? ' [动画库]' : '';
@@ -330,7 +431,7 @@ export class InspectorPanel {
     this.btnAnimPlay.textContent = '暂停';
     this.elAnimSpeed.value = '1.0';
     this.elAnimSpeedVal.textContent = '1.0x';
-    this.elAnimTime.textContent = `0.00s / ${clips[0].duration.toFixed(2)}s`;
+    this.elAnimTime.textContent = `0.00s / ${list[0].duration.toFixed(2)}s`;
   }
 
   updateAnimationTime(current, duration, isPlaying) {
