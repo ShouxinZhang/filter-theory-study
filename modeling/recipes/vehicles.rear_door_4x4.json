@@ -1,6 +1,6 @@
 {
   "assetId": "vehicles.rear_door_4x4",
-  "release": "articulated-doors-1",
+  "release": "articulated-doors-2",
   "entrypoint": "modeling/body4x4/build.py",
   "modules": [
     "body4x4.build",
@@ -29,6 +29,6 @@
   ],
   "output": {
     "file": "rear_door_4x4.glb",
-    "sha256": "1842729cadc67d49e5a1839e5fcacf1585f7f7de58f0691374349f5b31ac5985"
+    "sha256": "bd52ec99b72eb12e1e3dee80b99e04a2bbb2b01972c6730cff25743dedf5dff2"
   }
 }

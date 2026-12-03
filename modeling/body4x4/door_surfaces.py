@@ -79,10 +79,13 @@ def panel(
     return scene.mesh(name, parent, vertices, faces, finish)
 
 
-def rim(scene, name, parent, outside, inside, side, surface, depth, finish):
+def rim(
+    scene, name, parent, outside, inside, side, surface, depth, finish, back_edge=None
+):
     """Closed stamping along a window surround, with both exposed reveals."""
     loops = []
-    for line, dx in ((outside, 0), (inside, 0), (inside, -depth), (outside, -depth)):
+    back_edge = outside if back_edge is None else back_edge
+    for line, dx in ((outside, 0), (inside, 0), (inside, -depth), (back_edge, -depth)):
         z, y = line.T
         loops.append(np.column_stack((side * (surface(z, y) + dx), y, z)))
     n = len(outside)

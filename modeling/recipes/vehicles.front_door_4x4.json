@@ -1,6 +1,6 @@
 {
   "assetId": "vehicles.front_door_4x4",
-  "release": "articulated-doors-1",
+  "release": "articulated-doors-2",
   "entrypoint": "modeling/body4x4/build.py",
   "modules": [
     "body4x4.build",
@@ -29,6 +29,6 @@
   ],
   "output": {
     "file": "front_door_4x4.glb",
-    "sha256": "42f59c59487883b7b021e5eea4ff9e4a840e4bed216e9dadef0c9285bc24f98a"
+    "sha256": "2f6dbeb852e75fc4d93108f2405372650dfa3a657f1366e1cee1b2cf5b34e5db"
   }
 }

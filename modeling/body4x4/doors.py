@@ -6,6 +6,7 @@ import numpy as np
 
 from .door_surfaces import clip, offset, panel, rim
 from .door_materials import bind_door_finishes
+from .weatherstrip import add_weatherstrip
 from .shell import OPENINGS, rounded_contour, skin_x
 
 BELT = 1.392
@@ -35,7 +36,7 @@ def inner_x(z, y):
     return skin_x(z, y) - 0.102 + pressed
 
 
-def glass_and_frame(scene, parent, suffix, side, upper, rear):
+def glass_and_frame(scene, parent, suffix, side, skin_edge, upper, rear):
     def reveal(inset):
         # Keep all profiles in correspondence even at the small roof corner radii.
         # They share the sill height so the channel ends cleanly on the belt.
@@ -51,12 +52,13 @@ def glass_and_frame(scene, parent, suffix, side, upper, rear):
         scene,
         "WindowSurround_" + suffix,
         parent,
-        upper,
+        skin_edge,
         aperture,
         side,
         skin_x,
         0.038,
         "door_enamel",
+        back_edge=upper,
     )
     pane_edge = reveal(0.049)
     pane_edge[pane_edge[:, 1] < BELT + 1e-6, 1] = BELT - 0.012
@@ -125,16 +127,19 @@ def pocket_contour(contour, rear):
     scale = 0.89 if rear else 0.855
     inner = contour.copy()
     inner[:, 0] = center + (contour[:, 0] - center) * scale
+    # Turn the inner sill upward to unload the bulb once the door swings out.
+    sill = np.clip((1.04 - contour[:, 1]) / 0.195, 0, 1)
+    inner[:, 1] += 0.026 * sill**2
     return inner
 
 
 def perimeter_returns(scene, parent, suffix, contour, inside, side):
     # Welded bottom and side returns enclose the pocket. Leave the belt open for glass.
     z, y = contour.T
-    inside_z = inside[:, 0]
+    inside_z, inside_y = inside.T
     layers = [
         np.column_stack((side * outer_x(z, y), y, z)),
-        np.column_stack((side * inner_x(inside_z, y), y, inside_z)),
+        np.column_stack((side * inner_x(inside_z, inside_y), inside_y, inside_z)),
     ]
     n = len(z)
     faces = []
@@ -160,8 +165,8 @@ def perimeter_returns(scene, parent, suffix, contour, inside, side):
             )
         if name == "Inside":
             wall_stations = np.linspace(
-                inside_z[abs(y - BELT) < 1e-6].min(),
-                inside_z[abs(y - BELT) < 1e-6].max(),
+                inside_z[abs(inside_y - BELT) < 1e-6].min(),
+                inside_z[abs(inside_y - BELT) < 1e-6].max(),
                 len(stations),
             )
             for j, zz in enumerate(wall_stations):
@@ -334,8 +339,13 @@ def add_door(scene, parent, position, side):
     rear = position == "rear"
     suffix = ("R" if rear else "F") + ("L" if side > 0 else "R")
     name = "RearDoor" if rear else "FrontDoor"
-    outline = offset(rounded_contour(OPENINGS[name], 0.064), 0.020)
+    opening = rounded_contour(OPENINGS[name], 0.064)
+    # Only the finished outer skin overlaps the opening lip. Keep the original
+    # inner tooling and glass geometry to preserve the validated regulator travel.
+    outline = offset(opening, 0.01445)
+    inner_outline = offset(opening, 0.020)
     bind_door_finishes(scene)
+    add_weatherstrip(scene, parent, suffix, side, opening)
     hinge_z = -0.122 if rear else 0.875
     pivot = np.array([side * 0.963, 1.055, hinge_z])
     hinge = scene.group("DoorHinge_" + suffix, parent, pivot)
@@ -347,12 +357,20 @@ def add_door(scene, parent, position, side):
     panel(
         scene, "OuterSkin_" + suffix, local, lower, side, outer_x, 0.002, "door_enamel"
     )
-    inside = pocket_contour(lower, rear)
+    inside = pocket_contour(clip(inner_outline, 1, BELT, -1), rear)
     panel(
         scene, "InnerStamping_" + suffix, local, inside, side, inner_x, 0.002, "primer"
     )
     perimeter_returns(scene, local, suffix, lower, inside, side)
-    glass_and_frame(scene, local, suffix, side, clip(outline, 1, BELT, 1), rear)
+    glass_and_frame(
+        scene,
+        local,
+        suffix,
+        side,
+        clip(outline, 1, BELT, 1),
+        clip(inner_outline, 1, BELT, 1),
+        rear,
+    )
     handle_z = -0.826 if rear else 0.134
     handles(scene, local, suffix, side, handle_z)
     handles(scene, local, suffix, side, -0.56 if rear else 0.39, inner=True)
