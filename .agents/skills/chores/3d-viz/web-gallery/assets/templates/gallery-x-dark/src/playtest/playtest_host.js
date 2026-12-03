@@ -1211,6 +1211,9 @@ async function selectAsset(assetId, { requestedWorldId = null } = {}) {
       if (obj.isMesh) {
         obj.castShadow = true;
         obj.receiveShadow = true;
+        if (obj.isSkinnedMesh) {
+          obj.frustumCulled = false;
+        }
       }
     });
 
