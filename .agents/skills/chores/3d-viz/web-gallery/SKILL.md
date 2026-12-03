@@ -26,6 +26,7 @@ python3 $F lint --check-js <target-web-dir>
 
 | 主题 | 文档入口 |
 | --- | --- |
+| 从图鉴条目查生成源码、替换贴图、复建资产及确认哪些资产使用了同一模块 | [生成源码与构建配方](../asset-pipeline/references/source-recipes.md) |
 | 四层正交架构、`@viz3d/kit-materials` 换肤隔离守则、L0–L5 零 GC 与大世界 3 层缓存 | [references/architecture.md](references/architecture.md) |
 | 独立 3D 资产图鉴、双向依赖 UI 契约、材质换肤显存护栏与 X Dark 令牌联动 | [references/web-gallery.md](references/web-gallery.md) |
 | 可复用模板清单（kits / gallery-x-dark / core） | [references/templates.md](references/templates.md) |

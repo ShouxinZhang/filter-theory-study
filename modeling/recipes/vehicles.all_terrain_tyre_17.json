@@ -1,0 +1,43 @@
+{
+  "assetId": "vehicles.all_terrain_tyre_17",
+  "release": "wheel17-continuous-1",
+  "entrypoint": "modeling/wheel17/build_tyre.py",
+  "modules": [
+    "wheel17.tyre"
+  ],
+  "units": "m",
+  "parameters": {
+    "seed": 26570,
+    "wear": 1.0
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux x86_64",
+    "packages": {
+      "numpy": "2.4.3",
+      "scipy": "1.17.1",
+      "Pillow": "11.3.0"
+    },
+    "zlib": "1.3",
+    "freetype": "2.13.3",
+    "font": {
+      "defaultPath": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+      "sha256": "5c1247acef7f2b8522a31742c76d6adcb5569bacc0be7ceaa4dc39dd252ce895",
+      "override": "--font"
+    }
+  },
+  "argv": [
+    "python",
+    "-m",
+    "modeling.wheel17.build_tyre",
+    "{output}",
+    "--seed",
+    "26570",
+    "--wear",
+    "1.0"
+  ],
+  "output": {
+    "file": "AT-265-70R17-continuous.glb",
+    "sha256": "458a29608f4c3d9bc00be4b39d764e1d2e263c750c007bb09e283ecb95979354"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "schema": "viz3d.sources/1",
+  "modules": {
+    "wheel17.glb": {
+      "role": "export",
+      "path": "modeling/wheel17/glb.py",
+      "dependsOn": []
+    },
+    "wheel17.rubber.surface": {
+      "role": "geometry",
+      "path": "modeling/wheel17/tyre_geometry.py",
+      "dependsOn": []
+    },
+    "wheel17.rubber.textures": {
+      "role": "texture",
+      "path": "modeling/wheel17/rubber_textures.py",
+      "dependsOn": []
+    },
+    "wheel17.rubber.materials": {
+      "role": "material",
+      "path": "modeling/wheel17/rubber_materials.py",
+      "dependsOn": [
+        "wheel17.rubber.textures"
+      ]
+    },
+    "wheel17.rim.surface": {
+      "role": "geometry",
+      "path": "modeling/wheel17/rim_geometry.py",
+      "dependsOn": []
+    },
+    "wheel17.metal.textures": {
+      "role": "texture",
+      "path": "modeling/wheel17/metal_textures.py",
+      "dependsOn": []
+    },
+    "wheel17.metal.materials": {
+      "role": "material",
+      "path": "modeling/wheel17/metal_materials.py",
+      "dependsOn": [
+        "wheel17.metal.textures"
+      ]
+    },
+    "wheel17.tyre": {
+      "role": "assembly",
+      "path": "modeling/wheel17/build_tyre.py",
+      "dependsOn": [
+        "wheel17.glb",
+        "wheel17.rubber.surface",
+        "wheel17.rubber.materials"
+      ]
+    },
+    "wheel17.rim": {
+      "role": "assembly",
+      "path": "modeling/wheel17/build_rim.py",
+      "dependsOn": [
+        "wheel17.glb",
+        "wheel17.rim.surface",
+        "wheel17.metal.materials"
+      ]
+    },
+    "wheel17.wheel": {
+      "role": "assembly",
+      "path": "modeling/wheel17/build_wheel.py",
+      "dependsOn": [
+        "wheel17.glb",
+        "wheel17.tyre",
+        "wheel17.rim"
+      ]
+    }
+  },
+  "recipes": {
+    "vehicles.all_terrain_tyre_17": "modeling/recipes/vehicles.all_terrain_tyre_17.json",
+    "vehicles.steel_rim_17": "modeling/recipes/vehicles.steel_rim_17.json",
+    "vehicles.all_terrain_wheel_17": "modeling/recipes/vehicles.all_terrain_wheel_17.json"
+  }
+}

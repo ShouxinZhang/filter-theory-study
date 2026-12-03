@@ -29,7 +29,7 @@ python3 $V lint <target-web>/styles                    # -> chores/frontend-styl
 
 ## 资产挂载约定（已 gitignore）
 
-- 重型 `.glb`、离线建模脚本与 Cycles 渲染图统一挂载于仓库外置资产仓 **`.agents/assets/3d-viz/`**（已加入 `.gitignore`，不污染 Git 历史），含 `assets/`（`manifest.json` + 原子 GLB）、`pipeline/` 与 `renders/`。
+- 重型 `.glb`、历史管线与 Cycles 渲染图挂载于 **`.agents/assets/3d-viz/`**。新增可复用生成器进入 Git 跟踪的 `modeling/`，用 `python3 $V sources asset <资产ID>` 查入口、参数和依赖。登记方法见[生成源码与构建配方](asset-pipeline/references/source-recipes.md)。
 
 ## 目录
 

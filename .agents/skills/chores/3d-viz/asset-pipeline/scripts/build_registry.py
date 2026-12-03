@@ -21,7 +21,7 @@ from typing import Any
 SCHEMA_ID = "viz3d.registry/3.0.0"
 SCHEMA_VERSION = "3.0.0"
 ASSET_SCHEMA_ID = "viz3d.asset/3.0.0"
-EXTRA_META_KEYS = ("credits", "sourceUrl", "buildingTour", "palaceTour", "taiheTour", "orbitalScene")
+EXTRA_META_KEYS = ("credits", "sourceUrl", "sourceRecipe", "buildingTour", "palaceTour", "taiheTour", "orbitalScene")
 
 
 def atomic_write(target: Path, content: str) -> None:
@@ -493,6 +493,8 @@ def cmd_sync(web_root: Path, verify: bool = True) -> int:
                 mismatches.append(f"{aid}.glb: manifest={expected_url!r} vs registry={ra.get('glb')!r}")
             if ma.get("capabilities") != ra.get("capabilities"):
                 mismatches.append(f"{aid}.capabilities mismatch")
+            if "sourceRecipe" in ma and ma["sourceRecipe"] != ra.get("sourceRecipe"):
+                mismatches.append(f"{aid}.sourceRecipe mismatch")
         if missing or extra or mismatches:
             print(f"[VERIFY FAIL] missing={missing} extra={extra} mismatches={mismatches[:10]}", file=sys.stderr)
             return 2

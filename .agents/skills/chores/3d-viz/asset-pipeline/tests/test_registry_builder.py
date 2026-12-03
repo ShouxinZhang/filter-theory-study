@@ -48,6 +48,7 @@ class RegistryBuilderTests(unittest.TestCase):
                     "meshes": 3,
                     "triangles": 420,
                     "requiredNodes": ["Hull", "Turret"],
+                    "sourceRecipe": "modeling/recipes/demo.json",
                     "capabilities": {"badges": ["履带试驾"]},
                 },
                 "combat.weapons.demo": {
@@ -128,9 +129,12 @@ class RegistryBuilderTests(unittest.TestCase):
         # Shard asset.json should also be updated with probed entries
         tank_shard_doc = json.loads((tank_shard / "asset.json").read_text(encoding="utf-8"))
         self.assertEqual(tank_shard_doc["entries"], tank["entries"])
+        self.assertEqual(tank_shard_doc["sourceRecipe"], "modeling/recipes/demo.json")
+        self.assertEqual(tank["sourceRecipe"], tank_shard_doc["sourceRecipe"])
 
         # Static asset has null entries
         static_item = by_id["combat.props.demo"]
+        self.assertNotIn("sourceRecipe", static_item)
         self.assertIsNone(static_item["entries"]["showcase"])
         self.assertIsNone(static_item["entries"]["playtest"])
 

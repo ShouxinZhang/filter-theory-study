@@ -29,6 +29,7 @@ python3 $P/retarget_bvh_to_rig.py --rig <rig.blend> --input <mocap.bvh> --out-di
 
 ## 参考与模板
 
+- [生成源码与构建配方](references/source-recipes.md)：在 Git 中保存正式生成器，通过 `viz3d.py sources` 双向查询资产和源码模块，验证可复建的 GLB。
 - [references/spec.md](references/spec.md)：原子粒度、`items/` 分片与 `registry` v3.0.0、独立动画库 `viz3d.anim-registry/1.0` 契约与工具链用法。
 - [references/composition.md](references/composition.md)：组合模型清单 v1 与双向依赖索引（`dependsOn` / `usedBy` / `compositionMeta`）契约。
 - [references/materials.md](references/materials.md)：公共 PBR 材质库 `viz3d.material-registry/1.0`（512px WebP + ORM、160px Swatch、5 套风格预设与 `revision` 缓存联动）。
