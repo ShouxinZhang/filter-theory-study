@@ -66,11 +66,84 @@
         "wheel17.tyre",
         "wheel17.rim"
       ]
+    },
+    "chassis4x4.textures": {
+      "role": "texture",
+      "path": "modeling/chassis4x4/textures.py",
+      "dependsOn": []
+    },
+    "chassis4x4.materials": {
+      "role": "material",
+      "path": "modeling/chassis4x4/materials.py",
+      "dependsOn": [
+        "chassis4x4.textures"
+      ]
+    },
+    "chassis4x4.scene": {
+      "role": "export",
+      "path": "modeling/chassis4x4/scene.py",
+      "dependsOn": [
+        "wheel17.glb",
+        "chassis4x4.materials"
+      ]
+    },
+    "chassis4x4.hardpoints": {
+      "role": "layout",
+      "path": "modeling/chassis4x4/hardpoints.py",
+      "dependsOn": []
+    },
+    "chassis4x4.frame": {
+      "role": "geometry",
+      "path": "modeling/chassis4x4/frame.py",
+      "dependsOn": [
+        "chassis4x4.hardpoints"
+      ]
+    },
+    "chassis4x4.moving_links": {
+      "role": "rig",
+      "path": "modeling/chassis4x4/moving_links.py",
+      "dependsOn": []
+    },
+    "chassis4x4.axle_parts": {
+      "role": "geometry",
+      "path": "modeling/chassis4x4/axle_parts.py",
+      "dependsOn": []
+    },
+    "chassis4x4.suspension": {
+      "role": "assembly",
+      "path": "modeling/chassis4x4/suspension.py",
+      "dependsOn": [
+        "chassis4x4.hardpoints",
+        "chassis4x4.moving_links",
+        "chassis4x4.axle_parts"
+      ]
+    },
+    "chassis4x4.assembly": {
+      "role": "assembly",
+      "path": "modeling/chassis4x4/assembly.py",
+      "dependsOn": [
+        "wheel17.tyre",
+        "wheel17.rim",
+        "wheel17.rubber.materials",
+        "chassis4x4.frame",
+        "chassis4x4.suspension"
+      ]
+    },
+    "chassis4x4.build": {
+      "role": "export",
+      "path": "modeling/chassis4x4/build.py",
+      "dependsOn": [
+        "chassis4x4.scene"
+      ]
     }
   },
   "recipes": {
     "vehicles.all_terrain_tyre_17": "modeling/recipes/vehicles.all_terrain_tyre_17.json",
     "vehicles.steel_rim_17": "modeling/recipes/vehicles.steel_rim_17.json",
-    "vehicles.all_terrain_wheel_17": "modeling/recipes/vehicles.all_terrain_wheel_17.json"
+    "vehicles.all_terrain_wheel_17": "modeling/recipes/vehicles.all_terrain_wheel_17.json",
+    "vehicles.rolling_chassis_4x4": "modeling/recipes/vehicles.rolling_chassis_4x4.json",
+    "vehicles.ladder_frame_4x4": "modeling/recipes/vehicles.ladder_frame_4x4.json",
+    "vehicles.front_suspension_4x4": "modeling/recipes/vehicles.front_suspension_4x4.json",
+    "vehicles.rear_axle_4x4": "modeling/recipes/vehicles.rear_axle_4x4.json"
   }
 }

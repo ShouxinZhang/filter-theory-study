@@ -1,0 +1,42 @@
+{
+  "assetId": "vehicles.rolling_chassis_4x4",
+  "release": "rolling-chassis-1",
+  "entrypoint": "modeling/chassis4x4/build.py",
+  "modules": [
+    "chassis4x4.build",
+    "chassis4x4.assembly"
+  ],
+  "units": "m",
+  "parameters": {
+    "product": "rolling_chassis_4x4",
+    "seed": 26570,
+    "wear": 1.0
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux x86_64",
+    "packages": {
+      "numpy": "2.4.3",
+      "scipy": "1.17.1",
+      "Pillow": "11.3.0"
+    },
+    "zlib": "1.3",
+    "freetype": "2.13.3",
+    "font": {
+      "defaultPath": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+      "sha256": "5c1247acef7f2b8522a31742c76d6adcb5569bacc0be7ceaa4dc39dd252ce895",
+      "override": "--font"
+    }
+  },
+  "argv": [
+    "python",
+    "-m",
+    "modeling.chassis4x4.build",
+    "rolling_chassis_4x4",
+    "{output}"
+  ],
+  "output": {
+    "file": "rolling_chassis_4x4.glb",
+    "sha256": "ed616b729b813b9f44653106f3bc39556015ee54110c3b46092e352e1c563148"
+  }
+}
