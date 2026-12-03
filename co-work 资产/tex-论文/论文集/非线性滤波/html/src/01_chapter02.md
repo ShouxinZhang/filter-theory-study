@@ -473,10 +473,8 @@ $$
 
 ::: 命题 {#cw:prop:linear-manifold} 线性压缩还原的伴随闭式解与谱截断
 设 $\mathscr T_{\Leftarrow}:\mathcal S_Z\to\mathcal S_X$ 为单射线性算子，$W=\operatorname{im}(\mathscr T_{\Leftarrow})$，$\mathscr T_{\Leftarrow}^{\star}:\mathcal S_X\to\mathcal S_Z$ 为其内积伴随算子。记样本二阶矩矩阵 $\langle x_{1..M}\mid x_{1..M}\rangle_{\hat{\mathbb P}_M}$ 的特征值按降序排列为 $\lambda_1\ge\dots\ge\lambda_{n_D}\ge0$，相应规范正交特征向量族为 $u_{1..n_D}$。则：
-\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,topsep=2pt,itemsep=2pt]
-\item 固定 $\mathscr T_{\Leftarrow}$ 时，最优压缩算子为 $\mathscr T_{\Rightarrow}^{\optstar}=(\mathscr T_{\Leftarrow}^{\star}\mathscr T_{\Leftarrow})^{-1}\mathscr T_{\Leftarrow}^{\star}$（标准实内积下矩阵形式为 $\bm T_{\Rightarrow}^{\optstar}=(\bm T_{\Leftarrow}^{\mathrm T}\bm T_{\Leftarrow})^{-1}\bm T_{\Leftarrow}^{\mathrm T}$），此时复合算子恰好还原正交投影 $\mathscr T_{\Leftarrow}\mathscr T_{\Rightarrow}^{\optstar}=\mathscr P_W$，使{@cw:eq:manifold-orth-decomp} 次项归零；
-\item 在全体 $n_d$ 维真子空间 $W<\mathcal S_X$ 中，前 $n_d$ 个主特征向量张成的子空间 $W^{\optstar}=\operatorname{span}\{u_1,\dots,u_{n_d}\}$（对应 $\bm P_{W^{\optstar}}=\sum_{j=1}^{n_d}\bm P_{u_j}$，其中 $\bm P_{u_j}:=u_ju_j^{\mathrm T}$）使重构误差达到全局极小值 $\sum_{j=n_d+1}^{n_D}\lambda_j$，且当 $\lambda_{n_d}>\lambda_{n_d+1}$ 时最优子空间唯一。
-\end{enumerate}
+1. 固定 $\mathscr T_{\Leftarrow}$ 时，最优压缩算子为 $\mathscr T_{\Rightarrow}^{\optstar}=(\mathscr T_{\Leftarrow}^{\star}\mathscr T_{\Leftarrow})^{-1}\mathscr T_{\Leftarrow}^{\star}$（标准实内积下矩阵形式为 $\bm T_{\Rightarrow}^{\optstar}=(\bm T_{\Leftarrow}^{\mathrm T}\bm T_{\Leftarrow})^{-1}\bm T_{\Leftarrow}^{\mathrm T}$），此时复合算子恰好还原正交投影 $\mathscr T_{\Leftarrow}\mathscr T_{\Rightarrow}^{\optstar}=\mathscr P_W$，使{@cw:eq:manifold-orth-decomp} 次项归零；
+2. 在全体 $n_d$ 维真子空间 $W<\mathcal S_X$ 中，前 $n_d$ 个主特征向量张成的子空间 $W^{\optstar}=\operatorname{span}\{u_1,\dots,u_{n_d}\}$（对应 $\bm P_{W^{\optstar}}=\sum_{j=1}^{n_d}\bm P_{u_j}$，其中 $\bm P_{u_j}:=u_ju_j^{\mathrm T}$）使重构误差达到全局极小值 $\sum_{j=n_d+1}^{n_D}\lambda_j$，且当 $\lambda_{n_d}>\lambda_{n_d+1}$ 时最优子空间唯一。
 :::
 
 ### 非线性参数化流形与推前先验

@@ -1,3 +1,3 @@
-\begin{acknowledgements}
+<!--tex-env: \begin{acknowledgements}-->
 严质彬教授对本文的滤波相关数学理论作出了严格而精确的指导，并对本文若干初期想法进行了敏捷评估。
-\end{acknowledgements}
+<!--tex-env: \end{acknowledgements}-->
