@@ -25,6 +25,8 @@ RAIL_PROFILE = (
     (2.04, 0.342, 0.551, 0.670, 0.086),
 )
 SERVICE_PORTS = (-1.90, -1.70, -1.12, -0.68, -0.34, 0.17, 0.43, 0.83, 1.04, 1.72, 1.93)
+CAB_MOUNT_Z = (-0.76, 0.64)
+CAB_MOUNT_X = 0.573
 
 
 def rail_profile(z):
@@ -175,6 +177,11 @@ def crossmember(scene, parent, name, z, centre_y, end_y, depth, height):
     scene.mesh(name, parent, vertices, faces, "paint")
 
 
+def cabin_mount(side, z):
+    """Centre of the rubber seating face; the body foot clears the washer and bolt."""
+    return side * CAB_MOUNT_X, rail_profile(z)[2] - 0.008, z
+
+
 def cabin_perch(scene, parent, side, z, name):
     """Outrigger tapers to an isolated circular future body mounting pad."""
     _, low, high, _ = rail_profile(z)
@@ -193,12 +200,12 @@ def cabin_perch(scene, parent, side, z, name):
         [(x, y, z + 0.044) for x, y in outline],
         "paint",
     )
-    x = side * 0.573
+    x, seat_y, _ = cabin_mount(side, z)
     scene.rod(
         name + "_isolator",
         parent,
         (x, high - 0.029, z),
-        (x, high - 0.008, z),
+        (x, seat_y, z),
         0.038,
         "rubber",
         24,
@@ -206,7 +213,7 @@ def cabin_perch(scene, parent, side, z, name):
     scene.rod(
         name + "_washer",
         parent,
-        (x, high - 0.008, z),
+        (x, seat_y, z),
         (x, high - 0.004, z),
         0.022,
         "zinc",
@@ -274,7 +281,7 @@ def add_frame(scene, parent):
     part = scene.group("Ladder_frame", parent)
     for side, label in ((1, "L"), (-1, "R")):
         add_rail(scene, part, side, label)
-        for i, z in enumerate((-0.76, 0.64)):
+        for i, z in enumerate(CAB_MOUNT_Z):
             cabin_perch(scene, part, side, z, f"Cab_mount_{label}{i}")
         for name, (x, y, z), transverse in frame_anchors(side):
             hanger(

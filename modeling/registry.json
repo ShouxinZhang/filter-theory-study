@@ -135,6 +135,34 @@
       "dependsOn": [
         "chassis4x4.scene"
       ]
+    },
+    "body4x4.stampings": {
+      "path": "modeling/body4x4/stampings.py",
+      "role": "geometry",
+      "dependsOn": []
+    },
+    "body4x4.floorpan": {
+      "path": "modeling/body4x4/floorpan.py",
+      "role": "geometry",
+      "dependsOn": [
+        "body4x4.stampings",
+        "chassis4x4.frame",
+        "chassis4x4.hardpoints"
+      ]
+    },
+    "body4x4.shell": {
+      "path": "modeling/body4x4/shell.py",
+      "role": "geometry",
+      "dependsOn": []
+    },
+    "body4x4.build": {
+      "path": "modeling/body4x4/build.py",
+      "role": "assembly",
+      "dependsOn": [
+        "chassis4x4.scene",
+        "body4x4.floorpan",
+        "body4x4.shell"
+      ]
     }
   },
   "recipes": {
@@ -144,6 +172,8 @@
     "vehicles.rolling_chassis_4x4": "modeling/recipes/vehicles.rolling_chassis_4x4.json",
     "vehicles.ladder_frame_4x4": "modeling/recipes/vehicles.ladder_frame_4x4.json",
     "vehicles.front_suspension_4x4": "modeling/recipes/vehicles.front_suspension_4x4.json",
-    "vehicles.rear_axle_4x4": "modeling/recipes/vehicles.rear_axle_4x4.json"
+    "vehicles.rear_axle_4x4": "modeling/recipes/vehicles.rear_axle_4x4.json",
+    "vehicles.body_frame_4x4": "modeling/recipes/vehicles.body_frame_4x4.json",
+    "vehicles.body_on_chassis_4x4": "modeling/recipes/vehicles.body_on_chassis_4x4.json"
   }
 }

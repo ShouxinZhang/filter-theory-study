@@ -4,6 +4,8 @@ from .textures import finish_maps
 
 # Linear base color, metallic fraction, perceptual roughness, relief and brushed fraction.
 FINISHES = {
+    "primer": ("Body_e_coat_slate", (0.135, 0.235, 0.265), 0.43, 0.41, 0.09, 0.14),
+    "flange": ("Galvannealed_flange", (0.41, 0.48, 0.48), 0.68, 0.34, 0.15, 0.46),
     "paint": ("Graphite_e_coat", (0.103, 0.136, 0.146), 0.46, 0.41, 0.13, 0.05),
     "cast": ("Cast_iron", (0.108, 0.111, 0.099), 0.67, 0.64, 0.48, 0.03),
     "steel": ("Machined_steel", (0.42, 0.46, 0.49), 0.86, 0.31, 0.17, 0.9),

@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import fcntl
 import json
@@ -22,7 +23,28 @@ from .publication_catalog import (
 MANIFEST = Path("assets/manifest.json")
 REGISTRY = Path("assets/registry.json")
 CATEGORIES = Path("items/_categories.json")
-GRAPH = MEDIA / "composition.json"
+
+
+@dataclass(frozen=True)
+class VehiclePublication:
+    """一组上架资产，共用的外部总成与它在组成图中的各安装位。"""
+
+    assembly: str
+    products: dict[str, tuple[str, str]]
+    media: Path
+    subcategory: str
+    tags: tuple[str, ...]
+    external: str
+    slots: dict[str, str]
+
+    @property
+    def graph(self):
+        return self.media / "composition.json"
+
+
+CHASSIS = VehiclePublication(
+    ASSEMBLY, PRODUCTS, MEDIA, SUBCATEGORY, ("越野车", "底盘"), WHEEL, WHEEL_SLOTS
+)
 
 
 def slug(key):
@@ -67,32 +89,32 @@ def visible_triangles(gltf):
     return total
 
 
-def stage(root, tmp, wheel, pipeline, composition, sources):
+def stage(root, tmp, existing, pipeline, composition, sources, catalog):
     """在私有目录核验全部文件，并调用图鉴原生聚合器产生新记录。"""
     entries = {}
     nodes = []
-    outputs = [GRAPH]
-    for key in (*PRODUCTS, WHEEL):
+    outputs = [catalog.graph]
+    for key in (*catalog.products, catalog.external):
         shard = shard_file(key)
-        if key == WHEEL:
-            entry = wheel
-            geom = Path("assets") / wheel["path"]
+        if key == catalog.external:
+            entry = existing
+            geom = Path("assets") / existing["path"]
         else:
-            geom = MEDIA / f"{slug(key)}.glb"
-            checked = sources.verify(key, root / MEDIA)
+            geom = catalog.media / f"{slug(key)}.glb"
+            checked = sources.verify(key, root / catalog.media)
             if Path(checked["file"]) != root / geom:
                 raise ValueError(f"{key} 源码配方的成品文件与图鉴不符")
             gltf = composition.read_glb_json(root / geom)
-            title, description = PRODUCTS[key]
+            title, description = catalog.products[key]
             entry = dict(
                 id=key,
                 name=title,
                 category="vehicles",
-                subcategory=SUBCATEGORY,
+                subcategory=catalog.subcategory,
                 path=geom.relative_to("assets").as_posix(),
                 url=f"./{geom}?rev={checked['sha256'][:12]}",
                 description=description,
-                tags=["越野车", "底盘"],
+                tags=list(catalog.tags),
                 sourceRecipe=sources.paths[key],
                 bytes=(root / geom).stat().st_size,
                 meshes=len(gltf["meshes"]),
@@ -101,8 +123,8 @@ def stage(root, tmp, wheel, pipeline, composition, sources):
                     "camera": {"azimuth": 44, "elevation": 22, "distanceFactor": 1.05}
                 },
             )
-            if key == ASSEMBLY:
-                entry["composition"] = GRAPH.relative_to("assets").as_posix()
+            if key == catalog.assembly:
+                entry["composition"] = catalog.graph.relative_to("assets").as_posix()
                 entry["capabilities"] = {
                     "playtest": True,
                     "recommendedWorlds": ["empty-lab-stage"],
@@ -114,54 +136,58 @@ def stage(root, tmp, wheel, pipeline, composition, sources):
         node = {
             "id": key,
             "label": entry["name"],
-            "preview": {"file": os.path.relpath(geom, MEDIA)},
+            "preview": {"file": os.path.relpath(geom, catalog.media)},
         }
         portrait = Path("renders/vehicles") / f"{slug(key)}.png"
         if (root / portrait).is_file():
             link_file(root / portrait, tmp / portrait)
-            node["thumbnail"] = os.path.relpath(portrait, MEDIA)
-            if key != WHEEL:
+            node["thumbnail"] = os.path.relpath(portrait, catalog.media)
+            if key != catalog.external:
                 entry["showcase"] = portrait.as_posix()
         nodes.append(node)
         entries[key] = entry
         dump(
             tmp / shard, pipeline.build_shard_payload(entry, (tmp / shard).parent, tmp)
         )
-        if key != WHEEL:
+        if key != catalog.external:
             outputs.append(shard)
     nodes[0]["children"] = [
-        {"slot": slug(key), "ref": key, "label": PRODUCTS[key][0]}
-        for key in PRODUCTS
-        if key != ASSEMBLY
+        {"slot": slug(key), "ref": key, "label": catalog.products[key][0]}
+        for key in catalog.products
+        if key != catalog.assembly
     ] + [
-        {"slot": slot, "ref": WHEEL, "label": label}
-        for slot, label in WHEEL_SLOTS.items()
+        {"slot": slot, "ref": catalog.external, "label": label}
+        for slot, label in catalog.slots.items()
     ]
-    dump(tmp / GRAPH, {"version": 1, "root": ASSEMBLY, "nodes": nodes})
-    composition.check_composition(entries[ASSEMBLY]["composition"], tmp / "assets", {})
+    dump(tmp / catalog.graph, {"version": 1, "root": catalog.assembly, "nodes": nodes})
+    composition.check_composition(
+        entries[catalog.assembly]["composition"], tmp / "assets", {}
+    )
     dump(tmp / MANIFEST, {"assets": entries, "categories": []})
     if pipeline.cmd_sync(tmp):
         raise ValueError("底盘分片与清单不一致")
     return entries, {row["id"]: row for row in read(tmp / REGISTRY)["assets"]}, outputs
 
 
-def add_category(categories):
+def add_category(categories, subcategory):
     subs = next(cat for cat in categories if cat["id"] == "vehicles")["subcategories"]
-    if SUBCATEGORY not in subs:
-        subs.append(SUBCATEGORY)
+    if subcategory not in subs:
+        subs.append(subcategory)
 
 
-def merge(root, tmp, manifest, registry, entries, records):
-    """仅替换本次发布的资产以及既有车轮的底盘反向引用。"""
+def merge(root, tmp, manifest, registry, entries, records, catalog):
+    """仅替换本次发布的资产以及外部总成指向本批资产的反向引用。"""
     by_id = {row["id"]: row for row in registry["assets"]}
     if len(by_id) != len(registry["assets"]):
         raise ValueError("图鉴总表中存在重复资产 ID")
     before = json.dumps(registry, sort_keys=True)
-    for key in (*PRODUCTS, WHEEL):
+    for key in (*catalog.products, catalog.external):
         original = by_id.get(key, {})
-        parents = [p for p in original.get("usedBy", []) if p["id"] not in PRODUCTS]
+        parents = [
+            p for p in original.get("usedBy", []) if p["id"] not in catalog.products
+        ]
         incoming = records[key]["usedBy"]
-        if key != WHEEL:
+        if key != catalog.external:
             by_id[key] = records[key]
             manifest["assets"][key] = entries[key]
         record = by_id[key]
@@ -173,7 +199,7 @@ def merge(root, tmp, manifest, registry, entries, records):
             record["compositionMeta"]["role"] = "atomic_part"
     registry["assets"] = list(by_id.values())
     for doc in (manifest, registry):
-        add_category(doc["categories"])
+        add_category(doc["categories"], catalog.subcategory)
         doc["totalAssets"] = len(doc["assets"])
     if before != json.dumps(registry, sort_keys=True):
         registry["generatedAt"] = datetime.now(timezone.utc).strftime(
@@ -184,7 +210,7 @@ def merge(root, tmp, manifest, registry, entries, records):
     outputs = [MANIFEST, REGISTRY]
     if (root / CATEGORIES).exists():
         categories = read(root / CATEGORIES)
-        add_category(categories)
+        add_category(categories, catalog.subcategory)
         dump(tmp / CATEGORIES, categories)
         outputs.insert(0, CATEGORIES)
     return outputs
@@ -200,7 +226,7 @@ def gallery_lock(root):
         os.close(fd)
 
 
-def run(root, publish):
+def run(root, publish, catalog=CHASSIS):
     repo = next(
         p
         for p in Path(__file__).resolve().parents
@@ -219,29 +245,30 @@ def run(root, publish):
     ):
         tmp = Path(work)
         paths = [
-            GRAPH,
+            catalog.graph,
             MANIFEST,
             REGISTRY,
             CATEGORIES,
-            *(shard_file(key) for key in PRODUCTS),
+            *(shard_file(key) for key in catalog.products),
         ]
         originals = {
             p: (root / p).read_bytes() if (root / p).exists() else None for p in paths
         }
         manifest, registry = (json.loads(originals[p]) for p in (MANIFEST, REGISTRY))
-        if WHEEL not in manifest["assets"] or not any(
-            row["id"] == WHEEL for row in registry["assets"]
+        if catalog.external not in manifest["assets"] or not any(
+            row["id"] == catalog.external for row in registry["assets"]
         ):
-            raise ValueError("请先登记轮胎与钢轮辋组成的车轮总成")
+            raise ValueError(f"请先登记外部总成 {catalog.external}")
         entries, records, payloads = stage(
             root,
             tmp,
-            manifest["assets"][WHEEL],
+            manifest["assets"][catalog.external],
             build_registry,
             composition,
             SourceRegistry(repo),
+            catalog,
         )
-        indexes = merge(root, tmp, manifest, registry, entries, records)
+        indexes = merge(root, tmp, manifest, registry, entries, records, catalog)
         changed = [
             p for p in payloads + indexes if originals[p] != (tmp / p).read_bytes()
         ]
@@ -259,9 +286,13 @@ def run(root, publish):
         return changed
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(catalog=CHASSIS):
+    parser = argparse.ArgumentParser(description="按配方校验并发布车身或底盘组合资产")
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--publish", action="store_true", help="写入图鉴，默认只预检")
     args = parser.parse_args()
-    run(args.root.resolve(), args.publish)
+    run(args.root.resolve(), args.publish, catalog)
+
+
+if __name__ == "__main__":
+    main()
