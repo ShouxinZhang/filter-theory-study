@@ -83,7 +83,8 @@ def _build_main_md_skeleton(main_tex: Path, pairs: Sequence[Mapping[str, Any]], 
     h1, sub = _extract_titles(main_tex, spec)
     h1 = h1 or main_tex.parent.name
     plain_t, sub_ln, incs = re.sub(r"\[\^[\w-]+\]", "", h1).strip(), (f'\n<p class="subtitle">{sub}</p>' if sub else ""), _inc_names(pairs)
-    head = f'---\ntitle: {plain_t}\nmacros: macros.tex\nbib: refs.bib\nbib_order: file\n---\n\n<header class="title">\n<h1>{h1}</h1>{sub_ln}\n</header>'
+    num_ln = "\nnumbering: chapter" if (spec.heading_cmds and spec.heading_cmds[0] == "chapter") else ""
+    head = f'---\ntitle: {plain_t}\nmacros: macros.tex\nbib: refs.bib\nbib_order: file{num_ln}\n---\n\n<header class="title">\n<h1>{h1}</h1>{sub_ln}\n</header>'
     head += "".join(f"\n\n{p['md_slice'][0]}" for p in pairs if p.get("tex_env") and p.get("md_slice"))
     return f"{head}\n\n<!--TOC-->\n\n" + "\n".join(f"<!--include {inc}-->" for inc in incs) + ("\n" if incs else "")
 

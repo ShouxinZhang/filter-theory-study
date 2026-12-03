@@ -76,7 +76,7 @@ def build_project(
 
     lang = meta.lang or "zh"
     doc = auto_label_sections(doc)
-    labels = number(doc, errors, lang=lang)
+    labels = number(doc, errors, lang=lang, numbering=meta.numbering)
     write_labels_tex(labels, build_dir)
     body, n_svg = render(doc, labels, src_dir, build_dir, force, errors, lang=lang)
     if errors:

@@ -57,9 +57,11 @@ def auto_label_sections(doc: str) -> str:
     return OPEN_TAG.sub(fn, doc)
 
 
-def number(doc: str, errors: list[str], lang: str = "zh") -> dict[str, dict[str, str]]:
+def number(doc: str, errors: list[str], lang: str = "zh", numbering: str | None = None) -> dict[str, dict[str, str]]:
     is_en = (lang or "").lower().startswith("en")
     fmts = FORMATS_EN if is_en else FORMATS
+    mode = (numbering or "").strip().lower()
+    chap_sep = "-" if mode == "chapter" else ("." if mode == "chapter-dot" else "")
     labels: dict[str, dict[str, str]] = {}
     sec = [0, 0]
     counters: dict[str, int] = {}
@@ -75,6 +77,8 @@ def number(doc: str, errors: list[str], lang: str = "zh") -> dict[str, dict[str,
         if kind == "sec":
             if tag == "h2":
                 sec = [sec[0] + 1, 0]
+                if chap_sep:
+                    counters.clear()
                 num = str(sec[0])
             else:
                 sec[1] += 1
@@ -86,11 +90,11 @@ def number(doc: str, errors: list[str], lang: str = "zh") -> dict[str, dict[str,
                 num = a["data-num"]
             else:
                 counters[k] = counters.get(k, 0) + 1
-                num = str(counters[k])
+                num = f"{sec[0]}{chap_sep}{counters[k]}" if (chap_sep and sec[0] > 0) else str(counters[k])
             text = f"{k} {num}"
         else:
             counters[kind] = counters.get(kind, 0) + 1
-            num = str(counters[kind])
+            num = f"{sec[0]}{chap_sep}{counters[kind]}" if (chap_sep and sec[0] > 0) else str(counters[kind])
             text = fmts[kind].format(n=num)
         if key in labels:
             errors.append(f"重复标签：{key}")
