@@ -19,7 +19,6 @@ _TBL_STRUCT_RE = re.compile(r"\\(?:multicolumn|multirow|cline|cmidrule|midrule|t
 _TABLE_RULES_RE = re.compile(r"\\toprule(?:\[[^\]]*\])?(.*?)\\midrule(?:\[[^\]]*\])?(.*?)\\bottomrule(?:\[[^\]]*\])?", re.S)
 _MD_FIG_INLINE_RE = re.compile(r"^!\[(.*)\]\(([^()\s]+)\)\s*(?:\{#([^}]+)\})?\s*$")
 
-
 @contextmanager
 def tex_root_ctx(root: Path | None = _UNSET, *, overrides: Mapping[Path, str] | None = _UNSET, md_hint: str | None = None):
     t1 = TEX_ROOT.set(Path(root).resolve() if root is not None else None) if root is not _UNSET else None
@@ -32,7 +31,6 @@ def tex_root_ctx(root: Path | None = _UNSET, *, overrides: Mapping[Path, str] | 
         if t2 is not None: _SUB_OVERRIDES.reset(t2)
         if t1 is not None: TEX_ROOT.reset(t1)
 
-
 def _sub_table_path(no_cmt: str) -> Path | None:
     root = TEX_ROOT.get()
     if root is None or r"\toprule" in no_cmt or cmd_arg(no_cmt, r"\label") in _SKIP_SUB_LABELS.get():
@@ -43,15 +41,12 @@ def _sub_table_path(no_cmt: str) -> Path | None:
     cand = (root / (hits[0] if hits[0].endswith(".tex") else f"{hits[0]}.tex")).resolve()
     return cand if cand.is_file() else None
 
-
 def _read_sub_tex(path: Path) -> str:
     ov = _SUB_OVERRIDES.get()
     return ov[path] if (ov is not None and path in ov) else path.read_text(encoding="utf-8")
 
-
 def _mask_comments(tex: str) -> str:
     return "\n".join((c := strip_tex_comment(ln)) + " " * (len(ln) - len(c)) for ln in tex.split("\n"))
-
 
 def _cmd_arg_span(tex: str, cmd: str) -> tuple[int, int] | None:
     masked, pos = _mask_comments(tex), 0
@@ -67,31 +62,32 @@ def _cmd_arg_span(tex: str, cmd: str) -> tuple[int, int] | None:
         pos = end
     return None
 
-
 def cmd_arg(text: str, cmd: str) -> str:
     return text[sp[0] : sp[1]] if (sp := _cmd_arg_span(text, cmd)) else ""
 
-
 def _tag_inner(tag: str, s: str) -> str:
     return m.group(1) if (m := re.search(rf"<{tag}[^>]*>(.*?)</{tag}>", s, re.S)) else ""
-
 
 def _no_comments(tex_block: str) -> str:
     return "\n".join(strip_tex_comment(ln) for ln in tex_block.split("\n") if not re.match(r"^\s*%", ln))
 
 
 def _scan_tex_table_spans(masked: str, s0: int, e0: int, *, by_row: bool) -> list[tuple[int, int]]:
-    items, start, i, depth, in_math = [], s0, s0, 0, False
+    items, start, i, depth, env_d, in_math = [], s0, s0, 0, 0, False
     while i < e0:
-        if not by_row and masked.startswith(r"\texttt{", i) and not in_math and (cr := grab_braced(masked, i + 7)):
+        if not in_math and masked.startswith(r"\begin{tabular", i):
+            env_d += 1; i += 14
+        elif not in_math and masked.startswith(r"\end{tabular}", i):
+            env_d = max(0, env_d - 1); i += 13
+        elif not by_row and masked.startswith(r"\texttt{", i) and not in_math and (cr := grab_braced(masked, i + 7)):
             i = cr[1]
-        elif by_row and masked.startswith("\\\\", i) and not in_math and depth == 0:
+        elif by_row and masked.startswith("\\\\", i) and not in_math and depth == 0 and env_d == 0:
             if masked[start:i].strip():
                 items.append((start, i))
             i += 2
             i = br[1] if (i < e0 and masked[i] == "[" and (br := grab_bracketed(masked, i))) else i
             start = i
-        elif not by_row and not in_math and depth == 0 and masked[i] == "&":
+        elif not by_row and not in_math and depth == 0 and env_d == 0 and masked[i] == "&":
             items.append((start, i)); start = i = i + 1
         elif masked[i] == "\\" and i + 1 < e0:
             i += 2
@@ -123,11 +119,16 @@ def tex_htdtable_to_md(raw_blk: str, spec: SyncSpec) -> str:
     return "\n".join(["| " + " | ".join(h_md) + " |", "| " + " | ".join("---" for _ in h_md) + " |", *("| " + " | ".join(tex_inline_to_md(c, spec) for c in r) + " |" for r in br)])
 
 
+def _cell_md(c: str, spec: SyncSpec) -> str:
+    if (m := re.fullmatch(r"\\begin\{tabular\}(?:\[[^\]]*\])?\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}(.*?)\\end\{tabular\}", c.strip(), re.S)):
+        return "<br>".join(tex_inline_to_md(p.strip(), spec) for p in re.split(r"\\\\(?:\[[^\]]*\])?", m.group(1)))
+    return tex_inline_to_md(c, spec)
+
 def tex_table_to_md(raw_blk: str, spec: SyncSpec) -> tuple[str, str]:
     hr, br, no_cmt = tex_table_parts(raw_blk)
     cap_md, lab = tex_inline_to_md(cmd_arg(no_cmt, r"\caption"), spec), cmd_arg(no_cmt, r"\label")
-    thead = "".join("<tr>" + "".join(f"<th>{tex_inline_to_md(c, spec)}</th>" for c in r) + "</tr>" for r in hr)
-    tbody = "\n".join("<tr>" + "".join(f"<td>{tex_inline_to_md(c, spec)}</td>" for c in r) + "</tr>" for r in br)
+    thead = "".join("<tr>" + "".join(f"<th>{_cell_md(c, spec)}</th>" for c in r) + "</tr>" for r in hr)
+    tbody = "\n".join("<tr>" + "".join(f"<td>{_cell_md(c, spec)}</td>" for c in r) + "</tr>" for r in br)
     return f'<figure class="tbl" data-label="{lab}">\n<figcaption>{cap_md}</figcaption>\n<table>\n<thead>{thead}</thead>\n<tbody>\n{tbody}\n</tbody>\n</table>\n</figure>', lab
 
 

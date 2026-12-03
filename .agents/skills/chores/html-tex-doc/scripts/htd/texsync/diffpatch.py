@@ -14,7 +14,6 @@ _MANUAL_KINDS, _ENV_KINDS = frozenset({"html_table", "figure", "algorithm", "tex
 _FLOAT_KINDS = frozenset({"algorithm", "figure", "html_table"})
 _TEX_FILE_TAG_RE = re.compile(r"<!--(/?tex-file\b.*?)-->", re.S)
 
-
 @dataclass
 class PatchResult:
     ok: bool; patched_tex: str; diff_text: str; manual_items: list[str]; roundtrip_mismatch: str | None = None
@@ -32,7 +31,8 @@ def _desc_unit(u: Unit) -> str:
 
 def patch_list_minimal(orig_tex: str, new_md: str, spec: SyncSpec = KALMAN_SPEC) -> str:
     olines = orig_tex.split("\n")
-    orig_items, new_items = conv_list_items(olines[1:-1], spec, is_tex=True), conv_list_items(new_md.split("\n"), spec, is_tex=False)
+    is_o = bool(re.match(r"^\s*\\begin\{enumerate\}", olines[0]))
+    orig_items, new_items = conv_list_items(olines[1:-1], spec, is_tex=True, ordered=is_o), conv_list_items(new_md.split("\n"), spec, is_tex=False, ordered=is_o)
     ind = m.group(1) if (orig_items and (m := re.match(r"^(\s*)\\item", orig_items[0][0]))) else ""
     sm = difflib.SequenceMatcher(None, [m for _, m in orig_items], [m for m, _ in new_items], autojunk=False)
     out: list[str] = []
@@ -41,11 +41,12 @@ def patch_list_minimal(orig_tex: str, new_md: str, spec: SyncSpec = KALMAN_SPEC)
             out.extend(orig_items[k][0] for k in range(i1, i2))
         elif tag == "replace" and (i2 - i1) == (j2 - j1):
             for (ot, _), (nm, nt) in zip(orig_items[i1:i2], new_items[j1:j2]):
-                out.append((om.group(1) + patch_paragraph_minimal(om.group(2), re.sub(r"^-\s+", "", nm, count=1), spec)) if ("\n" not in ot and "\n" not in nm and (om := re.match(r"^(\s*\\item\s+)(.*)$", ot))) else (ind + nt))
+                out.append((om.group(1) + patch_paragraph_minimal(om.group(2), re.sub(r"^(?:-|\d+\.)\s+", "", nm, count=1), spec)) if ("\n" not in ot and "\n" not in nm and (om := re.match(r"^(\s*\\item\s+)(.*)$", ot))) else (ind + nt))
         elif tag in ("replace", "insert"):
             out.extend(ind + nt for _, nt in new_items[j1:j2])
     cand = f"{olines[0]}\n" + "\n".join(out) + f"\n{olines[-1]}"
-    return cand if "\n".join(m for _, m in conv_list_items(cand.split("\n")[1:-1], spec, is_tex=True)) == new_md else (r"\begin{itemize}" + "\n" + "\n".join(t for _, t in new_items) + "\n" + r"\end{itemize}")
+    env_l = "enumerate" if is_o else "itemize"
+    return cand if "\n".join(m for _, m in conv_list_items(cand.split("\n")[1:-1], spec, is_tex=True, ordered=is_o)) == new_md else (rf"\begin{{{env_l}}}" + "\n" + "\n".join(t for _, t in new_items) + "\n" + rf"\end{{{env_l}}}")
 
 
 def _first_mismatch(rt_md: str, new_md: str, pfx: str, spec: SyncSpec) -> str:

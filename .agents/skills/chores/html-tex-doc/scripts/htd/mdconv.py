@@ -184,7 +184,7 @@ class MarkdownCompiler(MarkdownInline):
 
                 is_raw = bool(RAW.match(line))
                 j, in_eq = i, False
-                while j < len(lines) and (in_eq or lines[j].strip()):
+                while j < len(lines) and (in_eq or (lines[j].strip() and not (not is_raw and lines[j].strip() == ":::"))):
                     if not is_raw:
                         st = lines[j].strip()
                         if FENCE_OPEN.match(st) or (not in_eq and ITEM.match(st) and FENCE_OPEN.match(ITEM.sub("", st, count=1))):
