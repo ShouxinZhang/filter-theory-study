@@ -1,5 +1,7 @@
 % !TeX root = ../main.tex
 % 仅对本论文的参考文献启用孤行保护，不修改学校类文件。
+\InputIfFileExists{build/bibsep.tex}{}{}
+\providecommand{\thesisBibItemSep}{-2pt}
 \makeatletter
 % 在环境初始化之后设置，避免被类文件内部的零惩罚值覆盖。
 \apptocmd{\thebibliography}{%
@@ -9,7 +11,7 @@
   \interlinepenalty=0
   % 恢复 ASCII 句点为默认西文字符类，避免 xeCJK 吞掉 .bbl 中句点后的空格。
   \xeCJKDeclareCharClass{Default}{"002E}%
-  % 只收紧条目间的附加空隙，保留模板字号和行距。
-  \addtolength{\itemsep}{-2pt}
+  % 只收紧条目间的附加空隙，保留模板字号和行距（默认 -2pt，build.sh 可在孤尾页时安全微调）。
+  \addtolength{\itemsep}{\thesisBibItemSep}
 }{}{\PackageError{report-layout}{Bibliography layout patch failed}{}}
 \makeatother
