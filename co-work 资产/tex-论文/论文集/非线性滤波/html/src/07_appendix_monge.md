@@ -38,14 +38,11 @@ b_j&=\langle\mathbb I_{\{y_j\}},\mathbb P_Y\rangle_{\mathcal S_Y}
 \end{aligned}
 $$
 
+\Needspace{5\baselineskip}
 ::: 定理 {#cw:thm:monge-divisibility} 均匀离散分布的整除条件
-
 设源、目标分布分别均匀分布于 $m$ 个与 $n$ 个互异支撑点。存在可测映射 $T$ 满足 $T_*\mathbb P_X=\mathbb P_Y$，当且仅当 $n\mid m$。
-
 :::
-
 ::: 证明
-
 必要性：由{@cw:eq:monge-atom-mass}，每个目标点的原像必须含有 $m/n$ 个源点：
 $$ {#cw:eq:monge-divisibility}
 \frac1n=\frac1m\#\{i:T(x_i)=y_j\}
@@ -65,5 +62,4 @@ $$ {#cw:eq:monge-construction}
 \end{aligned}
 $$
 以矩阵每行的唯一非零元素确定 $T(x_i)$，并在有限源支撑之外任取常值延拓，即得到所需可测映射。
-
 :::

@@ -1,4 +1,5 @@
 # 非线性滤波与最优输运基础
+<!--tex-file: sections/completed_work/00_notation.tex-->
 
 ## 符号定义与说明 {#cw:app:notation}
 
@@ -70,6 +71,9 @@ $$
 
 **参数空间、对偶伴随与压缩还原算子：**模型参数随机变量 $\bm\Theta$ 的取值空间记为 $\mathcal S_{\bm\Theta}$，参数实现记为 $\bm\theta\in\mathcal S_{\bm\Theta}$，含参条件密度记为 $p_{Y\mid(Z,\bm\Theta)}(y\mid z,\bm\theta)$。赋范或内积空间上的连续线性对偶与内积伴随算子统一记作上标 ${}^\star$，优化问题的最优解统一记作空心星上标 ${}^{\optstar}$（如 $\bm\theta^{\optstar},\mathscr T_{\Rightarrow}^{\optstar}$），以严格区分伴随运算与最优性。高维观测空间 $\mathcal S_X=\mathbb R^{n_D}$ 与低维潜空间 $\mathcal S_Z=\mathbb R^{n_d}$（$n_d<n_D$）之间的压缩算子与还原算子分别记为 $\mathscr T_{\Rightarrow}:\mathcal S_X\to\mathcal S_Z$ 与 $\mathscr T_{\Leftarrow}:\mathcal S_Z\to\mathcal S_X$，线性情形下二者在标准基下的表示矩阵记为 $\bm T_{\Rightarrow},\bm T_{\Leftarrow}$。
 
+<!--/tex-file-->
+<!--tex-file: sections/completed_work/01_problem.tex-->
+
 ## 非线性滤波问题 {#cw:sec:model}
 
 本文从状态空间模型与 Bayes 递推出发，梳理粒子滤波及最优输运重采样的数学关系，并给出算法实现与仿真比较。经典滤波框架与序贯蒙特卡罗方法分别参考文献[@bar2001estimation,doucet2001sequential]。
@@ -86,7 +90,6 @@ $$
 其中 $X_k:\Omega\to\mathcal{S}_X$，$Y_k:\Omega\to\mathcal{S}_Y$ 为可测映射，$f,h$ 为已知可测函数。$\mathbb{P}$ 定义在 $\Omega$ 上，状态分布 $\mathbb{P}_{X_k}=(X_k)_*\mathbb{P}$ 与滤波后验分布定义在 $\mathcal{S}_X$ 上。
 
 条件：
-
 - 所有时刻的过程噪声与观测噪声彼此独立，并与 $X_0$ 独立，即 $X_0, N_{x,k}, N_{y,k}$ 作为随机变量相互独立。
 - 观测条件密度 $p_{Y_k\mid X_k}(y \mid x)$ 可计算，对实际观测，Bayes 更新的归一化常数有限且严格为正。
 
@@ -94,10 +97,12 @@ $$
 
 输出：逐个收到观测 $y_k$，递推求解当前状态的后验概率密度函数 $p_{X_k\mid Y_{1:k}}(x_k \mid y_{1:k})$。
 
+<!--/tex-file-->
+<!--tex-file: sections/completed_work/02_bayes.tex-->
+
 ## Bayes 滤波 {#cw:sec:bayes}
 
 ::: 引理 {#cw:lem:markov} 无记忆性
-
 在上述状态方程与噪声独立性条件下，给定 $X_{k-1}$ 后，$X_k$ 的条件分布不再依赖更早的状态与历史观测；给定 $X_k$ 后，$Y_k$ 的条件分布不再依赖过去的状态与观测。对 $k\geq1$ 有
 $$ {#cw:eq:2}
 \begin{aligned}
@@ -110,11 +115,8 @@ $$
 $k=1$ 时历史观测为空。第一式给出状态的单步无记忆性，第二式给出观测的条件独立性，分别用于下述预测与更新。
 
 :::
-
 ::: 证明
-
 经典结论参见文献[@sarkka2013bayesian,cappe2005inference]；为完整起见，本文给出自行推导的证明：离散情形的证明及一般情形的推广说明见附录 {@cw:app:markov-proof|n} 节。
-
 :::
 
 固定观测记录 $y_{1:k}=(y_1,\dots,y_k)^{\mathrm{T}}$，以 $p_{X_0}$ 初始化，$k=1$ 时不含历史观测条件。
@@ -136,6 +138,9 @@ $$ {#cw:eq:4}
 \end{aligned}
 $$
 分母就是观测的预测密度 $p_{Y_k\mid Y_{1:k-1}}(y_k\mid y_{1:k-1})$，要求其有限且严格为正。更新所得后验作为下一步预测的输入，这两步构成精确的 Bayes 滤波递推。
+
+<!--/tex-file-->
+<!--tex-file: sections/completed_work/03_particle.tex-->
 
 ## 粒子滤波与经验测度近似 {#cw:sec:particle}
 
@@ -206,14 +211,18 @@ $$
 这一步用有限个点质量进一步近似前面得到的混合分布。给定旧粒子后，各层样本独立，但各自服从对应的转移分布。
 
 **更新：**$-$ 与 $+$ 分别表示使用当前观测前后的预测与后验阶段，此处只更新权重。
-对任意可测集合 $A$，将 Bayes 公式中的预测测度替换为等权经验测度，再用单点质量测度的积分性质展开；假设样本似然总和有限且严格为正，约去 $1/N$ 后得到加权后验近似：
+对任意可测集合 $A$，由 Bayes 公式可将精确后验测度写作关于预测测度的加权积分：
+$$ {#cw:eq:particle-update-exact}
+\begin{aligned}
+\mathbb{P}_{X_k}^+(A)
+&=\int_A\frac{p(y_k\mid x)p(x\mid y_{1:k-1})}{\displaystyle\int_{\mathcal{S}_X}p(y_k\mid z)p(z\mid y_{1:k-1})\,\mathrm{d}v_X(z)}\,\mathrm{d}v_X(x)\\
+&=\frac{\displaystyle\int_A p(y_k\mid x)\,\mathrm{d}\mathbb{P}_{X_k}^-(x)}{\displaystyle\int_{\mathcal{S}_X}p(y_k\mid x)\,\mathrm{d}\mathbb{P}_{X_k}^-(x)}.
+\end{aligned}
+$$
+将上式中的预测测度替换为等权经验测度，再用单点质量测度的积分性质展开；假设样本似然总和有限且严格为正，约去 $1/N$ 后得到加权后验近似：
 $$ {#cw:eq:particle-update}
 \begin{aligned}
-&\mathbb{P}_{X_k}^+(A)\\
-={}&\int_A\frac{p(y_k\mid x)p(x\mid y_{1:k-1})}{\displaystyle\int_{\mathcal{S}_X}p(y_k\mid z)p(z\mid y_{1:k-1})\,\mathrm{d}v_X(z)}\,\mathrm{d}v_X(x)\\
-={}&\frac{\displaystyle\int_A p(y_k\mid x)\,\mathrm{d}\mathbb{P}_{X_k}^-(x)}{\displaystyle\int_{\mathcal{S}_X}p(y_k\mid x)\,\mathrm{d}\mathbb{P}_{X_k}^-(x)},\\
-\Rightarrow\quad &\hat{\mathbb{P}}_{N,\bm w_k^+;X_k}^+(A):=\frac{\displaystyle\int_A p(y_k\mid x)\,\mathrm{d}\hat{\mathbb{P}}_{N;X_k}^-(x)}{\displaystyle\int_{\mathcal{S}_X}p(y_k\mid x)\,\mathrm{d}\hat{\mathbb{P}}_{N;X_k}^-(x)}\\
-={}&\sum_{i=1}^N w_k^{+,(i)}\delta_{x_k^{-,(i)}}(A),\\
+&\hat{\mathbb{P}}_{N,\bm w_k^+;X_k}^+(A):=\frac{\displaystyle\int_A p(y_k\mid x)\,\mathrm{d}\hat{\mathbb{P}}_{N;X_k}^-(x)}{\displaystyle\int_{\mathcal{S}_X}p(y_k\mid x)\,\mathrm{d}\hat{\mathbb{P}}_{N;X_k}^-(x)}=\sum_{i=1}^N w_k^{+,(i)}\delta_{x_k^{-,(i)}}(A),\\
 &w_k^{+,(i)}:=\frac{p(y_k\mid x_k^{-,(i)})}{\displaystyle\sum_{j=1}^N p(y_k\mid x_k^{-,(j)})},\;i=1..N.
 \end{aligned}
 $$
@@ -231,6 +240,9 @@ $$
 每次独立抽一个均匀随机数，落在哪一段，就复制哪一个粒子；重复 $N$ 次，得到后验粒子。因而，权重越大的粒子越容易被多次保留，权重小的粒子可能一次也选不到。
 将新粒子的权重统一设为 $1/N$，原来由权重表达的质量差异，就改由复制次数表达。
 这样，$\bm T_k$ 的第 $j$ 列记录新粒子 $j$ 复制了谁，$\bm n_k$ 记录每个旧粒子被复制了几次。单次重采样会产生随机误差；固定原粒子与权重后，对重采样随机性取平均，所得经验测度等于原加权测度。
+
+<!--/tex-file-->
+<!--tex-file: sections/completed_work/04_optimal_transport.tex-->
 
 ## 最优输运与重采样 {#cw:sec:ot}
 
@@ -311,7 +323,7 @@ $$
 更一般地，每个坐标分别满足 $(\pi_i)_*\mathbb P_{X_{1..N}}=\mathbb P_{X_i}$；全部边缘组成的族应写为
 $((\pi_i)_*\mathbb P_{X_{1..N}})_{i=1}^N=(\mathbb P_{X_i})_{i=1}^N$。
 \endgroup
- 
+
 **条件概率：**条件概率矩阵标明条件方向，联合概率矩阵统一记为 $\bm\Pi$：
 $$ {#cw:eq:conditional-matrices}
 \begin{aligned}
@@ -434,6 +446,9 @@ $$ {#cw:eq:particle-ot-transform}
 \end{aligned}
 $$
 
+<!--/tex-file-->
+<!--tex-file: sections/completed_work/04b_manifold_fitting.tex-->
+
 ## 压缩与还原流形拟合 {#cw:sec:ml-compress}
 
 当观测取值于高维向量空间 $\mathcal S_X=\mathbb R^{n_D}$ 时，直接在环境空间中实施似然加权或离散耦合输运会遭遇严重的维数灾难。实际物理或视觉信号往往并不充满整个环境空间，而是集中于某个自由度仅为 $n_d$（$n_d<n_D$）的低维子集 $\mathcal M\subseteq\mathcal S_X$ 附近。本节从经验模内积下的重构误差出发，给出压缩算子 $\mathscr T_{\Rightarrow}:\mathcal S_X\to\mathcal S_Z$（$\mathcal S_Z=\mathbb R^{n_d}$）与还原算子 $\mathscr T_{\Leftarrow}:\mathcal S_Z\to\mathcal S_X$ 的流形拟合框架，为第 {@cw:sec:algorithms|n} 章的潜空间输运滤波提供低维状态坐标与经验推前先验。
@@ -457,12 +472,11 @@ $$
 {@cw:eq:manifold-orth-decomp} 右端首项仅依赖像子空间 $W$ 的选取，次项则度量复合映射偏离正交投影的程度。由此可直接导出线性压缩与子空间选取的闭式最优解，其完整推导见附录 {@cw:app:manifold|n}。
 
 ::: 命题 {#cw:prop:linear-manifold} 线性压缩还原的伴随闭式解与谱截断
-
 设 $\mathscr T_{\Leftarrow}:\mathcal S_Z\to\mathcal S_X$ 为单射线性算子，$W=\operatorname{im}(\mathscr T_{\Leftarrow})$，$\mathscr T_{\Leftarrow}^{\star}:\mathcal S_X\to\mathcal S_Z$ 为其内积伴随算子。记样本二阶矩矩阵 $\langle x_{1..M}\mid x_{1..M}\rangle_{\hat{\mathbb P}_M}$ 的特征值按降序排列为 $\lambda_1\ge\dots\ge\lambda_{n_D}\ge0$，相应规范正交特征向量族为 $u_{1..n_D}$。则：
-
-1. 固定 $\mathscr T_{\Leftarrow}$ 时，最优压缩算子为 $\mathscr T_{\Rightarrow}^{\optstar}=(\mathscr T_{\Leftarrow}^{\star}\mathscr T_{\Leftarrow})^{-1}\mathscr T_{\Leftarrow}^{\star}$（标准实内积下矩阵形式为 $\bm T_{\Rightarrow}^{\optstar}=(\bm T_{\Leftarrow}^{\mathrm T}\bm T_{\Leftarrow})^{-1}\bm T_{\Leftarrow}^{\mathrm T}$），此时复合算子恰好还原正交投影 $\mathscr T_{\Leftarrow}\mathscr T_{\Rightarrow}^{\optstar}=\mathscr P_W$，使{@cw:eq:manifold-orth-decomp} 次项归零；
-2. 在全体 $n_d$ 维真子空间 $W<\mathcal S_X$ 中，前 $n_d$ 个主特征向量张成的子空间 $W^{\optstar}=\operatorname{span}\{u_1,\dots,u_{n_d}\}$（对应 $\bm P_{W^{\optstar}}=\sum_{j=1}^{n_d}\bm P_{u_j}$，其中 $\bm P_{u_j}:=u_ju_j^{\mathrm T}$）使重构误差达到全局极小值 $\sum_{j=n_d+1}^{n_D}\lambda_j$，且当 $\lambda_{n_d}>\lambda_{n_d+1}$ 时最优子空间唯一。
-
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,topsep=2pt,itemsep=2pt]
+\item 固定 $\mathscr T_{\Leftarrow}$ 时，最优压缩算子为 $\mathscr T_{\Rightarrow}^{\optstar}=(\mathscr T_{\Leftarrow}^{\star}\mathscr T_{\Leftarrow})^{-1}\mathscr T_{\Leftarrow}^{\star}$（标准实内积下矩阵形式为 $\bm T_{\Rightarrow}^{\optstar}=(\bm T_{\Leftarrow}^{\mathrm T}\bm T_{\Leftarrow})^{-1}\bm T_{\Leftarrow}^{\mathrm T}$），此时复合算子恰好还原正交投影 $\mathscr T_{\Leftarrow}\mathscr T_{\Rightarrow}^{\optstar}=\mathscr P_W$，使{@cw:eq:manifold-orth-decomp} 次项归零；
+\item 在全体 $n_d$ 维真子空间 $W<\mathcal S_X$ 中，前 $n_d$ 个主特征向量张成的子空间 $W^{\optstar}=\operatorname{span}\{u_1,\dots,u_{n_d}\}$（对应 $\bm P_{W^{\optstar}}=\sum_{j=1}^{n_d}\bm P_{u_j}$，其中 $\bm P_{u_j}:=u_ju_j^{\mathrm T}$）使重构误差达到全局极小值 $\sum_{j=n_d+1}^{n_D}\lambda_j$，且当 $\lambda_{n_d}>\lambda_{n_d+1}$ 时最优子空间唯一。
+\end{enumerate}
 :::
 
 ### 非线性参数化流形与推前先验
@@ -489,9 +503,12 @@ $$ {#cw:eq:ml-prior}
 $$
 这一构造使潜空间初始粒子直接取自真实样本的压缩坐标，忠实保留了数据流形上的多峰聚集结构，无须强行假定潜变量服从标准正态分布。
 
+<!--/tex-file-->
+<!--tex-file: sections/completed_work/04c_conditional_transport.tex-->
+
 ## 条件输运映射与潜空间后验表示 {#cw:sec:ml-transport-theory}
 
-第 {@cw:sec:ot|n} 节的离散耦合变换在给定预测支撑点上重分配质量，仍以重要性权重作为源边际输入。本节从连续映射视角出发，建立不经由似然权重的条件最优输运极大极小对偶表述，并在第 {@cw:sec:ml-compress|n} 节的潜空间上给出局部序贯观测模型、最优后验分类准则及静态潜状态后验的一步累积表示，作为第 {@cw:sec:ml-updates|n} 节算法构造与机制分析的理论基础。
+{@cw:sec:ot}的离散耦合变换在给定预测支撑点上重分配质量，仍以重要性权重作为源边际输入。本节从连续映射视角出发，建立不经由似然权重的条件最优输运极大极小对偶表述，并在{@cw:sec:ml-compress}的潜空间上给出局部序贯观测模型、最优后验分类准则及静态潜状态后验的一步累积表示，作为{@cw:sec:ml-updates}算法构造与机制分析的理论基础。
 
 ### 条件 Monge 推前约束与极大极小对偶表述 {#cw:sec:ml-minimax}
 
@@ -505,7 +522,7 @@ $$ {#cw:eq:ml-constrained}
 \qquad\text{s.t.}\qquad (S_T)_*(\mathbb P_Z\otimes\mathbb P_Y)=\mathbb P_{(Z,Y)}.
 $$
 
-与第 {@cw:sec:sinkhorn|n} 节对离散边缘约束引入乘子的思路平行，利用连续有界检验函数 $f:\mathcal S_Z\times\mathcal S_Y\to\mathbb R$ 刻画测度等{@cw:eq:ml-joint-constraint}。由推前与拉回的对偶配对关系
+与{@cw:sec:sinkhorn}对离散边缘约束引入乘子的思路平行，利用连续有界检验函数 $f:\mathcal S_Z\times\mathcal S_Y\to\mathbb R$ 刻画测度等式 ({@cw:eq:ml-joint-constraint|n})。由推前与拉回的对偶配对关系
 $$
 \langle f,(S_T)_*(\mathbb P_Z\otimes\mathbb P_Y)\rangle_{\mathcal S_Z\times\mathcal S_Y}
 =\langle S_T^*f,\mathbb P_Z\otimes\mathbb P_Y\rangle_{\mathcal S_Z\times\mathcal S_Y},
@@ -526,7 +543,7 @@ $$
 
 ### 潜空间局部序贯观测模型与最优识别准则 {#cw:sec:ml-problem}
 
-将第 {@cw:sec:ml-compress|n} 节的流形表示用于局部序贯观测下的模式识别。设完整高维对象 $X\in\mathcal S_X=\mathbb R^{n_D}$ 及其离散类别 $C\in\{0,\dots,9\}$ 由潜空间坐标 $Z\in\mathcal S_Z=\mathbb R^{n_d}$（$n_d<n_D$）经还原算子 $\mathscr T_{\Leftarrow}:\mathcal S_Z\to\mathcal S_X$ 与读出映射 $\ell:\mathcal S_Z\to\{0,\dots,9\}$ 确定：
+将{@cw:sec:ml-compress}的流形表示用于局部序贯观测下的模式识别。设完整高维对象 $X\in\mathcal S_X=\mathbb R^{n_D}$ 及其离散类别 $C\in\{0,\dots,9\}$ 由潜空间坐标 $Z\in\mathcal S_Z=\mathbb R^{n_d}$（$n_d<n_D$）经还原算子 $\mathscr T_{\Leftarrow}:\mathcal S_Z\to\mathcal S_X$ 与读出映射 $\ell:\mathcal S_Z\to\{0,\dots,9\}$ 确定：
 $$ {#cw:eq:ml-latent}
 X=\mathscr T_{\Leftarrow}(Z),\qquad C=\ell(Z),\qquad Z\sim\mathbb P_Z,
 $$
@@ -537,24 +554,19 @@ $$ {#cw:eq:ml-model}
 &Y_k=\bm H_k\mathscr T_{\Leftarrow}(Z_k)+N_{y,k},\qquad N_{y,k}\sim\mathcal N(\bm 0,\sigma^2\bm I_{r^2}),
 \end{aligned}
 $$
-各时刻观测噪声 $\{N_{y,k}\}$ 相互独立且与 $Z_0$ 独立。{@cw:eq:ml-model} 是第 {@cw:sec:model|n} 节一般非线性滤波模型在潜状态静止（过程噪声恒为零）下的具体实例。
+各时刻观测噪声 $\{N_{y,k}\}$ 相互独立且与 $Z_0$ 独立。{@cw:eq:ml-model} 是{@cw:sec:model}一般非线性滤波模型在潜状态静止（过程噪声恒为零）下的具体实例。
 
 ::: 命题 {#cw:lem:ml-bayes-rule} 序贯识别的最优后验准则
-
 在生成关系 ({@cw:eq:ml-latent|n}) 与状态空间模型 ({@cw:eq:ml-model|n}) 下，时刻 $k$ 使错判概率 $\mathbb P\bigl(\hat c_k(Y_{1:k})\neq C\bigr)$ 最小的可测分类准则满足
 $$ {#cw:eq:ml-bayes-rule}
 \hat c_k^{\optstar}(y_{1:k})\in\operatorname*{argmax}_{c\in\{0,\dots,9\}}\
 \mathbb P_{Z_k\mid Y_{1:k}=y_{1:k}}\bigl(\ell^{-1}(c)\bigr).
 $$
-
 :::
-
 ::: 证明
-
 对任意可测分类器 $\hat c_k$，正确分类概率满足全期望分解
 $\mathbb P\bigl(\hat c_k(Y_{1:k})=C\bigr)=\mathbb E_{Y_{1:k}\sim\mathbb P_{Y_{1:k}}}\bigl[\mathbb P\bigl(C=\hat c_k(Y_{1:k})\mid Y_{1:k}\bigr)\bigr]$，
 对每个实现 $y_{1:k}$ 逐点最大化条件后验概率即可最小化总错判率。由 $C=\ell(Z_0)=\ell(Z_k)$，有 $\mathbb P(C=c\mid Y_{1:k}=y_{1:k})=\mathbb P_{Z_k\mid Y_{1:k}=y_{1:k}}(\ell^{-1}(c))$。
-
 :::
 
 当滤波后验由等权经验测度 $\frac1N\sum_{i=1}^N\delta_{z_k^{+,(i)}}$ 近似时，将经验测度代入{@cw:eq:ml-bayes-rule} 即得粒子读出众数判决：
@@ -567,26 +579,23 @@ $$
 一般动态系统中，第 $k$ 步预测分布 $\mathbb P_{Z_k\mid Y_{1:k-1}=y_{1:k-1}}$ 依赖历史观测路径，使{@cw:eq:ml-minimax} 中的源分布随步改变。在{@cw:eq:ml-model} 的静态演化下，多步递推后验可精确化归为固定先验上的一步条件更新。
 
 ::: 命题 {#cw:lem:ml-static} 静止状态下滤波后验的一步表示
-
 设潜状态满足 $Z_k=Z_0\sim\mathbb P_Z$，且给定潜状态时各时刻观测 $\{Y_j\}_{j=1}^k$ 条件独立，条件密度记为 $p_{Y_j\mid Z_j}(y_j\mid z)$。当分母积分有限且严格为正时，对任意时刻 $k\ge1$ 有
 $$ {#cw:eq:ml-static}
 \frac{\mathrm d\mathbb P_{Z_k\mid Y_{1:k}=y_{1:k}}}{\mathrm d\mathbb P_Z}(z)
 =\frac{\prod_{j=1}^k p_{Y_j\mid Z_j}(y_j\mid z)}{\int_{\mathcal S_Z}\prod_{j=1}^k p_{Y_j\mid Z_j}(y_j\mid\tilde z)\,\mathrm d\mathbb P_Z(\tilde z)},
 $$
 即第 $k$ 步递推滤波后验等于以累积观测 $y_{1:k}$ 对初始先验 $\mathbb P_Z$ 作单次更新所得的后验分布。
-
 :::
-
 ::: 证明
-
 因 $Z_k=Z_0\sim\mathbb P_Z$，由各时刻观测给定潜状态的条件独立性，给定 $Z_k=z$ 时累积观测 $Y_{1:k}$ 关于观测空间乘积体积测度的条件密度为 $p_{Y_{1:k}\mid Z_k}(y_{1:k}\mid z)=\prod_{j=1}^k p_{Y_j\mid Z_j}(y_j\mid z)$。对先验测度 $\mathbb P_Z$ 与该联合条件密度直接应用测度形式的 Bayes 条件化法则，并在分母有限且严格为正时归一化，即得{@cw:eq:ml-static}。
-
 :::
 
-当各观测窗口 $\{\bm H_j\}_{j=1}^K$ 覆盖的像素互不重叠时，记 $y\in\mathbb R^{n_D}$ 为叠加全图观测噪声后的像素向量，$\bm m_k\in\{0,1\}^{n_D}$ 为标记前 $k$ 个窗口覆盖像素位置的二值掩码向量，则变长累积观测 $y_{1:k}$ 可统一嵌入定长空间表示为 $(\bm m_k\odot y,\bm m_k)$（未揭示区域置零，并由 $\bm m_k$ 区分未观测像素与零值背景）。结合{@cw:lem:ml-static} 与{@cw:eq:ml-joint-constraint}，只需构造单一的摊销条件输运映射 $T:\mathcal S_Z\times\mathbb R^{n_D}\times\{0,1\}^{n_D}\to\mathcal S_Z$，使其对一切时刻 $k\in\{1,\dots,K\}$ 满足一步推前关系
+当各观测窗口 $\{\bm H_j\}_{j=1}^K$ 覆盖的像素互不重叠时，记 $y\in\mathbb R^{n_D}$ 为叠加全图观测噪声后的像素向量，$\bm m_k\in\{0,1\}^{n_D}$ 为标记前 $k$ 个窗口覆盖像素位置的二值掩码向量，则变长累积观测 $y_{1:k}$ 可统一嵌入定长空间表示为 $(\bm m_k\odot y,\bm m_k)$（未揭示区域置零，并由 $\bm m_k$ 区分未观测像素与零值背景）。结合命题 {@cw:lem:ml-static|n} 与{@cw:eq:ml-joint-constraint}，只需构造单一的摊销条件输运映射 $T:\mathcal S_Z\times\mathbb R^{n_D}\times\{0,1\}^{n_D}\to\mathcal S_Z$，使其对一切时刻 $k\in\{1,\dots,K\}$ 满足一步推前关系
 $$ {#cw:eq:ml-amortized-pushforward}
 T(\cdot,\bm m_k\odot y,\bm m_k)_*\mathbb P_Z=\mathbb P_{Z_k\mid Y_{1:k}=y_{1:k}}.
 $$
+
+<!--/tex-file-->
 
 ## 本章小结
 

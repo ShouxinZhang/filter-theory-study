@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "tex_root": "..",
+  "main_tex": "main.tex",
+  "spec": {
+    "ref_templates": [
+      [
+        "eq:",
+        "式~\\eqref{",
+        ""
+      ],
+      [
+        "thm:",
+        "定理~\\ref{",
+        ""
+      ],
+      [
+        "cor:",
+        "推论~\\ref{",
+        ""
+      ],
+      [
+        "prob:",
+        "问题~\\ref{",
+        ""
+      ],
+      [
+        "rem:",
+        "评注~\\ref{",
+        ""
+      ],
+      [
+        "ex:",
+        "算例~\\ref{",
+        ""
+      ],
+      [
+        "fig:",
+        "图~\\ref{",
+        ""
+      ],
+      [
+        "tab:",
+        "表~\\ref{",
+        ""
+      ],
+      [
+        "sec:",
+        "第~\\ref{",
+        "~节"
+      ],
+      [
+        "alg:",
+        "算法~\\ref{",
+        ""
+      ],
+      [
+        "prop:",
+        "命题~\\ref{",
+        ""
+      ],
+      [
+        "lem:",
+        "引理~\\ref{",
+        ""
+      ],
+      [
+        "def:",
+        "定义~\\ref{",
+        ""
+      ],
+      [
+        "ass:",
+        "假设~\\ref{",
+        ""
+      ],
+      [
+        "ch:",
+        "第~\\ref{",
+        "~章"
+      ]
+    ],
+    "auto_envs": [
+      [
+        "theorem",
+        "定理"
+      ],
+      [
+        "corollary",
+        "推论"
+      ],
+      [
+        "example",
+        "算例"
+      ],
+      [
+        "proposition",
+        "命题"
+      ],
+      [
+        "lemma",
+        "引理"
+      ],
+      [
+        "definition",
+        "定义"
+      ],
+      [
+        "assumption",
+        "假设"
+      ],
+      [
+        "remark",
+        "注"
+      ]
+    ],
+    "num_envs": [
+      [
+        "theoremn",
+        "定理"
+      ],
+      [
+        "problemn",
+        "问题"
+      ],
+      [
+        "remarkn",
+        "评注"
+      ]
+    ],
+    "proof_env": [
+      "proof",
+      "证明"
+    ],
+    "bib_tex": "\\bibliography{references/startpaper,references/completed_work}",
+    "colspecs": [
+      [
+        2,
+        "lX"
+      ],
+      [
+        3,
+        "p{0.24\\textwidth}p{0.19\\textwidth}X"
+      ]
+    ],
+    "heading_cmds": [
+      "chapter",
+      "section",
+      "subsection"
+    ]
+  },
+  "pairs": [
+    {
+      "tex": "front/abstracts.tex",
+      "tex_env": "cabstract",
+      "md": "src/main.md",
+      "md_slice": [
+        "<p class=\"h2\">摘要</p>",
+        "<p class=\"h2\">Abstract</p>"
+      ],
+      "guard_main_tex": "main.tex"
+    },
+    {
+      "tex": "front/abstracts.tex",
+      "tex_env": "eabstract",
+      "md": "src/main.md",
+      "md_slice": [
+        "<p class=\"h2\">Abstract</p>",
+        "<!--TOC-->"
+      ]
+    },
+    {
+      "tex": "body/chapter01.tex",
+      "md": "src/00_chapter01.md"
+    },
+    {
+      "tex": "body/chapter02.tex",
+      "md": "src/01_chapter02.md"
+    },
+    {
+      "tex": "sections/completed_work/05_algorithms.tex",
+      "md": "src/02_algorithms.md"
+    },
+    {
+      "tex": "sections/completed_work/06_simulation.tex",
+      "md": "src/03_simulation.md"
+    },
+    {
+      "tex": "back/conclusion.tex",
+      "md": "src/04_conclusion.md"
+    },
+    {
+      "tex": "back/ai_statement.tex",
+      "md": "src/05_ai_statement.md"
+    },
+    {
+      "tex": "back/appendix_bayes.tex",
+      "md": "src/06_appendix_bayes.md"
+    },
+    {
+      "tex": "back/appendix_monge.tex",
+      "md": "src/07_appendix_monge.md"
+    },
+    {
+      "tex": "back/appendix_manifold.tex",
+      "md": "src/08_appendix_manifold.md"
+    },
+    {
+      "tex": "back/publications.tex",
+      "md": "src/09_publications.md"
+    },
+    {
+      "tex": "back/acknowledgements.tex",
+      "md": "src/10_acknowledgements.md"
+    }
+  ]
+}
