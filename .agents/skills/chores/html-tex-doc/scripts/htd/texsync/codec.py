@@ -67,6 +67,7 @@ def parse_tex_units(tex: str, spec: SyncSpec = KALMAN_SPEC, *, float_inputs: Map
     h_re, h_star = re.compile(rf"^\\({h_pat})\s*(?:\[|\{{)"), f"\\{spec.heading_cmds[0]}*{{"
     st_re = re.compile(
         rf"^\\(?:{h_pat})\*?\s*(?:\[|\{{)|^\\(?:htdfig|htdfntext|input)\s*\{{|^\\begingroup\s*\\(?:raggedright|centering|sloppy|fussy)\b|"
+        r"^\\(?:FloatBarrier|Needspace|suppressfloats|vspace|makeatletter|makeatother|ifhit|hit@)\b|"
         r"^\\(?:begin|end)\{(?:equation\*?|itemize|enumerate|publist|conclusions|publication|acknowledgements|htdtable|table\*?|figure\*?|algorithm|htdcode|verbatim|lstlisting|" + "|".join(map(re.escape, all_envs)) + r")\}"
     )
     is_st = lambda ln: bool(re.match(r"^\s*%\s*<!--.*-->\s*$", ln) or strip_tex_comment(ln).strip() == spec.bib_tex or st_re.match(strip_tex_comment(ln).strip()))
@@ -148,7 +149,7 @@ def parse_tex_units(tex: str, spec: SyncSpec = KALMAN_SPEC, *, float_inputs: Map
                 md_s, lab = tex_algorithm_to_md(raw_blk, spec, alg_idx)
                 add("algorithm", md_s, raw_blk, lab)
             i = end_i + 1
-        elif re.match(r"^\\(?:begin|end)\{(?:conclusions|publication|acknowledgements)\}", s):
+        elif re.match(r"^\\(?:(?:begin|end)\{(?:conclusions|publication|acknowledgements)\}|(?:FloatBarrier|Needspace|suppressfloats|vspace|makeatletter|makeatother|ifhit|hit@)\b)", s):
             add("marker", f"<!--tex-env: {s}-->", raw_ln); i += 1
         elif bm := re.match(r"^\\begin\{(" + "|".join(map(re.escape, all_envs)) + r")\}((?:.|\s)*)$", s):
             ename, rest = bm.group(1), bm.group(2).strip()
@@ -264,7 +265,6 @@ def parse_md_units(md: str, spec: SyncSpec = KALMAN_SPEC) -> list[Unit]:
 
 def tex_to_md(tex: str, spec: SyncSpec = KALMAN_SPEC, *, float_inputs: Mapping[str, Unit] | None = None) -> str:
     return ("".join(u.md_text + u.trailing_sep for u in parse_tex_units(tex, spec, float_inputs=float_inputs)) + ("\n" if tex.endswith("\n") else "")) if tex else ""
-
 
 def md_to_tex(md: str, spec: SyncSpec = KALMAN_SPEC) -> str:
     return ("".join(u.leading_comments + u.tex_text + u.trailing_sep for u in parse_md_units(md, spec)) + ("\n" if md.endswith("\n") else "")) if md else ""

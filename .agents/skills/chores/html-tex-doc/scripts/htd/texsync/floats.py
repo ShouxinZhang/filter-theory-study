@@ -71,7 +71,6 @@ def _tag_inner(tag: str, s: str) -> str:
 def _no_comments(tex_block: str) -> str:
     return "\n".join(strip_tex_comment(ln) for ln in tex_block.split("\n") if not re.match(r"^\s*%", ln))
 
-
 def _scan_tex_table_spans(masked: str, s0: int, e0: int, *, by_row: bool) -> list[tuple[int, int]]:
     items, start, i, depth, env_d, in_math = [], s0, s0, 0, 0, False
     while i < e0:
@@ -97,10 +96,8 @@ def _scan_tex_table_spans(masked: str, s0: int, e0: int, *, by_row: bool) -> lis
             i += 1
     return ([*items, (start, e0)] if masked[start:e0].strip() else items) if by_row else [*items, (start, e0)]
 
-
 def _scan_tex_table(s: str, *, by_row: bool) -> list[str]:
     return [s[a:b].strip() for a, b in _scan_tex_table_spans(s, 0, len(s), by_row=by_row)]
-
 
 def tex_table_parts(tex_block: str) -> tuple[list[list[str]], list[list[str]], str]:
     no_cmt = _no_comments(tex_block)
@@ -112,23 +109,26 @@ def tex_table_parts(tex_block: str) -> tuple[list[list[str]], list[list[str]], s
         return hr, br, no_cmt
     return [], [], no_cmt
 
-
 def tex_htdtable_to_md(raw_blk: str, spec: SyncSpec) -> str:
     hr, br, _ = tex_table_parts(raw_blk)
     h_md = [tex_inline_to_md(c, spec) for c in (hr[0] if hr else [])]
     return "\n".join(["| " + " | ".join(h_md) + " |", "| " + " | ".join("---" for _ in h_md) + " |", *("| " + " | ".join(tex_inline_to_md(c, spec) for c in r) + " |" for r in br)])
 
-
-def _cell_md(c: str, spec: SyncSpec) -> str:
-    if (m := re.fullmatch(r"\\begin\{tabular\}(?:\[[^\]]*\])?\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}(.*?)\\end\{tabular\}", c.strip(), re.S)):
-        return "<br>".join(tex_inline_to_md(p.strip(), spec) for p in re.split(r"\\\\(?:\[[^\]]*\])?", m.group(1)))
-    return tex_inline_to_md(c, spec)
+def _cell_html(c: str, tag: str, spec: SyncSpec) -> str:
+    s, extra = re.sub(r"^\s*\\midrule(?:\[[^\]]*\])?\s*", "", c.strip()), ""
+    if (mc := re.fullmatch(r"\\multicolumn\{(\d+)\}\{[^}]*\}\{(.*)\}", s, re.S)):
+        extra, s = f' colspan="{mc.group(1)}"', mc.group(2)
+    if (m := re.fullmatch(r"\\begin\{tabular\}(?:\[[^\]]*\])?\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}(.*?)\\end\{tabular\}", s, re.S)):
+        inner = "<br>".join(tex_inline_to_md(p.strip(), spec) for p in re.split(r"\\\\(?:\[[^\]]*\])?", m.group(1)))
+    else:
+        inner = tex_inline_to_md(s, spec)
+    return f"<{tag}{extra}>{inner}</{tag}>"
 
 def tex_table_to_md(raw_blk: str, spec: SyncSpec) -> tuple[str, str]:
     hr, br, no_cmt = tex_table_parts(raw_blk)
     cap_md, lab = tex_inline_to_md(cmd_arg(no_cmt, r"\caption"), spec), cmd_arg(no_cmt, r"\label")
-    thead = "".join("<tr>" + "".join(f"<th>{_cell_md(c, spec)}</th>" for c in r) + "</tr>" for r in hr)
-    tbody = "\n".join("<tr>" + "".join(f"<td>{_cell_md(c, spec)}</td>" for c in r) + "</tr>" for r in br)
+    thead = "".join("<tr>" + "".join(_cell_html(c, "th", spec) for c in r) + "</tr>" for r in hr)
+    tbody = "\n".join("<tr>" + "".join(_cell_html(c, "td", spec) for c in r) + "</tr>" for r in br)
     return f'<figure class="tbl" data-label="{lab}">\n<figcaption>{cap_md}</figcaption>\n<table>\n<thead>{thead}</thead>\n<tbody>\n{tbody}\n</tbody>\n</table>\n</figure>', lab
 
 

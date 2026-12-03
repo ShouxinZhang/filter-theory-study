@@ -140,6 +140,8 @@ def _tex_body_to_md(text: str, spec: SyncSpec) -> str:
             out.append(hit[0].format(_tex_body_to_md(hit[2][0], spec) if hit[1] else hit[2][0])); i = hit[2][1]
         elif text.startswith(r"\enspace", i) and (i + 8 == n or not text[i + 8].isalpha()):
             j = i + 8; out.append(" "); i = j + (2 if text.startswith("{}", j) else (1 if j < n and text[j] == " " else 0))
+        elif text.startswith(r"\noindent", i) and (i + 9 == n or not text[i + 9].isalpha()):
+            j = i + 9; i = j + (1 if j < n and text[j] == " " else 0)
         elif text.startswith((r"\_", r"\&", r"\%", r"\#"), i):
             out.append(text[i + 1]); i += 2
         elif text.startswith(r"\~{}", i):

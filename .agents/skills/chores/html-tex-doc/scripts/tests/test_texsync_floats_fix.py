@@ -106,8 +106,8 @@ class TestFloatsPatchFix(unittest.TestCase):
         # 2) 新增一行
         md_add_row = md0.replace("</tbody>", "<tr><td>NEW</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>\n</tbody>")
         self.assertFalse(patch_tex(ML_MAIN_TEX, md_add_row, BOOK_SPEC).ok)
-        # 3) 修改 \multicolumn 跨度
-        md_mc = md0.replace(r"\multicolumn{2}{c}", r"\multicolumn{3}{c}")
+        # 3) 修改 \multicolumn 跨度（HTML colspan）
+        md_mc = md0.replace('colspan="2"', 'colspan="3"')
         self.assertFalse(patch_tex(ML_MAIN_TEX, md_mc, BOOK_SPEC).ok)
         # 4) 增加列
         md_col = md0.replace("<td>$0.034$</td></tr>", "<td>$0.034$</td><td>extra</td></tr>")
