@@ -2,6 +2,7 @@
 title: 联合优化下的非线性滤波——神经网络与输运方法
 macros: macros.tex
 bib: refs.bib
+numbering: chapter
 ---
 <!--include 00_摘要.md-->
 <!--include 01_绪论.md-->
