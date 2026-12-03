@@ -146,11 +146,13 @@ python3 $S export-tex path/to/thesis --apply     # 校验通过后原子写回 .
 
 ## 五步最小差异算法与门禁规则
 
-1. 词法保护与单元切分：剥离纯注释行至下一单元 `leading_comments`，记录单元间单换行 `\n` 或空行 `\n\n` 至 `trailing_sep`，将 TeX 与 Markdown 分别解析为 `Unit` 序列。
-2. 块级序列对齐：对 `(u.kind, u.md_text, u.meta)` 运行 `SequenceMatcher(autojunk=False)`；`equal` 块直接复用原 `ou.leading_comments + ou.tex_text` 并同步最新块间距 `nu.trailing_sep`。
-3. 句级与列表项级最小替换：落入 `replace` 区间的普通段落按中英文句末标点（跳过 `$...$`、`` `...` ``、花括号与方括号内部）切分为句子序列，仅对实际改动的句子调用 `md_inline_to_tex`，其余未改句子原样保留原 TeX 源码（含手工换行、`~`、`\enspace` 与句尾 `%` 注释）；无序列表同理通过 `patch_list_minimal` 仅重编变更项。
-4. 只读结构门禁检查：凡删除、新增或修改 `html_table`、`figure`、`algorithm`、`env_open`、`env_close`、`tex_input` 单元，或改动 `main.md` 切片外框架，均收集至 `manual_items` 并向 `stderr` 输出 `[需人工处理] 文件:L行号 原因`。
-5. 内存回代强校验与原子提交：对每个补丁结果计算 $F(T')$ 并与目标 Markdown 逐单元比对；仅当**全部**父文件与子文件同时满足 `manual_items == []` 且 $F(T') == M'$ 时，`--apply` 才通过同目录临时文件 + `os.replace` 原子更新实际发生变化的 `.tex` 文件，未变化文件保持原 `mtime` 不动，任一校验不通过则整批 **0 字节写入**。
+1. 词法保护与单元切分：剥离纯注释行至下一单元 `leading_comments`，分别记录规范化间距 `trailing_sep` 与原样 TeX 分隔 `raw_sep`（含多空行与文件尾空行/注释），确保无修改回写零差异。
+2. 块级序列对齐：对 `(u.kind, u.md_text, u.meta)` 运行 `SequenceMatcher(autojunk=False)`；`equal` 块直接复用原 `ou.leading_comments + ou.tex_text`，间距未变时保留原 `ou.raw_sep`。
+3. 最小差异回写：普通段落按句、无序列表按项最小替换；白名单定理类环境（`env_open`/`env_close`）支持成对新增、删除及标题/`\label` 最小修改；`figure` 与 `html_table`（含 `\sbox0{\input{...}}` 子文件表格）支持仅修改 `\caption` 与保持行列结构不变的逐单元格文本替换，其余字节原样保留。
+4. 只读结构门禁检查：凡删除、新增或改结构性浮动体（如表格增删行列、修改 `\multicolumn`/`\multirow`/规则线、改动 `algorithm` 或 `tex_input`）、非白名单或不成对/嵌套错位环境、改动 `main.md` 切片外框架，均收集至 `manual_items` 并向 `stderr` 输出 `[需人工处理] 文件:L行号 原因`。
+5. 内存回代强校验与原子提交：对每个补丁结果（含子文件表格）计算 $F(T')$ 并与目标 Markdown 逐单元比对；仅当**全部**父文件与子文件同时满足 `manual_items == []` 且 $F(T') == M'$ 时，`--apply` 才通过同目录临时文件 + `os.replace` 原子更新实际发生变化的 `.tex` 文件，未变化文件保持原 `mtime` 不动，任一校验不通过则整批 **0 字节写入**。
+
+> 首次自动发现（`discover_tex_project`）约定：章节 `.md` 统一按 `main.tex` 出现顺序编号为 `src/{两位序}_{去数字前缀 stem}.md`；前部（`\mainmatter` 之前）递归跟踪 `\input` 自动发现 `abstract`/`cabstract`/`eabstract` 切片（支持 `tex_env` 链式回写）并按 `\title` → `ctitle`/`ctitlecover` 回退提取论文标题。
 
 ## 通用 `ctexart` 父级模板（`references/templates/tex-article/`）
 

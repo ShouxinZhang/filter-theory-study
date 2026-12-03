@@ -35,7 +35,7 @@ npm install --prefix .agents/skills/chores/html-tex-doc/scripts
 ## 核心能力与快捷键
 
 - 同源编译与模块化工作区：支持 `src/main.md` 入口（前置块声明 `title`、`macros`、`bib` 并通过 `<!--include 章节.md-->` 按序组织正文，兼容无 `main.md` 的 `src/*.md` 与单文件 `src/doc.html`），同源解析 `src/macros.tex`，注入双层源码锚点并增量编译 `figs/*.tex` 与 `algs/*.tex`。
-- 毫秒级双向 TeX 互换（`import-tex` / `export-tex`）：纯 Python 确定性编解码（`< 200 ms`），支持从受控 Markdown 一键生成父级 `ctexart` LaTeX 工程与 `texsync.json`（`--init-tex`），从既有 `article`/`book` 工程自动发现章节与嵌套 `\input` 导入，以及按句最小差异原子回写（保留未改句原注释、`~` 与手工折行；触碰只读浮动体或切片边界时零字节拒写）。
+- 毫秒级双向 TeX 互换（`import-tex` / `export-tex`）：纯 Python 确定性编解码（`< 200 ms`），支持从受控 Markdown 一键生成父级 `ctexart` LaTeX 工程与 `texsync.json`（`--init-tex`），从既有 `article`/`book` 工程自动发现章节、嵌套 `\input` 与前部摘要切片导入，以及按句最小差异原子回写（支持白名单定理环境增改、图题/表题与表格单元格文本回写，保留未改句原注释、`~` 与空行；触碰结构性浮动体改动或切片边界时零字节拒写）。
 - 多论文零延迟切换（`serve --library`）：自动发现论文库根目录（默认 `co-work 资产/tex-论文/论文集`）下两层内的全部论文，未打开论文惰性不占资源；左上角常驻 Home 图标按钮（或 `Alt+B`）单帧零重排显隐左侧 210px 垂直标签侧边栏（含 `+ 新建论文` 与可拖拽排序的完整标题标签列表）；已打开论文通过叠放内嵌页 `visibility` 切换（上限 `MAX_ALIVE = 3` 按 LRU 淘汰并自动恢复滚动位置）。
 - 公式构建期预渲染：`build`/`serve` 在生成页面前用 Node 版 MathJax 把公式转成 CHTML，浏览器端零排版；结果按内容哈希缓存在 `<dir>/build/mathcache/`（可随时删除），字体随站点输出到 `mathjax-fonts/`，页面不再访问 CDN。环境变量 `HTD_MATH=browser` 强制回退到浏览器内排版，`HTD_MATH=prerender` 在依赖缺失时直接报错。
 - 目录折叠：正文内联目录卡支持整卡折叠与收起子节；右上角 `☰ 目录`（`Alt+T`）呼出带章节过滤与阅读进度联动（ScrollSpy）的浮动抽屉。
