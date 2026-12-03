@@ -545,7 +545,8 @@ export class RigXrayOverlay {
       }
     }
 
-    this._charRadius = Math.max(0.12, diag * 0.5);
+    // Keep marker proportions on millimetre-scale parts as well as full-size rigs.
+    this._charRadius = diag > 0 && Number.isFinite(diag) ? diag * 0.5 : 0.12;
     this._modelHeight = modelHeight > 1e-4 ? modelHeight : this._charRadius * 1.8;
 
     this._bones = scan.bones;
@@ -713,9 +714,10 @@ export class RigXrayOverlay {
 
   _computeAdaptiveBoneJointScales() {
     const r = this._charRadius;
-    const minJointR = THREE.MathUtils.clamp(r * 0.0042, 0.0035, 0.06);
-    const defaultJointR = THREE.MathUtils.clamp(r * 0.015, 0.0055, 0.16);
-    const maxJointR = THREE.MathUtils.clamp(r * 0.022, 0.008, 0.22);
+    const unit = Math.min(1, r / 0.12);
+    const minJointR = THREE.MathUtils.clamp(r * 0.0042, 0.0035 * unit, 0.06);
+    const defaultJointR = THREE.MathUtils.clamp(r * 0.015, 0.0055 * unit, 0.16);
+    const maxJointR = THREE.MathUtils.clamp(r * 0.022, 0.008 * unit, 0.22);
 
     const boneIndex = new Map();
     for (let i = 0; i < this._bones.length; i++) {
@@ -729,7 +731,7 @@ export class RigXrayOverlay {
       this._posA.setFromMatrixPosition(pair.parent.matrixWorld);
       this._posB.setFromMatrixPosition(pair.child.matrixWorld);
       const len = this._posA.distanceTo(this._posB);
-      if (len <= 1e-4) continue;
+      if (len <= 1e-4 * unit) continue;
       const pi = boneIndex.get(pair.parent);
       const ci = boneIndex.get(pair.child);
       if (pi !== undefined && len < minLenPerBone[pi]) minLenPerBone[pi] = len;
@@ -744,7 +746,8 @@ export class RigXrayOverlay {
       }
       const seg = minLenPerBone[i];
       if (Number.isFinite(seg)) {
-        this._boneJointScales[i] = THREE.MathUtils.clamp(seg * 0.14, minJointR, maxJointR);
+        const jointRadius = THREE.MathUtils.clamp(seg * 0.14, minJointR, maxJointR);
+        this._boneJointScales[i] = unit < 1 ? Math.min(jointRadius, seg * 0.2) : jointRadius;
       } else {
         this._boneJointScales[i] = defaultJointR;
       }
@@ -985,11 +988,12 @@ export class RigXrayOverlay {
     this._root.updateMatrixWorld(false);
 
     const r = this._charRadius;
-    const minGirth = THREE.MathUtils.clamp(r * 0.004, 0.003, 0.04);
-    const maxGirth = THREE.MathUtils.clamp(r * 0.024, 0.012, 0.24);
-    const mechRadius = THREE.MathUtils.clamp(r * 0.018, 0.007, 0.22);
-    const socketRadius = THREE.MathUtils.clamp(r * 0.022, 0.008, 0.26);
-    const socketAxisLen = THREE.MathUtils.clamp(r * 0.075, 0.032, 0.85);
+    const unit = Math.min(1, r / 0.12);
+    const minGirth = THREE.MathUtils.clamp(r * 0.004, 0.003 * unit, 0.04);
+    const maxGirth = THREE.MathUtils.clamp(r * 0.024, 0.012 * unit, 0.24);
+    const mechRadius = THREE.MathUtils.clamp(r * 0.018, 0.007 * unit, 0.22);
+    const socketRadius = THREE.MathUtils.clamp(r * 0.022, 0.008 * unit, 0.26);
+    const socketAxisLen = THREE.MathUtils.clamp(r * 0.075, 0.032 * unit, 0.85);
     const mechAxisLen = socketAxisLen * 0.65;
 
     // 1. Update octahedral bone shafts & centerlines
@@ -1010,13 +1014,14 @@ export class RigXrayOverlay {
 
         this._dir.subVectors(this._posB, this._posA);
         const len = this._dir.length();
-        if (len > 1e-5) {
+        if (len > 1e-5 * unit) {
           this._dir.divideScalar(len);
           this._quat.setFromUnitVectors(UP_VEC, this._dir);
           const girthScale = this._bonePairGirthScales ? this._bonePairGirthScales[i] : 1.0;
           const baseGirth = THREE.MathUtils.clamp(len * 0.13, minGirth, Math.min(maxGirth, len * 0.24));
           const girth = Math.max(minGirth * 0.65, baseGirth * girthScale);
-          this._scale.set(girth, len, girth);
+          const width = unit < 1 ? Math.min(girth, len * 0.24) : girth;
+          this._scale.set(width, len, width);
           this._mat4.compose(this._posA, this._quat, this._scale);
         } else {
           this._scale.set(0, 0, 0);

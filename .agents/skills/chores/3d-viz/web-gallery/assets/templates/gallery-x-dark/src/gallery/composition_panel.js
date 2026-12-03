@@ -288,18 +288,48 @@ export class CompositionPanel {
       this.stopViewFx = runPreviewFx(variant.fx, this.viewer, {
         entry: this.entry, part: this.part, preview,
       });
-      Array.from(this.views.children).forEach((control, i) => {
+      controls.forEach((control, i) => {
         control.classList.toggle('active', i === index);
         control.setAttribute('aria-pressed', String(i === index));
       });
     };
-    variants.forEach((variant, index) => {
+    const controls = variants.map((variant, index) => {
       const control = button(variant.label, () => select(index));
       control.className = 'tb-btn';
-      this.views.append(control);
+      return control;
     });
+    this.views.append(...controls);
     this.views.hidden = false;
     select(0);
+  }
+
+  renderInspection(audit) {
+    const viewer = this.viewer;
+    const toggle = (label, apply) => {
+      const control = button(label, () => set(control.getAttribute('aria-pressed') !== 'true'));
+      control.className = 'tb-btn';
+      const set = (enabled) => {
+        apply(enabled);
+        control.classList.toggle('active', enabled);
+        control.setAttribute('aria-pressed', String(enabled));
+      };
+      set(false);
+      this.views.append(control);
+      return control;
+    };
+    this.views.setAttribute('aria-label', '部件显示与预览效果');
+    this.views.style.flexWrap = 'wrap';
+    toggle('线框', (enabled) => viewer.setWireframe(enabled));
+    const skeleton = toggle('骨骼透视', (enabled) => viewer.setSkeletonXray(enabled));
+    const { boneCount, mechJointCount, socketCount } = audit.rigStats;
+    if (!boneCount && !mechJointCount && !socketCount) {
+      skeleton.disabled = true;
+      skeleton.title = '当前部件没有骨骼或机械关节';
+    }
+    if (audit.animations.length) {
+      toggle('暂停动画', (paused) => viewer.setPaused(paused));
+    }
+    this.views.hidden = false;
   }
 
   async renderPreview() {
@@ -352,6 +382,7 @@ export class CompositionPanel {
         });
       }
       this.renderViews(preview);
+      this.renderInspection(audit);
       this.stage.dataset.state = 'ready';
       this.status.textContent = '';
       this.reset.hidden = false;

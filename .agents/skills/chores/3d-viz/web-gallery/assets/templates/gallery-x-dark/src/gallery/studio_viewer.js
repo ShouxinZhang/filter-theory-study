@@ -551,7 +551,9 @@ export class StudioViewer {
     this._humanRef.visible = this._showHuman;
 
     // 智能相机自动取景
-    this._computeSmartCamera(center, radius);
+    // 部件预览按器官的真实尺寸取景；地面、灯光和比例尺仍使用展台尺度。
+    const cameraRadius = partPreview && sphere.radius > 0 ? sphere.radius : radius;
+    this._computeSmartCamera(center, cameraRadius);
     this.resetView();
 
     // 收集实时几何审计和场景节点树
@@ -619,11 +621,12 @@ export class StudioViewer {
       center.z + dist * cosEl * Math.cos(azimuth)
     );
 
-    this.camera.near = Math.max(0.01, Math.min(0.25, radius * 0.008));
+    const macro = radius < 0.15;
+    this.camera.near = macro ? radius * 0.02 : Math.max(0.01, Math.min(0.25, radius * 0.008));
     this.camera.far = Math.max(250, radius * 45);
     this.camera.updateProjectionMatrix();
 
-    this.controls.minDistance = Math.max(0.08, radius * 0.18);
+    this.controls.minDistance = macro ? radius * 0.18 : Math.max(0.08, radius * 0.18);
     this.controls.maxDistance = Math.max(60, radius * 14);
   }
 
