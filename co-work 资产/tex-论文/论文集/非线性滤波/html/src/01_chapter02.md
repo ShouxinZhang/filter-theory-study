@@ -588,10 +588,12 @@ $$
 因 $Z_k=Z_0\sim\mathbb P_Z$，由各时刻观测给定潜状态的条件独立性，给定 $Z_k=z$ 时累积观测 $Y_{1:k}$ 关于观测空间乘积体积测度的条件密度为 $p_{Y_{1:k}\mid Z_k}(y_{1:k}\mid z)=\prod_{j=1}^k p_{Y_j\mid Z_j}(y_j\mid z)$。对先验测度 $\mathbb P_Z$ 与该联合条件密度直接应用测度形式的 Bayes 条件化法则，并在分母有限且严格为正时归一化，即得{@cw:eq:ml-static}。
 :::
 
-当各观测窗口 $\{\bm H_j\}_{j=1}^K$ 覆盖的像素互不重叠时，记 $y\in\mathbb R^{n_D}$ 为叠加全图观测噪声后的像素向量，$\bm m_k\in\{0,1\}^{n_D}$ 为标记前 $k$ 个窗口覆盖像素位置的二值掩码向量，则变长累积观测 $y_{1:k}$ 可统一嵌入定长空间表示为 $(\bm m_k\odot y,\bm m_k)$（未揭示区域置零，并由 $\bm m_k$ 区分未观测像素与零值背景）。结合命题 {@cw:lem:ml-static|n} 与{@cw:eq:ml-joint-constraint}，只需构造单一的摊销条件输运映射 $T:\mathcal S_Z\times\mathbb R^{n_D}\times\{0,1\}^{n_D}\to\mathcal S_Z$，使其对一切时刻 $k\in\{1,\dots,K\}$ 满足一步推前关系
+当各观测窗口 $\{\bm H_j\}_{j=1}^K$ 覆盖的像素互不重叠时，记 $y\in\mathbb R^{n_D}$ 为叠加全图观测噪声后的像素向量，$\bm m_k\in\{0,1\}^{n_D}$ 为标记前 $k$ 个窗口覆盖像素位置的二值掩码向量，则变长累积观测 $y_{1:k}$ 可统一嵌入定长空间表示为 $(\bm m_k\odot y,\bm m_k)$（未揭示区域置零，并由 $\bm m_k$ 区分未观测像素与零值背景）。结合命题 {@cw:lem:ml-static|n} 与{@cw:eq:ml-joint-constraint}，若同一条件输运映射 $T$ 能精确表示各步后验，则对每个 $k\in\{1,\dots,K\}$ 及几乎所有累积观测 $y_{1:k}$，应有
 $$ {#cw:eq:ml-amortized-pushforward}
 T(\cdot,\bm m_k\odot y,\bm m_k)_*\mathbb P_Z=\mathbb P_{Z_k\mid Y_{1:k}=y_{1:k}}.
 $$
+
+对于{@cw:eq:ml-prior} 的等权经验先验，确定性映射推前后每个原子的质量都是 $1/M$ 的整数倍，而贝叶斯更新后的权重一般不满足这一条件。实验以该推前关系为目标，训练摊销映射近似各步后验。
 
 <!--/tex-file-->
 
