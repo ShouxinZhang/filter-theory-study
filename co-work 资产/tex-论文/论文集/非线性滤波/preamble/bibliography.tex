@@ -7,6 +7,8 @@
   \@clubpenalty=10000
   \widowpenalty=10000
   \interlinepenalty=0
+  % 恢复 ASCII 句点为默认西文字符类，避免 xeCJK 吞掉 .bbl 中句点后的空格。
+  \xeCJKDeclareCharClass{Default}{"002E}%
   % 只收紧条目间的附加空隙，保留模板字号和行距。
   \addtolength{\itemsep}{-2pt}
 }{}{\PackageError{report-layout}{Bibliography layout patch failed}{}}
