@@ -10,7 +10,8 @@ from .floats import (
     cmd_arg, grab_seq, md_code_block_to_tex, md_figure_block_to_unit_fields, tex_algorithm_to_md,
     tex_code_block_to_md, tex_figure_to_md, tex_htdtable_to_md, tex_table_to_md,
 )
-from .inline import KALMAN_SPEC, SyncSpec, grab_braced, grab_bracketed, hit_heading_to_md, md_hit_heading_to_tex, md_inline_to_tex, strip_tex_comment, tex_inline_to_md
+from .specials import hit_heading_to_md, md_hit_heading_to_tex
+from .inline import KALMAN_SPEC, SyncSpec, grab_braced, grab_bracketed, md_inline_to_tex, strip_tex_comment, tex_inline_to_md
 
 _MD_FIG_RE = re.compile(r"^!\[(.*)\]\(([^()\s]+)\)\s*(?:\{#([^}]+)\})?\s*$")
 _P_H2_RE = re.compile(r'^<p class="h2">(.*)</p>\s*$')
@@ -19,7 +20,6 @@ _TEX_GRP_RE = re.compile(r"^\\begingroup\s*\\(raggedright|centering|sloppy|fussy
 @dataclass
 class Unit:
     kind: str; md_text: str; tex_text: str; trailing_sep: str = ""; leading_comments: str = ""; line: int = 1; meta: str = ""; raw_sep: str = ""  # raw_sep: TeX 原样分隔
-
 TexUnit = MdUnit = Unit
 
 def conv_list_items(lines: list[str], spec: SyncSpec, *, is_tex: bool, ordered: bool = False) -> list[tuple[str, str]]:
