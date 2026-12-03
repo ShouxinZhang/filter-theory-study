@@ -1,4 +1,4 @@
-<!--tex-env: \begin{publication}-->
+<h2 class="unnumbered" id="sec-publication">攻读硕士学位期间发表的论文及其他成果</h2>
 **（一）发表的学术论文**
 
 无。

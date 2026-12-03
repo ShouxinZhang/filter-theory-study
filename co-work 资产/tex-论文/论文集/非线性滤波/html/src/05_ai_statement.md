@@ -1,6 +1,6 @@
 <!--tex-env: \makeatletter-->
 <!--tex-env: \ifhit@openright\cleardoublepage\else\clearpage\fi-->
-<!--tex-env: \hit@appendix@chapter*{人工智能使用声明}[AI Use Statement]-->
+<h2 class="unnumbered" id="sec-hit-app" data-tex="\hit@appendix@chapter*{人工智能使用声明}[AI Use Statement]">人工智能使用声明</h2>
 <!--tex-env: \makeatother-->
 
 根据相关学术规范政策，本文对研究与撰写过程中生成式人工智能（AI）工具的使用情况作如下透明披露：
