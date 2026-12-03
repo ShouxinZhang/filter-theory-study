@@ -125,6 +125,8 @@ def stage(root, tmp, existing, pipeline, composition, sources, catalog):
                     "camera": {"azimuth": 44, "elevation": 22, "distanceFactor": 1.05}
                 },
             )
+            if gltf.get("animations"):
+                entry["animations"] = [clip["name"] for clip in gltf["animations"]]
             if key == catalog.assembly:
                 entry["composition"] = catalog.graph.relative_to("assets").as_posix()
                 entry["capabilities"] = {

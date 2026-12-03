@@ -1,0 +1,34 @@
+{
+  "assetId": "vehicles.engine_bay_4x4",
+  "release": "touring-bays-1",
+  "entrypoint": "modeling/body4x4/build_bays.py",
+  "modules": [
+    "body4x4.build_bays",
+    "body4x4.front_bay"
+  ],
+  "units": "m",
+  "parameters": {
+    "product": "engine_bay_4x4"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux x86_64",
+    "packages": {
+      "numpy": "2.4.3",
+      "scipy": "1.17.1",
+      "Pillow": "11.3.0"
+    },
+    "zlib": "1.3"
+  },
+  "argv": [
+    "python",
+    "-m",
+    "modeling.body4x4.build_bays",
+    "engine_bay_4x4",
+    "{output}"
+  ],
+  "output": {
+    "file": "engine_bay_4x4.glb",
+    "sha256": "e8706ef1889b34d08a0eb2a3fcec1dab4ff022c6693b21837defd9ebd503a0e2"
+  }
+}

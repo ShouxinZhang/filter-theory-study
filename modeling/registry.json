@@ -202,6 +202,62 @@
         "body4x4.shell",
         "body4x4.weatherstrip_materials"
       ]
+    },
+    "body4x4.build_bays": {
+      "path": "modeling/body4x4/build_bays.py",
+      "role": "assembly",
+      "dependsOn": [
+        "body4x4.body_coating"
+      ]
+    },
+    "body4x4.compartment_rig": {
+      "path": "modeling/body4x4/compartment_rig.py",
+      "role": "rig",
+      "dependsOn": []
+    },
+    "body4x4.body_coating": {
+      "path": "modeling/body4x4/body_coating.py",
+      "role": "material",
+      "dependsOn": [
+        "chassis4x4.materials",
+        "chassis4x4.scene",
+        "chassis4x4.textures"
+      ]
+    },
+    "body4x4.engine_dress": {
+      "path": "modeling/body4x4/engine_dress.py",
+      "role": "geometry",
+      "dependsOn": []
+    },
+    "body4x4.cargo": {
+      "path": "modeling/body4x4/cargo.py",
+      "role": "assembly",
+      "dependsOn": [
+        "body4x4.compartment_rig",
+        "body4x4.door_materials",
+        "body4x4.shell",
+        "body4x4.stampings"
+      ]
+    },
+    "body4x4.front_bay": {
+      "path": "modeling/body4x4/front_bay.py",
+      "role": "assembly",
+      "dependsOn": [
+        "chassis4x4.hardpoints",
+        "body4x4.compartment_rig",
+        "body4x4.engine_dress",
+        "body4x4.engine_well",
+        "body4x4.shell",
+        "body4x4.stampings"
+      ]
+    },
+    "body4x4.engine_well": {
+      "path": "modeling/body4x4/engine_well.py",
+      "role": "geometry",
+      "dependsOn": [
+        "chassis4x4.hardpoints",
+        "body4x4.stampings"
+      ]
     }
   },
   "recipes": {
@@ -216,6 +272,9 @@
     "vehicles.body_on_chassis_4x4": "modeling/recipes/vehicles.body_on_chassis_4x4.json",
     "vehicles.front_door_4x4": "modeling/recipes/vehicles.front_door_4x4.json",
     "vehicles.rear_door_4x4": "modeling/recipes/vehicles.rear_door_4x4.json",
-    "vehicles.four_door_4x4": "modeling/recipes/vehicles.four_door_4x4.json"
+    "vehicles.four_door_4x4": "modeling/recipes/vehicles.four_door_4x4.json",
+    "vehicles.touring_4x4": "modeling/recipes/vehicles.touring_4x4.json",
+    "vehicles.engine_bay_4x4": "modeling/recipes/vehicles.engine_bay_4x4.json",
+    "vehicles.cargo_bay_4x4": "modeling/recipes/vehicles.cargo_bay_4x4.json"
   }
 }

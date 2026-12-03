@@ -251,7 +251,7 @@ def across(scene, parent, name, z, y, half_width, width, depth, crown=0.025):
     channel(scene, name, parent, path, (0, 0, -1), width, depth)
 
 
-def add_shell(scene, parent):
+def add_shell(scene, parent, cargo_opening=False):
     shell = scene.group("UpperBodyStampings", parent)
     for side, label in ((1, "L"), (-1, "R")):
         group = scene.group("BodySide_" + label, shell)
@@ -321,5 +321,8 @@ def add_shell(scene, parent):
         ("RadiatorTopTie", 2.024, 1.057, 0.722, 0.113, 0.040, 0.009),
         ("RadiatorLowerTie", 2.024, 0.748, 0.643, 0.082, 0.042, 0.006),
     ):
+        if cargo_opening and name == "RearBeltBeam":
+            # This development frame brace is replaced by the finished tailgate portal.
+            continue
         across(scene, shell, name, z, y, halfwidth, w, h, crown)
     return shell

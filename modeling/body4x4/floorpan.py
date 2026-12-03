@@ -74,7 +74,7 @@ def add_pan(scene, parent):
             )
 
 
-def add_bulkheads(scene, parent):
+def add_bulkheads(scene, parent, cargo_opening=False):
     # The cowl leans aft; draw beads outline the pedal and passenger side panels.
     def dash(x, t, skin):
         y = floor_height(x, 0.90) * (1 - t) + 1.24 * t
@@ -136,6 +136,10 @@ def add_bulkheads(scene, parent):
         ),
         "flange",
     )
+
+    if cargo_opening:
+        # The access version carries a low, load-through sill in the cargo module.
+        return
 
     def backpanel(x, t, skin):
         # Outboard lower edges meet the curved rear wheelhouse instead of bisecting it.
@@ -292,11 +296,11 @@ def mount_foot(scene, parent, side, z, index):
     scene.mesh(f"BodyMountFoot_{index}", parent, vertices, faces, "flange")
 
 
-def add_floor(scene, parent):
+def add_floor(scene, parent, cargo_opening=False):
     body = scene.group("LowerBody", parent)
     pan = scene.group("StampedFloor", body)
     add_pan(scene, pan)
-    add_bulkheads(scene, pan)
+    add_bulkheads(scene, pan, cargo_opening)
     wells = scene.group("Wheelhouses", body)
     for side in (-1, 1):
         for front in (True, False):
