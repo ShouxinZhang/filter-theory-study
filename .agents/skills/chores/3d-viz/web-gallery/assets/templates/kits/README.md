@@ -47,5 +47,6 @@
 | `@viz3d/kit-world-sim` | `./kits/world-sim/index.js` | 极薄 L0 世界仿真微内核：6 大子系统契约校验、`DisposalBag`、`EventBus`、`WorldContext`、`WorldHost` 与 `LegacyWorldAdapter` |
 | `@viz3d/kit-physics` | `./kits/physics/index.js` | Rapier 0.21.0 WASM 物理世界会话、静态/运动学/动态刚体与角色运动控制器 |
 | `@viz3d/kit-wardrobe` | `./kits/wardrobe/index.js` | 角色衣橱/换装运行时 |
+| `@viz3d/kit-atmosphere` | `./kits/atmosphere/index.js` | 7 要素通用气象引擎（风/雨/雪/雷电/云/雾/霞）：单向星型 8 模块解耦架构、24h 日月星历与 Rayleigh+Mie 朝晚霞、双层 1-DC 云穹、风驱自适应实例化降水、3D 分叉闪电与光声延迟事件钩子、120FPS 自适应阴影与节流 PMREM |
 
 > 所有包只依赖 `'three'`、`'three/addons/...'` 或其他 `'@viz3d/kit-*'`，绝不反向依赖任何图鉴或试玩宿主代码与具体资产路径。
