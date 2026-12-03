@@ -163,6 +163,29 @@
         "body4x4.floorpan",
         "body4x4.shell"
       ]
+    },
+    "body4x4.doors": {
+      "path": "modeling/body4x4/doors.py",
+      "role": "assembly",
+      "dependsOn": [
+        "body4x4.shell",
+        "body4x4.door_surfaces",
+        "body4x4.door_materials"
+      ]
+    },
+    "body4x4.door_surfaces": {
+      "path": "modeling/body4x4/door_surfaces.py",
+      "role": "geometry",
+      "dependsOn": [
+        "chassis4x4.scene"
+      ]
+    },
+    "body4x4.door_materials": {
+      "path": "modeling/body4x4/door_materials.py",
+      "role": "material",
+      "dependsOn": [
+        "chassis4x4.materials"
+      ]
     }
   },
   "recipes": {
@@ -174,6 +197,9 @@
     "vehicles.front_suspension_4x4": "modeling/recipes/vehicles.front_suspension_4x4.json",
     "vehicles.rear_axle_4x4": "modeling/recipes/vehicles.rear_axle_4x4.json",
     "vehicles.body_frame_4x4": "modeling/recipes/vehicles.body_frame_4x4.json",
-    "vehicles.body_on_chassis_4x4": "modeling/recipes/vehicles.body_on_chassis_4x4.json"
+    "vehicles.body_on_chassis_4x4": "modeling/recipes/vehicles.body_on_chassis_4x4.json",
+    "vehicles.front_door_4x4": "modeling/recipes/vehicles.front_door_4x4.json",
+    "vehicles.rear_door_4x4": "modeling/recipes/vehicles.rear_door_4x4.json",
+    "vehicles.four_door_4x4": "modeling/recipes/vehicles.four_door_4x4.json"
   }
 }

@@ -36,6 +36,8 @@ class VehiclePublication:
     tags: tuple[str, ...]
     external: str
     slots: dict[str, str]
+    # 同一件样件可以映射到多个安装位（例如左右车门）。
+    product_slots: dict[str, tuple[str, str]] | None = None
 
     @property
     def graph(self):
@@ -151,10 +153,14 @@ def stage(root, tmp, existing, pipeline, composition, sources, catalog):
         )
         if key != catalog.external:
             outputs.append(shard)
-    nodes[0]["children"] = [
-        {"slot": slug(key), "ref": key, "label": catalog.products[key][0]}
+    parts = catalog.product_slots or {
+        slug(key): (key, catalog.products[key][0])
         for key in catalog.products
         if key != catalog.assembly
+    }
+    nodes[0]["children"] = [
+        {"slot": slot, "ref": key, "label": label}
+        for slot, (key, label) in parts.items()
     ] + [
         {"slot": slot, "ref": catalog.external, "label": label}
         for slot, label in catalog.slots.items()
