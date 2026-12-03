@@ -10,17 +10,15 @@ from .floats import (
     cmd_arg, grab_seq, md_code_block_to_tex, md_figure_block_to_unit_fields, tex_algorithm_to_md,
     tex_code_block_to_md, tex_figure_to_md, tex_htdtable_to_md, tex_table_to_md,
 )
-from .inline import KALMAN_SPEC, SyncSpec, grab_braced, grab_bracketed, md_inline_to_tex, strip_tex_comment, tex_inline_to_md
+from .inline import KALMAN_SPEC, SyncSpec, grab_braced, grab_bracketed, hit_heading_to_md, md_hit_heading_to_tex, md_inline_to_tex, strip_tex_comment, tex_inline_to_md
 
 _MD_FIG_RE = re.compile(r"^!\[(.*)\]\(([^()\s]+)\)\s*(?:\{#([^}]+)\})?\s*$")
 _P_H2_RE = re.compile(r'^<p class="h2">(.*)</p>\s*$')
 _TEX_INPUT_MD_RE = re.compile(r"^<!--tex-input:\s*(.+?)\s*-->$")
 _TEX_GRP_RE = re.compile(r"^\\begingroup\s*\\(raggedright|centering|sloppy|fussy)(?![a-zA-Z])\s*(.*)$")
-
 @dataclass
 class Unit:
     kind: str; md_text: str; tex_text: str; trailing_sep: str = ""; leading_comments: str = ""; line: int = 1; meta: str = ""; raw_sep: str = ""  # raw_sep: TeX 原样分隔
-
 
 TexUnit = MdUnit = Unit
 
@@ -150,7 +148,7 @@ def parse_tex_units(tex: str, spec: SyncSpec = KALMAN_SPEC, *, float_inputs: Map
                 add("algorithm", md_s, raw_blk, lab)
             i = end_i + 1
         elif re.match(r"^\\(?:(?:begin|end)\{(?:conclusions|publication|acknowledgements)\}|(?:FloatBarrier|Needspace|suppressfloats|vspace|makeatletter|makeatother|ifhit|hit@)\b)", s):
-            add("marker", f"<!--tex-env: {s}-->", raw_ln); i += 1
+            add("marker", hit_heading_to_md(s) or f"<!--tex-env: {s}-->", raw_ln); i += 1
         elif bm := re.match(r"^\\begin\{(" + "|".join(map(re.escape, all_envs)) + r")\}((?:.|\s)*)$", s):
             ename, rest = bm.group(1), bm.group(2).strip()
             if ename == spec.proof_env[0]:
@@ -190,7 +188,7 @@ def parse_md_units(md: str, spec: SyncSpec = KALMAN_SPEC) -> list[Unit]:
         lines[idx].strip() == ":::" or CODE_OPEN.match(lines[idx].strip()) or FENCE_OPEN.match(lines[idx].strip()) or _P_H2_RE.match(lines[idx].strip())
         or re.match(r"^<!--.*-->$", lines[idx].strip()) or (idx + 1 < n and lines[idx].lstrip().startswith("|") and PIPE_SEP.match(lines[idx + 1]))
         or HEAD.match(lines[idx]) or BOX_OPEN.match(lines[idx]) or _MD_FIG_RE.match(lines[idx]) or _TEX_GRP_RE.match(lines[idx].strip())
-        or FOOTNOTE_DEF.match(lines[idx].strip()) or re.match(r"^(?:-\s+|\d+\.\s+)|^<(?:figure|table|div)", lines[idx])
+        or FOOTNOTE_DEF.match(lines[idx].strip()) or re.match(r"^(?:-\s+|\d+\.\s+)|^<(?:figure|table|div|h2\b)", lines[idx])
     )
     while i < n:
         if not lines[i].strip():
@@ -206,6 +204,8 @@ def parse_md_units(md: str, spec: SyncSpec = KALMAN_SPEC) -> list[Unit]:
         elif re.match(r"^<!--.*-->$", st):
             te = re.match(r"^<!--tex-env:\s*(.+?)-->$", st)
             add("marker", raw_ln, te.group(1) if te else f"% {st}"); i += 1
+        elif ht := md_hit_heading_to_tex(st):
+            add("marker", raw_ln, ht); i += 1
         elif pm := _P_H2_RE.match(st):
             add("p_h2", raw_ln, rf"\{spec.heading_cmds[0]}*{{{md_inline_to_tex(pm.group(1), spec)}}}"); i += 1
         elif raw_ln.startswith(('<figure class="tbl"', '<figure class="fig"', '<figure class="alg"')):

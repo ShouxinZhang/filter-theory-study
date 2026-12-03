@@ -65,6 +65,8 @@ def render(
 
     def sec_fn(m: re.Match[str]) -> str:
         tag, a, title = m.group(1), attrs(m.group(2)), m.group(3)
+        if "unnumbered" in a.get("class", "").split():
+            return m.group(0)
         L = labels[a["data-label"]]
         loc = _keep_loc(a)
         return f'<{tag} id="{L["id"]}"{loc}><span class="secnum">{L["num"]}</span>{title}</{tag}>'
@@ -72,9 +74,9 @@ def render(
     doc = re.sub(r"<(h[23])\b([^>]*)>(.*?)</\1>", sec_fn, doc, flags=re.S)
 
     toc: list[tuple[int, str, str, str]] = []
-    for hm in re.finditer(r'<(h[234])\b([^>]*)><span class="secnum">(.*?)</span>(.*?)</\1>', doc, flags=re.S):
-        tag, ha, num, raw_title = hm.group(1), attrs(hm.group(2)), hm.group(3), hm.group(4)
-        if "id" not in ha:
+    for hm in re.finditer(r'<(h[234])\b([^>]*)>(?:<span class="secnum">(.*?)</span>)?(.*?)</\1>', doc, flags=re.S):
+        tag, ha, num, raw_title = hm.group(1), attrs(hm.group(2)), hm.group(3) or "", hm.group(4)
+        if "id" not in ha or (not num and "unnumbered" not in ha.get("class", "").split()):
             continue
         clean_title = re.sub(r"</?span\b[^>]*>", "", raw_title)
         lv = {"h2": 1, "h3": 2, "h4": 3}[tag]

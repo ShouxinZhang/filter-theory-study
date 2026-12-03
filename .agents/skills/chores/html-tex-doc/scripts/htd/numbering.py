@@ -34,7 +34,7 @@ def anchor(key: str) -> str:
 def classify(tag: str, a: dict[str, str]) -> str | None:
     cls_tokens = a.get("class", "").split()
     if tag in ("h2", "h3"):
-        return "sec"
+        return None if "unnumbered" in cls_tokens else "sec"
     if tag == "div" and "eq" in cls_tokens:
         return "eq" if "data-label" in a else None
     if tag == "div" and "thm" in cls_tokens:

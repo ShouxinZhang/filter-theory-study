@@ -173,11 +173,12 @@ class MarkdownCompiler(MarkdownInline):
             elif (not para and RAW.match(line)) or ITEM.match(line):
                 is_comment = line.lstrip().startswith("<!--")
                 flush(emit_lead=not is_comment)
-                if is_comment and "-->" not in line:
+                if is_comment or (line.lstrip().startswith("<h2") and line.rstrip().endswith("</h2>")):
                     j = i + 1
-                    while j < len(lines) and "-->" not in lines[j]:
-                        j += 1
-                    j = min(j + 1, len(lines))
+                    if is_comment and "-->" not in line:
+                        while j < len(lines) and "-->" not in lines[j]:
+                            j += 1
+                        j = min(j + 1, len(lines))
                     out.append("\n".join(lines[i:j]))
                     i = j
                     continue
