@@ -38,7 +38,7 @@ b_j&=\langle\mathbb I_{\{y_j\}},\mathbb P_Y\rangle_{\mathcal S_Y}
 \end{aligned}
 $$
 
-\Needspace{5\baselineskip}
+<!--tex-env: \Needspace{5\baselineskip}-->
 ::: 定理 {#cw:thm:monge-divisibility} 均匀离散分布的整除条件
 设源、目标分布分别均匀分布于 $m$ 个与 $n$ 个互异支撑点。存在可测映射 $T$ 满足 $T_*\mathbb P_X=\mathbb P_Y$，当且仅当 $n\mid m$。
 :::

@@ -1,7 +1,7 @@
-\makeatletter
-\ifhit@openright\cleardoublepage\else\clearpage\fi
-\hit@appendix@chapter*{人工智能使用声明}[AI Use Statement]
-\makeatother
+<!--tex-env: \makeatletter-->
+<!--tex-env: \ifhit@openright\cleardoublepage\else\clearpage\fi-->
+<!--tex-env: \hit@appendix@chapter*{人工智能使用声明}[AI Use Statement]-->
+<!--tex-env: \makeatother-->
 
 根据相关学术规范政策，本文对研究与撰写过程中生成式人工智能（AI）工具的使用情况作如下透明披露：
 1. 文献综述部分的文献检索与前期调研较大幅度使用了 AI 工具辅助，作者负责最终引用文献的筛选、原始出处的溯源以及正文叙述内容的逐项核对。作者本人将参考文献使用 AI 统一予以中文翻译和代码复现，并集成归档于 GitHub 仓库（见下文）。

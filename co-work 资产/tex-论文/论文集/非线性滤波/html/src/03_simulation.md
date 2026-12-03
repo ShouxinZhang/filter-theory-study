@@ -58,10 +58,10 @@ EKF 最快但误差最大；BPF 在该设置下兼具较低误差与计算成本
 
 {@cw:tab:sim-runtime} 的未收敛率指 Sinkhorn 在 $1000$ 次迭代内未达到边缘容差 $10^{-8}$ 的观测更新次数占比，收敛率为其补数。
 
-\FloatBarrier
-\Needspace{10\baselineskip}
+<!--tex-env: \FloatBarrier-->
+<!--tex-env: \Needspace{10\baselineskip}-->
 ## 时序误差分析
-\suppressfloats[t]
+<!--tex-env: \suppressfloats[t]-->
 
 {@cw:tab:sim-accuracy} 与{@cw:fig:sim-time} 对比了观测间隔 $m\in\{1,2,4,8\}$ 下的滤波误差，{@cw:fig:sim-observation} 给出 $m=1$ 时首条轨迹的状态与观测序列。由于平方观测 $h(x)=x^2/20$ 关于原点偶对称，单步似然无法区分 $\pm\sqrt{20y_k}$ 两个反号分支，符号辨识依赖状态方程中的余弦驱动项跨步打破对称性；故{@cw:fig:sim-observation} 中当真值大幅跨越零点时（如 $k=10$ 附近），各集合方法的均值会出现短暂反号偏折，随后在数步内恢复跟踪。
 
@@ -90,7 +90,7 @@ EKF 最快但误差最大；BPF 在该设置下兼具较低误差与计算成本
 <figcaption>首条轨迹的状态与观测序列</figcaption>
 </figure>
 
-\FloatBarrier
+<!--tex-env: \FloatBarrier-->
 ## 粒子数与正则强度及计算开销
 
 固定 $m=1$ 考察粒子数 $N$、正则参数 $\varepsilon$ 与单步串行耗时（{@cw:fig:sim-ablation} 与{@cw:tab:sim-runtime}）。{@cw:fig:sim-ablation}（a）中，EnKF 在 $N\in\{100,250,500\}$ 下维持在 $5.09$--$5.12$，说明其误差主要受限于线性更新偏差而非样本量。BPF 随 $N$ 单调下降（$4.95\to 4.65$），ETPF（$\varepsilon=1$）在 $N=250$ 时取最低值 $4.57$，$N=500$ 时为 $4.71$：由于{@cw:alg:bpf} 与 {@cw:alg:etpf|n} 在重采样前输出相同的加权均值 $X_k^-\bm w_k^+$，两者差异仅通过下一时刻状态传播体现，重心凸组合的轻微方差收缩与 $8$ 条轨迹的抽样波动共同导致了有限样本下的非单调表现。{@cw:fig:sim-ablation}（b）体现了 $\varepsilon$ 的数值折中（以 $N=500$ 为例）：$\varepsilon=10$ 收敛最快（未收敛率 $1.13\%$），但耦合矩阵趋向秩一乘积而过度收缩方差（RMSE 升至 $4.81$）；$\varepsilon\le 0.1$ 虽更接近精确输运，但 $1000$ 步 Sinkhorn 迭代的未收敛率超过 $78\%$，边际修正后的近似耦合偏离最优解（RMSE 回退至 $4.91$ 以上），故 $\varepsilon=1$ 在平滑偏差与截断误差间较为均衡。
@@ -107,7 +107,7 @@ EKF 最快但误差最大；BPF 在该设置下兼具较低误差与计算成本
 <figcaption>首条轨迹的后验密度估计对比</figcaption>
 </figure>
 
-\FloatBarrier
+<!--tex-env: \FloatBarrier-->
 <!--tex-file: sections/completed_work/simulation/logistic.tex-->
 
 ## 零过程噪声下粒子贫化与稳健性 {#cw:sec:sim-logistic}
@@ -132,8 +132,7 @@ $$
 <tr><td>算法偏差平方</td><td>0.075192</td><td>0.002376</td></tr>
 <tr><td>算法随机波动</td><td>0.123494</td><td>0.021038</td></tr>
 <tr><td>当前重采样扰动</td><td>$4.48\times10^{-6}$</td><td>$5.03\times10^{-31}$</td></tr>
-<tr><td>\midrule[1pt]
-实测总 MSE</td><td>0.247544</td><td>0.072128</td></tr>
+<tr><td>实测总 MSE</td><td>0.247544</td><td>0.072128</td></tr>
 </tbody>
 </table>
 </figure>
@@ -146,7 +145,7 @@ $$
 {@cw:tab:sim-logistic-errors} 与{@cw:fig:sim-logistic-robustness}（a）按{@cw:eq:four-errors} 对重采样后均值 $\hat X_k=X_k^+\mathbf1_N/N$ 统计第 $1$--$1000$ 步平均的四项误差（有限样本交叉项仅 $10^{-7}$--$10^{-4}$ 量级）。ETPF 的当前重采样扰动为 $5.03\times 10^{-31}$，数值上为零，验证了质心守恒。值得注意的是，BPF 的当前重采样扰动均值同样很小（$4.48\times 10^{-6}$）：这是因为第 $55$ 步前粒子已全部塌缩为单点，此后重采样当步扰动恒为零，同时似然更新退化为 $w_k^+=1$ 而失去观测修正能力；塌缩后的单点沿混沌映射自由演化至 $\mathrm{Beta}(1/2,1/2)$ 平稳分布（方差 $1/8=0.125$），致使稳态段随机波动升至 $0.125$，总 MSE 接近两独立轨道之差的方差 $0.250$。相比之下，ETPF 将算法偏差平方由 $0.075192$ 降至 $0.002376$，算法随机波动由 $0.123494$ 降至 $0.021038$，总 MSE 降低 $70.9\%$ 至 $0.072128$（其中不可约 Bayes 误差占 $0.048755$），体现了确定性输运对零过程噪声粒子贫化的稳健性。
 
 <!--/tex-file-->
-\FloatBarrier
+<!--tex-env: \FloatBarrier-->
 <!--tex-file: sections/completed_work/simulation/mnist_transport.tex-->
 
 ## 高维手写数字序贯识别实验 {#cw:sec:ml-experiments}
@@ -177,7 +176,7 @@ $$
 <figure class="tbl" data-label="cw:tab:ml-main">
 <figcaption>MNIST 逐窗口序贯数字识别主实验结果</figcaption>
 <table>
-<thead><tr><th></th><th>\multicolumn{2}{c}{识别准确率（%）$\uparrow$}</th><th>类别后验</th><th>还原</th><th>每步在线耗时</th></tr><tr><th>方法</th><th>$k=8$</th><th>$k=16$</th><th>平方误差 $\downarrow$</th><th>均方误差 $\downarrow$</th><th>（ms）$\downarrow$</th></tr></thead>
+<thead><tr><th></th><th colspan="2">识别准确率（%）$\uparrow$</th><th>类别后验</th><th>还原</th><th>每步在线耗时</th></tr><tr><th>方法</th><th>$k=8$</th><th>$k=16$</th><th>平方误差 $\downarrow$</th><th>均方误差 $\downarrow$</th><th>（ms）$\downarrow$</th></tr></thead>
 <tbody>
 <tr><td>BPF</td><td>$49.1\pm3.0$</td><td>$49.2\pm3.1$</td><td>$1.016\pm0.062$</td><td>$0.0762$</td><td>$0.034$</td></tr>
 <tr><td>BPF 加扰动</td><td>$51.1\pm1.5$</td><td>$53.9\pm1.7$</td><td>$0.802\pm0.030$</td><td>$0.0527$</td><td>$0.034$</td></tr>
@@ -235,7 +234,7 @@ $$
 
 <!--/tex-file-->
 
-\FloatBarrier
+<!--tex-env: \FloatBarrier-->
 ## 本章小结
 
 本章在三类具有不同难点特征的任务上检验了前述理论与算法的实际表现。两组一维数值实验首先划清了离散耦合输运的适用边界：在过程噪声较强的 Gordon 模型中，状态转移自身的随机扩散已经足够替粒子集补充多样性，此时开销更低的自举粒子滤波（BPF）就能拿到与集合输运（ETPF）相当的精度，不必盲目付出 $O(N^2)$ 的耦合求解代价；但一旦进入零过程噪声的混沌 Logistic 系统，BPF 在全部实验中均迅速退化为单个点并彻底失去观测修正能力，而精确分位数 ETPF 依靠无复制的位置变换稳住了样本多样性，显著压低了跟踪误差。
