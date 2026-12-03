@@ -1,9 +1,8 @@
 """texsync.json 清单模型、TeX 工程自动发现与一键导入/导出执行器。"""
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-import difflib
 import json
 import os
 from pathlib import Path
@@ -13,11 +12,15 @@ from typing import Any
 from ..paths import TEMPLATE_ACADEMIC
 from .codec import parse_tex_units
 from .diffpatch import PatchResult, _FLOAT_KINDS, _atomic_write, _split_slice, patch_tex, patch_tex_hierarchy, resolve_tex_input
-from .floats import cmd_arg, extract_alg_standalone, tex_algorithm_to_md
-from .inline import BOOK_SPEC, EN_SPEC, KALMAN_SPEC, SyncSpec, grab_braced, strip_tex_comment, tex_inline_to_md
+from .floats import extract_alg_standalone, tex_algorithm_to_md, tex_root_ctx
+from .front import (
+    _build_main_md_skeleton, _check_main_md_guard, _collect_bib_content, _collect_preamble,
+    _discover_abstract_pairs, _env_span, _extract_macros_tex, _extract_titles, _front_files,
+    _strip_all_comments, _udiff,
+)
+from .inline import BOOK_SPEC, EN_SPEC, KALMAN_SPEC, SyncSpec
 
 MANIFEST_NAME = "texsync.json"
-_SKIP_MACROS = frozenset({"htdtitle", "htdsubtitle", "htdfig", "htdfntext", "lbl", "hlink", "cref"})
 
 
 @dataclass
@@ -47,83 +50,13 @@ class TexSyncManifest:
         return cls.from_dict(json.loads(Path(manifest_path).read_text(encoding="utf-8")))
 
 
-def _strip_all_comments(tex: str) -> str:
-    return "\n".join(strip_tex_comment(ln) for ln in tex.splitlines() if not re.match(r"^\s*%", ln))
-
-
-def _collect_preamble(main_tex: Path, tex_root: Path) -> str:
-    pre = _strip_all_comments(main_tex.read_text(encoding="utf-8")).split(r"\begin{document}", 1)[0]
-    subs = [_strip_all_comments(sp.read_text(encoding="utf-8")) for m in re.finditer(r"\\input\{([^}]+)\}", pre) if not m.group(1).strip().startswith("html/") and (sp := resolve_tex_input(m.group(1).strip(), main_tex.parent, tex_root))]
-    return "\n".join([pre, *subs])
-
-
-def _extract_titles(main_tex: Path, spec: SyncSpec) -> tuple[str, str]:
-    if not main_tex.is_file():
-        return "", ""
-    src = _strip_all_comments(main_tex.read_text(encoding="utf-8"))
-    mt, ms = re.search(r"\\newcommand\{\\htdtitle\}", src), re.search(r"\\newcommand\{\\htdsubtitle\}", src)
-    rt = grab_braced(src, mt.end())[0] if mt and grab_braced(src, mt.end()) else cmd_arg(src, r"\title")
-    rs = grab_braced(src, ms.end())[0] if ms and grab_braced(src, ms.end()) else cmd_arg(src, r"\author")
-    rt = bt[0] if (rt.startswith(r"\textbf{") and (bt := grab_braced(rt, 7)) and bt[1] == len(rt)) else rt
-    rs = re.sub(r"^\\(?:normalsize|large|small)\s+", "", rs.strip())
-    return (tex_inline_to_md(rt, spec) if rt and r"\htdtitle" not in rt else ""), (tex_inline_to_md(rs, spec) if rs and r"\htdsubtitle" not in rs else "")
-
-
-def _inc_names(pairs: Sequence[Mapping[str, Any]]) -> list[str]:
-    return [Path(p["md"]).relative_to("src").as_posix() if Path(p["md"]).parts[:1] == ("src",) else Path(p["md"]).name for p in pairs if not p.get("md_slice") and p.get("md") != "src/main.md"]
-
-
-def _build_main_md_skeleton(main_tex: Path, pairs: Sequence[Mapping[str, Any]], spec: SyncSpec) -> str:
-    h1, sub = _extract_titles(main_tex, spec)
-    h1 = h1 or main_tex.parent.name
-    plain_t, sub_ln, incs = re.sub(r"\[\^[\w-]+\]", "", h1).strip(), (f'\n<p class="subtitle">{sub}</p>' if sub else ""), _inc_names(pairs)
-    head = f'---\ntitle: {plain_t}\nmacros: macros.tex\nbib: refs.bib\nbib_order: file\n---\n\n<header class="title">\n<h1>{h1}</h1>{sub_ln}\n</header>'
-    return f"{head}\n\n<!--TOC-->\n\n" + "\n".join(f"<!--include {inc}-->" for inc in incs) + ("\n" if incs else "")
-
-
-def _check_main_md_guard(raw_md: str, sl: tuple[str, str], main_tex: Path, pairs: Sequence[Mapping[str, Any]], spec: SyncSpec, md_name: str) -> list[str]:
-    if (parts := _split_slice(raw_md, sl)) is None or not main_tex.is_file():
-        return []
-    head, lead, core, trail, tail = parts
-    errs, (exp_h1, exp_sub) = [], _extract_titles(main_tex, spec)
-    fm_m = re.match(r'^---\n(.*?)\n---\s*<header\s+class="title">\s*<h1>(.*?)</h1>\s*(?:<p\s+class="subtitle">(.*?)</p>\s*)?</header>\s*$', head, re.S)
-    if not fm_m or (exp_h1 and fm_m.group(2) != exp_h1) or (exp_sub and (fm_m.group(3) or "") != exp_sub):
-        errs.append(f"{md_name}:L1 main.md 头部（frontmatter/header）已改动，需人工处理")
-    act_incs, rem_tail = re.findall(r"<!--\s*include\s+([^\s]+?)\s*-->", tail), re.sub(r"<!--TOC-->|<!--\s*include\s+[^\s]+?\s*-->", "", tail).strip()
-    if not tail.lstrip().startswith("<!--TOC-->") or act_incs != _inc_names(pairs) or rem_tail:
-        errs.append(f"{md_name}:L{raw_md[: len(head) + len(lead) + len(core) + len(trail)].count(chr(10)) + 1} main.md 结构尾部（TOC/include 列表）已改动，需人工处理")
-    return errs
-
-
-def _extract_macros_tex(preamble: str) -> str:
-    lines, seen = ["% 共享数学宏：TeX 侧与 MathJax 预渲染共用。", "% 约束：仅 \\newcommand{\\name}[n]{body} 形式。"], set()
-    if re.search(r"\\usepackage(?:\[[^\]]*\])?\{[^}]*\bbm\b", preamble):
-        lines.append(r"\newcommand{\bm}[1]{\boldsymbol{#1}}"); seen.add("bm")
-    for m in re.finditer(r"\\newcommand\*?\{\\(\w+)\}(?:\[(\d)\])?\s*\{", preamble):
-        name, nargs = m.group(1), m.group(2)
-        if name not in seen and name not in _SKIP_MACROS and (br := grab_braced(preamble, m.end() - 1)):
-            body = br[0].strip()
-            if not any(bad in body for bad in (r"\ding", r"\hyperlink", r"\hypertarget", r"\par", r"\vspace", "@")):
-                lines.append(rf"\newcommand{{\{name}}}" + (f"[{nargs}]" if nargs else "") + f"{{{body}}}"); seen.add(name)
-    for m in re.finditer(r"\\DeclareMathOperator(\*?)\{\\(\w+)\}\{([^}]+)\}", preamble):
-        if m.group(2) not in seen:
-            lines.append(rf"\newcommand{{\{m.group(2)}}}{{\operatorname{m.group(1)}{{{m.group(3).strip()}}}}}"); seen.add(m.group(2))
-    return "\n".join(lines) + "\n"
-
-
-def _collect_bib_content(tex_files: Sequence[Path], tex_root: Path, dst_bib: Path) -> str | None:
-    keys = [x.strip() for tf in tex_files if tf.is_file() for m in re.finditer(r"\\bibliography\{([^}]+)\}", _strip_all_comments(tf.read_text(encoding="utf-8"))) for x in m.group(1).split(",") if x.strip()]
-    chunks, seen_p = [], set()
-    for bk in keys:
-        bp = (tex_root / (bk if bk.endswith(".bib") else f"{bk}.bib")).resolve()
-        if bp.is_file() and bp != dst_bib.resolve() and bp not in seen_p:
-            seen_p.add(bp); chunks.append(bp.read_text(encoding="utf-8").strip())
-    return ("\n\n".join(c for c in chunks if c) + "\n") if chunks else None
-
-
-def render_tex_hierarchy(tex_path: Path, tex_root: Path, spec: SyncSpec, algs_out: dict[str, str] | None = None, alg_ctr: list[int] | None = None, _seen: frozenset[Path] = frozenset()) -> str:
+def render_tex_hierarchy(tex_path: Path, tex_root: Path, spec: SyncSpec, algs_out: dict[str, str] | None = None, alg_ctr: list[int] | None = None, _seen: frozenset[Path] = frozenset(), *, env: str | None = None) -> str:
+    """把 tex 文件（env 非空时仅取该环境内部）递归渲染为 Markdown。"""
     ctr, raw_tex = (alg_ctr if alg_ctr is not None else [0]), tex_path.read_text(encoding="utf-8")
-    units, nxt_seen = parse_tex_units(raw_tex, spec), _seen | {tex_path.resolve()}
+    if env:
+        raw_tex = raw_tex[sp[0] : sp[1]] if (sp := _env_span(raw_tex, env)) else ""
+    with tex_root_ctx(tex_root):
+        units, nxt_seen = parse_tex_units(raw_tex, spec), _seen | {tex_path.resolve()}
     for u in units:
         if u.kind == "algorithm":
             ctr[0] += 1; u.md_text = tex_algorithm_to_md(u.tex_text, spec, ctr[0])[0]
@@ -168,13 +101,16 @@ def discover_tex_project(tex_root: Path, html_dir: Path) -> TexSyncManifest:
         if ap := resolve_tex_input(am.group(1).strip(), tex_root_abs, tex_root_abs):
             pairs.append({"tex": ap.resolve().relative_to(tex_root_abs).as_posix(), "md": "src/main.md", "md_slice": ["</header>", "<!--TOC-->"], "guard_main_tex": "main.tex"})
         doc_body = doc_body[: am.start()] + doc_body[am.end() :]
+    else:
+        pairs.extend(_discover_abstract_pairs(main_tex, tex_root_abs, base_spec is EN_SPEC))
     scan_body = doc_body.split(r"\mainmatter", 1)[1] if r"\mainmatter" in doc_body else doc_body
-    used_mds, chap_files = set(), []
-    for idx_c, m in enumerate(re.finditer(r"\\input\{([^}]+)\}", scan_body)):
+    used_mds, chap_files, seq = set(), [], 0
+    for m in re.finditer(r"\\input\{([^}]+)\}", scan_body):
         if cp := resolve_tex_input(m.group(1).strip(), tex_root_abs, tex_root_abs):
-            stem = cp.stem
-            md_rel = f"src/{stem}.md" if ((html_dir_abs / "src" / f"{stem}.md").is_file() or (re.match(r"^\d{2}[_-]", stem) and f"src/{stem}.md" not in used_mds)) else f"src/{idx_c:02d}_{stem}.md"
-            used_mds.add(md_rel); chap_files.append(cp); pairs.append({"tex": cp.resolve().relative_to(tex_root_abs).as_posix(), "md": md_rel})
+            # 已有同名 md（如旧 HTML 工程）则沿用；否则按 main.tex 出现顺序连续编号并去掉原两位数字前缀
+            keep, base = f"src/{cp.stem}.md", re.sub(r"^\d{2}[_-]", "", cp.stem)
+            md_rel = keep if ((html_dir_abs / keep).is_file() and keep not in used_mds) else f"src/{seq:02d}_{base}.md"
+            seq += 1; used_mds.add(md_rel); chap_files.append(cp); pairs.append({"tex": cp.resolve().relative_to(tex_root_abs).as_posix(), "md": md_rel})
     bib_tex = next((bm.group(1) for tf in [*chap_files, main_tex] if (bm := re.search(r"^(\\bibliography\{[^}]+\})\s*$", _strip_all_comments(tf.read_text(encoding="utf-8")), re.M))), base_spec.bib_tex)
     spec = SyncSpec(base_spec.ref_templates, tuple(auto_list), base_spec.num_envs, base_spec.proof_env, bib_tex, base_spec.colspecs, base_spec.heading_cmds)
     return TexSyncManifest(1, os.path.relpath(tex_root_abs, html_dir_abs).replace(os.sep, "/"), "main.tex", spec, pairs)
@@ -188,7 +124,7 @@ def execute_import(tex_root: Path, html_dir: Path, *, check: bool = False, apply
     algs_out, alg_ctr, md_targets, main_tex_p = {}, [0], {}, tex_root_abs / manifest.main_tex
     for pd in manifest.pairs:
         tp, mp = tex_root_abs / pd["tex"], html_dir_abs / pd["md"]
-        conv = render_tex_hierarchy(tp, tex_root_abs, manifest.spec, algs_out=algs_out, alg_ctr=alg_ctr)
+        conv = render_tex_hierarchy(tp, tex_root_abs, manifest.spec, algs_out=algs_out, alg_ctr=alg_ctr, env=pd.get("tex_env"))
         base_md = md_targets.get(mp, mp.read_text(encoding="utf-8") if mp.is_file() else "")
         if sl_raw := pd.get("md_slice"):
             sl = (str(sl_raw[0]), str(sl_raw[1]))
@@ -205,7 +141,7 @@ def execute_import(tex_root: Path, html_dir: Path, *, check: bool = False, apply
         cur = mp.read_text(encoding="utf-8") if mp.is_file() else ""
         if cur != new_md:
             has_diff = True; lbl = mp.relative_to(html_dir_abs).as_posix() if mp.is_relative_to(html_dir_abs) else mp.name
-            sys.stdout.write("".join(difflib.unified_diff(cur.splitlines(keepends=True), new_md.splitlines(keepends=True), fromfile=f"a/{lbl}", tofile=f"b/{lbl}")))
+            sys.stdout.write(_udiff(cur, new_md, lbl))
     if check or not apply:
         return (1 if has_diff else 0) if check else 0
     src_dir = html_dir_abs / "src"; src_dir.mkdir(parents=True, exist_ok=True)
@@ -237,17 +173,26 @@ def execute_export(html_dir: Path, *, tex_root: Path | None = None, apply: bool 
     manifest = TexSyncManifest.load(manifest_p)
     tex_root_abs = Path(tex_root).resolve() if tex_root is not None else (html_dir_abs / manifest.tex_root).resolve()
     all_res: list[tuple[Path, PatchResult]] = []
+    cur_tex: dict[Path, str] = {}  # 同一 tex 文件多环境切片（如 cabstract + eabstract）链式累积补丁
     for pd in manifest.pairs:
         tp, mp = tex_root_abs / pd["tex"], html_dir_abs / pd["md"]
         if not tp.is_file() or not mp.is_file():
             all_res.append((tp, PatchResult(False, "", "", [f"缺失同步文件 {pd['tex']} 或 {pd['md']}，需人工处理"]))); continue
         raw_md = mp.read_text(encoding="utf-8")
         if sl_raw := pd.get("md_slice"):
-            sl, orig_tex = (str(sl_raw[0]), str(sl_raw[1])), tp.read_text(encoding="utf-8")
-            if (parts := _split_slice(raw_md, sl)) is None:
-                all_res.append((tp, PatchResult(False, orig_tex, "", [f"{mp.name}:L1 缺少切片边界 {sl[0]}..{sl[1]}，需人工处理"]))); continue
+            sl, orig_tex, env = (str(sl_raw[0]), str(sl_raw[1])), (cur_tex[tp] if tp in cur_tex else tp.read_text(encoding="utf-8")), pd.get("tex_env")
+            span = _env_span(orig_tex, env) if env else (0, len(orig_tex))
+            if (parts := _split_slice(raw_md, sl)) is None or span is None:
+                why = f"{mp.name}:L1 缺少切片边界 {sl[0]}..{sl[1]}" if parts is None else f"{pd['tex']}:L1 缺少独占行的 \\begin{{{env}}}..\\end{{{env}}}"
+                all_res.append((tp, PatchResult(False, orig_tex, "", [f"{why}，需人工处理"]))); continue
             g_errs = _check_main_md_guard(raw_md, sl, tex_root_abs / str(pd["guard_main_tex"]), manifest.pairs, manifest.spec, mp.name) if pd.get("guard_main_tex") else []
-            res = patch_tex(orig_tex, parts[2] + ("\n" if orig_tex.endswith("\n") else ""), manifest.spec, filename=pd["tex"])
+            inner = orig_tex[span[0] : span[1]]
+            res = patch_tex(inner, parts[2] + ("\n" if inner.endswith("\n") else ""), manifest.spec, filename=pd["tex"])
+            if env and res.ok:  # 环境内部补丁拼回整文件，diff 以整文件行号重算
+                res.patched_tex = orig_tex[: span[0]] + res.patched_tex + orig_tex[span[1] :]
+                res.diff_text = _udiff(orig_tex, res.patched_tex, pd["tex"]) if res.patched_tex != orig_tex else ""
+            if res.ok:
+                cur_tex[tp] = res.patched_tex
             if g_errs:
                 res.manual_items = g_errs + res.manual_items; res.ok = False
             all_res.append((tp, res))

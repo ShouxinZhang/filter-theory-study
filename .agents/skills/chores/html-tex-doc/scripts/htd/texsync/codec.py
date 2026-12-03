@@ -20,7 +20,7 @@ _TEX_GRP_RE = re.compile(r"^\\begingroup\s*\\(raggedright|centering|sloppy|fussy
 
 @dataclass
 class Unit:
-    kind: str; md_text: str; tex_text: str; trailing_sep: str = ""; leading_comments: str = ""; line: int = 1; meta: str = ""
+    kind: str; md_text: str; tex_text: str; trailing_sep: str = ""; leading_comments: str = ""; line: int = 1; meta: str = ""; raw_sep: str = ""  # raw_sep: TeX 原样分隔
 
 
 TexUnit = MdUnit = Unit
@@ -72,15 +72,16 @@ def parse_tex_units(tex: str, spec: SyncSpec = KALMAN_SPEC, *, float_inputs: Map
         r"^\\(?:begin|end)\{(?:equation\*?|itemize|htdtable|table\*?|figure\*?|algorithm|htdcode|verbatim|lstlisting|" + "|".join(map(re.escape, all_envs)) + r")\}"
     )
     is_st = lambda ln: bool(re.match(r"^\s*%\s*<!--.*-->\s*$", ln) or strip_tex_comment(ln).strip() == spec.bib_tex or st_re.match(strip_tex_comment(ln).strip()))
-    units, cmts, saw_blank, alg_idx, i, n = [], [], False, 0, 0, len(lines)
+    units, cmts, saw_blank, nb, alg_idx, i, n = [], [], False, 0, 0, 0, len(lines)
     while i < n:
         if not lines[i].strip() or (re.match(r"^\s*%", lines[i]) and not re.match(r"^\s*%\s*<!--.*-->\s*$", lines[i])):
-            saw_blank = True if not lines[i].strip() else saw_blank
+            saw_blank, nb = (True, nb + (not cmts)) if not lines[i].strip() else (saw_blank, nb)  # nb: 首个注释前的空行数
             cmts.extend([lines[i]] if (cmts or lines[i].strip()) else [])
             i += 1; continue
         if units:
-            units[-1].trailing_sep = "\n\n" if saw_blank else "\n"
-        lead, cmts, saw_blank, ln_no, raw_ln, s = ("\n".join(cmts) + "\n" if cmts else ""), [], False, i + 1, lines[i], strip_tex_comment(lines[i]).strip()
+            units[-1].trailing_sep, units[-1].raw_sep = ("\n\n" if saw_blank else "\n"), "\n" * (nb + 1)
+        lead = ("" if units else "\n" * nb) + ("\n".join(cmts) + "\n" if cmts else "")
+        cmts, saw_blank, nb, ln_no, raw_ln, s = [], False, 0, i + 1, lines[i], strip_tex_comment(lines[i]).strip()
         add = lambda knd, md_s, tex_s, meta="": units.append(Unit(knd, md_s, tex_s, leading_comments=lead, line=ln_no, meta=meta))
         if mm := re.match(r"^\s*%\s*(<!--.*-->)\s*$", raw_ln):
             add("marker", mm.group(1), raw_ln); i += 1
@@ -174,6 +175,8 @@ def parse_tex_units(tex: str, spec: SyncSpec = KALMAN_SPEC, *, float_inputs: Map
                 j += 1
             raw_p = "\n".join(lines[i:j])
             add("para", tex_inline_to_md(raw_p, spec), raw_p); i = j
+    if units:
+        units[-1].raw_sep = "\n" * nb + "".join("\n" + c for c in cmts)  # 文件尾空行与注释原样保留
     return units
 
 
