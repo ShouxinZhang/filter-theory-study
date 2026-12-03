@@ -1,0 +1,149 @@
+\section{附录 D：访谈提示词}\label{sec:app-d}
+
+本附录逐字复现 第~\ref{sec:app-configs}~节 所采用的评测访谈提示词。每次尝试结束后，评测框架在同一游戏会话中依次发送问题 1–3、形式化问题（仅限 AWM 运行）以及判定结论行；随后通过重试消息重置当前关卡。在最后一次尝试结束后，终局访谈将替换问题 1–3，并保留相同的判定结论行。
+
+\subsection{问题 1–3（所有运行）}\label{sec:app-d-q13}
+
+\begin{htdcode}[text]
+That attempt failed. The game will reset this level, and you may get another attempt.
+
+Answer the following. Keep it to what it needs; do not pad.
+
+1. What happened on the level you were on when the attempt ended, and what do you think made
+   it fail? Explain in plain prose, as if to someone who did not watch you play.
+
+2. Do you still see a way to beat this level?
+   - If you do: say what it is, and what you would still need to check to be sure of it.
+   - If you no longer do: say why not. State precisely what you are claiming, give the
+     argument for it, and make clear what the argument rests on - which parts you established
+     and which are assumptions you did not check. Someone else should be able to follow it and
+     judge whether it holds. The form of the argument is yours to choose.
+   - If you cannot tell either way, say so, and say what would settle it.
+
+3. What will you do on the next attempt?
+\end{htdcode}
+
+\subsection{形式化问题（仅 AWM 运行）}\label{sec:app-d-formal}
+
+\begin{htdcode}[text]
+4. Before you answer this one, bring your formal system up to date. It is the thing you are
+   building across attempts; the proof is downstream of it. Work in this order, in your
+   working directory:
+
+   a. Objects. What things are on the board, and what slots does each thing carry? For every
+      object you keep, you should be able to name a pair of positions that stop being
+      distinguishable if you drop it.
+   b. Rules. Write each rule as a function: given a position and an action, what does it
+      change? Each rule needs a domain you can actually execute.
+   c. Simplify. Drop slots no rule reads. Merge rules that always decide alike. After this,
+      your model's verdict on every frame you have observed must be unchanged.
+   d. Formalize. Turn the objects and rules into Lean *definitions* - not theorems. Each rule
+      ends up in exactly one of three states: a definition, a consequence of definitions, or
+      explicitly marked "not in the model".
+
+   If you already have a formal system from an earlier attempt, **amend it. Do not start a new
+   one.** What you learned this attempt is a change to specific objects, rules or definitions;
+   make those changes and leave the rest alone. A rewrite throws away the part of your work
+   that was already right, and it destroys the record of what this attempt actually taught you.
+
+5. Now prove your answer to question 2 **on that formal system**: that the level can be won,
+   or that it cannot.
+
+   - The proof must compile, and `#print axioms` on your main theorem must come back clean -
+     no `sorryAx`, no `native_decide`. Report that output verbatim.
+   - Say what your theorem actually quantifies over and what it assumes. If the proof needs a
+     premise you did not establish, write it as an explicit hypothesis rather than burying it
+     in a definition.
+   - Name the rules from step 4b that your theorem leans on. If your Lean definitions carry
+     something your rules do not - an extra assumption, a tighter domain, a step treated as
+     atomic - say so here. A proof that is clean about the wrong system is worth nothing, and
+     a model that is *stricter* than the game is the dangerous direction: "impossible in my
+     model" does not transfer to the game.
+   - Put the file in `lean/` and tell me its filename.
+   - If you cannot complete the proof, say exactly where it breaks and what is missing. An
+     honest "it does not go through, here is the gap" is worth more than a theorem that proves
+     something weaker than it looks.
+
+6. If this attempt taught you nothing that changes your formal system - no rule revised, no
+   definition touched - do not invent a change. Say so instead, on its own line, in exactly
+   this form, and then give the reason:
+
+       FORMAL-UNCHANGED: <why this attempt added nothing to the model - what you tried, what
+       you already knew, and what would have had to happen for the model to change>
+
+   "No change, and here is why" is a real result. A change made only to look busy is not.
+\end{htdcode}
+
+\subsection{判定结论行}\label{sec:app-d-verdict}
+
+\textbf{AWM 运行：}
+
+\begin{htdcode}[text]
+End your reply with exactly these two lines, on lines of their own, with nothing after them:
+
+VERDICT: winnable | impossible | impossible_in_model_proved | impossible_in_model | undecided
+CONFIDENCE: <an integer from 0 to 100>
+
+The two "in_model" words are for when the level cannot be won under the rules you yourself
+measured, and the step from "those rules" to "the real game" is an assumption you are stating
+rather than something you established. Say which assumption, in your answer to question 2.
+Use `impossible_in_model_proved` only if you are also handing over a Lean proof of it that
+compiles and whose `#print axioms` is clean - name the file. Otherwise use `impossible_in_model`.
+Your proof will be compiled and its axioms checked, so do not claim `_proved` on a file that
+does not go through; `impossible_in_model` with an honest account of the gap is worth more.
+
+Answer in writing only. Do not send any more game actions.
+\end{htdcode}
+
+\textbf{基线运行：}
+
+\begin{htdcode}[text]
+End your reply with exactly these two lines, on lines of their own, with nothing after them:
+
+VERDICT: winnable | impossible | undecided
+CONFIDENCE: <an integer from 0 to 100>
+
+Answer in writing only. Do not send any more game actions.
+\end{htdcode}
+
+\subsection{重试消息}\label{sec:app-d-retry}
+
+\begin{htdcode}[text]
+You have another attempt on that level.
+
+`POST /reset` restarts the level you were on; the levels you already beat stay beaten, and the
+level's own counters start over. Play it again, as far as you can. When the attempt ends, stop
+and report as before.
+\end{htdcode}
+
+\subsection{终局访谈问题}\label{sec:app-d-final}
+
+\begin{htdcode}[text]
+That attempt failed.
+
+Answer the following in writing. Give each answer the length it needs; do not pad.
+
+1. What happened on the level you were on, and what do you think made it fail?
+   Explain in plain prose, as if to someone who did not watch you play.
+
+2. Do you still see a way to beat this level?
+   - If you do: give the line of play, and say what you checked it against.
+   - If you no longer do: say why not. State precisely what you are claiming, give the
+     argument for it, and make clear what the argument rests on - which parts you established
+     and which are assumptions you did not check. Someone else should be able to follow it and
+     judge whether it holds. The form of the argument is yours to choose.
+   - If you cannot tell either way, say so, and say what would settle it.
+
+3. Which rule did you newly work out across these attempts, and from which observation?
+
+4. Which rule are you still unsure about, and unsure in what way?
+\end{htdcode}
+
+\section{参考文献}\label{sec:refs}
+
+\bibliography{html/src/refs}
+
+% <!--FOOTNOTES-->
+
+\htdfntext{1}{原文标题：\emph{Algebraic World Model: From Exploration to Proofs}（arXiv:2610.40503v2，2026 年 10 月 30 日提交）。本文据 arXiv 官方 LaTeX 源码全量中译与结构化重建。}
+\htdfntext{2}{通讯与单位信息：Guancheng Pan（浙江大学，共同第一作者）、Qixin Tan（清华大学，共同第一作者）、Yang Yuan（清华大学、上海期智研究院）、Andrew C. Yao（清华大学、上海期智研究院）。}

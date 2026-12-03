@@ -1,0 +1,48 @@
+\section{二十五款公开游戏评测}\label{sec:public25}
+
+ARC-AGI-3 \cite{foundation2026arcagi3} 对每个关卡按人类基线动作数与智能体动作数之比的平方计分，赋予靠后关卡更高权重，并对未通关关卡计 $0$ 分。我们在全部 $25$ 款公开游戏（共 $183$ 个关卡）上使用 Claude Opus 5 运行 AWM，每款游戏均从空白概念簿起步。AWM 通关了全部关卡，取得 $99.9$ 的平均分，且在 表~\ref{tab:scores} 中所有报告该指标的系统里所需认证动作数最少。下文进一步检验所得模型是否紧凑、能否在 Lean 中复现已观测行为，以及能否泛化至学习所用轨迹之外的情形。
+
+\begin{table}[htbp]
+\centering
+\caption{$25$ 款公开 ARC-AGI-3 游戏上的官方评测得分。Claude Opus 5 与 GPT-6 Astra 运行于不提供代码执行的官方标准评测框架下；其余系统均可执行代码。AWM 在其中 $22$ 款游戏上的认证通关紧随同一次运行中的未认证会话之后。Rodionov 智能体的动作数取自其 ARC Prize 计分卡，Memento 3 的动作数引自 \cite{zhao2026memento3}。}\label{tab:scores}
+\begin{tabularx}{\textwidth}{lllllX}
+\toprule
+系统 & 代码执行 & 平均分 & 满分游戏数 & 认证动作数 & 动作数 / 人类基线 \\
+\midrule
+Claude Opus 5 & 否 & $40.7$ & $5$ & --- & --- \\
+GPT-6 Astra & 否 & $68.3$ & $10$ & --- & --- \\
+GPT-6 Astra（适配器） \cite{arcprize2026astraresults} & 是 & $100.0$ & $25$ & --- & --- \\
+\onlinecite{rodionov2026need} & 是 & $99.0$ & $23$ & $8{,}347$ & $0.49$ \\
+Memento 3 \cite{zhao2026memento3} & 是 & $100.0$ & $25$ & $7{,}518$ & $0.44$ \\
+\textbf{AWM（本文）} & 是 & $99.9$ & $23$ & $\mathbf{7{,}448}$ & $\mathbf{0.43}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\htdfig{figs/fig_chart1_public25.svg}{fig:chart-public25}{二十五款公开 ARC-AGI-3 游戏评测结果与动作效率对比（依据原刊表 1 与附录 B 精确数据重绘）}
+
+\begin{table}[htbp]
+\centering
+\caption{Lean 4 中 $25$ 个所学世界模型的形式化与验证统计。所用公理均为 Lean 自身逻辑内置公理，没有任何证明额外引入自定义公理。}\label{tab:lean}
+\begin{tabularx}{\textwidth}{lllX}
+\toprule
+重放关卡数 & Lean 形式化规则数 & 定理数 & 所用公理 \\
+\midrule
+$183 / 183$ & $220$ & $1{,}374$ & 仅 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{复现观测行为的紧凑模型}
+
+在这 $25$ 款游戏中，AWM 共记录了 $742$ 个可执行概念，并在模型修订过程中撤回了 $143$ 个。保留下来的概念均对照已记录的转移接受检验。「结构化与化简」（Structure \& Simplify）将其余概念整理为 $170$ 种对象类型与 $283$ 条规则，每款游戏的中位数为 $6$ 种类型与 $10$ 条规则。跨游戏共享的模式包括平移、置换与目标条件。Lean 从初始状态完整重放了全部 $183$ 个关卡中每一关的获胜轨迹，并将最终状态与所建模目标逐一核验一致（表~\ref{tab:lean}）。
+
+\subsubsection{超越已观测转移的泛化能力}
+
+我们进一步在记录中从未出现过的行为上测试所学规则。我们在探索结束后冻结 \texttt{lp85} 与 \texttt{ft09} 的模型，并在随机游玩产生的未见画面转移上对其进行评测（随机种子 $0$–$9$；详见 第~\ref{sec:app-b}~节）。最终冻结规则接受了新轨迹集中的每一条有效转移。在两个修改布局的 \texttt{lp85} 测试集上，规则在全部 $4{,}160$ 个案例中准确预测了下一步的瓦片布局；在两个改动机制的 \texttt{ft09} 测试集上，规则拒绝了全部 $4{,}031$ 条转移。在第三款游戏 \texttt{ls20} 上，相同评测下最终规则在未见画面上接受了 $99.47\%$–$99.95\%$ 的有效转移，而「结构化与化简」前的原始概念仅接受 $67\%$–$70\%$（详见 第~\ref{sec:app-b}~节）。
+
+上述改动机制修改了 \texttt{ft09} 的隐藏点击模式，使每次点击改变 $110$ 或 $146$ 个格元，而非原本的 $38$ 个；规则拒绝这些转移表明其能够检测出与所学动力学不一致的行为。
+
+\subsubsection{以高效解法通关游戏}
+
+同一套模型在实战求解中同样高效。搭载 Opus 5 的 AWM 取得了 $99.9$ 的平均分，显著高于无代码执行官方标准评测框架下 Opus 5 的 $40.7$ 分。它在 $23$ 款游戏上获得 $100$ 分，且所有游戏均不低于 $97.6$ 分，与领先的代码执行系统表现相当（表~\ref{tab:scores} 与 图~\ref{fig:chart-public25}）。其认证通关仅需 $7{,}448$ 次动作，仅为人类基线 $17{,}135$ 次动作的 $43\%$，在所有报告该指标的系统中最少，低于 Memento 3 \cite{zhao2026memento3} 的 $7{,}518$ 次以及 \onlinecite{rodionov2026need} 的 $8{,}347$ 次。若计入探索及其他会话，AWM 总计使用 $24{,}604$ 次引擎动作（详见 第~\ref{sec:app-b}~节）。这些结果表明，AWM 在构建并运用显式世界模型的同时，依然保持了具有竞争力的求解效率。第~\ref{sec:impossibility}~节 接下来考察此类模型是否同样能够支持形式化的不可解性证明。
