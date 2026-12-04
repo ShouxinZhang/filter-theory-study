@@ -1,0 +1,40 @@
+{
+  "assetId": "jewelry.aurora_crystal_gamepad",
+  "release": "crystal-growth-1",
+  "entrypoint": "modeling/aurora_gamepad/build.py",
+  "modules": [
+    "aurora.release"
+  ],
+  "units": "m",
+  "parameters": {
+    "field": "deterministic 3D object-space cleavage, silk and inclusions",
+    "palettes": [
+      "shell",
+      "honey",
+      "rose"
+    ]
+  },
+  "environment": {
+    "blender": "5.3.0",
+    "platform": "Linux x86_64",
+    "externalInput": {
+      "path": ".agents/assets/3d-viz/resources/jewelry/aurora_crystal_gamepad/source.blend",
+      "sha256": "b1c9bf5f2a4d82cb11b8c35d135127f794b6ddea1b318e5875792623e3cccd52"
+    }
+  },
+  "argv": [
+    "blender",
+    "-b",
+    ".agents/assets/3d-viz/resources/jewelry/aurora_crystal_gamepad/source.blend",
+    "--python-exit-code",
+    "1",
+    "-P",
+    "modeling/aurora_gamepad/build.py",
+    "--",
+    "{output}"
+  ],
+  "output": {
+    "file": "aurora_crystal_gamepad.glb",
+    "sha256": "69e7737d2ad442570310724d72291ce2bf29401582f24c95be5f3cc5c25a742d"
+  }
+}

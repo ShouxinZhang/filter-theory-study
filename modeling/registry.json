@@ -258,6 +258,32 @@
         "chassis4x4.hardpoints",
         "body4x4.stampings"
       ]
+    },
+    "aurora.field": {
+      "role": "texture",
+      "path": "modeling/aurora_gamepad/field.py",
+      "dependsOn": []
+    },
+    "aurora.backends": {
+      "role": "material",
+      "path": "modeling/aurora_gamepad/backends.py",
+      "dependsOn": [
+        "aurora.field"
+      ]
+    },
+    "aurora.gallery": {
+      "role": "material",
+      "path": "modeling/aurora_gamepad/showcase.js",
+      "dependsOn": []
+    },
+    "aurora.release": {
+      "role": "export",
+      "path": "modeling/aurora_gamepad/build.py",
+      "dependsOn": [
+        "aurora.field",
+        "aurora.backends",
+        "aurora.gallery"
+      ]
     }
   },
   "recipes": {
@@ -275,6 +301,7 @@
     "vehicles.four_door_4x4": "modeling/recipes/vehicles.four_door_4x4.json",
     "vehicles.touring_4x4": "modeling/recipes/vehicles.touring_4x4.json",
     "vehicles.engine_bay_4x4": "modeling/recipes/vehicles.engine_bay_4x4.json",
-    "vehicles.cargo_bay_4x4": "modeling/recipes/vehicles.cargo_bay_4x4.json"
+    "vehicles.cargo_bay_4x4": "modeling/recipes/vehicles.cargo_bay_4x4.json",
+    "jewelry.aurora_crystal_gamepad": "modeling/recipes/jewelry.aurora_crystal_gamepad.json"
   }
 }
