@@ -1,70 +1,29 @@
-# 数字识别的潜空间输运滤波
+# MNIST 逐窗口推断与参考后验
 
-论文《联合优化下的非线性滤波：神经网络与输运方法》机器学习一章的实验代码。
-在 MNIST 上，把逐块观测下的数字识别作为状态静止的滤波问题，在压缩算子给出的潜空间中比较五种粒子更新：
-自举粒子滤波（BPF），加扰动的 BPF，集合输运粒子滤波（ETPF），逐步训练的输运映射（OTPF），摊销输运映射（摊销 OTPF）。
+实验在同一张 28 × 28 图像上依次揭开 16 个带噪窗口。固定编码器后，按累积观测对 55,000 个训练图像原子精确加权，得到该经验模型的潜空间参考后验。切片 Wasserstein 距离使用 64 个固定方向；类别 TV 比较读出类别分布；准确率与多类 Brier 分数以真实标签计算。refdraw 从参考后验抽取同样数量的等权粒子，供比较采样波动。
 
-## 目录
+## 运行
 
-```text
-run.py                  入口：阶段甲（主实验）与阶段乙（多种子与消融）
-tune_baselines.py       对照方法的超参数选取记录
-official_otpf.py        调用作者官方代码的适配脚本（未跑完，结果未使用）
-latent_filter/
-├── config.py           全部超参数
-├── data.py             数据读取
-├── observe.py          窗口观测模型与似然
-├── nets.py             压缩还原算子，条件网络，成批小网络
-├── train.py            三个网络的训练与极大极小损失
-├── evaluate.py         统一的评估流程与指标
-├── plots.py            绘图
-└── filters/            bpf，etpf，otpf_online，amortized
-outputs/
-├── metrics/            main.json（主实验），extra.json（多种子与消融）
-└── figures/            曲线，耗时，粒子示例
-```
-
-`data/`，`outputs/checkpoints/`，`outputs/logs/` 与 `third_party/` 不纳入版本管理。
-
-## 复现
-
-环境：Python 3.12，PyTorch，torchvision，matplotlib，一块显卡。MNIST 缺失时自动下载到 `data/`。
+在本目录使用带 PyTorch、torchvision、NumPy 和 matplotlib 的 Python 环境。训练与正式计时使用同一设备。
 
 ```bash
-python run.py --fresh
+python run.py --smoke
+python run.py --stage select
+python run.py --stage test
+python run.py --stage report
 ```
 
-主实验约 7 分钟，全部约 19 分钟（笔记本 RTX 5090）。`--stage a` 只跑主实验，`--smoke` 为一分钟内的冒烟测试，
-`--set 键=值` 可覆盖 `latent_filter/config.py` 中的任一超参数。训练好的网络存入 `outputs/checkpoints/`，再次运行时自动复用。
+默认按上述三个正式阶段顺序运行。通过 `--run-dir DIR` 指定结果目录；各阶段使用同一路径。冒烟测试写入其独立的 smoke 子目录。数据准备与调参仅打开官方训练分区，使用分层划出的 5,000 张验证图中的固定配对子集选择候选。选择准则、候选全集、胜出设置和冻结后的正式协议分别见 selection_prereg.json、selection.json 和 freeze.json。训练检查点按分区、实际权重、预算和种子隔离，重启时复用已完成的检查点和逐图批次。
 
-## 主要结果
+正式测试取固定的 2,000 个官方测试索引，排除旧主表的前 500 张。此前的代码曾在整个官方测试集上计算全图重构误差和读出准确率。split_manifest.json 记录分区和历史用途。按测试图索引固定噪声与初始粒子，以相同观测比较 BPF、加扰动 BPF、ETPF、逐步在线 OTPF 和摊销 OTPF。完整窗口与 PCA 递推、同信息的在线累积与离线模型、原图与解码图诊断分别比较。原图模式用训练原图算参考权重，解码模式用对应重构图算权重并重训摊销网络。
 
-256 个粒子，500 幅测试图像，3 个随机种子；全图观测后的识别准确率与每幅图像每步的在线耗时。
+## 结果与核验
 
-| 方法 | 识别准确率 | 在线耗时 |
-| --- | --- | --- |
-| BPF | 49.2% | 0.034 ms |
-| BPF 加扰动 | 53.9% | 0.034 ms |
-| ETPF | 54.7% | 0.24 ms |
-| OTPF | 81.8% | 17.2 ms |
-| 摊销 OTPF | 96.8% | 0.015 ms |
-
-完整图像直接压缩后读出的准确率为 97.8%，是各方法的上限参照。
-
-## 关于对照方法的说明
-
-- 五种方法均由本文在同一框架下独立实现，共用同一压缩还原算子，同一批初始粒子与同一批观测噪声。
-- ETPF 与 OTPF 的超参数由 `tune_baselines.py` 在前 100 幅测试图像上选取，这对它们有利；摊销 OTPF 不参与该选参。
-- OTPF 按原文（Al-Jarrah 等）的思路重新实现，并加入观测降维以稳定训练，不是作者的官方代码。
-  曾尝试直接调用官方实现（`official_otpf.py`），因其固定在 CPU 上逐幅运行，耗时过长而中止，没有结果。
-  因此本实验不能对官方实现的表现下任何结论。
-- 摊销映射离线使用全部训练样本；依赖权重的方法对每幅图像只有 N 个先验粒子。
-- 网络只训练一次；随机种子只影响初始粒子与观测噪声；消融为单个种子。
-
-## 第三方代码
-
-`official_otpf.py` 需要作者的官方仓库，本仓库不附带：
+每个实验单元在 trials 目录写入配置、成本、逐图逐步 npz 和完成标记。report 目录汇总各步指标、同图配对差、两层随机变异和成本。全图读出作为描述性基线。正式表格按各自的样本量解读；离线训练与逐图在线开销分别计量。
 
 ```bash
-git clone --depth 1 https://github.com/Mohd9485/Filtering-with-Optimal-Transport.git third_party/Filtering-with-Optimal-Transport
+PYTHONPATH=. python tests/test_reference.py
+python -m unittest discover -s tests
 ```
+
+独立的官方 OTPF 适配器从已完成的同图测试单元读取输入；运行它需要在 third_party/ 下另行配置上游实现。主表使用仓库中的具名实现。历史协议的主表和补充 JSON 保留在 outputs/metrics/main.json 与 extra.json 供溯源。
