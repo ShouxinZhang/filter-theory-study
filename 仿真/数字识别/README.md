@@ -31,3 +31,5 @@ python -m unittest discover -s tests
 正式矩阵包括两种递推方法的等轮数对照。两者在共同的验证候选中取最大轮数，并使用同一批图像、观测及初始粒子。结果归入 projection 子集，具体设置见 projection_control.json。
 
 正式矩阵完整后，使用 `python make_mnist_section.py RUN_DIR OUTPUT_TEX --figure-dir FIGURE_DIR` 从汇总 CSV 和冻结清单重建论文第 4.5 节的正文、表格及逐窗误差图。图以同名的 PDF 和 SVG 分别供印刷版和网页版使用。
+
+两种图都通过同一个入口读取相同的指标。默认导出正式双面板的 PDF/SVG；在上述命令末尾添加 `--markers`，会在图件目录生成几何标记试绘 `ml_curves_markers.png`。修改数据读取请看 mnist_results.py，调整配色、点型及字体请看 mnist_plot_style.py，绘图和导出位于 mnist_figure.py。正式样本数由实际锁定的测试索引确定，并记录在 freeze.json 顶层的 n_test；嵌套的 config.n_test 用于兼容旧记录。
