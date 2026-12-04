@@ -180,31 +180,38 @@ $$
 
 ### 分类判决与潜后验精度
 
+{@cw:fig:ml-evolution} 以配对子集的首幅测试图像为例，展示随窗口揭示而更新的粒子。
+
+<figure class="fig" data-label="cw:fig:ml-evolution">
+<img src="figs/ml_evolution.svg" alt="">
+<figcaption>同一数字的逐窗观测与粒子解码（测试索引 8054，真实类别 4）。首行蓝灰色为尚未观测的像素。其余各行按方法展示每步粒子数组的前 4 个解码样本</figcaption>
+</figure>
+
 用粒子读出频率 $\hat p_c$ 估计读出类别 $\widetilde C=\ell(Z)$ 的条件概率。在真实标签 $C$ 上报告众数判决准确率和多类 Brier 分数 $\sum_c(\hat p_c-\mathbf 1_{\{C=c\}})^2$。完整无噪原图的直接压缩与读出作为分类基线。{@cw:tab:ml-main} 同时列出两种重复的波动。
 
 <figure class="tbl" data-label="cw:tab:ml-main">
 <figcaption>原图窗口的分类结果及末步准确率波动</figcaption>
 <table>
-<thead><tr><th>方法</th><th>半程（%）</th><th>末步（%）</th><th>末步 Brier</th><th>重训间</th><th>重训内</th></tr></thead>
+<thead><tr><th>方法</th><th>半程（%）$\uparrow$</th><th>末步（%）$\uparrow$</th><th>末步 Brier $\downarrow$</th><th>重训间</th><th>重训内</th></tr></thead>
 <tbody>
 <tr><td>BPF</td><td>46.7</td><td>46.8</td><td>1.064</td><td>0.13</td><td>1.14</td></tr>
 <tr><td>BPF 加扰动</td><td>48.0</td><td>48.6</td><td>0.999</td><td>0.38</td><td>1.15</td></tr>
 <tr><td>ETPF</td><td>54.0</td><td>54.5</td><td>0.905</td><td>0.31</td><td>0.78</td></tr>
-<tr><td>静态摊销</td><td>89.6</td><td>97.1</td><td>0.046</td><td>0.02</td><td>0.15</td></tr>
+<tr><td>静态摊销</td><td>**89.6**</td><td>**97.1**</td><td>**0.046**</td><td>0.02</td><td>0.15</td></tr>
 </tbody>
 </table>
 </figure>
 
-表内两列波动均以百分点为单位。先对测试图求平均，重训间取各重训平均准确率的样本标准差，重训内取每次重训下各评估重复方差的平均后开方。全图直接读出准确率为 97.9%，逐窗静态摊销的末步准确率为 97.1%。
+粗体表示该列最优值。表内两列波动均以百分点为单位。先对测试图求平均，重训间取各重训平均准确率的样本标准差，重训内取每次重训下各评估重复方差的平均后开方。全图直接读出准确率为 97.9%，逐窗静态摊销的末步准确率为 97.1%。
 
 给定测试观测，对训练库的全部原图计算累积高斯似然。第 $i$ 幅原图 $x_i$ 的权重满足 $w_{i,k}\propto\exp[-\sum_{j=1}^k\|y_j-H_jx_i\|^2/(2\sigma^2)]$，归一化后得到 $\pi_k^{\rm ref}=\sum_i w_{i,k}\delta_{\mathscr T_{\Rightarrow}(x_i)}$。该分布是给定经验先验和原图观测模型的后验。对读出相同的原子汇总质量即得参考读出概率。在 64 个固定单位方向上分别计算一维加权 Wasserstein 距离平方，取平均后开方得到切片 $W_2$。读出概率的全变差（TV）为两组类别概率绝对差之和的一半。
 
-{@cw:tab:ml-posterior} 并列原图和解码图观测下的步均误差。后者以解码图生成测试观测、训练配对和参考似然，并重新拟合摊销网络。两种模式共用测试图索引与噪声流。参考抽样一行表示各步依参考权重直接抽取同样数量的粒子，给出有限采样的误差尺度。
+{@cw:tab:ml-posterior} 并列原图和解码图观测下的步均误差。后者以解码图生成测试观测、训练配对和参考似然，并重新拟合摊销网络。两种模式共用测试图索引与噪声流。参考抽样一行表示各步依参考权重直接抽取同样数量的粒子，给出有限采样的误差尺度。粗体表示七种滤波方法中的列最优值。
 
 <figure class="tbl" data-label="cw:tab:ml-posterior">
 <figcaption>共同子集的末步识别准确率与步均后验误差</figcaption>
 <table>
-<thead><tr><th>方法</th><th>原图（%）</th><th>原图 $W_2$</th><th>原图 TV</th><th>解码图 $W_2$</th><th>解码图 TV</th></tr></thead>
+<thead><tr><th>方法</th><th>原图（%）$\uparrow$</th><th>原图 $W_2\downarrow$</th><th>原图 TV $\downarrow$</th><th>解码图 $W_2\downarrow$</th><th>解码图 TV $\downarrow$</th></tr></thead>
 <tbody>
 <tr><td>BPF</td><td>55.6</td><td>0.800</td><td>0.438</td><td>0.742</td><td>0.395</td></tr>
 <tr><td>BPF 加扰动</td><td>58.3</td><td>0.759</td><td>0.420</td><td>0.684</td><td>0.370</td></tr>
@@ -212,10 +219,16 @@ $$
 <tr><td>递推 PCA</td><td>83.3</td><td>0.618</td><td>0.364</td><td>0.555</td><td>0.340</td></tr>
 <tr><td>递推全窗</td><td>28.1</td><td>1.051</td><td>0.758</td><td>1.019</td><td>0.748</td></tr>
 <tr><td>累积在线</td><td>3.1</td><td>0.962</td><td>0.888</td><td>0.950</td><td>0.888</td></tr>
-<tr><td>静态摊销</td><td>94.8</td><td>0.396</td><td>0.152</td><td>0.333</td><td>0.113</td></tr>
+<tr><td>静态摊销</td><td>**94.8**</td><td>**0.396**</td><td>**0.152**</td><td>**0.333**</td><td>**0.113**</td></tr>
 <tr><td>参考抽样</td><td>94.4</td><td>0.056</td><td>0.016</td><td>0.055</td><td>0.017</td></tr>
 </tbody>
 </table>
+</figure>
+
+{@cw:fig:ml-curves} 给出相同图像与观测步上的后验误差。
+<figure class="fig" data-label="cw:fig:ml-curves">
+<img src="figs/ml_curves.svg" alt="">
+<figcaption>原图配对子集的读出类别全变差与潜后验切片距离随观测步数的变化</figcaption>
 </figure>
 
 在原图观测下，累积在线减去静态摊销的配对步均切片 $W_2$ 差为 $+0.567$，跨图像的配对标准误为 0.026。该差值同时受训练方式、容量与预算影响。原图与解码图诊断改变了观测分布和参考后验，跨列差异不能单独归因于似然失配。
@@ -224,12 +237,6 @@ $$
 
 在同一子集、同一批量下，递推 PCA、递推全窗、累积在线及静态摊销每张图处理完整观测序列的在线时间分别为 2775.62、369.68、95.56、0.50 毫秒。
 
-{@cw:fig:ml-curves} 给出相同图像与观测步上的后验误差。
-<figure class="fig" data-label="cw:fig:ml-curves">
-<img src="figs/ml_curves.svg" alt="">
-<figcaption>原图配对子集的读出类别全变差与潜后验切片距离随观测步数的变化</figcaption>
-</figure>
-
 ### 计算预算、粒子规模与潜空间维数
 
 在同一设备和批量下预热后计时，每图在线时间为全部观测步的批量耗时除以图像数。计时包含在线拟合与粒子更新，参考后验计算另计。{@cw:tab:ml-budget} 按固定服务规模匹配预算。先用验证计时估算在线迭代数，再报告正式测试的实测成本。
@@ -237,42 +244,23 @@ $$
 <figure class="tbl" data-label="cw:tab:ml-budget">
 <figcaption>固定服务量下的实测成本与步均切片 $W_2$</figcaption>
 <table>
-<thead><tr><th>离线档/s</th><th>在线轮数</th><th>摊销/s</th><th>在线/s</th><th>摊销 $W_2$</th><th>在线 $W_2$</th></tr></thead>
+<thead><tr><th>离线档/s</th><th>在线轮数</th><th>摊销/s $\downarrow$</th><th>在线/s $\downarrow$</th><th>摊销 $W_2\downarrow$</th><th>在线 $W_2\downarrow$</th></tr></thead>
 <tbody>
-<tr><td>60</td><td>32</td><td>60.1</td><td>59.6</td><td>0.430</td><td>1.032</td></tr>
-<tr><td>120</td><td>65</td><td>120.1</td><td>116.8</td><td>0.405</td><td>1.070</td></tr>
-<tr><td>240</td><td>131</td><td>240.1</td><td>234.2</td><td>0.396</td><td>1.046</td></tr>
+<tr><td>60</td><td>32</td><td>60.1</td><td>**59.6**</td><td>**0.430**</td><td>1.032</td></tr>
+<tr><td>120</td><td>65</td><td>120.1</td><td>**116.8**</td><td>**0.405**</td><td>1.070</td></tr>
+<tr><td>240</td><td>131</td><td>240.1</td><td>**234.2**</td><td>**0.396**</td><td>1.046</td></tr>
 </tbody>
 </table>
 </figure>
 
-表中服务规模为 200 张，两种总成本均省略相同的编码与读出训练（主维数下各次训练平均 2.9 秒），包含对应方法的离线及在线开销。预算表取首个重训种子，并对粒子和噪声重复求平均。按验证胜出配置的实测每图耗时推算，摊销离线成本相对累积在线的回收点约为 2525 张。
+同一预算档内，成本和误差分别加粗较小值。表中服务规模为 200 张，两种总成本均省略相同的编码与读出训练（主维数下各次训练平均 2.9 秒），包含对应方法的离线及在线开销。预算表取首个重训种子，并对粒子和噪声重复求平均。按验证胜出配置的实测每图耗时推算，摊销离线成本相对累积在线的回收点约为 2525 张。
 
-<figure class="tbl" data-label="cw:tab:ml-particles">
-<figcaption>粒子规模消融的末步分类结果（%）</figcaption>
-<table>
-<thead><tr><th>$N$</th><th>BPF</th><th>BPF 加扰动</th><th>ETPF</th><th>静态摊销</th></tr></thead>
-<tbody>
-<tr><td>64</td><td>37.5</td><td>38.5</td><td>49.7</td><td>94.8</td></tr>
-<tr><td>256</td><td>55.6</td><td>58.3</td><td>62.2</td><td>94.8</td></tr>
-<tr><td>1024</td><td>67.4</td><td>69.8</td><td>69.4</td><td>95.5</td></tr>
-</tbody>
-</table>
+{@cw:fig:ml-ablations} 在共同测试子集上比较粒子规模与潜维数对末步识别的影响。粒子规模改变时沿用相同观测噪声；潜维数改变时重训编码、读出和摊销网络，各维数使用相同的摊销训练时长。
+
+<figure class="fig" data-label="cw:fig:ml-ablations">
+<img src="figs/ml_ablations.svg" alt="">
+<figcaption>粒子规模与潜空间维数对末步分类准确率的影响（左图固定 $n_d=16$，右图固定 $N=256$）</figcaption>
 </figure>
-
-<figure class="tbl" data-label="cw:tab:ml-dim">
-<figcaption>潜空间维数消融的末步分类结果（%）</figcaption>
-<table>
-<thead><tr><th>$n_d$</th><th>BPF</th><th>BPF 加扰动</th><th>ETPF</th><th>静态摊销</th></tr></thead>
-<tbody>
-<tr><td>8</td><td>60.4</td><td>59.7</td><td>66.3</td><td>93.8</td></tr>
-<tr><td>16</td><td>55.6</td><td>58.3</td><td>62.2</td><td>94.8</td></tr>
-<tr><td>32</td><td>58.3</td><td>57.6</td><td>58.3</td><td>95.1</td></tr>
-</tbody>
-</table>
-</figure>
-
-{@cw:tab:ml-particles} 与{@cw:tab:ml-dim} 在共同测试子集上给出消融结果。粒子规模改变时沿用相同观测噪声；潜维数改变时重训编码、读出和摊销网络，各维数使用相同的摊销训练时长。
 
 <!--/tex-file-->
 
