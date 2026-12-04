@@ -9,7 +9,7 @@
 \textbf{离线阶段：}计算 $z_j=\mathscr T_{\Rightarrow}(x_j)$，$j=1,\dots,M$\;
 \While{未达训练预算}{
     独立抽取 $j,j'\sim\mathrm{Unif}\{1,\dots,M\}$、步数 $k\sim\mathrm{Unif}\{1,\dots,K\}$ 与噪声 $n\sim\mathcal N(\bm 0,\sigma^2\bm I_{n_D})$，取样本对 $(z_j,x_j)$、独立先验 $\bar z=z_{j'}$，构造 $\tilde y_k=(\bm m_k\odot(x_j+n),\bm m_k)$\;
-    交替沿随机梯度上升（$f$）与多步下降（$T$）更新\cref{cw:eq:ml-objective} 的 $J(f,T)$\;
+    对批样本经验目标 $\widehat J(\phi,\theta)$，先固定 $\phi$ 更新 $\theta$ 作多步下降，再固定 $\theta$ 更新 $\phi$ 作一步上升\;
 }
 \textbf{在线阶段：}抽取 $z_0^{+,(1..N)}\sim\mathbb P_Z$\;
 \For{$k=1,\dots,K$}{

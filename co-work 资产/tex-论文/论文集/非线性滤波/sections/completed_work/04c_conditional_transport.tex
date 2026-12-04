@@ -11,7 +11,7 @@
 \end{equation}
 式~\eqref{cw:eq:ml-joint-constraint} 表明，将独立先验样本 $\bar Z$ 连同实际观测 $Y$ 送入映射后，所得二元组 $(T(\bar Z,Y),Y)$ 与真实状态—观测对 $(Z,Y)$ 同分布。满足式~\eqref{cw:eq:ml-joint-constraint} 的可测映射一般并不唯一；与式~\eqref{cw:eq:monge} 的二次代价准则一致，在可行映射族中选取平均平方位移最小者：
 \begin{equation}\label{cw:eq:ml-constrained}
-\min_{T}\ \mathbb E_{(\bar Z,Y)\sim\mathbb P_Z\otimes\mathbb P_Y}\Bigl[\tfrac12\bigl\|T(\bar Z,Y)-\bar Z\bigr\|^2\Bigr]
+\inf_{T}\ \mathbb E_{(\bar Z,Y)\sim\mathbb P_Z\otimes\mathbb P_Y}\Bigl[\tfrac12\bigl\|T(\bar Z,Y)-\bar Z\bigr\|^2\Bigr]
 \qquad\text{s.t.}\qquad (S_T)_*(\mathbb P_Z\otimes\mathbb P_Y)=\mathbb P_{(Z,Y)}.
 \end{equation}
 
@@ -20,7 +20,7 @@
 \langle f,(S_T)_*(\mathbb P_Z\otimes\mathbb P_Y)\rangle_{\mathcal S_Z\times\mathcal S_Y}
 =\langle S_T^*f,\mathbb P_Z\otimes\mathbb P_Y\rangle_{\mathcal S_Z\times\mathcal S_Y},
 \end{equation}
-将检验函数 $f$ 作为约束乘子并入目标，定义对偶鞍点泛函：
+将检验函数 $f$ 作为约束乘子并入目标，定义拉格朗日泛函：
 \begin{equation}\label{cw:eq:ml-objective}
 \begin{aligned}
 J(f,T):={}&\langle f,\mathbb P_{(Z,Y)}\rangle_{\mathcal S_Z\times\mathcal S_Y}
@@ -28,29 +28,29 @@ J(f,T):={}&\langle f,\mathbb P_{(Z,Y)}\rangle_{\mathcal S_Z\times\mathcal S_Y}
 &+\mathbb E_{(\bar Z,Y)\sim\mathbb P_Z\otimes\mathbb P_Y}\Bigl[\tfrac12\bigl\|T(\bar Z,Y)-\bar Z\bigr\|^2\Bigr].
 \end{aligned}
 \end{equation}
-当推前约束式~\eqref{cw:eq:ml-joint-constraint} 不成立时，$\sup_f J(f,T)=+\infty$，故原约束问题~\eqref{cw:eq:ml-constrained} 等价于 $\min_T\sup_f J(f,T)$。交换极值次序后得到无约束极大极小鞍点问题：
+当推前约束成立时，两项检验函数期望相消；当约束失效时，存在期望差非零的有界连续函数，对其作符号调整和任意倍数缩放即得 $\sup_f J(f,T)=+\infty$。因此，式~\eqref{cw:eq:ml-constrained} 的值为 $\inf_T\sup_f J(f,T)$。两种极值次序满足弱对偶关系
 \begin{equation}\label{cw:eq:ml-minimax}
-(f^{\optstar},T^{\optstar})\in\operatorname*{argmax}_{f}\ \operatorname*{argmin}_{T}\ J(f,T).
+\sup_f\inf_T J(f,T)\ \leq\ \inf_T\sup_f J(f,T).
 \end{equation}
-在式~\eqref{cw:eq:ml-objective} 中，前两项之差度量推前联合分布与真实联合分布在检验函数 $f$ 下的期望偏差，外层极大化寻找最具区分度的判别函数，内层极小化驱动推前样本匹配真实后验；末项则以二次位移代价固定最优映射的几何选择。关于第一变元的凸势约束与极值交换合法性的严格条件参见文献\cite{aljarrah2024brenier}。值得注意的是，泛函 $J(f,T)$ 仅通过联合样本 $(Z,Y)$ 与独立样本 $\bar Z$ 的期望定义，不涉及观测条件密度的显式解析求值。
+实验用检验网络 $f_\phi$ 和输运网络 $T_\theta$ 参数化式~\eqref{cw:eq:ml-objective}，将各项期望替换为同一批样本的平均，得到经验目标 $\widehat J(\phi,\theta)$。固定 $\phi$ 更新 $\theta$ 以减小该目标，再固定 $\theta$ 更新 $\phi$ 以增大该目标。训练在给定预算内求近似映射，无须假设式~\eqref{cw:eq:ml-minimax} 取等号。
 
 \subsection{潜空间局部序贯观测模型与最优识别准则}\label{cw:sec:ml-problem}
 
-将第~\ref{cw:sec:ml-compress}~节的流形表示用于局部序贯观测下的模式识别。设完整高维对象 $X\in\mathcal S_X=\mathbb R^{n_D}$ 及其离散类别 $C\in\{0,\dots,9\}$ 由潜空间坐标 $Z\in\mathcal S_Z=\mathbb R^{n_d}$（$n_d<n_D$）经还原算子 $\mathscr T_{\Leftarrow}:\mathcal S_Z\to\mathcal S_X$ 与读出映射 $\ell:\mathcal S_Z\to\{0,\dots,9\}$ 确定：
+设完整图像 $X\in\mathcal S_X$，其潜编码为 $Z\in\mathcal S_Z$。在式~\eqref{cw:eq:ml-prior} 所取的经验先验模型中，
 \begin{equation}\label{cw:eq:ml-latent}
-X=\mathscr T_{\Leftarrow}(Z),\qquad C=\ell(Z),\qquad Z\sim\mathbb P_Z,
+X\sim\hat{\mathbb P}_{M;X},\qquad Z=\mathscr T_{\Rightarrow}(X),\qquad Z\sim\mathbb P_Z.
 \end{equation}
-其中先验 $\mathbb P_Z$ 取式~\eqref{cw:eq:ml-prior} 的经验推前测度。在序贯观测过程中，底层对象保持静止，时刻 $k\in\{1,\dots,K\}$ 仅经由局部选择矩阵 $\bm H_k\in\{0,1\}^{r^2\times n_D}$ 观测第 $k$ 个 $r\times r$ 窗口的含噪响应：
+解码图像 $\mathscr T_{\Leftarrow}(Z)$ 用于近似还原 $X$。在序贯观测过程中，底层对象保持静止，时刻 $k\in\{1,\dots,K\}$ 仅经由局部选择矩阵 $\bm H_k\in\{0,1\}^{r^2\times n_D}$ 观测第 $k$ 个 $r\times r$ 窗口的含噪响应：
 \begin{equation}\label{cw:eq:ml-model}
 \begin{aligned}
-&Z_k=Z_{k-1},\qquad Z_0\sim\mathbb P_Z,\\
-&Y_k=\bm H_k\mathscr T_{\Leftarrow}(Z_k)+N_{y,k},\qquad N_{y,k}\sim\mathcal N(\bm 0,\sigma^2\bm I_{r^2}),
+&Z_k=Z_{k-1},\qquad Z_0=\mathscr T_{\Rightarrow}(X),\\
+&Y_k=\bm H_kX+N_{y,k},\qquad N_{y,k}\sim\mathcal N(\bm 0,\sigma^2\bm I_{r^2}),
 \end{aligned}
 \end{equation}
-各时刻观测噪声 $\{N_{y,k}\}$ 相互独立且与 $Z_0$ 独立。式~\eqref{cw:eq:ml-model} 是第~\ref{cw:sec:model}~节一般非线性滤波模型在潜状态静止（过程噪声恒为零）下的具体实例。
+各时刻观测噪声相互独立，并独立于原图 $X$。因此给定 $X$ 时各窗口观测条件独立；若仅给定编码 $Z$，多个窗口仍可能通过未被编码保留的图像信息相关。
 
 \begin{proposition}[序贯识别的最优后验准则]\label{cw:lem:ml-bayes-rule}
-在生成关系~\eqref{cw:eq:ml-latent} 与状态空间模型~\eqref{cw:eq:ml-model} 下，时刻 $k$ 使错判概率 $\mathbb P\bigl(\hat c_k(Y_{1:k})\neq C\bigr)$ 最小的可测分类准则满足
+设类别满足 $C=\ell(Z)$，其中 $\ell$ 为给定的类别读出映射。在观测模型~\eqref{cw:eq:ml-model} 下，时刻 $k$ 使错判概率 $\mathbb P\bigl(\hat c_k(Y_{1:k})\neq C\bigr)$ 最小的可测分类准则满足
 \begin{equation}\label{cw:eq:ml-bayes-rule}
 \hat c_k^{\optstar}(y_{1:k})\in\operatorname*{argmax}_{c\in\{0,\dots,9\}}\
 \mathbb P_{Z_k\mid Y_{1:k}=y_{1:k}}\bigl(\ell^{-1}(c)\bigr).
@@ -69,18 +69,21 @@ $\mathbb P\bigl(\hat c_k(Y_{1:k})=C\bigr)=\mathbb E_{Y_{1:k}\sim\mathbb P_{Y_{1:
 
 \subsection{静止潜状态下滤波后验的一步累积表示}\label{cw:sec:ml-static-theory}
 
-一般动态系统中，第 $k$ 步预测分布 $\mathbb P_{Z_k\mid Y_{1:k-1}=y_{1:k-1}}$ 依赖历史观测路径，使式~\eqref{cw:eq:ml-minimax} 中的源分布随步改变。在式~\eqref{cw:eq:ml-model} 的静态演化下，多步递推后验可精确化归为固定先验上的一步条件更新。
+一般动态系统中，第 $k$ 步预测分布 $\mathbb P_{Z_k\mid Y_{1:k-1}=y_{1:k-1}}$ 依赖历史观测路径，因而条件输运的源分布也随步改变。在式~\eqref{cw:eq:ml-model} 的静态演化下，多步递推后验可精确化归为固定先验上的一步条件更新。
 
 \begin{proposition}[静止状态下滤波后验的一步表示]\label{cw:lem:ml-static}
-设潜状态满足 $Z_k=Z_0\sim\mathbb P_Z$，且给定潜状态时各时刻观测 $\{Y_j\}_{j=1}^k$ 条件独立，条件密度记为 $p_{Y_j\mid Z_j}(y_j\mid z)$。当分母积分有限且严格为正时，对任意时刻 $k\ge1$ 有
+在模型~\eqref{cw:eq:ml-model} 下，固定累积观测 $y_{1:k}$，记 $\varphi_\sigma$ 为窗口噪声 $\mathcal N(\bm 0,\sigma^2\bm I_{r^2})$ 的密度，$L_k(z)$ 为给定 $Z=z$ 时该累积观测的联合密度。则
 \begin{equation}\label{cw:eq:ml-static}
+\begin{aligned}
+L_k(z)&=\int_{\mathcal S_X}\prod_{j=1}^k\varphi_\sigma(y_j-\bm H_jx)\,\mathrm d\mathbb P_{X\mid Z=z}(x),\\
 \frac{\mathrm d\mathbb P_{Z_k\mid Y_{1:k}=y_{1:k}}}{\mathrm d\mathbb P_Z}(z)
-=\frac{\prod_{j=1}^k p_{Y_j\mid Z_j}(y_j\mid z)}{\int_{\mathcal S_Z}\prod_{j=1}^k p_{Y_j\mid Z_j}(y_j\mid\tilde z)\,\mathrm d\mathbb P_Z(\tilde z)},
+&=\frac{L_k(z)}{\int_{\mathcal S_Z}L_k(\tilde z)\,\mathrm d\mathbb P_Z(\tilde z)}.
+\end{aligned}
 \end{equation}
-即第 $k$ 步递推滤波后验等于以累积观测 $y_{1:k}$ 对初始先验 $\mathbb P_Z$ 作单次更新所得的后验分布。
+即第 $k$ 步后验可由累积观测对初始先验作一次条件化得到。
 \end{proposition}
 \begin{proof}
-因 $Z_k=Z_0\sim\mathbb P_Z$，由各时刻观测给定潜状态的条件独立性，给定 $Z_k=z$ 时累积观测 $Y_{1:k}$ 关于观测空间乘积体积测度的条件密度为 $p_{Y_{1:k}\mid Z_k}(y_{1:k}\mid z)=\prod_{j=1}^k p_{Y_j\mid Z_j}(y_j\mid z)$。对先验测度 $\mathbb P_Z$ 与该联合条件密度直接应用测度形式的 Bayes 条件化法则，并在分母有限且严格为正时归一化，即得式~\eqref{cw:eq:ml-static}。
+给定 $X=x$ 时，独立窗口噪声给出式中各高斯密度的乘积。由于 $Z$ 是 $X$ 的函数，再对同一原图的条件分布 $\mathbb P_{X\mid Z=z}$ 积分，即得 $L_k(z)$。高斯密度有界且严格为正，故归一化分母有限且非零。由 $Z_k=Z$ 和 Bayes 公式即得第二式。
 \end{proof}
 
 当各观测窗口 $\{\bm H_j\}_{j=1}^K$ 覆盖的像素互不重叠时，记 $y\in\mathbb R^{n_D}$ 为叠加全图观测噪声后的像素向量，$\bm m_k\in\{0,1\}^{n_D}$ 为标记前 $k$ 个窗口覆盖像素位置的二值掩码向量，则变长累积观测 $y_{1:k}$ 可统一嵌入定长空间表示为 $(\bm m_k\odot y,\bm m_k)$（未揭示区域置零，并由 $\bm m_k$ 区分未观测像素与零值背景）。结合命题~\ref{cw:lem:ml-static} 与式~\eqref{cw:eq:ml-joint-constraint}，若同一条件输运映射 $T$ 能精确表示各步后验，则对每个 $k\in\{1,\dots,K\}$ 及几乎所有累积观测 $y_{1:k}$，应有
