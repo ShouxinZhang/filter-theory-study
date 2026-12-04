@@ -77,16 +77,18 @@ export class WeaponVfxSystem {
     };
     this._lastWorld = null;
 
-    // Reusable dynamic flash lights (2 total)
+    // Reusable dynamic flash lights (2 total; keep permanently mounted with intensity=0 when idle to avoid PBR shader recompilation)
     this._muzzleLight = new THREE.PointLight(0xffb703, 0, 24, 1.7);
-    this._muzzleLight.visible = false;
+    this._muzzleLight.position.set(0, -9999, 0);
+    this._muzzleLightActive = false;
     this._muzzleLightAge = 0;
     this._muzzleLightMaxAge = 0.14;
     this._muzzleLightPeak = 0;
     this.root.add(this._muzzleLight);
 
     this._explosionLight = new THREE.PointLight(0xff7b00, 0, 38, 1.5);
-    this._explosionLight.visible = false;
+    this._explosionLight.position.set(0, -9999, 0);
+    this._explosionLightActive = false;
     this._explosionLightAge = 0;
     this._explosionLightMaxAge = 0.42;
     this._explosionLightPeak = 0;
@@ -104,6 +106,19 @@ export class WeaponVfxSystem {
     this._smokePool = [];
     this._sparkPool = [];
     this._brassPool = [];
+    this._allPools = [
+      this._apfsdsPool,
+      this._he155Pool,
+      this._peaPool,
+      this._tracerPool,
+      this._muzzleFxPool,
+      this._shockwavePool,
+      this._explosionPool,
+      this._craterPool,
+      this._smokePool,
+      this._sparkPool,
+      this._brassPool,
+    ];
 
     this._initSharedGeometriesAndMaterials();
     this._initApfsdsPool();
@@ -887,21 +902,36 @@ export class WeaponVfxSystem {
    * @returns {boolean}
    */
   fireProjectile(payloadOrType = {}, posOrigin = null, posDir = null, posOpts = null) {
-    let opts;
-    if (typeof payloadOrType === 'string') {
-      opts = { ...(posOpts || {}), type: payloadOrType, origin: posOrigin, dir: posDir };
-    } else {
-      opts = payloadOrType || {};
-    }
+    let type;
+    let origin;
+    let dir;
+    let speed;
+    let gravity;
+    let life;
+    let world;
+    let muzzleFlashScale;
 
-    const type = opts.type || 'tracer';
-    const origin = opts.origin;
-    const dir = opts.dir || opts.direction;
-    const speed = opts.speed;
-    const gravity = opts.gravity;
-    const life = opts.life;
-    const world = opts.world || opts.rangeStage || null;
-    const muzzleFlashScale = Number.isFinite(opts.muzzleFlashScale) ? opts.muzzleFlashScale : 1.0;
+    if (typeof payloadOrType === 'string') {
+      const o = posOpts;
+      type = payloadOrType || 'tracer';
+      origin = posOrigin;
+      dir = posDir;
+      speed = o ? o.speed : undefined;
+      gravity = o ? o.gravity : undefined;
+      life = o ? o.life : undefined;
+      world = o ? (o.world || o.rangeStage || null) : null;
+      muzzleFlashScale = (o && Number.isFinite(o.muzzleFlashScale)) ? o.muzzleFlashScale : 1.0;
+    } else {
+      const o = payloadOrType;
+      type = (o && o.type) || 'tracer';
+      origin = o ? o.origin : null;
+      dir = o ? (o.dir || o.direction) : null;
+      speed = o ? o.speed : undefined;
+      gravity = o ? o.gravity : undefined;
+      life = o ? o.life : undefined;
+      world = o ? (o.world || o.rangeStage || null) : null;
+      muzzleFlashScale = (o && Number.isFinite(o.muzzleFlashScale)) ? o.muzzleFlashScale : 1.0;
+    }
 
     if (!origin || !dir) return false;
     if (world) this._lastWorld = world;
@@ -941,7 +971,7 @@ export class WeaponVfxSystem {
       this._muzzleLight.position.copy(origin).addScaledVector(this._tmpDir, 0.65);
       this._muzzleLight.color.setHex(0xffb703);
       this._muzzleLight.intensity = isHe155 ? 30 : 24;
-      this._muzzleLight.visible = true;
+      this._muzzleLightActive = true;
       this._muzzleLightAge = 0;
       this._muzzleLightMaxAge = isHe155 ? 0.22 : 0.18;
       this._muzzleLightPeak = this._muzzleLight.intensity;
@@ -1027,7 +1057,7 @@ export class WeaponVfxSystem {
     this._muzzleLight.position.copy(origin).addScaledVector(this._tmpDir, 0.2);
     this._muzzleLight.color.setHex(0xffc300);
     this._muzzleLight.intensity = isPistol50 ? 10.5 : 7.5;
-    this._muzzleLight.visible = true;
+    this._muzzleLightActive = true;
     this._muzzleLightAge = 0;
     this._muzzleLightMaxAge = isPistol50 ? 0.085 : 0.065;
     this._muzzleLightPeak = this._muzzleLight.intensity;
@@ -1076,8 +1106,9 @@ export class WeaponVfxSystem {
     }
 
     this._explosionLight.position.set(pos3.x, pos3.y + 1.1 * sc, pos3.z);
+    this._explosionLight.color.setHex(0xff7b00);
     this._explosionLight.intensity = 28 * sc;
-    this._explosionLight.visible = true;
+    this._explosionLightActive = true;
     this._explosionLightAge = 0;
     this._explosionLightMaxAge = 0.42;
     this._explosionLightPeak = 28 * sc;
@@ -1233,21 +1264,23 @@ export class WeaponVfxSystem {
     this._updateProjectilePool(this._peaPool, step, stage);
     this._updateProjectilePool(this._tracerPool, step, stage);
 
-    if (this._muzzleLight.visible) {
+    if (this._muzzleLightActive) {
       this._muzzleLightAge += step;
       if (this._muzzleLightAge >= this._muzzleLightMaxAge) {
-        this._muzzleLight.visible = false;
+        this._muzzleLightActive = false;
         this._muzzleLight.intensity = 0;
+        this._muzzleLight.position.set(0, -9999, 0);
       } else {
         const k = 1 - this._muzzleLightAge / this._muzzleLightMaxAge;
         this._muzzleLight.intensity = this._muzzleLightPeak * k * k;
       }
     }
-    if (this._explosionLight.visible) {
+    if (this._explosionLightActive) {
       this._explosionLightAge += step;
       if (this._explosionLightAge >= this._explosionLightMaxAge) {
-        this._explosionLight.visible = false;
+        this._explosionLightActive = false;
         this._explosionLight.intensity = 0;
+        this._explosionLight.position.set(0, -9999, 0);
       } else {
         const k = 1 - this._explosionLightAge / this._explosionLightMaxAge;
         this._explosionLight.intensity = this._explosionLightPeak * k * k;
@@ -1400,19 +1433,7 @@ export class WeaponVfxSystem {
   }
 
   clearAll() {
-    const pools = [
-      this._apfsdsPool,
-      this._he155Pool,
-      this._peaPool,
-      this._tracerPool,
-      this._muzzleFxPool,
-      this._shockwavePool,
-      this._explosionPool,
-      this._craterPool,
-      this._smokePool,
-      this._sparkPool,
-      this._brassPool,
-    ];
+    const pools = this._allPools;
     for (let p = 0; p < pools.length; p++) {
       const pool = pools[p];
       for (let i = 0; i < pool.length; i++) {
@@ -1422,10 +1443,12 @@ export class WeaponVfxSystem {
         if (item.group) item.group.visible = false;
       }
     }
-    this._muzzleLight.visible = false;
+    this._muzzleLightActive = false;
     this._muzzleLight.intensity = 0;
-    this._explosionLight.visible = false;
+    this._muzzleLight.position.set(0, -9999, 0);
+    this._explosionLightActive = false;
     this._explosionLight.intensity = 0;
+    this._explosionLight.position.set(0, -9999, 0);
   }
 
   dispose() {
