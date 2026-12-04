@@ -16,6 +16,8 @@ z_k^{+,(i)}=T\bigl(z_0^{+,(i)},\bm m_k\odot y,\bm m_k\bigr),\qquad i=1,\dots,N,
 并按式~\eqref{cw:eq:ml-vote} 众数读出类别（算法~\ref{cw:alg:amortized-otpf}）。
 \end{itemize}
 
+实验另设两种信息对照。其一是在逐步在线更新中直接使用当前窗口的全部像素，与该窗口的主成分投影比较。其二是在每一观测前缀重新训练在线映射：从固定训练库独立抽取先验编码，并从同一库抽取图像及其编码组成训练对，对已揭示的像素加噪。每一前缀的掩码固定，按扫描顺序列出可见像素即可恢复掩码与累积观测。该映射和离线摊销映射均以初始粒子为起点，在同一观测记录上输出粒子；两种实现的网络宽度与训练成本分别记录。
+
 \input{sections/completed_work/algorithms/amortized_otpf}
 
 \begin{table}[!htb]

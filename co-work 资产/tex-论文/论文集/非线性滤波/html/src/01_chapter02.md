@@ -506,7 +506,7 @@ $$
 
 ## 条件输运映射与潜空间后验表示 {#cw:sec:ml-transport-theory}
 
-{@cw:sec:ot}的离散耦合变换在给定预测支撑点上重分配质量，仍以重要性权重作为源边际输入。本节从连续映射视角出发，建立不经由似然权重的条件最优输运极大极小对偶表述，并在{@cw:sec:ml-compress}的潜空间上给出局部序贯观测模型、最优后验分类准则及静态潜状态后验的一步累积表示，作为{@cw:sec:ml-updates}算法构造与机制分析的理论基础。
+{@cw:sec:ot}的离散耦合变换在给定预测支撑点上重分配质量，仍以重要性权重作为源边际输入。本节从连续映射视角出发，建立不经由似然权重的条件最优输运极大极小对偶表述，并在{@cw:sec:ml-compress}的潜空间上给出局部序贯观测模型、读出类别的最优后验判决及静态潜状态后验的一步累积表示，作为{@cw:sec:ml-updates}算法构造与机制分析的理论基础。
 
 ### 条件 Monge 推前约束与极大极小对偶表述 {#cw:sec:ml-minimax}
 
@@ -539,7 +539,7 @@ $$ {#cw:eq:ml-minimax}
 $$
 实验用检验网络 $f_\phi$ 和输运网络 $T_\theta$ 参数化{@cw:eq:ml-objective}，将各项期望替换为同一批样本的平均，得到经验目标 $\widehat J(\phi,\theta)$。固定 $\phi$ 更新 $\theta$ 以减小该目标，再固定 $\theta$ 更新 $\phi$ 以增大该目标。训练在给定预算内求近似映射，无须假设{@cw:eq:ml-minimax} 取等号。
 
-### 潜空间局部序贯观测模型与最优识别准则 {#cw:sec:ml-problem}
+### 潜空间局部序贯观测模型与读出类别判决 {#cw:sec:ml-problem}
 
 设完整图像 $X\in\mathcal S_X$，其潜编码为 $Z\in\mathcal S_Z$。在{@cw:eq:ml-prior} 所取的经验先验模型中，
 $$ {#cw:eq:ml-latent}
@@ -554,23 +554,24 @@ $$ {#cw:eq:ml-model}
 $$
 各时刻观测噪声相互独立，并独立于原图 $X$。因此给定 $X$ 时各窗口观测条件独立；若仅给定编码 $Z$，多个窗口仍可能通过未被编码保留的图像信息相关。
 
-::: 命题 {#cw:lem:ml-bayes-rule} 序贯识别的最优后验准则
-设类别满足 $C=\ell(Z)$，其中 $\ell$ 为给定的类别读出映射。在观测模型 ({@cw:eq:ml-model|n}) 下，时刻 $k$ 使错判概率 $\mathbb P\bigl(\hat c_k(Y_{1:k})\neq C\bigr)$ 最小的可测分类准则满足
+记 $C\in\{0,\dots,9\}$ 为图像的真实标签，$\widetilde C:=\ell(Z)$ 为给定读出映射 $\ell$ 对完整图像编码给出的类别。对真实标签的最小错判率判决取决于 $\mathbb P(C=c\mid Y_{1:k})$。下述命题刻画读出类别的相应判决。
+
+::: 命题 {#cw:lem:ml-bayes-rule} 读出类别的最优后验判决
+在观测模型 ({@cw:eq:ml-model|n}) 下，时刻 $k$ 使错判概率 $\mathbb P(\hat c_k(Y_{1:k})\neq\widetilde C)$ 最小的可测分类准则，对几乎所有累积观测满足
 $$ {#cw:eq:ml-bayes-rule}
 \hat c_k^{\optstar}(y_{1:k})\in\operatorname*{argmax}_{c\in\{0,\dots,9\}}\
 \mathbb P_{Z_k\mid Y_{1:k}=y_{1:k}}\bigl(\ell^{-1}(c)\bigr).
 $$
 :::
 ::: 证明
-对任意可测分类器 $\hat c_k$，正确分类概率满足全期望分解
-$\mathbb P\bigl(\hat c_k(Y_{1:k})=C\bigr)=\mathbb E_{Y_{1:k}\sim\mathbb P_{Y_{1:k}}}\bigl[\mathbb P\bigl(C=\hat c_k(Y_{1:k})\mid Y_{1:k}\bigr)\bigr]$，
-对每个实现 $y_{1:k}$ 逐点最大化条件后验概率即可最小化总错判率。由 $C=\ell(Z_0)=\ell(Z_k)$，有 $\mathbb P(C=c\mid Y_{1:k}=y_{1:k})=\mathbb P_{Z_k\mid Y_{1:k}=y_{1:k}}(\ell^{-1}(c))$。
+给定 $Y_{1:k}=y_{1:k}$，选择类别 $c$ 的条件错判概率为 $1-\mathbb P(\widetilde C=c\mid Y_{1:k}=y_{1:k})$。由于 $Z_k=Z$ 且 $\widetilde C=\ell(Z)$，该条件类别概率等于潜状态后验赋予集合 $\ell^{-1}(c)$ 的质量。逐点选取质量最大的类别并对观测取期望，即得结论。
 :::
 
-当滤波后验由等权经验测度 $\frac1N\sum_{i=1}^N\delta_{z_k^{+,(i)}}$ 近似时，将经验测度代入{@cw:eq:ml-bayes-rule} 即得粒子读出众数判决：
+用等权粒子近似上述集合的后验质量，得到读出投票规则
 $$ {#cw:eq:ml-vote}
 \hat c_k=\operatorname*{argmax}_{c\in\{0,\dots,9\}}\ \frac1N\sum_{i=1}^N\mathbb I_{\{c\}}\bigl(\ell(z_k^{+,(i)})\bigr).
 $$
+如有并列，取其中最小的数字。实验另用真实标签 $C$ 检验投票所给的识别准确率与概率预测。
 
 ### 静止潜状态下滤波后验的一步累积表示 {#cw:sec:ml-static-theory}
 
