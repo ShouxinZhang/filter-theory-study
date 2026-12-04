@@ -1,4 +1,4 @@
-"""论文图 4-6 的方法标识、字体与版面。表与图共用同一组中文方法名。"""
+"""数字实验图件的字体、方法标识与版面。"""
 from pathlib import Path
 from typing import NamedTuple
 
@@ -70,3 +70,9 @@ def font_settings():
         "legend.fontsize": 9.2, "axes.unicode_minus": False, "pdf.fonttype": 42,
         "ps.fonttype": 42, "svg.hashsalt": "mnist-conditional-posterior", "svg.fonttype": "path",
     }
+
+ABLATION_PANELS = (("particles", "(a) 粒子规模", r"$N$"), ("dimension", "(b) 潜空间维数", r"$n_d$"))
+ABLATION_SIZE = (5.85, 2.98)
+ABLATION_MARGINS = dict(left=.117, right=.98, bottom=.28, top=.88, wspace=.12)
+EVOLUTION_SIZE = (5.85, 2.85)
+UNOBSERVED_COLOR = "#c5d6dd"

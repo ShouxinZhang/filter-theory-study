@@ -30,6 +30,16 @@ python -m unittest discover -s tests
 
 正式矩阵包括两种递推方法的等轮数对照。两者在共同的验证候选中取最大轮数，并使用同一批图像、观测及初始粒子。结果归入 projection 子集，具体设置见 projection_control.json。
 
-正式矩阵完整后，使用 `python make_mnist_section.py RUN_DIR OUTPUT_TEX --figure-dir FIGURE_DIR` 从汇总 CSV 和冻结清单重建论文第 4.5 节的正文、表格及逐窗误差图。图以同名的 PDF 和 SVG 分别供印刷版和网页版使用。
+### 从冻结结果重绘 §4.5
 
-两种图都通过同一个入口读取相同的指标。默认导出正式双面板的 PDF/SVG；在上述命令末尾添加 `--markers`，会在图件目录生成几何标记试绘 `ml_curves_markers.png`。修改数据读取请看 mnist_results.py，调整配色、点型及字体请看 mnist_plot_style.py，绘图和导出位于 mnist_figure.py。正式样本数由实际锁定的测试索引确定，并记录在 freeze.json 顶层的 n_test；嵌套的 config.n_test 用于兼容旧记录。
+在本目录运行以下命令。`RUN_DIR` 指同一次正式实验的输出目录，含 `freeze.json`、`split_manifest.json`、`report/`、`trials/` 与 `checkpoints/`。
+
+```bash
+python make_mnist_section.py RUN_DIR OUTPUT_TEX --figure-dir FIGURE_DIR
+```
+
+输出为三张结果表及三幅同名 PDF/SVG 图件。`ml_evolution` 展示参考批次首图在第 6、10、16 步的观测及四种方法的粒子解码，`ml_curves` 展示逐窗后验误差，`ml_ablations` 展示粒子规模与潜维数的消融。加 `--markers` 同时生成曲线的几何标记试绘 PNG。正文沿用仓库中论文 §4.5.1 的手工协议。该段按定稿实验撰写，使用其他实验设置时须相应更新协议。
+
+首次生成粒子图需使用原计算设备、MNIST 数据和冻结权重。`mnist_evolution.py` 重放完整首批，以原分片核对每幅图的准确率和 Brier，然后将绘图数组写入 `RUN_DIR/report/particle-evolution-*.npz`。保留该文件后可在 CPU 上从缓存重绘全部三图。重新核验推理时可在同一运行目录的副本中移走该缓存并执行同一命令。
+
+`mnist_results.py` 读取汇总数值，`mnist_plot_style.py` 提供样式，`mnist_figure.py` 负责绘图。表格由 `mnist_tables.py` 按表内显示值确定全部并列最优值，比较范围由节生成器声明。正式测试样本数取 `freeze.json` 顶层的 `n_test`。

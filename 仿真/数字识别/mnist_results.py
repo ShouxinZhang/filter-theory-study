@@ -49,3 +49,16 @@ class Results:
         group = self.group("reference")
         rows = [self.row(group, method, metric, k) for k in range(1, self.window_count + 1)]
         return ([float(r["mean"]) for r in rows], [float(r["between_sd"]) for r in rows])
+
+    def ablation_accuracy(self, sweep, methods):
+        """两组消融共用主设置的参考子集，纵坐标以百分点表示。"""
+        axis = {"particles": 2, "dimension": 3}[sweep]
+        groups = {g for g, *_ in self.metrics if g[0] == sweep and g[1] == "real"}
+        if not groups:
+            raise ValueError(f"缺少 {sweep} 消融")
+        groups.add(self.group("reference"))
+        ordered = sorted(groups, key=lambda g: g[axis])
+        return [g[axis] for g in ordered], {
+            m: [100 * float(self.row(g, m, "acc", self.window_count)["mean"]) for g in ordered]
+            for m in methods
+        }

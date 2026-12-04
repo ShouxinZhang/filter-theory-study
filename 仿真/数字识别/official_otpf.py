@@ -26,6 +26,7 @@ sys.path.insert(0, str(HERE))                                  # -I 模式下须
 import numpy as np
 import torch
 
+from latent_filter.checkpoints import exact_weights
 from latent_filter.config import OUT, ROOT, Config
 
 OFFICIAL = ROOT / "third_party" / "Filtering-with-Optimal-Transport" / "Static MNIST" / "OT.py"
@@ -124,15 +125,6 @@ def frozen_comparison(run_dir, trial_name, count):
         method, metric = key.split("__")
         comparisons.setdefault(method, {})[metric] = np.concatenate(pieces).mean(axis=0).tolist()
     return folder, spec, ids, labels, comparisons
-
-
-def exact_weights(run_dir, stage, content_id):
-    """可选官方对照使用主实验已经锁定的模型参数，跨设备回放时仍用相同权重。"""
-    for file in sorted((run_dir / "checkpoints").glob(f"{stage}-*.pt")):
-        state = torch.load(file, map_location="cpu", weights_only=True)
-        if state["content_id"] == content_id and state["spec"]["stage"] == stage:
-            return state["weights"]
-    raise FileNotFoundError(f"正式运行的 {stage} 检查点不存在：{content_id}")
 
 
 def main():

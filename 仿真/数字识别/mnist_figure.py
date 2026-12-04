@@ -1,4 +1,4 @@
-"""从已读取的实验结果绘制论文图 4-6，以及使用相同数据的几何标记试绘。"""
+"""从冻结实验绘制逐窗后验误差、消融与粒子解码图。"""
 from pathlib import Path
 
 import matplotlib
@@ -48,5 +48,76 @@ def draw_reference_figure(data, directory, *, markers=False):
             else:
                 for suffix in ("pdf", "svg"):
                     fig.savefig(directory / f"ml_curves.{suffix}", metadata={"Creator": "Matplotlib"})
+        finally:
+            plt.close(fig)
+
+
+def save_print_and_web(fig, directory, stem):
+    """同时导出印刷和网页资源，固定时间元数据以便核验重复出图。"""
+    for suffix, metadata in (("pdf", {"CreationDate": None}), ("svg", {"Date": None})):
+        path = Path(directory) / f"{stem}.{suffix}"
+        fig.savefig(path, metadata=metadata)
+        if suffix == "svg":
+            # Matplotlib 会在长路径的换行处输出行尾空格。
+            path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
+
+
+def draw_ablations(data, directory, methods):
+    """在相同百分比坐标轴上比较两个消融，各面板独立标出实际设置。"""
+    _, rc = style.font_settings()
+    with plt.rc_context(rc):
+        fig, axes = plt.subplots(1, 2, figsize=style.ABLATION_SIZE, sharey=True)
+        try:
+            fig.subplots_adjust(**style.ABLATION_MARGINS)
+            for ax, (sweep, title, xlabel) in zip(axes, style.ABLATION_PANELS):
+                ticks, series = data.ablation_accuracy(sweep, methods)
+                for method in methods:
+                    s = style.STYLES[method]
+                    ax.plot(ticks, series[method], label=s.label, color=s.color, linestyle=s.linestyle,
+                            marker=s.marker, markerfacecolor="white", linewidth=1.35,
+                            markersize=7 if s.marker == "*" else 5)
+                ax.set_xscale("log", base=2)
+                ax.set_xticks(ticks, labels=ticks)
+                ax.minorticks_off()
+                ax.set_xlim(ticks[0]/1.2, ticks[-1]*1.2)
+                ax.set_ylim(30, 101)
+                ax.set_yticks(range(30, 101, 10))
+                ax.set_title(title)
+                ax.set_xlabel(xlabel)
+                ax.tick_params(**style.TICKS)
+                ax.spines[["top", "right"]].set_visible(False)
+                ax.grid(axis="y", **style.GRID)
+            axes[0].set_ylabel("末步分类准确率（%）")
+            fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=len(methods),
+                       frameon=False, handlelength=2)
+            save_print_and_web(fig, directory, "ml_ablations")
+        finally:
+            plt.close(fig)
+
+
+def draw_evolution(sample, directory, methods, steps):
+    """每个单元格并列显示固定序号的粒子，首行掩码与输入观测来自同一批次。"""
+    _, rc = style.font_settings()
+    cmap = plt.get_cmap("gray").with_extremes(bad=style.UNOBSERVED_COLOR)
+    with plt.rc_context(rc):
+        fig, axes = plt.subplots(1+len(methods), len(steps), figsize=style.EVOLUTION_SIZE)
+        try:
+            fig.subplots_adjust(left=.16, right=.99, bottom=.02, top=.90, hspace=.14, wspace=.12)
+            for col, step in enumerate(steps):
+                ax = axes[0, col]
+                ax.set_title(f"第 {step} 步")
+                visible = np.ma.masked_where(~sample["masks"][col], sample["noisy"])
+                ax.imshow(visible, cmap=cmap, vmin=0, vmax=1, interpolation="nearest")
+                for row, method in enumerate(methods, start=1):
+                    tiles = sample[method][col]
+                    gap = np.ones((tiles.shape[1], 2))
+                    strip = np.concatenate([np.concatenate((im, gap), axis=1) for im in tiles], axis=1)[:, :-2]
+                    axes[row, col].imshow(strip, cmap="gray", vmin=0, vmax=1, interpolation="nearest")
+            for ax in axes.flat:
+                ax.set_axis_off()
+            for row, label in enumerate(["累积观测", *(style.METHODS[m] for m in methods)]):
+                box = axes[row, 0].get_position(original=True)
+                fig.text(.14, (box.y0+box.y1)/2, label, ha="right", va="center")
+            save_print_and_web(fig, directory, "ml_evolution")
         finally:
             plt.close(fig)

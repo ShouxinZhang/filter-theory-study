@@ -4,60 +4,22 @@ from pathlib import Path
 
 from mnist_plot_style import METHODS, STYLES
 from mnist_results import Results
+from mnist_tables import column_groups, paired_groups, table
+from mnist_evolution import METHODS as FAST, STEPS, SLOTS, evolution_data, example_identity, reference_trial
 
-FAST = ("bpf", "bpf_jitter", "etpf", "amortized")
 ALL = tuple(STYLES)
 
 
-def table(title, label, headers, rows):
-    def line(values):
-        return " & ".join(map(str, values)) + r" \\"
-    return "\n".join([
-        r"\begin{table}[!htb]", r"\centering", r"\caption{" + title + "}", r"\label{cw:tab:ml-" + label + "}",
-        r"\wuhao\setlength{\tabcolsep}{5pt}", r"\begin{tabular}{l" + "c"*(len(headers)-1) + "}",
-        r"\toprule[1.5pt]", line(headers), r"\midrule[1pt]", *[line(r) for r in rows],
-        r"\bottomrule[1.5pt]", r"\end{tabular}", r"\end{table}"])
-
-
-def setup(data):
-    f = data.freeze
-    val = data.selection["preregistered"]["validation_count"]
-    cfg = f["config"]
-    win = f["winners"]["real"]
-    param = {m:v["settings"] for m,v in win.items()}
-    return [
-        r"% !TeX root = ../../../main.tex",
-        r"\section{高维手写数字序贯识别实验}\label{cw:sec:ml-experiments}",
-        r"\subsection{观测、数据划分与预先选参}",
-        (r"在 MNIST 手写数字数据集\cite{lecun1998gradient}上，将一幅完整图像 $X$ 切为 16 个互不重叠的 "
-         r"$7\times7$ 窗口，每步揭示一个窗口内的带噪像素，依次从左到右、自上而下扫描。"
-         r"按式~\eqref{cw:eq:ml-model} 在原图上加入标准差为 " + str(cfg["sigma"]) +
-         f" 的独立高斯噪声。主设置的潜维数为 {cfg['n_d']}，粒子数为 {cfg['n_particles']}。"
-         "各方法在同一图像和评估种子下共用噪声及初始粒子。"),
-        (f"将官方训练集按类别分层划分，{60000-f['n_val']} 张用于拟合压缩还原算子、读出映射和输运网络，"
-         f"{f['n_val']} 张用于验证。在预先锁定的 {val} 张验证图上比较候选参数，"
-         f"按各图、各观测步平均的潜后验切片距离选择参数。正式测试从官方测试集排除旧实验所用前 500 张后固定抽取 {f['n_test']} 张。"
-         "旧实验曾用整个官方测试集汇总全图读出与重构指标，因此本轮评估限定为避开旧调参与主表前缀的复验。"),
-        (f"主表在 {f['n_test']} 张上评估四种方法。按验证阶段测时另冻结其中 {f['reference_count']} 张"
-         "作为计算量较高的配对子集，在其上比较全部方法并计算参考后验。训练种子与粒子、观测噪声种子交叉组合，"
-         f"分别取 {len(f['train_seeds'])} 个和 {len(f['noise_seeds'])} 个。汇总时先在每次重训内平均各评估重复，再对重训取等权平均。"),
-        (r"BPF 与 ETPF 采用式~\eqref{cw:eq:ml-weights} 的代理似然。递推在线 OTPF\cite{aljarrah2024brenier}"
-         "分别使用窗口的四维 PCA 投影和全部 49 个像素，并用解码图生成模拟观测。"
-         "累积在线与静态摊销均从固定先验出发，使用全部已见像素及其位置，从训练库获取配对样本。"
-         "前者对每张测试图的每个前缀重新训练，后者在离线阶段跨图、跨步拟合一个映射。"
-         f"二者的隐藏层宽度分别为 {cfg['online_hidden']} 和 512。"),
-        (f"原图验证选出的扰动标准差为 {param['bpf_jitter']['jitter']:g}，ETPF 相对熵正则系数为 "
-         f"{param['etpf']['eps_rel']:g}。递推 PCA、递推全窗及累积在线每步分别训练 "
-         f"{param['otpf_pca']['online_iters']}、{param['otpf_raw']['online_iters']}、"
-         f"{param['otpf_cumulative']['online_iters']} 轮；离线摊销预算为 {param['amortized']['amort_seconds']:g} 秒。"),
-    ]
+# 人工修订的实验协议以论文源文件为准，生成器仅替换其后的结果段。
+PAPER_SECTION = (Path(__file__).resolve().parents[2] / "co-work 资产/tex-论文/论文集/非线性滤波"
+                 / "sections/completed_work/simulation/mnist_transport.tex")
+RESULTS_HEADING = r"\subsection{分类判决与潜后验精度}"
 
 
 def results(data):
-    f = data.freeze
     main, ref, diag = data.group("main"), data.group("reference"), data.group("diagnostic","decoded")
     last = data.window_count
-    sections = [r"\subsection{分类判决与潜后验精度}",
+    sections = [RESULTS_HEADING,
                 (r"用粒子读出频率 $\hat p_c$ 估计读出类别 $\widetilde C=\ell(Z)$ 的条件概率。"
                  r"在真实标签 $C$ 上报告众数判决准确率和多类 Brier 分数 $\sum_c(\hat p_c-\mathbf 1_{\{C=c\}})^2$。"
                  r"完整无噪原图的直接压缩与读出作为分类基线。表~\ref{cw:tab:ml-main} 同时列出两种重复的波动。")]
@@ -68,11 +30,12 @@ def results(data):
                      data.fmt(main,m,"brier",last), f"{100*float(last_row['between_sd']):.2f}",
                      f"{100*float(last_row['within_sd']):.2f}"])
     sections.append(table("原图窗口的分类结果及末步准确率波动","main",
-                          ["方法",r"半程（\%）",r"末步（\%）","末步 Brier","重训间","重训内"],rows))
+                          ["方法",r"半程（\%）$\uparrow$",r"末步（\%）$\uparrow$",r"末步 Brier $\downarrow$","重训间","重训内"], rows,
+                          column_groups(range(len(rows)), {1: max, 2: max, 3: min})))
     full = data.fmt(main,"full_readout","acc",1,1,100)
     acc = data.fmt(main,"amortized","acc",last,1,100)
     sections.extend([
-        ("表内两列波动均以百分点为单位。先对测试图求平均，重训间取各重训平均准确率的样本标准差，"
+        ("粗体表示该列最优值。表内两列波动均以百分点为单位。先对测试图求平均，重训间取各重训平均准确率的样本标准差，"
          "重训内取每次重训下各评估重复方差的平均后开方。"
          rf"全图直接读出准确率为 {full}\%，逐窗静态摊销的末步准确率为 {acc}\%。"),
         (r"给定测试观测，对训练库的全部原图计算累积高斯似然。第 $i$ 幅原图 $x_i$ 的权重满足"
@@ -83,11 +46,16 @@ def results(data):
          "读出概率的全变差（TV）为两组类别概率绝对差之和的一半。"),
         (r"表~\ref{cw:tab:ml-posterior} 并列原图和解码图观测下的步均误差。后者以解码图生成测试观测、"
          "训练配对和参考似然，并重新拟合摊销网络。两种模式共用测试图索引与噪声流。"
-         "参考抽样一行表示各步依参考权重直接抽取同样数量的粒子，给出有限采样的误差尺度。")])
+         "参考抽样一行表示各步依参考权重直接抽取同样数量的粒子，给出有限采样的误差尺度。粗体表示七种滤波方法中的列最优值。")])
     cols = [[METHODS[m], data.fmt(ref,m,"acc",last,1,100), *[data.fmt(g,m,metric,"步均") for g in (ref,diag) for metric in ("sw2","readout_tv")]]
             for m in ALL]
     sections.append(table("共同子集的末步识别准确率与步均后验误差","posterior",
-                          ["方法",r"原图（\%）",r"原图 $W_2$","原图 TV",r"解码图 $W_2$","解码图 TV"],cols))
+                          ["方法",r"原图（\%）$\uparrow$", r"原图 $W_2\downarrow$", r"原图 TV $\downarrow$",
+                           r"解码图 $W_2\downarrow$", r"解码图 TV $\downarrow$"], cols,
+                          column_groups([i for i, m in enumerate(ALL) if m != "refdraw"],
+                                        {1: max, 2: min, 3: min, 4: min, 5: min})))
+    sections.append(r"图~\ref{cw:fig:ml-curves} 给出相同图像与观测步上的后验误差。" + "\n"
+                 + figure_tex("curves", "原图配对子集的读出类别全变差与潜后验切片距离随观测步数的变化"))
     delta = data.paired[ref,"otpf_cumulative","amortized","sw2","步均"]
     sections.append(
         r"在原图观测下，累积在线减去静态摊销的配对步均切片 $W_2$ 差为 $"
@@ -129,49 +97,56 @@ def ablations(data):
         rows.append([int(val["seconds"]), val["iters"],f"{total_ae:.1f}",f"{total_on:.1f}",
                      data.fmt(g,"amortized","sw2","步均"),data.fmt(g,"otpf_cumulative","sw2","步均")])
     parts.append(table(r"固定服务量下的实测成本与步均切片 $W_2$","budget",
-                       ["离线档/s","在线轮数","摊销/s","在线/s",r"摊销 $W_2$",r"在线 $W_2$"],rows))
+                       ["离线档/s","在线轮数",r"摊销/s $\downarrow$", r"在线/s $\downarrow$",
+                        r"摊销 $W_2\downarrow$", r"在线 $W_2\downarrow$"], rows,
+                       paired_groups(rows, [(2, 3), (4, 5)])))
     shared = float(data.costs[ref,"amortized"]["shared_training_s"])
     c = data.costs[ref,"otpf_cumulative"]["amortized_breakeven_images_vs_method"]
     crossover = (f"按验证胜出配置的实测每图耗时推算，摊销离线成本相对累积在线的回收点约为 {int(float(c))} 张。"
                  if c else "在胜出配置的实测时间下，未得到有限的摊销成本回收点。")
     parts.append(
-        f"表中服务规模为 {service} 张，两种总成本均省略相同的编码与读出训练"
+        f"同一预算档内，成本和误差分别加粗较小值。表中服务规模为 {service} 张，两种总成本均省略相同的编码与读出训练"
         f"（主维数下各次训练平均 {shared:.1f} 秒），包含对应方法的离线及在线开销。"
         "预算表取首个重训种子，并对粒子和噪声重复求平均。"+crossover)
-    for sweep, var, axis, label, title in (
-        ("particles",r"$N$",2,"particles","粒子规模消融的末步分类结果"),
-        ("dimension",r"$n_d$",3,"dim","潜空间维数消融的末步分类结果")):
-        groups = {k[0] for k in data.metrics if k[0][0] == sweep}
-        groups.add(ref)
-        if len(groups)<2:
-            raise ValueError(f"缺少 {sweep} 消融")
-        rows = [[g[axis], *[data.fmt(g,m,"acc",data.window_count,1,100) for m in FAST]]
-                for g in sorted(groups, key=lambda v:v[axis])]
-        parts.append(table(title+r"（\%）",label,[var]+[METHODS[m] for m in FAST],rows))
     parts.append(
-        r"表~\ref{cw:tab:ml-particles} 与表~\ref{cw:tab:ml-dim} 在共同测试子集上给出消融结果。"
+        r"图~\ref{cw:fig:ml-ablations} 在共同测试子集上比较粒子规模与潜维数对末步识别的影响。"
         "粒子规模改变时沿用相同观测噪声；潜维数改变时重训编码、读出和摊销网络，各维数使用相同的摊销训练时长。")
+    cfg = f["config"]
+    parts.append(figure_tex("ablations", "粒子规模与潜空间维数对末步分类准确率的影响"
+                            + rf"（左图固定 $n_d={cfg['n_d']}$，右图固定 $N={cfg['n_particles']}$）"))
     return parts
 
 
-def figure_tex():
-    return "\n".join([r"图~\ref{cw:fig:ml-curves} 给出相同图像与观测步上的后验误差。",
-                      r"\begin{figure}[!htb]",r"\centering",
-                      r"\includegraphics[width=0.98\linewidth]{figs/completed_work/ml_curves.pdf}",
-                      r"\caption{原图配对子集的读出类别全变差与潜后验切片距离随观测步数的变化}",
-                      r"\label{cw:fig:ml-curves}",r"\end{figure}"])
+def figure_tex(name, caption):
+    return "\n".join([r"\begin{figure}[!htb]", r"\centering",
+                      rf"\includegraphics[width=0.98\linewidth]{{figs/completed_work/ml_{name}.pdf}}",
+                      rf"\caption{{{caption}}}", rf"\label{{cw:fig:ml-{name}}}", r"\end{figure}"])
 
 
 def generate(run_dir, output, figure_dir=None, *, markers=False):
-    data = Results(Path(run_dir))
-    parts = setup(data) + results(data)
+    root = Path(run_dir)
+    data = Results(root)
+    prefix, separator, _ = PAPER_SECTION.read_text().partition(RESULTS_HEADING)
+    if not separator:
+        raise ValueError("未找到人工协议与实验结果的分界")
+    image_id, label = example_identity(reference_trial(root, data.freeze))
+    parts = results(data)
     if figure_dir is not None:
-        from mnist_figure import draw_reference_figure
-        draw_reference_figure(data, figure_dir, markers=markers)
-        parts.append(figure_tex())
+        from mnist_figure import draw_reference_figure, draw_evolution, draw_ablations
+        sample = evolution_data(root, data.freeze)
+        Path(figure_dir).mkdir(exist_ok=True, parents=True)
+        draw_evolution(sample, figure_dir, FAST, STEPS)
+        draw_ablations(data, figure_dir, FAST)
+        draw_reference_figure(data, figure_dir)
+        if markers:
+            draw_reference_figure(data, figure_dir, markers=True)
+    parts.insert(1, r"图~\ref{cw:fig:ml-evolution} 以配对子集的首幅测试图像为例，展示随窗口揭示而更新的粒子。")
+    parts.insert(2, figure_tex("evolution", "同一数字的逐窗观测与粒子解码"
+        + rf"（测试索引 {image_id}，真实类别 {label}）。"
+        + f"首行蓝灰色为尚未观测的像素。其余各行按方法展示每步粒子数组的前 {len(SLOTS)} 个解码样本"))
     parts += ablations(data)
     output = Path(output)
-    output.write_text("\n\n".join(parts)+"\n", encoding="utf-8")
+    output.write_text(prefix + "\n\n".join(parts) + "\n", encoding="utf-8")
     return output
 
 
@@ -180,7 +155,7 @@ if __name__ == "__main__":
     parser.add_argument("run_dir", type=Path)
     parser.add_argument("output_tex", type=Path)
     parser.add_argument("--figure-dir", type=Path,
-                        help="输出正式参考对照曲线 ml_curves.pdf 和 ml_curves.svg，并加入正文")
+                        help="重绘三幅论文图，导出 PDF 和 SVG")
     parser.add_argument("--markers", action="store_true", help="在图件目录输出几何标记试绘 PNG")
     args = parser.parse_args()
     if args.markers and args.figure_dir is None:
