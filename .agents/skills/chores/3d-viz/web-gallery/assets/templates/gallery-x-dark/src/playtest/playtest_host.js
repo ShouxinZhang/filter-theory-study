@@ -22,7 +22,10 @@ import {
 } from '@viz3d/kit-registry';
 import { GTACameraRig } from '@viz3d/kit-camera-gta';
 import { WeaponVfxSystem } from '@viz3d/kit-turret-weapon';
+import { createKeybindHelpModal } from '@viz3d/kit-input-map';
 import { createWorldHubModal, isMountableWorldEntry } from '../gallery/world_hub_modal.js';
+import { createWorldEnvHud } from './world_env_hud.js';
+import { createSoulExplorer } from './soul_explorer.js';
 
 // ---------------------------------------------------------------------------
 // Generic Lighting & Camera Labels (World/Asset Agnostic)
@@ -155,6 +158,9 @@ const dom = {
   btnResetTargets: document.getElementById('btn-reset-targets'),
   btnPointerLock: document.getElementById('btn-pointer-lock'),
   btnTogglePopover: document.getElementById('btn-toggle-popover'),
+  btnSoulMode: document.getElementById('btn-soul-mode'),
+  btnFullscreenLock: document.getElementById('btn-fullscreen-lock'),
+  btnKeybindHelp: document.getElementById('btn-keybind-help'),
 };
 
 // ---------------------------------------------------------------------------
@@ -295,6 +301,62 @@ const _scratchDir = new THREE.Vector3();
 const _scratchColPos = { x: 0, y: 0, z: 0 };
 const _scratchColOut = { x: 0, z: 0, collided: false };
 const _scratchNormal = new THREE.Vector3(0, 1, 0);
+
+const FULLSCREEN_LOCK_KEYS = [
+  'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ControlLeft', 'ControlRight',
+  'KeyR', 'KeyT', 'KeyF', 'KeyG', 'KeyH', 'Space',
+];
+
+function resolveActiveInputRole() {
+  if (soulExplorer.isActive()) return 'soul';
+  const kind = String(activeActor?.actorKind || currentAsset?.category || '').toLowerCase();
+  if (kind.includes('air') || kind.includes('uav') || kind.includes('heli') || kind.includes('flight')) return 'air';
+  if (kind.includes('vehicle') || kind.includes('ground') || kind.includes('track') || kind.includes('wheel')) return 'ground';
+  return 'biped';
+}
+
+const keybindHelpModal = createKeybindHelpModal({
+  getActiveRole: resolveActiveInputRole,
+  onToggle(open) { dom.btnKeybindHelp?.classList.toggle('active', open); },
+});
+
+const worldEnvHud = createWorldEnvHud({
+  renderer,
+  scene,
+  camera,
+  getWorldBridge: () => activeWorldBridge,
+  getRawWorld: () => activeWorldBridge?.raw || null,
+  onToast: showToast,
+});
+
+const soulExplorer = createSoulExplorer({
+  scene,
+  camera,
+  domElement: renderer.domElement,
+  getActorRoot: () => actorRoot,
+  getWorldBridge: () => activeWorldBridge,
+  onToast: showToast,
+  onModeChange(isSoul) {
+    dom.btnSoulMode?.classList.toggle('active', isSoul);
+    if (isSoul) {
+      for (const k of Object.keys(inputState)) inputState[k] = false;
+    }
+  },
+  onSummon(pose) {
+    if (typeof activeActor?.placeAtSpawn === 'function') activeActor.placeAtSpawn(pose);
+    else actorRoot.position.set(pose.x, pose.y, pose.z);
+    cameraRig.snapTo(actorRoot.position, (x, z, y) => activeWorldBridge?.queryGround(x, z, y) ?? 0);
+  },
+});
+
+async function toggleFullscreenLock() {
+  if (!document.fullscreenElement) {
+    try { await document.documentElement.requestFullscreen(); }
+    catch { showToast('浏览器拒绝了全屏请求'); }
+  } else {
+    try { await document.exitFullscreen(); } catch {}
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Built-in Fallback World & Universal `IWorldMount` Bridge
@@ -988,6 +1050,8 @@ async function switchWorld(worldId, { silent = false, updateUrl = true } = {}) {
     activeWorldEntry = targetEntry;
     activeWorldBridge = createWorldBridge(rawWorld, targetEntry, loadResult || {}, physicalWorld);
     pendingWorld = null;
+    if (soulExplorer.isActive()) soulExplorer.exit({ silent: true });
+    worldEnvHud.onWorldChanged(rawWorld, targetEntry);
 
     if (loadResult?.lightingPreset || targetEntry?.lightingPreset) {
       applyLightingPreset(loadResult?.lightingPreset || targetEntry?.lightingPreset, loadResult?.skyColor);
@@ -1025,6 +1089,7 @@ async function switchWorld(worldId, { silent = false, updateUrl = true } = {}) {
       const fb = createFallbackGroundWorld();
       const fbRes = await fb.load({ scene, renderer, camera, gltfLoader });
       activeWorldBridge = createWorldBridge(fb, null, fbRes);
+      worldEnvHud.onWorldChanged(fb, null);
       currentSpawn = activeWorldBridge.getSpawnPoint(activeActor?.actorKind || 'default');
       activeActor?.setWorld?.(activeWorldBridge);
       activeActor?.placeAtSpawn?.(currentSpawn);
@@ -1203,6 +1268,7 @@ async function selectAsset(assetId, { requestedWorldId = null } = {}) {
       return;
     }
 
+    if (soulExplorer.isActive()) soulExplorer.exit({ silent: true });
     unloadCurrentActor();
     cameraRig.setMode('chase');
 
@@ -1284,7 +1350,7 @@ function bindEvents() {
   // Viewport left/right click -> forward to activeActor
   dom.viewport.addEventListener('contextmenu', (e) => e.preventDefault());
   dom.viewport.addEventListener('pointerup', (e) => {
-    if (paused || !activeActor) return;
+    if (paused || !activeActor || soulExplorer.isActive()) return;
     if (e.button === 0) {
       if (!cameraRig.isPointerLocked && cameraRig.wasRecentDrag()) return;
       if (typeof activeActor.onPrimaryClick === 'function') {
@@ -1327,6 +1393,40 @@ function bindEvents() {
     e.stopPropagation();
     dom.btnTogglePopover.blur();
     setPopoverOpen(!popoverOpen);
+  });
+
+  dom.btnSoulMode?.addEventListener('click', () => {
+    dom.btnSoulMode.blur();
+    soulExplorer.toggle();
+  });
+
+  dom.btnFullscreenLock?.addEventListener('click', () => {
+    dom.btnFullscreenLock.blur();
+    toggleFullscreenLock();
+  });
+
+  dom.btnKeybindHelp?.addEventListener('click', () => {
+    dom.btnKeybindHelp.blur();
+    keybindHelpModal.toggle(resolveActiveInputRole());
+  });
+
+  document.addEventListener('fullscreenchange', async () => {
+    const isFs = Boolean(document.fullscreenElement);
+    dom.btnFullscreenLock?.classList.toggle('active', isFs);
+    if (isFs) {
+      let locked = false;
+      try {
+        if (navigator.keyboard?.lock) {
+          await navigator.keyboard.lock(FULLSCREEN_LOCK_KEYS);
+          locked = true;
+        }
+      } catch {}
+      showToast(locked
+        ? '全屏沉浸已开启 · Chrome 热键已锁定（长按 Esc 退出）'
+        : '全屏沉浸已开启（当前浏览器不支持 Keyboard Lock）');
+    } else {
+      try { navigator.keyboard?.unlock?.(); } catch {}
+    }
   });
 
   document.addEventListener('click', (e) => {
@@ -1397,15 +1497,56 @@ function bindEvents() {
 
   // Unified Keyboard Input Controller
   window.addEventListener('keydown', (e) => {
-    if (document.querySelector('dialog[open]')) return;
+    if (document.querySelector('dialog[open]')) {
+      if (e.code === 'KeyH' && !e.repeat && keybindHelpModal.isOpen()) {
+        e.preventDefault();
+        keybindHelpModal.close();
+      }
+      return;
+    }
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
-      if (e.code === 'Escape') setPopoverOpen(false);
+      if (e.code === 'Escape') { setPopoverOpen(false); worldEnvHud.togglePanel(false); }
       return;
     }
 
     if (e.code === 'Escape') {
       if (popoverOpen) setPopoverOpen(false);
+      if (worldEnvHud.isPanelOpen()) worldEnvHud.togglePanel(false);
+      return;
+    }
+    if (e.code === 'KeyH' && !e.repeat) {
+      e.preventDefault();
+      keybindHelpModal.toggle(resolveActiveInputRole());
+      return;
+    }
+    if (e.code === 'Backquote' && !e.repeat) {
+      e.preventDefault();
+      worldEnvHud.toggleDetailedPerf();
+      return;
+    }
+    if (e.code === 'KeyT' && !e.repeat) {
+      e.preventDefault();
+      worldEnvHud.togglePanel();
+      return;
+    }
+    if (e.code === 'KeyG' && !e.repeat) {
+      e.preventDefault();
+      soulExplorer.toggle();
+      return;
+    }
+    if (soulExplorer.isActive()) {
+      if (e.code === 'KeyF' && !e.repeat) {
+        e.preventDefault();
+        soulExplorer.summonActorHere();
+        return;
+      }
+      if (e.code === 'KeyM' && !e.repeat) {
+        e.preventDefault();
+        cameraRig.togglePointerLock();
+        return;
+      }
+      soulExplorer.handleKeyDown(e.code, e);
       return;
     }
     if (e.code === 'KeyM' && !e.repeat) {
@@ -1506,6 +1647,7 @@ function bindEvents() {
   });
 
   window.addEventListener('keyup', (e) => {
+    soulExplorer.handleKeyUp(e.code);
     activeActor?.onKeyUp?.(e.code, e);
     switch (e.code) {
       case 'KeyW': inputState.forward = false; break;
@@ -1533,6 +1675,7 @@ function bindEvents() {
   });
 
   window.addEventListener('blur', () => {
+    soulExplorer.clearKeys();
     activeActor?.onBlur?.();
     for (const k of Object.keys(inputState)) inputState[k] = false;
   });
@@ -1569,6 +1712,8 @@ function tick(now) {
   // the previous world until setWorld runs at the end of the switch.
   if (worldSwitching || !activeWorldBridge) return;
 
+  const soulActive = soulExplorer.isActive();
+
   if (!paused) {
     elapsedSec += step;
     frameCtx.elapsedSec = elapsedSec;
@@ -1578,9 +1723,13 @@ function tick(now) {
       actorRoot,
       camera,
     });
-    activeActor?.update?.(step, frameCtx);
+    if (!soulActive) {
+      activeActor?.update?.(step, frameCtx);
+    }
     weaponSystem.update(step, activeWorldBridge);
   }
+
+  worldEnvHud.update(dt, elapsedSec);
 
   // Camera always updates so users can orbit frozen actors smoothly when paused
   const telemetry = activeActor?.getTelemetry?.() || null;
@@ -1591,13 +1740,17 @@ function tick(now) {
     ? telemetry.speed
     : (activeActor?.getSpeed?.() ?? 0);
 
-  if (typeof activeActor?.getPosition === 'function') {
-    activeActor.getPosition(_scratchPos);
+  if (soulActive) {
+    soulExplorer.update(step, elapsedSec);
   } else {
-    _scratchPos.copy(actorRoot.position);
+    if (typeof activeActor?.getPosition === 'function') {
+      activeActor.getPosition(_scratchPos);
+    } else {
+      _scratchPos.copy(actorRoot.position);
+    }
+    cameraRig.setTarget(_scratchPos, headingYaw, paused ? 0 : speedMps);
+    cameraRig.update(step, (x, z, y) => activeWorldBridge?.queryGround(x, z, y) ?? 0);
   }
-  cameraRig.setTarget(_scratchPos, headingYaw, paused ? 0 : speedMps);
-  cameraRig.update(step, (x, z, y) => activeWorldBridge?.queryGround(x, z, y) ?? 0);
   renderer.render(scene, camera);
 
   hudAccum += dt;
@@ -1606,7 +1759,7 @@ function tick(now) {
 
     dom.chipSpeed.textContent = telemetry?.extraChip
       ? `${telemetry.extraChip} · ${speedMps.toFixed(1)} m/s`
-      : `速度 ${speedMps.toFixed(1)} m/s`;
+      : `${speedMps.toFixed(1)} m/s`;
 
     const statusText = paused
       ? '已冻结'

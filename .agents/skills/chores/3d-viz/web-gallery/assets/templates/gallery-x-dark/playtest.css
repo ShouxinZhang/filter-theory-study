@@ -70,16 +70,17 @@ body {
 }
 
 .pt-top-left {
-  flex: 1 1 0;
+  flex: 0 1 240px;
 }
 
 .pt-top-center {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
 }
 
 .pt-top-right {
-  flex: 1 1 0;
+  flex: 0 0 auto;
   justify-content: flex-end;
+  gap: 5px;
 }
 
 .pt-back-btn[data-fs-tooltip]::after {
@@ -1412,5 +1413,287 @@ body {
 
   .wh-body {
     padding: 14px;
+  }
+}
+
+/* ==========================================================================
+   全局 FPS 微胶囊 / 天气时光面板 / 灵魂探索 / 全屏锁键 / 键位速查表
+   100% --fs-* 令牌驱动（零裸色值、零裸圆角、零裸 z-index）
+   ========================================================================== */
+
+.pt-chip-btn {
+  cursor: pointer;
+  transition: border-color var(--fs-t-fast), background var(--fs-t-fast), color var(--fs-t-fast);
+}
+
+.pt-chip-btn:hover {
+  border-color: var(--fs-border-strong);
+  background: var(--fs-hover);
+}
+
+.pt-chip-btn.active {
+  border-color: var(--fs-accent);
+  background: var(--fs-accent-bg);
+  color: var(--fs-accent);
+}
+
+.pt-top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--fs-r-pill);
+  border: 1px solid var(--fs-border);
+  background: var(--fs-bg-subtle);
+  color: var(--fs-fg);
+  font-family: var(--fs-font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--fs-t-fast), background var(--fs-t-fast), color var(--fs-t-fast);
+}
+
+.pt-top-btn:hover {
+  border-color: var(--fs-border-strong);
+  background: var(--fs-hover);
+}
+
+.pt-top-btn.active {
+  border-color: var(--fs-accent);
+  background: var(--fs-accent-bg);
+  color: var(--fs-accent);
+}
+
+.pt-top-btn.pt-env-muted {
+  color: var(--fs-fg-muted);
+}
+
+.pt-top-icon-btn {
+  width: 28px;
+  height: 28px;
+}
+
+.pt-top-icon-btn.active {
+  border-color: var(--fs-accent);
+  background: var(--fs-accent-bg);
+  color: var(--fs-accent);
+}
+
+.pt-top-icon-btn[data-fs-tooltip]::after {
+  left: auto;
+  right: 0;
+  transform: translateY(-4px);
+}
+
+.pt-top-icon-btn[data-fs-tooltip]:hover::after,
+.pt-top-icon-btn[data-fs-tooltip]:focus-visible::after {
+  transform: translateY(0);
+}
+
+.pt-top-right-stack {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  z-index: var(--fs-z-pop);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--fs-gap-xs);
+  pointer-events: none;
+}
+
+.pt-float-chip {
+  pointer-events: auto;
+  padding: 5px 12px;
+  border-radius: var(--fs-r-pill);
+  border: 1px solid var(--fs-border);
+  background: var(--fs-bg-header);
+  backdrop-filter: blur(var(--fs-blur-header));
+  -webkit-backdrop-filter: blur(var(--fs-blur-header));
+  color: var(--fs-fg-code);
+  font-family: var(--fs-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pt-soul-hud {
+  border-color: var(--fs-accent);
+  background: var(--fs-bg-panel-solid);
+  color: var(--fs-accent);
+}
+
+.pt-env-panel {
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(74vh, 540px);
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: var(--fs-r-card);
+  border: 1px solid var(--fs-border);
+  background: var(--fs-bg-panel-solid);
+  backdrop-filter: blur(var(--fs-blur-header));
+  -webkit-backdrop-filter: blur(var(--fs-blur-header));
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.pt-env-panel.open {
+  display: flex;
+}
+
+.pt-env-note {
+  font-size: 12px;
+  color: var(--fs-fg-muted);
+  line-height: 1.5;
+}
+
+/* 统一键位速查表 X-Dark Dialog (H) */
+.pt-kbd-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(860px, 94vw);
+  max-height: min(86dvh, 760px);
+  border: 1px solid var(--fs-border-strong);
+  border-radius: var(--fs-r-card);
+  background: var(--fs-bg-panel-solid);
+  color: var(--fs-fg);
+  box-shadow: var(--fs-shadow-tooltip);
+  overflow: hidden;
+}
+
+.pt-kbd-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.pt-kbd-dialog::backdrop {
+  background: var(--fs-bg-scrim);
+  backdrop-filter: blur(var(--fs-blur-scrim));
+  -webkit-backdrop-filter: blur(var(--fs-blur-scrim));
+}
+
+.pt-kbd-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  min-height: 0;
+}
+
+.pt-kbd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--fs-border);
+  background: var(--fs-bg-header);
+}
+
+.pt-kbd-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fs-accent);
+}
+
+.pt-kbd-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--fs-fg);
+}
+
+.pt-kbd-note {
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--fs-border);
+  background: var(--fs-bg-subtle);
+  color: var(--fs-fg-muted);
+  font-size: 11.5px;
+}
+
+.pt-kbd-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 18px 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+  gap: 12px;
+}
+
+.pt-kbd-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--fs-r-md);
+  border: 1px solid var(--fs-border);
+  background: var(--fs-bg-subtle);
+}
+
+.pt-kbd-card.is-active {
+  border-color: var(--fs-accent);
+  background: var(--fs-hover-accent);
+}
+
+.pt-kbd-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--fs-border);
+}
+
+.pt-kbd-card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--fs-fg);
+}
+
+.pt-kbd-card-sub {
+  font-size: 11px;
+  color: var(--fs-fg-muted);
+}
+
+.pt-kbd-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pt-kbd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.pt-kbd-action {
+  color: var(--fs-fg-code);
+  text-align: right;
+}
+
+@media (max-width: 1380px) {
+  .pt-topbar {
+    padding: 7px 10px;
+    gap: var(--fs-gap-xs);
+  }
+
+  .pt-cap-badges,
+  .pt-select-label {
+    display: none;
+  }
+
+  .pt-asset-select {
+    max-width: 165px;
+  }
+
+  .pt-chip {
+    padding: 3px 8px;
+    font-size: 11px;
   }
 }

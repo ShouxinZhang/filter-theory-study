@@ -17,6 +17,7 @@
     "@viz3d/kit-world-sim": "./kits/world-sim/index.js",
     "@viz3d/kit-physics": "./kits/physics/index.js",
     "@viz3d/kit-wardrobe": "./kits/wardrobe/index.js",
-    "@viz3d/kit-atmosphere": "./kits/atmosphere/index.js"
+    "@viz3d/kit-atmosphere": "./kits/atmosphere/index.js",
+    "@viz3d/kit-input-map": "./kits/input-map/index.js"
   }
 }

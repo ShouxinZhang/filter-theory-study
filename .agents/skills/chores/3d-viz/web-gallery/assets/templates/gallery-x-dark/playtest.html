@@ -25,7 +25,8 @@
         "@viz3d/kit-world-sim": "./kits/world-sim/index.js",
         "@viz3d/kit-physics": "./kits/physics/index.js",
         "@viz3d/kit-wardrobe": "./kits/wardrobe/index.js",
-        "@viz3d/kit-atmosphere": "./kits/atmosphere/index.js"
+        "@viz3d/kit-atmosphere": "./kits/atmosphere/index.js",
+        "@viz3d/kit-input-map": "./kits/input-map/index.js"
       }
     }
   </script>
@@ -66,14 +67,50 @@
       </div>
 
       <div class="pt-top-right">
-        <span id="pt-chip-hits" class="pt-chip">命中 0 / 0</span>
-        <span id="pt-chip-speed" class="pt-chip">速度 0.0 m/s</span>
+        <span id="pt-chip-hits" class="pt-chip pt-hidden">命中 0 / 0</span>
+        <span id="pt-chip-speed" class="pt-chip">0.0 m/s</span>
         <span id="pt-chip-state" class="pt-chip">
           <span class="pt-chip-dot"></span>
           <span id="pt-state-text">就绪</span>
         </span>
+        <button id="pt-perf-pill" class="pt-chip pt-chip-btn" type="button" title="实时帧率与 Draw Call（点击或按 ` 展开详情）">60 FPS · 16.7ms · 0 DC</button>
+        <button id="btn-env-panel" class="pt-top-btn" type="button" aria-expanded="false" aria-controls="pt-env-panel" title="全局天气 · 时光 · 画质 (快捷键 T)">
+          <fs-icon name="sun" size="13"></fs-icon>
+          <span>天气 T</span>
+        </button>
+        <button id="btn-soul-mode" class="pt-top-btn" type="button" title="灵魂探索模式：无碰撞穿墙飞游 (G 出窍/回身 · F 召回肉身)">
+          <fs-icon name="compass" size="13"></fs-icon>
+          <span>灵魂 G</span>
+        </button>
+        <button
+          id="btn-fullscreen-lock"
+          class="fs-icon-btn fs-icon-btn--round pt-top-icon-btn"
+          type="button"
+          data-fs-tooltip="全屏沉浸锁键（屏蔽 Ctrl+W/R）"
+          data-fs-tooltip-pos="bottom"
+          aria-label="切换全屏沉浸锁键"
+        >
+          <fs-icon name="fullscreen" size="15"></fs-icon>
+        </button>
+        <button
+          id="btn-keybind-help"
+          class="fs-icon-btn fs-icon-btn--round pt-top-icon-btn"
+          type="button"
+          data-fs-tooltip="统一键位速查表 (H)"
+          data-fs-tooltip-pos="bottom"
+          aria-label="打开统一键位速查表"
+        >
+          <fs-icon name="info" size="15"></fs-icon>
+        </button>
       </div>
     </header>
+
+    <!-- 右上悬浮栈：详细性能监测 / 灵魂探索状态条 / 全局天气画质弹层 -->
+    <div class="pt-top-right-stack">
+      <div id="pt-perf-detail" class="pt-float-chip pt-perf-detail pt-hidden" aria-live="polite">Tris 0 · Geos 0 · Tex 0</div>
+      <div id="pt-soul-hud" class="pt-float-chip pt-soul-hud pt-hidden" aria-live="polite">灵魂探索 · 32 m/s · [G]回身 [F]召回肉身</div>
+      <section id="pt-env-panel" class="pt-env-panel" aria-label="全局天气时光与画质面板"></section>
+    </div>
 
     <!-- 屏幕中央战术准星（追尾视角） -->
     <div id="pt-crosshair" class="pt-crosshair pt-hidden" aria-hidden="true">
