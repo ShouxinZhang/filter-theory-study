@@ -27,3 +27,5 @@ python -m unittest discover -s tests
 ```
 
 独立的官方 OTPF 适配器从已完成的同图测试单元读取输入；运行它需要在 third_party/ 下另行配置上游实现。主表使用仓库中的具名实现。历史协议的主表和补充 JSON 保留在 outputs/metrics/main.json 与 extra.json 供溯源。
+
+正式矩阵完整后，使用 `python make_mnist_section.py RUN_DIR OUTPUT_TEX` 从汇总 CSV 和冻结清单重建论文第 4.5 节的表格。
