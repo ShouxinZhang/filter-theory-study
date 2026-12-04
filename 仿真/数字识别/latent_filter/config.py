@@ -21,7 +21,7 @@ class Config:
     batch: int = 1024
     # --- 滤波 ---
     n_particles: int = 256   # 粒子数 N
-    n_test: int = 500        # 测试图像数
+    n_test: int = 500        # 旧清单与单元摘要的兼容字段，正式样本数取冻结索引长度
     eps_rel: float = 0.005   # 熵正则强度，相对于平均代价
     sinkhorn_iters: int = 50
     online_iters: int = 300  # 逐步训练方法每步的外层迭代数

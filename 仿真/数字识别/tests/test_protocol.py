@@ -11,6 +11,7 @@ import torch
 
 from latent_filter import nets
 from latent_filter.config import Config
+from latent_filter.design import check_freeze, freeze
 from latent_filter import protocol as impl
 
 
@@ -48,6 +49,26 @@ class TrainingProtocol(unittest.TestCase):
             self.assertIn("10000", manifest["history"]["previous_full_test_exposure"])
             with self.assertRaises(ValueError):
                 impl.load_partition("cpu", home, **{**kwargs, "split_seed": 14})
+
+    def test_freeze_uses_locked_test_indices(self):
+        # 小分区可以暴露误用旧配置字段或正式协议默认样本数的路径。
+        selected = {"winners": {}, "scores": {"real": {}}}
+        scores = selected["scores"]["real"]
+        for seconds in (60, 120, 240):
+            scores[str(seconds)] = dict(method="amortized", settings={"amort_seconds": seconds},
+                                        median_sequence_seconds_per_image=0.01)
+        for iterations in (10, 40):
+            scores[str(iterations)] = dict(method="otpf_cumulative", settings={"online_iters": iterations},
+                                           median_sequence_seconds_per_image=0.02 * iterations)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(impl, "MNIST", FakeMNIST):
+            root = Path(tmp)
+            part = impl.load_partition("cpu", root, n_val=11, n_test=10)
+            (root / "selection.json").write_text(json.dumps(selected))
+            freeze(root, part, Config(), selected, "cpu")
+            record = check_freeze(root, part, Config(), "cpu")
+            self.assertEqual(record["n_test"], len(part.test_ids))
+            self.assertEqual(record["n_val"], len(part.val_ids))
+            self.assertEqual(record["reference_count"], 10)
 
     def test_model_lineage_and_reuse(self):
         torch.set_num_threads(1)

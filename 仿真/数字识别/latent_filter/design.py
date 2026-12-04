@@ -32,13 +32,13 @@ def freeze(out, part, cfg, selection, device):
         "winners": selection["winners"],
         "runtime": runtime(device),
         "split_seed": 20261204,
-        "n_test": 2000,
+        "n_test": len(part.test_ids),
         "train_seeds": [0, 1, 2],
         "noise_seeds": [11, 22, 33],
-        "reference_count": size,
+        "reference_count": min(size, len(part.test_ids)),
         "batch_reference": 8,
         "batch_main": 32,
-        "n_val": 5000,
+        "n_val": len(part.val_ids),
         "budget_service": 200,
         "budget_grid": {},
     }
@@ -71,6 +71,7 @@ def check_freeze(out, part, cfg, device):
     if (
         digest(selected) != frozen["selection_id"]
         or part.split_id != frozen["split_id"]
+        or len(part.test_ids) != frozen["n_test"]
         or asdict(cfg) != frozen["config"]
         or runtime(device) != frozen["runtime"]
     ):

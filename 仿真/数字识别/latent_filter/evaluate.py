@@ -1,5 +1,4 @@
 """评估：在同一批初始粒子与同一批观测噪声上运行各方法，逐步统计指标。"""
-import time
 import torch
 
 
@@ -19,38 +18,22 @@ def make_inputs(cfg, z_train, x_test, seed):
     return z_train[idx], x_test + cfg.sigma * noise
 
 
+def classification_scores(probs, labels):
+    """从读出概率评估真实标签。argmax 在并列时返回最小类别编号。"""
+    target = torch.nn.functional.one_hot(labels.long(), probs.size(-1))
+    return {
+        "acc": (probs.argmax(-1) == labels).to(probs.dtype),
+        "brier": (probs - target).square().sum(-1),
+    }
+
+
 @torch.no_grad()
 def step_metrics(ctx, z, x, labels):
     """单步指标，按图像给出，形状均为 [B]。"""
     votes = torch.nn.functional.one_hot(ctx.readout(z).argmax(-1), 10).float().mean(1)   # 类别后验的粒子近似
-    onehot = torch.nn.functional.one_hot(labels, 10).float()
     return {
-        "acc": (votes.argmax(-1) == labels).float(),                     # 众数判决是否正确
-        "brier": (votes - onehot).square().sum(-1),                      # 类别后验的平方误差
-        "p_true": (votes * onehot).sum(-1),                              # 真实类别所占粒子比例
+        **classification_scores(votes, labels),
+        "p_true": votes.gather(1, labels[:, None]).squeeze(1),
         "mse": (ctx.model.restore(z).mean(1) - x).square().mean(-1),     # 还原均值的像素均方误差
         "spread": z.var(1).mean(-1).sqrt(),                              # 粒子在潜空间中的离散程度
     }
-
-
-def evaluate(ctx, run_fn, z0, y_full, x, labels):
-    """分块运行某一方法，返回 {指标名: 长度为 K 的列表}；time 为每张图像每步的平均在线耗时（秒）。"""
-    k_steps = len(ctx.masks)
-    chunk = max(1, 32000 // z0.shape[1])                        # 按粒子数调整分块，控制显存
-    sums, seconds = {}, [0.0] * k_steps
-    for s in range(0, len(x), chunk):
-        sl = slice(s, s + chunk)
-        gen = run_fn(ctx, z0[sl], y_full[sl])
-        for k in range(k_steps):
-            torch.cuda.synchronize()
-            t0 = time.perf_counter()
-            z, extra = next(gen)
-            torch.cuda.synchronize()
-            seconds[k] += time.perf_counter() - t0
-            m = step_metrics(ctx, z, x[sl], labels[sl])
-            m.update(extra)
-            for name, v in m.items():
-                sums.setdefault(name, torch.zeros(k_steps, device=x.device))[k] += v.sum()
-    out = {name: (v / len(x)).tolist() for name, v in sums.items()}
-    out["time"] = [t / len(x) for t in seconds]
-    return out

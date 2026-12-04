@@ -3,6 +3,8 @@ from dataclasses import dataclass
 
 import torch
 
+from .evaluate import classification_scores
+
 
 class ReferenceBank:
     """训练原子、各窗口的生成均值，以及所有实验共用的切片方向。"""
@@ -129,10 +131,8 @@ class ReferenceTarget:
         counts = torch.zeros_like(self.class_probs)
         counts.scatter_add_(1, particle_classes.long(), torch.ones_like(particle_classes, dtype=counts.dtype))
         probs = counts / z_particles.size(1)
-        truths = torch.nn.functional.one_hot(labels.long(), counts.size(1))
         return {
             "sw2": w2square.clamp_min(0).sqrt(),
             "readout_tv": (probs - self.class_probs).abs().sum(-1) / 2,
-            "brier": (probs - truths).square().sum(-1),
-            "acc": (probs.argmax(-1) == labels).double(),
+            **classification_scores(probs, labels),
         }

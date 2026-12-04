@@ -11,7 +11,7 @@ import uuid
 import numpy as np
 import torch
 
-from .evaluate import Context
+from .evaluate import Context, classification_scores
 from .filters.comparison import paired_inputs, run_method
 from .protocol import prepare_amortized
 from .reference import ReferenceBank
@@ -61,8 +61,7 @@ def _contexts(part, shared, cfg, configs, out, train_seed, mode):
 @torch.no_grad()
 def _label_scores(votes, truth):
     probs = torch.nn.functional.one_hot(votes, 10).float().mean(1)
-    target = torch.nn.functional.one_hot(truth, 10)
-    return {"acc": (probs.argmax(-1) == truth).float(), "brier": (probs - target).square().sum(-1)}
+    return classification_scores(probs, truth)
 
 
 def _batch(env, configs, ctxs, bank, x, labels, ids, z0, y, rng_seed, clean):
