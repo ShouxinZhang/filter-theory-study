@@ -128,3 +128,51 @@ def formal(out, part, cfg, frozen):
                         },
                     }
                     evaluate("budget", "real", comp, size, batch, variant=f"{int(g['seconds'])}s")
+
+    matched_projection(out, part, cfg, frozen)
+
+
+def matched_projection(out, part, cfg, frozen):
+    """两种递推输入复用原验证网格中共同的最大迭代数，隔离各自选参带来的预算差异。"""
+    preg = json.loads((out / "selection_prereg.json").read_text())
+    iters = {}
+    for name in ("otpf_pca", "otpf_raw"):
+        iters[name] = {c["settings"]["online_iters"] for c in preg["grid"].values() if c["method"] == name}
+    common = max(iters["otpf_pca"] & iters["otpf_raw"])
+    methods = {
+        name: {
+            "method": name,
+            "settings": {**frozen["winners"]["real"][name]["settings"], "online_iters": common},
+        }
+        for name in iters
+    }
+    _immutable_json(
+        out / "projection_control.json",
+        {
+            "selection_id": frozen["selection_id"],
+            "rule": "预登记的两种递推方法共同候选迭代数的最大值",
+            "methods": methods,
+            "count": frozen["reference_count"],
+            "train_seeds": frozen["train_seeds"],
+            "noise_seeds": frozen["noise_seeds"],
+        },
+    )
+    for ts in frozen["train_seeds"]:
+        sh = prepare_shared(cfg, part, out, ts)
+        for ns in frozen["noise_seeds"]:
+            run_cell(
+                out,
+                part,
+                sh,
+                cfg,
+                stage="test",
+                subset="projection",
+                mode="real",
+                train_seed=ts,
+                noise_seed=ns,
+                method_specs=methods,
+                count=frozen["reference_count"],
+                batch_size=frozen["batch_reference"],
+                variant=f"{common}iters",
+                reference=True,
+            )

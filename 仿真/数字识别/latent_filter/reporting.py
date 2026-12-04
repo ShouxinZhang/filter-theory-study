@@ -4,6 +4,8 @@ import csv
 import hashlib
 import json
 import math
+import subprocess
+import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -239,7 +241,9 @@ def build_report(run_dir, out_dir=None):
 
 
 def _write_md(out, curves, lookup, indexes, pending):
-    lines = ["# 数字识别的配对实验结果", "",
+    tool = Path(__file__).resolve().parents[3] / ".agents/skills/get-model-name/scripts/get_model_name.py"
+    header = subprocess.check_output([sys.executable, str(tool), "--header"], text=True).strip().splitlines()
+    lines = [*header, "", "# 数字识别的配对实验结果", "",
              "每个独立重训种子等权，种子内先平均观测与粒子重复，再跨重训平均。"
              "类别标签用于准确率及 Brier；读出 TV 与切片 Wasserstein 距离对应经验参考后验。"
              "缺项用破折号标出。", "",
