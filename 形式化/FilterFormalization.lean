@@ -3,3 +3,4 @@ module
 public import FilterFormalization.Model
 public import FilterFormalization.Memorylessness
 public import FilterFormalization.Impoverishment
+public import FilterFormalization.ETPF.Solution

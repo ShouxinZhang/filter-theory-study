@@ -17,6 +17,34 @@
 
 主要定理：`state_memoryless`，`state_memoryless_density`，`obs_memoryless`，`obs_memoryless_density`；`ZeroNoiseBPF.one_le_expect_distinct`，`ZeroNoiseBPF.expect_distinct_le`，`ZeroNoiseBPF.tendsto_expect_distinct`。
 
+## ETPF 的命题与证明
+
+[Statement.lean](FilterFormalization/ETPF/Statement.lean) 集中给出论文命题的假设和结论，[Solution.lean](FilterFormalization/ETPF/Solution.lean) 提供对应定理，[Proofs/](FilterFormalization/ETPF/Proofs/) 包含推导。行边际是更新后的粒子权重，列边际是输出质量。列重心只对正质量列作几何断言。
+
+| 公开定理（`FilterFormalization.ETPF.Solution`） | 数学内容 |
+| --- | --- |
+| `geometry`、`singlePoint` | 任意有限可行耦合保持质心，输出位于凸包内，关于任意中心的二阶矩收缩。正质量集中于单点时，每个正质量列均落在该点。 |
+| `optimizer`、`entropyCollapse` | 有限实成本、固定概率边际和正则强度 $ε>0$ 下，正则化目标有唯一极小解。耦合集的紧致性给出存在性，熵的严格极小性给出 $ε→+∞$ 时的乘积耦合极限及各正质量列的质心极限。 |
+| `twoPointFailure` | 两处各占一半的经验先验更新到目标质量 $(0.9,0.1)$ 时，按列取重心可能破坏一致性。反例覆盖一切正偶数粒子规模和任意正的正则强度序列，构造了区分输出和后验的有界连续函数。 |
+| `conditionalSampling`、`samplingConsistency` | 给定粒子环境，独立按各列概率抽样，输出检验均值具有正确的条件期望，条件方差至多为检验函数界的平方除以粒子数。在固定观测和可测随机环境下，输入加权经验测度对目标后验的逐检验函数依概率收敛传到等权抽样输出。 |
+
+在本目录运行以下命令可检查完整模块并查看主要定理使用的公理。
+
+```bash
+lake build FilterFormalization.ETPF.Solution
+lake env lean --stdin <<'LEAN'
+import FilterFormalization.ETPF.Solution
+open FilterFormalization.ETPF.Solution
+#print axioms geometry
+#print axioms singlePoint
+#print axioms optimizer
+#print axioms entropyCollapse
+#print axioms twoPointFailure
+#print axioms conditionalSampling
+#print axioms samplingConsistency
+LEAN
+```
+
 ## 常用命令
 
 在 `形式化/` 目录下执行：
