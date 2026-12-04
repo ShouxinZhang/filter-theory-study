@@ -7,7 +7,9 @@ import numpy as np
 
 STEPS = (6, 10, 16)
 SLOTS = (0, 1, 2, 3)
-METHODS = ("bpf", "bpf_jitter", "etpf", "amortized")
+METHODS = ("bpf", "bpf_jitter", "etpf", "otpf_pca", "amortized")
+EXAMPLE_BATCH = "batch-00024.npz"
+EXAMPLE_INDEX = 5
 
 
 def replay(root, folder, spec, freeze):
@@ -40,17 +42,19 @@ def replay(root, folder, spec, freeze):
     readout = load("readout", mlp([cfg.n_d, 256, 256, 10]))
     transport = load("amortized", CondNet(cfg.n_d, cfg.n_d))
     masks, cumulative = window_masks(cfg.window, device)
-    with torch.no_grad(), np.load(folder / "batch-00000.npz") as archived:
+    idx = EXAMPLE_INDEX
+    with np.load(folder / EXAMPLE_BATCH) as archived:
         ids = torch.from_numpy(archived["ids"])
         positions = {value: i for i, value in enumerate(part.test_ids.tolist())}
         batch = [positions[value] for value in ids.tolist()]
         truth = part.y_test[batch]
         np.testing.assert_array_equal(truth.cpu().numpy(), archived["labels"])
-        bank = torch.cat([encoder.compress(x) for x in part.x_train.split(2048)])
-        initial, noisy = paired_inputs(bank, part.x_test[batch], ids, cfg.n_particles,
-                                       cfg.sigma, spec["noise_seed"])
+        with torch.no_grad():
+            bank = torch.cat([encoder.compress(x) for x in part.x_train.split(2048)])
+            initial, noisy = paired_inputs(bank, part.x_test[batch], ids, cfg.n_particles,
+                                           cfg.sigma, spec["noise_seed"])
         seed = int(digest([spec["noise_seed"], ids.tolist()])[:12], 16)
-        out = dict(image_id=ids[0].item(), digit=truth[0].item(), noisy=noisy[0].cpu().reshape(28, 28).numpy(),
+        out = dict(image_id=ids[idx].item(), digit=truth[idx].item(), noisy=noisy[idx].cpu().reshape(28, 28).numpy(),
                    masks=cumulative[[k - 1 for k in STEPS]].cpu().reshape(-1, 28, 28).bool().numpy())
         for method in METHODS:
             settings = spec["method_specs"][method]["settings"]
@@ -58,12 +62,13 @@ def replay(root, folder, spec, freeze):
             frames = []
             for k, (z, _) in enumerate(run_method(method, ctx, initial, noisy, seed=seed), start=1):
                 if k in STEPS:
-                    votes = readout(z).argmax(-1)
-                    probs = torch.nn.functional.one_hot(votes, 10).float().mean(1)
-                    for metric, values in classification_scores(probs, truth).items():
-                        np.testing.assert_allclose(values.cpu().numpy(), archived[f"{method}__{metric}"][:, k-1],
-                                                   rtol=0, atol=1e-6, err_msg=f"{method} 第 {k} 步 {metric}")
-                    frames.append(encoder.restore(z[0, list(SLOTS)]).cpu().reshape(-1, 28, 28).numpy())
+                    with torch.no_grad():
+                        votes = readout(z).argmax(-1)
+                        probs = torch.nn.functional.one_hot(votes, 10).float().mean(1)
+                        for metric, values in classification_scores(probs, truth).items():
+                            np.testing.assert_allclose(values.cpu().numpy(), archived[f"{method}__{metric}"][:, k-1],
+                                                       rtol=0, atol=1e-6, err_msg=f"{method} 第 {k} 步 {metric}")
+                        frames.append(encoder.restore(z[idx, list(SLOTS)]).cpu().reshape(-1, 28, 28).numpy())
             out[method] = np.stack(frames)
     return out
 
@@ -77,8 +82,8 @@ def reference_trial(root, freeze):
 
 
 def example_identity(folder):
-    with np.load(folder / "batch-00000.npz") as batch:
-        return int(batch["ids"][0]), int(batch["labels"][0])
+    with np.load(folder / EXAMPLE_BATCH) as batch:
+        return int(batch["ids"][EXAMPLE_INDEX]), int(batch["labels"][EXAMPLE_INDEX])
 
 
 def evolution_data(root, freeze):
@@ -88,7 +93,8 @@ def evolution_data(root, freeze):
 
     folder = reference_trial(root, freeze)
     spec = json.loads((folder / "spec.json").read_text())
-    identity = [spec, STEPS, SLOTS, METHODS, hashlib.sha256((folder / "batch-00000.npz").read_bytes()).hexdigest()]
+    identity = [spec, EXAMPLE_BATCH, EXAMPLE_INDEX, STEPS, SLOTS, METHODS,
+                hashlib.sha256((folder / EXAMPLE_BATCH).read_bytes()).hexdigest()]
     key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:16]
     path = root / "report" / f"particle-evolution-{key}.npz"
     if not path.exists():

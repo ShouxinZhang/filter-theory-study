@@ -140,7 +140,7 @@ def generate(run_dir, output, figure_dir=None, *, markers=False):
         draw_reference_figure(data, figure_dir)
         if markers:
             draw_reference_figure(data, figure_dir, markers=True)
-    parts.insert(1, r"图~\ref{cw:fig:ml-evolution} 以配对子集的首幅测试图像为例，展示随窗口揭示而更新的粒子。")
+    parts.insert(1, r"图~\ref{cw:fig:ml-evolution} 以配对子集中的典型歧义样本为例，展示五种方法随窗口揭示而更新的粒子解码形态。")
     parts.insert(2, figure_tex("evolution", "同一数字的逐窗观测与粒子解码"
         + rf"（测试索引 {image_id}，真实类别 {label}）。"
         + f"首行蓝灰色为尚未观测的像素。其余各行按方法展示每步粒子数组的前 {len(SLOTS)} 个解码样本"))

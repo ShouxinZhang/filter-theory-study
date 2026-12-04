@@ -99,8 +99,10 @@ def draw_evolution(sample, directory, methods, steps):
     """每个单元格并列显示固定序号的粒子，首行掩码与输入观测来自同一批次。"""
     _, rc = style.font_settings()
     cmap = plt.get_cmap("gray").with_extremes(bad=style.UNOBSERVED_COLOR)
+    w, h = style.EVOLUTION_SIZE
+    figsize = (w, h * (1 + len(methods)) / 5)
     with plt.rc_context(rc):
-        fig, axes = plt.subplots(1+len(methods), len(steps), figsize=style.EVOLUTION_SIZE)
+        fig, axes = plt.subplots(1+len(methods), len(steps), figsize=figsize)
         try:
             fig.subplots_adjust(left=.16, right=.99, bottom=.02, top=.90, hspace=.14, wspace=.12)
             for col, step in enumerate(steps):

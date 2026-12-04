@@ -180,11 +180,11 @@ $$
 
 ### 分类判决与潜后验精度
 
-{@cw:fig:ml-evolution} 以配对子集的首幅测试图像为例，展示随窗口揭示而更新的粒子。
+{@cw:fig:ml-evolution} 以配对子集中的典型歧义样本（测试索引 6655，真实类别 9）为例，展示五种方法随窗口揭示而更新的粒子解码形态。
 
 <figure class="fig" data-label="cw:fig:ml-evolution">
 <img src="figs/ml_evolution.svg" alt="">
-<figcaption>同一数字的逐窗观测与粒子解码（测试索引 8054，真实类别 4）。首行蓝灰色为尚未观测的像素。其余各行按方法展示每步粒子数组的前 4 个解码样本</figcaption>
+<figcaption>同一数字的逐窗观测与粒子解码（测试索引 6655，真实类别 9）。首行蓝灰色为尚未观测的像素，其余各行按方法展示每步粒子数组的前 4 个解码样本</figcaption>
 </figure>
 
 用粒子读出频率 $\hat p_c$ 估计读出类别 $\widetilde C=\ell(Z)$ 的条件概率。在真实标签 $C$ 上报告众数判决准确率和多类 Brier 分数 $\sum_c(\hat p_c-\mathbf 1_{\{C=c\}})^2$。完整无噪原图的直接压缩与读出作为分类基线。{@cw:tab:ml-main} 同时列出两种重复的波动。
