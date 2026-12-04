@@ -16,8 +16,8 @@
 </table>
 </figure>
 
-## 模型与实验简介
-采用 Gordon 等的一维非线性基准[@gordon1993novel]，并按本实验设置选取初始分布：
+## Gordon 基准模型与实验设置
+本节采用 Gordon 等提出的一维非线性状态空间基准[@gordon1993novel]，并按本实验设定选取初始分布：
 $$ {#cw:eq:sim-model}
 \begin{aligned}
 &X_k=\tfrac12X_{k-1}+\frac{25X_{k-1}}{1+X_{k-1}^2}+8\cos\!\bigl(1.2(k-1)\bigr)+N_{x,k},\\
@@ -25,13 +25,11 @@ $$ {#cw:eq:sim-model}
 X_0\sim\mathcal N(0,2),\ N_{x,k}\sim\mathcal N(0,10),\ N_{y,k}\sim\mathcal N(0,1).
 \end{aligned}
 $$
-正态分布记号 $\mathcal N(\mu,\sigma^2)$ 的第二参数表示方差。状态每步演化，仅在 $k\in m\mathbb N$ 时提供观测，$m$ 表示观测间隔。
+其中正态分布记号 $\mathcal N(\mu,\sigma^2)$ 的第二参数表示方差。状态在每一时间步演化，仅在 $k\in m\mathbb N$ 时提供观测，参数 $m$ 表示观测间隔。
 
-本次仿真实验中，不同算法与间隔复用同一批冻结真值和全量观测。
-实验中的 BPF 采用系统重采样[@doucet2001sequential]，ETPF 采用熵正则化输运；数值实现使用稳定化 Sinkhorn[@schmitzer2019stabilized] 与边际修正[@altschuler2017nearlinear]，表中的结果对应这些实现。
-对照方法包括扩展 Kalman 滤波（EKF）[@bar2001estimation]、自举粒子滤波（BPF）[@gordon1993novel]、集合 Kalman 滤波（EnKF）[@evensen2003ensemble]及熵正则化集合输运粒子滤波（ETPF）[@reich2013nonparametric,cuturi2013sinkhorn]。
+对照方法包括扩展 Kalman 滤波（EKF）[@bar2001estimation]、自举粒子滤波（BPF）[@gordon1993novel]、集合 Kalman 滤波（EnKF）[@evensen2003ensemble]及熵正则化集合输运粒子滤波（ETPF）[@reich2013nonparametric,cuturi2013sinkhorn]。不同算法与观测间隔复用同一批冻结状态真值与全量观测。为在强过程噪声场景下构造方差更低的粒子滤波基线，4.1--4.3 节中的 BPF 采用系统重采样[@doucet2001sequential]（区别于第 3 章理论分析及 4.4 节退化实验采用的多项重采样）。ETPF 的熵正则化输运耦合通过稳定化 Sinkhorn 迭代[@schmitzer2019stabilized]与边际修正[@altschuler2017nearlinear]求解；将 Sinkhorn 在 $1000$ 次迭代内未达到边缘容差 $10^{-8}$ 的观测更新次数占比记为未收敛率，其补数为收敛率。
 
-本实验取 $B=8$ 条轨迹，每条含 $K=100$ 个状态步。记第 $b$ 条轨迹的真值为 $x_k^{(b)}$，在线估计为 $\widehat x_k^{+,(b)}$；缺测步取预测均值。定义
+实验共生成 $B=8$ 条独立轨迹，每条包含 $K=100$ 个状态步。记第 $b$ 条轨迹在第 $k$ 步的状态真值为 $x_k^{(b)}$，在线点估计为 $\widehat x_k^{+,(b)}$（缺测步取预测均值）。定义逐时刻与全时域均方根误差（RMSE）及归一化均方根误差（NRMSE）如下：
 $$ {#cw:eq:sim-metrics}
 \begin{aligned}
 &\mathrm{RMSE}_k=\sqrt{\frac1B\sum_{b=1}^{B}(\widehat x_k^{+,(b)}-x_k^{(b)})^2},\quad
@@ -40,6 +38,8 @@ $$ {#cw:eq:sim-metrics}
 \mathrm{NRMSE}=100\,\mathrm{RMSE}/S_X\ (\%).
 \end{aligned}
 $$
+
+{@cw:tab:sim-runtime} 汇总了基准配置（$m=1$、$N=500$、ETPF 取 $\varepsilon=1$）下四种方法的全时域相对误差与单核串行每步耗时。在该设置下，BPF 与 ETPF 的相对误差接近，分别为 $43.83\%$ 与 $44.43\%$，低于 EnKF（$48.32\%$）与 EKF（$167.87\%$）；但在计算开销上，ETPF 每步需 $28.29\,\mathrm{ms}$（且未收敛率为 $23.13\%$），显著高于 BPF 的 $38.01\,\mu\mathrm{s}$、EnKF 的 $49.68\,\mu\mathrm{s}$ 与 EKF 的 $0.104\,\mu\mathrm{s}$。不同观测间隔下的时序跟踪表现，以及粒子数、正则强度与计算开销的消融分析分别在 4.2 节与 4.3 节展开。
 
 <figure class="tbl" data-label="cw:tab:sim-runtime">
 <figcaption>Gordon 基准下的滤波精度与串行计算开销</figcaption>
@@ -53,10 +53,6 @@ $$
 </tbody>
 </table>
 </figure>
-
-EKF 最快但误差最大；BPF 在该设置下兼具较低误差与计算成本。ETPF 每步约 $28.29$ ms，远高于 BPF 的 $38.01\,\mu$s。
-
-{@cw:tab:sim-runtime} 的未收敛率指 Sinkhorn 在 $1000$ 次迭代内未达到边缘容差 $10^{-8}$ 的观测更新次数占比，收敛率为其补数。
 
 <!--tex-env: \FloatBarrier-->
 <!--tex-env: \Needspace{10\baselineskip}-->
