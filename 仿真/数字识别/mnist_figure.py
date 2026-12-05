@@ -23,7 +23,7 @@ def draw_reference_figure(data, directory, *, markers=False):
             for ax, (metric, title, ylabel) in zip(axes, style.PANELS):
                 for index, (method, method_style) in enumerate(style.STYLES.items()):
                     means, stds = np.asarray(data.reference_curve(method, metric))
-                    ax.plot(steps, means, **style.line_options(method, index, markers))
+                    ax.plot(steps, means, **style.line_options(method, index, markers=True))
                     ax.fill_between(steps, means - stds, means + stds,
                                     color=method_style.color, **style.BAND)
                 ax.set_title(title, pad=5)
