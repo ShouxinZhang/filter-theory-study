@@ -4,9 +4,9 @@
   "name": "玄冰扇",
   "category": "menghuan",
   "subcategory": "兵器",
-  "glb": "./assets/menghuan/xuanbing_fan.glb?rev=2312fc25b687",
+  "glb": "./assets/menghuan/xuanbing_fan.glb?rev=2a839f607816",
   "path": "menghuan/xuanbing_fan.glb",
-  "description": "七肋玄冰扇配墨蓝透漆乌木柄。侧光可见顺向木纹和漆面长高光，柄尾饰拉丝香槟金箍。可从模型依赖图单独查看握柄。",
+  "description": "七肋玄冰扇。金骨顺向拉丝，卷云与水滴蓝石镶口抛光，莲座有细锤纹。墨蓝透漆乌木柄下接金箍与丝穗。模型依赖图可分别查看金骨与握柄。",
   "tags": [
     "梦幻游戏系列",
     "梦幻西游风格",
@@ -50,7 +50,7 @@
   },
   "capabilities": null,
   "stats": {
-    "bytes": 10334780,
+    "bytes": 9008984,
     "meshes": 200,
     "triangles": 109000,
     "bboxMeters": {
@@ -62,6 +62,6 @@
   },
   "pipeline": null,
   "showcase": "renders/menghuan/xuanbing_fan.jpg",
-  "preview": "./renders/menghuan/xuanbing_fan.jpg?rev=2312fc25b687",
+  "preview": "./renders/menghuan/xuanbing_fan.jpg?rev=2a839f607816",
   "legacyComposition": "menghuan/xuanbing_fan_parts/composition.json"
 }

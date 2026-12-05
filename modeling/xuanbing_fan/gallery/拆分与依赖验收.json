@@ -1,6 +1,6 @@
 {
   "sourceBlend": "玄冰扇.blend",
-  "sourceSHA256": "bbc80cd7c2f43c3f95cea45ea6a13ea5de0f6342b01ee2f74c39bbabde15d4f1",
+  "sourceSHA256": "75e8bb7d6fe908c48a5bdba76428a7be8b052b9bed2fe98e6bf805b4ee20098f",
   "frame": 55,
   "stageExcluded": [
     "深靛背景"
@@ -849,10 +849,10 @@
       "triangles": 2180
     }
   },
-  "sourceGLBSHA256": "2312fc25b687769367187fad0b70ac2481502f3c328f4b358e4dd858a7b3d1f3",
+  "sourceGLBSHA256": "2a839f6078165f04e67b39d818b5c8cb56048dd0fb637e8e6a0d3f2e10b42584",
   "totalSourceModelMeshes": 200,
   "independentGLBMeshCoverage": "each source model mesh appears by its original name in exactly one child",
-  "compositionManifestCheck": "manifest_sync v2.0.0 verified 5 atomic assets (16.94 MB, 218,000 tris), 0 pipeline scripts, 5 renders",
+  "compositionManifestCheck": "manifest_sync v2.0.0 verified 5 atomic assets (15.28 MB, 218,000 tris), 0 pipeline scripts, 5 renders",
   "rootDependsOn": [
     {
       "id": "menghuan.xuanbing_fan_crown",
@@ -910,86 +910,122 @@
     ]
   },
   "unchangedChildFilesSHA256": {
+    "site/assets/menghuan/xuanbing_fan_parts/grip.glb": "379f9f2826eebf79ac38c893daedddd6eae4e5d6096e0252f22c11b9bcb4cd86",
+    "site/renders/menghuan/xuanbing_fan_grip.png": "fe0a36105279511796d51256296c96e14bf4ab9ecefd545002eaafd33a968746",
+    "site/items/menghuan/xuanbing_fan_grip/asset.json": "56d598133d9839c9ab03f6aa93c9d205498a09e11af71a9c8550d5b27eeac354",
     "site/assets/menghuan/xuanbing_fan_parts/crown.glb": "f50b9bd3be0cc7f923e9712b553a819860d553e6962f069aef80f8d3153ca3d8",
     "site/renders/menghuan/xuanbing_fan_crown.png": "1901583b9178a3c735ad1fff2b698d88491ac8e132ccc47cbe08bfd25a55ad61",
     "site/items/menghuan/xuanbing_fan_crown/asset.json": "e5b092050e17a1588cbf318cc15a1f4e9f6b96dbb477ffde86f46d2bb8d02056",
-    "site/assets/menghuan/xuanbing_fan_parts/mount.glb": "af149eadbcd94892138a4a9839e86e70daeb2bd3462aa6b596b05d76912e8984",
-    "site/renders/menghuan/xuanbing_fan_mount.png": "34830dce37c9d21f7355b7d5ebc2f7eed426d506d052915ab0cc11518e15f00a",
-    "site/items/menghuan/xuanbing_fan_mount/asset.json": "5c56bc001a0ba9867e068d59ce1ab6fdbee3c94d3f4c045fdd6246091c8cbc37",
     "site/assets/menghuan/xuanbing_fan_parts/tassel.glb": "620627025b6dc16f29d9bedf7b485501bb4e17f780c88dfc00b6048b37bfbd38",
     "site/renders/menghuan/xuanbing_fan_tassel.png": "9907cb8101a18a77d959d51f05ce0facdfadeed2338a98ae0e10ecacf9661cd0",
     "site/items/menghuan/xuanbing_fan_tassel/asset.json": "d588f5066f1baadc1a269497f6fd57ae7b94ea4204a94dd0a143e68c8dfb9a64"
   },
-  "gripMaterialCheck": {
-    "sharedWithParent": [
-      "Orfèvrerie | Brushed ochre",
-      "Orfèvrerie | Honey gold",
+  "mountMaterialCheck": {
+    "materialNames": [
+      "Champlevé | Glacial enamel",
+      "Champlevé | Lapis enamel",
       "Orfèvrerie | Polished champagne",
-      "乌木胎 · 墨蓝透漆 / Indigo urushi on ebony",
-      "柄尾箍 · 拉丝香槟金与双抛光唇 / Brushed champagne",
-      "肩与尾盖 · 香槟金 / Electrum"
+      "Sapphire | Azure",
+      "Sapphire | Blue",
+      "Sapphire | Cobalt",
+      "Sapphire | Glacier",
+      "Sapphire | Night",
+      "金工 · 双錾羽线 / Chased feather",
+      "金工 · 抛亮金唇 / Burnished lip",
+      "金工 · 温缎金 / Longitudinal satin",
+      "金工 · 琥珀色凹槽 / Recess gold",
+      "金工 · 细锤叶面 / Planished gold"
     ],
-    "embeddedTextures": [
+    "primitivesChecked": 426,
+    "primitivesWithUV": 332,
+    "materialAndTexturesMatchParent": true,
+    "uvTriangulatedMatchParent": true,
+    "embeddedImages": [
       {
-        "name": "pores",
-        "size": [
-          1024,
-          2048
-        ],
-        "mimeType": "image/png",
-        "bytes": 506818,
-        "sha256": "1c40bb7abf03a6ea6084fbfc6e632e444f11042b53c237e0d5c1cf35ba5c2216"
-      },
-      {
-        "name": "ebony",
-        "size": [
-          1024,
-          2048
-        ],
-        "mimeType": "image/png",
-        "bytes": 316935,
-        "sha256": "3ccaab912a371184575d16e46c36ecec5c3590c6958218ff5f00984a0761b582"
-      },
-      {
-        "name": "wood-orm",
-        "size": [
-          1024,
-          2048
-        ],
-        "mimeType": "image/png",
-        "bytes": 257220,
-        "sha256": "e7c5681da543b0e131c25157683058559db209478b4d8676269e62205bedeaab"
-      },
-      {
-        "name": "gold-brush",
+        "name": "satin_normal",
         "size": [
           512,
-          256
+          1024
         ],
         "mimeType": "image/png",
-        "bytes": 12442,
-        "sha256": "8bfc224dfa9bc1cd184b192a7a896a29280cadbfedbb7573eef1122cf40da5ef"
+        "bytes": 21047,
+        "sha256": "1d4e66dd106bc9016e49fa23159b4562234665fb066848e4739a155dc322133f"
       },
       {
-        "name": "gold-orm",
+        "name": "satin_orm",
         "size": [
           512,
-          256
+          1024
         ],
         "mimeType": "image/png",
-        "bytes": 12383,
-        "sha256": "66244934864f9d63ae62902a8352974870f80e1b0ed02f0c17444411dc0f3952"
+        "bytes": 30177,
+        "sha256": "2cee51c78b382076990fe4da0f0d82a6bc8c375f3987d2a619b331e8080b7ca6"
+      },
+      {
+        "name": "planish_normal",
+        "size": [
+          512,
+          1024
+        ],
+        "mimeType": "image/png",
+        "bytes": 151794,
+        "sha256": "6ba39aeead3fc5c21c31a7dcf272ebf15ae4ce10fb1c001e5607225e7424efd8"
+      },
+      {
+        "name": "planish_orm",
+        "size": [
+          512,
+          1024
+        ],
+        "mimeType": "image/png",
+        "bytes": 104835,
+        "sha256": "a147e02b59e3d4bc9c7c70914c81da8eedda78c194563527592348ffc371d221"
+      },
+      {
+        "name": "flute_normal",
+        "size": [
+          512,
+          1024
+        ],
+        "mimeType": "image/png",
+        "bytes": 60059,
+        "sha256": "c985c5a37919f4659715ad10310b62d9628b92ac5581269e7b39bbfcbca86739"
+      },
+      {
+        "name": "flute_gold",
+        "size": [
+          512,
+          1024
+        ],
+        "mimeType": "image/png",
+        "bytes": 31301,
+        "sha256": "f9eb62f17eb83a9028f4d6b67a407001940f3c9ed560867c6ba878821736939e"
+      },
+      {
+        "name": "flute_orm",
+        "size": [
+          512,
+          1024
+        ],
+        "mimeType": "image/png",
+        "bytes": 44466,
+        "sha256": "2d89cc8e4568b515071acb098e32d379df996bf96aa27bc4b4964e42a714ea7b"
       }
     ],
-    "texturesAndMaterialsMatchParent": true,
-    "meshUVTrianglesMatchParent": true,
-    "woodMaterials": [
-      "乌木胎 · 墨蓝透漆 / Indigo urushi on ebony"
+    "includedSideEdges": [
+      "Rib_00 · 叠骨薄缘",
+      "Rib_01 · 叠骨薄缘",
+      "Rib_02 · 叠骨薄缘",
+      "Rib_03 · 叠骨薄缘",
+      "Rib_04 · 叠骨薄缘",
+      "Rib_05 · 叠骨薄缘",
+      "Rib_06 · 叠骨薄缘"
     ],
-    "thumbnailSize": [
-      640,
-      640
+    "reusedChildParentMaterialAndUVsMatchPrevious": true,
+    "coverSize": [
+      768,
+      580
     ],
-    "glbSHA256": "379f9f2826eebf79ac38c893daedddd6eae4e5d6096e0252f22c11b9bcb4cd86"
+    "glbSHA256": "afa96232d618cf235ee7701198ac6749487076ec8af29424fb4a848263eaa5e8"
   }
 }

@@ -4,9 +4,9 @@
   "name": "玄冰扇 · 金骨与轴座",
   "category": "menghuan",
   "subcategory": "兵器",
-  "glb": "./assets/menghuan/xuanbing_fan_parts/mount.glb?rev=af149eadbcd9",
+  "glb": "./assets/menghuan/xuanbing_fan_parts/mount.glb?rev=afa96232d618",
   "path": "menghuan/xuanbing_fan_parts/mount.glb",
-  "description": "展开的七组活动扇骨、轴耳、云卷、前后莲座和蓝色水滴石，包含沿肋叠骨薄缘。",
+  "description": "七组活动扇骨、轴耳、云卷及蓝石莲座。肋侧以双錾羽线收边，长肋用温缎金，莲叶见细锤纹；抛亮金唇与琥珀色凹槽衬出轮廓。",
   "tags": [
     "梦幻游戏系列",
     "玄冰扇",
@@ -39,7 +39,7 @@
   },
   "capabilities": null,
   "stats": {
-    "bytes": 2739132,
+    "bytes": 2328724,
     "meshes": 135,
     "triangles": 47832,
     "bboxMeters": {
@@ -51,5 +51,5 @@
   },
   "pipeline": null,
   "showcase": "renders/menghuan/xuanbing_fan_mount.png",
-  "preview": "./renders/menghuan/xuanbing_fan_mount.png?rev=34830dce37c9"
+  "preview": "./renders/menghuan/xuanbing_fan_mount.png?rev=7345cf83122e"
 }
