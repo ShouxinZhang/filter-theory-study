@@ -4,9 +4,9 @@
   "name": "玄冰扇 · 握柄",
   "category": "menghuan",
   "subcategory": "兵器",
-  "glb": "./assets/menghuan/xuanbing_fan_parts/grip.glb?rev=3fb922ee0d47",
+  "glb": "./assets/menghuan/xuanbing_fan_parts/grip.glb?rev=379f9f2826ee",
   "path": "menghuan/xuanbing_fan_parts/grip.glb",
-  "description": "靛蓝握持件、与柄身一体的护壳及柄尾固定吊耳。可看见上端与轴座的连接轮廓、下端的悬挂位置。",
+  "description": "乌木透漆握柄，纵向木纹透出漆面，金箍沿柄口和柄尾收边。下端带固定吊环。",
   "tags": [
     "梦幻游戏系列",
     "玄冰扇",
@@ -39,7 +39,7 @@
   },
   "capabilities": null,
   "stats": {
-    "bytes": 127944,
+    "bytes": 1205628,
     "meshes": 2,
     "triangles": 2756,
     "bboxMeters": {
@@ -51,5 +51,5 @@
   },
   "pipeline": null,
   "showcase": "renders/menghuan/xuanbing_fan_grip.png",
-  "preview": "./renders/menghuan/xuanbing_fan_grip.png?rev=a0a6e4a091bc"
+  "preview": "./renders/menghuan/xuanbing_fan_grip.png?rev=fe0a36105279"
 }

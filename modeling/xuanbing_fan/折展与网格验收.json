@@ -1,6 +1,6 @@
 {
-  "file_sha256": "e743e8b8a86de36cb06071b3a26b044e1954f865ae150b5c1239269bfbfc0e39",
-  "file_bytes": 9291364,
+  "file_sha256": "2312fc25b687769367187fad0b70ac2481502f3c328f4b358e4dd858a7b3d1f3",
+  "file_bytes": 10334780,
   "clip": "玄冰扇 · Fold_Open_Close",
   "fps": 24,
   "keys_in_Blender_frames": [
@@ -23,7 +23,7 @@
     "Rib_06"
   ],
   "meshes": 200,
-  "materials": 30,
+  "materials": 27,
   "triangles": 109000,
   "topology_issues_per_mesh": {},
   "manifold_test": "Exact POSITION welding at split normals and UV seams. Every undirected edge has exactly two opposite triangles; area threshold 1e-16; BVH tests nonincident triangles within each individual mesh. Different pieces on same rigid assembly intentionally retain fitting intersections.",
@@ -1705,5 +1705,81 @@
       }
     ],
     "comparison_note": "The two wide Z=-0.5190 and -0.5223 edges define the corrected gold collar, followed by two narrower lip rows at the very tip. Verified each forms a single 42-edge cycle using glTF vertex positions and triangle indices, with exactly zero circumferential height range."
+  },
+  "geometry_animation_equivalence": {
+    "reference_glb_sha256": "e743e8b8a86de36cb06071b3a26b044e1954f865ae150b5c1239269bfbfc0e39",
+    "new_glb_sha256": "2312fc25b687769367187fad0b70ac2481502f3c328f4b358e4dd858a7b3d1f3",
+    "checks": {
+      "hierarchy_and_rest_transforms": true,
+      "scene_roots": true,
+      "named_skin_inverse_bind_matrices": true,
+      "named_skeletal_animation_channels": true,
+      "mesh_node_set": true,
+      "all_wound_triangle_meshes": true,
+      "all_triangle_corner_skin_influences": true
+    },
+    "mismatched_mesh_triangles": [],
+    "mismatched_mesh_skinning": [],
+    "mesh_node_count": 200,
+    "joint_node_count": 12,
+    "scene_graph_node_count": 213,
+    "triangle_count": 109000,
+    "animations": [
+      "玄冰扇 · Fold_Open_Close"
+    ],
+    "animation_channel_counts": {
+      "玄冰扇 · Fold_Open_Close": 36
+    },
+    "canonical_skeleton_sha256": "09ac922044e2ee6d6a24d887752abba38954bbfaf921d9e2cff5a6923fcb4d99",
+    "canonical_animation_sha256": "b60259f894b81a703f70a02e28a03dcdc222900bb598b123e5e80e04fe207ce4",
+    "canonical_reference_geometry_and_skin_sha256": "d55e458daab66cbde0e09bb4271f6ae494d401c6d21ca415e5d325007ba082ab",
+    "canonical_new_geometry_and_skin_sha256": "d55e458daab66cbde0e09bb4271f6ae494d401c6d21ca415e5d325007ba082ab",
+    "visual_corner_changes": {
+      "Mount • indigo hilt and open axle saddle": {
+        "before": {
+          "render_vertices": 3300,
+          "primitives": 6,
+          "materials": [
+            "Orfèvrerie | fine edge",
+            "Orfèvrerie | muted gold",
+            "Urushi | bevel shadow",
+            "Urushi | blue chamfer",
+            "Urushi | midnight indigo",
+            "Urushi | petrol inlay"
+          ],
+          "uv": [],
+          "colors": []
+        },
+        "after": {
+          "render_vertices": 1646,
+          "primitives": 3,
+          "materials": [
+            "乌木胎 · 墨蓝透漆 / Indigo urushi on ebony",
+            "柄尾箍 · 拉丝香槟金与双抛光唇 / Brushed champagne",
+            "肩与尾盖 · 香槟金 / Electrum"
+          ],
+          "uv": [
+            "TEXCOORD_0"
+          ],
+          "colors": []
+        }
+      }
+    },
+    "methods": [
+      "Matched glTF nodes by unique name and compared child sets, skin links, rest translation, scale, rotation (quaternion signs normalized), and active scene roots.",
+      "For each actual skinned MESH node, decoded all triangle primitives and joined them by geometry independent of primitive, material, indexed vertex duplication, UV seam or polygon order. Canonical cyclic orientation retains triangle winding, duplicate triangles retain multiplicity. Position, then position plus per-named-joint weights, compared using exact binary64 promotions of decoded accessor values.",
+      "Compared named inverse bind matrices and complete time/value sequences plus interpolation for every animation channel. The same evaluated positions therefore follow for the whole clip, including all intermediate times; collision and manifold results from the verified reference can be transferred.",
+      "Visual attributes (normal, tangent, UV, vertex color and material assignment) were compared independently; they do not drive mesh displacement in this triangle-skinned GLB."
+    ],
+    "material_count_before": 30,
+    "material_count_after": 27,
+    "embedded_image_inventory_count_before_after": [
+      2,
+      7
+    ]
+  },
+  "qa_provenance": {
+    "newly_measured": "All geometry, winding, skin binding, hierarchy and animation equivalence versus reference using actual exported binary.",
+    "inherited_measurements": "All manifold, fold, collision, clearance, vertex-link and strand self-tests and geometry dimensions from the exactly equivalent skinned triangulation and clip, reference SHA256 above. These numerical tests were not rerun for this material-only revision."
   }
 }

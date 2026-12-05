@@ -94,9 +94,9 @@
       "category": "menghuan",
       "subcategory": "兵器",
       "path": "menghuan/xuanbing_fan_parts/grip.glb",
-      "url": "./assets/menghuan/xuanbing_fan_parts/grip.glb?rev=3fb922ee0d47",
+      "url": "./assets/menghuan/xuanbing_fan_parts/grip.glb?rev=379f9f2826ee",
       "showcase": "renders/menghuan/xuanbing_fan_grip.png",
-      "description": "靛蓝握持件、与柄身一体的护壳及柄尾固定吊耳。可看见上端与轴座的连接轮廓、下端的悬挂位置。",
+      "description": "乌木透漆握柄，纵向木纹透出漆面，金箍沿柄口和柄尾收边。下端带固定吊环。",
       "tags": [
         "梦幻游戏系列",
         "玄冰扇",
@@ -107,7 +107,7 @@
         "Mount • drop suspension eye"
       ],
       "animations": [],
-      "bytes": 127944,
+      "bytes": 1205628,
       "meshes": 2,
       "triangles": 2756,
       "bboxMeters": {

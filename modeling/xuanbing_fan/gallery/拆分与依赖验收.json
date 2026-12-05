@@ -1,6 +1,6 @@
 {
   "sourceBlend": "玄冰扇.blend",
-  "sourceSHA256": "e3e7c9395ac4a09cecfbd4220b39960b06f80f98222d8ddaf5628c4b13d71ce3",
+  "sourceSHA256": "bbc80cd7c2f43c3f95cea45ea6a13ea5de0f6342b01ee2f74c39bbabde15d4f1",
   "frame": 55,
   "stageExcluded": [
     "深靛背景"
@@ -849,10 +849,10 @@
       "triangles": 2180
     }
   },
-  "sourceGLBSHA256": "e743e8b8a86de36cb06071b3a26b044e1954f865ae150b5c1239269bfbfc0e39",
+  "sourceGLBSHA256": "2312fc25b687769367187fad0b70ac2481502f3c328f4b358e4dd858a7b3d1f3",
   "totalSourceModelMeshes": 200,
   "independentGLBMeshCoverage": "each source model mesh appears by its original name in exactly one child",
-  "compositionManifestCheck": "manifest_sync v2.0.0 verified 5 atomic assets (14.91 MB, 218,000 tris), 0 pipeline scripts, 5 renders",
+  "compositionManifestCheck": "manifest_sync v2.0.0 verified 5 atomic assets (16.94 MB, 218,000 tris), 0 pipeline scripts, 5 renders",
   "rootDependsOn": [
     {
       "id": "menghuan.xuanbing_fan_crown",
@@ -908,5 +908,88 @@
         "thumbnail": "./renders/menghuan/xuanbing_fan.jpg"
       }
     ]
+  },
+  "unchangedChildFilesSHA256": {
+    "site/assets/menghuan/xuanbing_fan_parts/crown.glb": "f50b9bd3be0cc7f923e9712b553a819860d553e6962f069aef80f8d3153ca3d8",
+    "site/renders/menghuan/xuanbing_fan_crown.png": "1901583b9178a3c735ad1fff2b698d88491ac8e132ccc47cbe08bfd25a55ad61",
+    "site/items/menghuan/xuanbing_fan_crown/asset.json": "e5b092050e17a1588cbf318cc15a1f4e9f6b96dbb477ffde86f46d2bb8d02056",
+    "site/assets/menghuan/xuanbing_fan_parts/mount.glb": "af149eadbcd94892138a4a9839e86e70daeb2bd3462aa6b596b05d76912e8984",
+    "site/renders/menghuan/xuanbing_fan_mount.png": "34830dce37c9d21f7355b7d5ebc2f7eed426d506d052915ab0cc11518e15f00a",
+    "site/items/menghuan/xuanbing_fan_mount/asset.json": "5c56bc001a0ba9867e068d59ce1ab6fdbee3c94d3f4c045fdd6246091c8cbc37",
+    "site/assets/menghuan/xuanbing_fan_parts/tassel.glb": "620627025b6dc16f29d9bedf7b485501bb4e17f780c88dfc00b6048b37bfbd38",
+    "site/renders/menghuan/xuanbing_fan_tassel.png": "9907cb8101a18a77d959d51f05ce0facdfadeed2338a98ae0e10ecacf9661cd0",
+    "site/items/menghuan/xuanbing_fan_tassel/asset.json": "d588f5066f1baadc1a269497f6fd57ae7b94ea4204a94dd0a143e68c8dfb9a64"
+  },
+  "gripMaterialCheck": {
+    "sharedWithParent": [
+      "Orfèvrerie | Brushed ochre",
+      "Orfèvrerie | Honey gold",
+      "Orfèvrerie | Polished champagne",
+      "乌木胎 · 墨蓝透漆 / Indigo urushi on ebony",
+      "柄尾箍 · 拉丝香槟金与双抛光唇 / Brushed champagne",
+      "肩与尾盖 · 香槟金 / Electrum"
+    ],
+    "embeddedTextures": [
+      {
+        "name": "pores",
+        "size": [
+          1024,
+          2048
+        ],
+        "mimeType": "image/png",
+        "bytes": 506818,
+        "sha256": "1c40bb7abf03a6ea6084fbfc6e632e444f11042b53c237e0d5c1cf35ba5c2216"
+      },
+      {
+        "name": "ebony",
+        "size": [
+          1024,
+          2048
+        ],
+        "mimeType": "image/png",
+        "bytes": 316935,
+        "sha256": "3ccaab912a371184575d16e46c36ecec5c3590c6958218ff5f00984a0761b582"
+      },
+      {
+        "name": "wood-orm",
+        "size": [
+          1024,
+          2048
+        ],
+        "mimeType": "image/png",
+        "bytes": 257220,
+        "sha256": "e7c5681da543b0e131c25157683058559db209478b4d8676269e62205bedeaab"
+      },
+      {
+        "name": "gold-brush",
+        "size": [
+          512,
+          256
+        ],
+        "mimeType": "image/png",
+        "bytes": 12442,
+        "sha256": "8bfc224dfa9bc1cd184b192a7a896a29280cadbfedbb7573eef1122cf40da5ef"
+      },
+      {
+        "name": "gold-orm",
+        "size": [
+          512,
+          256
+        ],
+        "mimeType": "image/png",
+        "bytes": 12383,
+        "sha256": "66244934864f9d63ae62902a8352974870f80e1b0ed02f0c17444411dc0f3952"
+      }
+    ],
+    "texturesAndMaterialsMatchParent": true,
+    "meshUVTrianglesMatchParent": true,
+    "woodMaterials": [
+      "乌木胎 · 墨蓝透漆 / Indigo urushi on ebony"
+    ],
+    "thumbnailSize": [
+      640,
+      640
+    ],
+    "glbSHA256": "379f9f2826eebf79ac38c893daedddd6eae4e5d6096e0252f22c11b9bcb4cd86"
   }
 }
