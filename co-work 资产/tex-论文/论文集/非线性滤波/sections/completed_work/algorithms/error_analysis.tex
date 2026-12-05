@@ -50,3 +50,5 @@ $X_k^+\mathbf1_N/N=X_k^-\bm\Pi_k\mathbf1_N=X_k^-\bm w_k^+$，因此最后一项�
 \end{proof}
 更多关于粒子谱系合并的相关结果见
 Jacob、Murray 与 Rubenthaler 的研究\cite{jacob2015path}；式~\eqref{cw:eq:particle-count-decay} 是上面的直接估计。
+
+相比之下，确定性重心 ETPF 虽消除了单步重采样方差，并在非退化权重下避免了随机复制引发的单点吸收，但当正权重集中于单点时仍会一步塌缩，且在存在重复粒子时不能保证弱收敛至目标后验。若将列重心替换为按耦合各列条件分布独立抽样，则可在任意维度下恢复大样本一致性；上述两项核心结论见附录~\ref{cw:app:etpf}（完整证明已通过 Lean 4 形式化代码完成机器验证）。

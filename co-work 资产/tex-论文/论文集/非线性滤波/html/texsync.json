@@ -206,6 +206,10 @@
       "md": "src/08_appendix_manifold.md"
     },
     {
+      "tex": "back/appendix_etpf.tex",
+      "md": "src/08b_appendix_etpf.md"
+    },
+    {
       "tex": "back/publications.tex",
       "md": "src/09_publications.md"
     },

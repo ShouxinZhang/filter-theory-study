@@ -1,6 +1,6 @@
 % !TeX root = ../../../main.tex
 % 模板原生算法样式；离线摊销训练与在线前向更新紧凑呈现。
-\begin{algorithm}[H]
+\begin{algorithm}[!htb]
 \caption{静态潜空间摊销条件输运粒子滤波}\label{cw:alg:amortized-otpf}
 \KwIn{训练图像 $x_{1..M}$，算子 $\mathscr T_{\Rightarrow},\ell$，掩码 $\bm m_{1..K}$，噪声标准差 $\sigma$，测试流 $(\bm m_k\odot y,\bm m_k)_{k=1}^K$，粒子数 $N$}
 \KwOut{后验粒子 $\{z_k^{+,(1..N)}\}_{k=1}^K$ 与类别估计 $\hat c_{1:K}$}

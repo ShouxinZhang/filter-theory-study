@@ -33,5 +33,6 @@ This paper introduces optimal transport and neural network methods to address th
 <!--include 06_appendix_bayes.md-->
 <!--include 07_appendix_monge.md-->
 <!--include 08_appendix_manifold.md-->
+<!--include 08b_appendix_etpf.md-->
 <!--include 09_publications.md-->
 <!--include 10_acknowledgements.md-->
