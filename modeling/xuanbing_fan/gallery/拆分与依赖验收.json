@@ -1,10 +1,48 @@
 {
   "sourceBlend": "玄冰扇.blend",
-  "sourceSHA256": "75e8bb7d6fe908c48a5bdba76428a7be8b052b9bed2fe98e6bf805b4ee20098f",
+  "sourceSHA256": "e938686d678eb866eb66d8b10ee5f707cd4792bcbbc72e526a4914edd098f9a6",
+  "sourceGLBSHA256": "9736309d0483dfd470937e626ce8d0eeb58b173453b945d871944f86ecfea2f2",
   "frame": 55,
   "stageExcluded": [
     "深靛背景"
   ],
+  "totalSourceModelMeshes": 200,
+  "componentRole": "Only the complete fan is a gallery entry. Crown, mount, grip, and tassel are local dependency preview nodes of its composition.",
+  "composition": {
+    "manifest": "assets/menghuan/xuanbing_fan_parts/composition.json",
+    "root": "menghuan.xuanbing_fan",
+    "localPreviewNodes": [
+      {
+        "slot": "crown",
+        "ref": "menghuan.xuanbing_fan_crown",
+        "label": "冰冠",
+        "preview": "crown.glb",
+        "thumbnail": "../../../renders/menghuan/xuanbing_fan_crown.png"
+      },
+      {
+        "slot": "mount",
+        "ref": "menghuan.xuanbing_fan_mount",
+        "label": "金骨与轴座",
+        "preview": "mount.glb",
+        "thumbnail": "../../../renders/menghuan/xuanbing_fan_mount.png"
+      },
+      {
+        "slot": "grip",
+        "ref": "menghuan.xuanbing_fan_grip",
+        "label": "握柄",
+        "preview": "grip.glb",
+        "thumbnail": "../../../renders/menghuan/xuanbing_fan_grip.png"
+      },
+      {
+        "slot": "tassel",
+        "ref": "menghuan.xuanbing_fan_tassel",
+        "label": "挂坠与流苏",
+        "preview": "tassel.glb",
+        "thumbnail": "../../../renders/menghuan/xuanbing_fan_tassel.png"
+      }
+    ],
+    "newIndependentEntries": 0
+  },
   "parts": {
     "crown": {
       "meshObjects": 28,
@@ -14,7 +52,8 @@
         "h": 1.24119,
         "d": 0.156832,
         "minY": -0.06819
-      }
+      },
+      "sha256": "f50b9bd3be0cc7f923e9712b553a819860d553e6962f069aef80f8d3153ca3d8"
     },
     "mount": {
       "meshObjects": 135,
@@ -24,7 +63,8 @@
         "h": 0.726771,
         "d": 0.149693,
         "minY": -0.186771
-      }
+      },
+      "sha256": "8e8da8a451ac554a2ff6ee396bdefdc1aae40c261f0ba8c0acbdd0e38f5627a0"
     },
     "grip": {
       "meshObjects": 2,
@@ -34,7 +74,8 @@
         "h": 0.565991,
         "d": 0.097418,
         "minY": -0.591
-      }
+      },
+      "sha256": "379f9f2826eebf79ac38c893daedddd6eae4e5d6096e0252f22c11b9bcb4cd86"
     },
     "tassel": {
       "meshObjects": 35,
@@ -44,7 +85,8 @@
         "h": 0.625607,
         "d": 0.043827,
         "minY": -1.197557
-      }
+      },
+      "sha256": "620627025b6dc16f29d9bedf7b485501bb4e17f780c88dfc00b6048b37bfbd38"
     }
   },
   "objects": {
@@ -849,77 +891,7 @@
       "triangles": 2180
     }
   },
-  "sourceGLBSHA256": "2a839f6078165f04e67b39d818b5c8cb56048dd0fb637e8e6a0d3f2e10b42584",
-  "totalSourceModelMeshes": 200,
-  "independentGLBMeshCoverage": "each source model mesh appears by its original name in exactly one child",
-  "compositionManifestCheck": "manifest_sync v2.0.0 verified 5 atomic assets (15.28 MB, 218,000 tris), 0 pipeline scripts, 5 renders",
-  "rootDependsOn": [
-    {
-      "id": "menghuan.xuanbing_fan_crown",
-      "count": 1
-    },
-    {
-      "id": "menghuan.xuanbing_fan_grip",
-      "count": 1
-    },
-    {
-      "id": "menghuan.xuanbing_fan_mount",
-      "count": 1
-    },
-    {
-      "id": "menghuan.xuanbing_fan_tassel",
-      "count": 1
-    }
-  ],
-  "childUsedBy": {
-    "menghuan.xuanbing_fan_crown": [
-      {
-        "id": "menghuan.xuanbing_fan",
-        "title": "玄冰扇",
-        "category": "menghuan",
-        "count": 1,
-        "thumbnail": "./renders/menghuan/xuanbing_fan.jpg"
-      }
-    ],
-    "menghuan.xuanbing_fan_mount": [
-      {
-        "id": "menghuan.xuanbing_fan",
-        "title": "玄冰扇",
-        "category": "menghuan",
-        "count": 1,
-        "thumbnail": "./renders/menghuan/xuanbing_fan.jpg"
-      }
-    ],
-    "menghuan.xuanbing_fan_grip": [
-      {
-        "id": "menghuan.xuanbing_fan",
-        "title": "玄冰扇",
-        "category": "menghuan",
-        "count": 1,
-        "thumbnail": "./renders/menghuan/xuanbing_fan.jpg"
-      }
-    ],
-    "menghuan.xuanbing_fan_tassel": [
-      {
-        "id": "menghuan.xuanbing_fan",
-        "title": "玄冰扇",
-        "category": "menghuan",
-        "count": 1,
-        "thumbnail": "./renders/menghuan/xuanbing_fan.jpg"
-      }
-    ]
-  },
-  "unchangedChildFilesSHA256": {
-    "site/assets/menghuan/xuanbing_fan_parts/grip.glb": "379f9f2826eebf79ac38c893daedddd6eae4e5d6096e0252f22c11b9bcb4cd86",
-    "site/renders/menghuan/xuanbing_fan_grip.png": "fe0a36105279511796d51256296c96e14bf4ab9ecefd545002eaafd33a968746",
-    "site/items/menghuan/xuanbing_fan_grip/asset.json": "56d598133d9839c9ab03f6aa93c9d205498a09e11af71a9c8550d5b27eeac354",
-    "site/assets/menghuan/xuanbing_fan_parts/crown.glb": "f50b9bd3be0cc7f923e9712b553a819860d553e6962f069aef80f8d3153ca3d8",
-    "site/renders/menghuan/xuanbing_fan_crown.png": "1901583b9178a3c735ad1fff2b698d88491ac8e132ccc47cbe08bfd25a55ad61",
-    "site/items/menghuan/xuanbing_fan_crown/asset.json": "e5b092050e17a1588cbf318cc15a1f4e9f6b96dbb477ffde86f46d2bb8d02056",
-    "site/assets/menghuan/xuanbing_fan_parts/tassel.glb": "620627025b6dc16f29d9bedf7b485501bb4e17f780c88dfc00b6048b37bfbd38",
-    "site/renders/menghuan/xuanbing_fan_tassel.png": "9907cb8101a18a77d959d51f05ce0facdfadeed2338a98ae0e10ecacf9661cd0",
-    "site/items/menghuan/xuanbing_fan_tassel/asset.json": "d588f5066f1baadc1a269497f6fd57ae7b94ea4204a94dd0a143e68c8dfb9a64"
-  },
+  "localPreviewCoverage": "Every named full-model mesh appears in exactly one local preview. Unchanged preview GLBs for crown, grip and tassel have the same SHA-256 as the preceding gold edition.",
   "mountMaterialCheck": {
     "materialNames": [
       "Champlevé | Glacial enamel",
@@ -939,7 +911,6 @@
     "primitivesChecked": 426,
     "primitivesWithUV": 332,
     "materialAndTexturesMatchParent": true,
-    "uvTriangulatedMatchParent": true,
     "embeddedImages": [
       {
         "name": "satin_normal",
@@ -958,8 +929,8 @@
           1024
         ],
         "mimeType": "image/png",
-        "bytes": 30177,
-        "sha256": "2cee51c78b382076990fe4da0f0d82a6bc8c375f3987d2a619b331e8080b7ca6"
+        "bytes": 32040,
+        "sha256": "9ce4618c069d74096e54c511f29e34420ce840e0268cd68a42e55288b725fb18"
       },
       {
         "name": "planish_normal",
@@ -978,8 +949,8 @@
           1024
         ],
         "mimeType": "image/png",
-        "bytes": 104835,
-        "sha256": "a147e02b59e3d4bc9c7c70914c81da8eedda78c194563527592348ffc371d221"
+        "bytes": 111915,
+        "sha256": "0d4f7a5b1630a70158d67df6a44864163908d9df85f37bd03c04fa327e131648"
       },
       {
         "name": "flute_normal",
@@ -998,8 +969,8 @@
           1024
         ],
         "mimeType": "image/png",
-        "bytes": 31301,
-        "sha256": "f9eb62f17eb83a9028f4d6b67a407001940f3c9ed560867c6ba878821736939e"
+        "bytes": 33881,
+        "sha256": "a21ef288352e110da516a7064381c0b5bf2249f31fef8e75ce7945111d6035ec"
       },
       {
         "name": "flute_orm",
@@ -1008,24 +979,34 @@
           1024
         ],
         "mimeType": "image/png",
-        "bytes": 44466,
-        "sha256": "2d89cc8e4568b515071acb098e32d379df996bf96aa27bc4b4964e42a714ea7b"
+        "bytes": 48094,
+        "sha256": "b5cbfc63f5d8646bc42dc139eb9eba526e3dfb998944828e8cc620b02baa1b6f"
       }
     ],
-    "includedSideEdges": [
-      "Rib_00 · 叠骨薄缘",
-      "Rib_01 · 叠骨薄缘",
-      "Rib_02 · 叠骨薄缘",
-      "Rib_03 · 叠骨薄缘",
-      "Rib_04 · 叠骨薄缘",
-      "Rib_05 · 叠骨薄缘",
-      "Rib_06 · 叠骨薄缘"
+    "renderingComparison": "Resolved real PBR and glTF material extensions, all texture transforms, samplers and embedded image bytes. Exporter-only extras excluded.",
+    "nonRenderingExtrasDiffersFor": [
+      "Champlevé | Glacial enamel",
+      "Champlevé | Lapis enamel",
+      "Orfèvrerie | Polished champagne",
+      "Sapphire | Azure",
+      "Sapphire | Blue",
+      "Sapphire | Cobalt",
+      "Sapphire | Glacier",
+      "Sapphire | Night",
+      "金工 · 双錾羽线 / Chased feather",
+      "金工 · 抛亮金唇 / Burnished lip",
+      "金工 · 温缎金 / Longitudinal satin",
+      "金工 · 琥珀色凹槽 / Recess gold",
+      "金工 · 细锤叶面 / Planished gold"
     ],
-    "reusedChildParentMaterialAndUVsMatchPrevious": true,
-    "coverSize": [
-      768,
-      580
-    ],
-    "glbSHA256": "afa96232d618cf235ee7701198ac6749487076ec8af29424fb4a848263eaa5e8"
+    "uvTriangulatedMatchParent": true,
+    "triangleCornerVerification": {
+      "mesh_nodes": 135,
+      "triangle_corners": 143496,
+      "max_position_registration_distance": 6.828569911354542e-08,
+      "position_registration_tolerance": 2e-06,
+      "triangle_winding_material_UV_vertex_color_mismatch": [],
+      "checked_properties": "Corresponding oriented triangles including multiplicity; corners matched using unique reference positions with a 2e-6 model-unit distance limit. Material, UV sets 0 and 1, and vertex colors compared as decoded values."
+    }
   }
 }
