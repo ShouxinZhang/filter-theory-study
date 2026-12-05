@@ -1,0 +1,152 @@
+{
+  "file_sha256": "506887ce15c101d3417b41d955490cf2423c31812186a6ce97caf25b8f73a8ea",
+  "file_bytes": 8769568,
+  "clip": "玄冰扇 · Fold_Open_Close",
+  "fps": 24,
+  "keys_in_Blender_frames": [
+    1,
+    109
+  ],
+  "duration_between_end_keys_s": 4.5,
+  "bones": [
+    "Hub",
+    "Pendant",
+    "Silk_01",
+    "Silk_02",
+    "Silk_03",
+    "Rib_00",
+    "Rib_01",
+    "Rib_02",
+    "Rib_03",
+    "Rib_04",
+    "Rib_05",
+    "Rib_06"
+  ],
+  "meshes": 185,
+  "materials": 23,
+  "triangles": 104188,
+  "topology_issues_per_mesh": {},
+  "manifold_test": "Exact POSITION welding at split normals and UV seams. Every undirected edge has exactly two opposite triangles; area threshold 1e-16; BVH tests nonincident triangles within each individual mesh. Different pieces on same rigid assembly intentionally retain fitting intersections.",
+  "signed_loop_max_vertex_delta": 0.0,
+  "closed_width_X": 0.7870368192481272,
+  "open_width_X": 2.0976482215287184,
+  "glTF_to_Blender_max_aabb_disagreement_at_test_poses": 3.594394367700815e-07,
+  "closed_to_open_width_ratio": 0.37519962173378746,
+  "rigid": {
+    "Y_interval_by_rib": [
+      [
+        "Rib_00",
+        -0.15099998337859816,
+        -0.11352499802875238
+      ],
+      [
+        "Rib_01",
+        -0.10700002955866739,
+        -0.06952506656855129
+      ],
+      [
+        "Rib_02",
+        -0.06299999563502344,
+        -0.02552501118965034
+      ],
+      [
+        "Rib_03",
+        -0.01899999938905239,
+        0.018474971875548363
+      ],
+      [
+        "Rib_04",
+        0.02500001888773586,
+        0.06247500224364515
+      ],
+      [
+        "Rib_05",
+        0.06899997540581103,
+        0.10647493668629097
+      ],
+      [
+        "Rib_06",
+        0.11300001757383754,
+        0.15047500773181538
+      ]
+    ],
+    "minimum_axial_gap": 0.006524968470084991,
+    "moving_to_fixed_front_rear_axial_gap": 0.010000015071681079,
+    "axle_radius": 0.03160000162063908,
+    "minimum_radius_of_all_triangles_on_ribs": 0.04065096211254702,
+    "bore_radial_gap": 0.009050960491907942,
+    "max_deviation_of_rib_rotation_axis_at_glTF_keys": 2.636493097588326e-07,
+    "maximum_animated_translation_range": 0,
+    "maximum_animated_scale_range": 0,
+    "coverage": "Seven same-axis rigid layers, including curled endguards, crowns and jewels. Every key compared against the closed pose about glTF Z / Blender Y. Shortest-arc slerp of two such rotations stays on this axis to <1e-5 model units allowing floating-point error. Actual radial distances use projected triangles, not just their vertices."
+  },
+  "articulated_clearance": {
+    "coverage": "All distinct-owner moving objects not covered by the hard-layer/axle test, and all distinct silk lock pairs. Silk meshes are partitioned along the strands. Per-pair relative speed is bounded using exported shortest-arc quaternion angular rates, weighted joint-to-descendant lengths, distal rest-space vertex radii, and removal of common rigid ancestor. Each time interval is certified first by AABB or exact FCL triangle separation at its midpoint minus speed bound times half its duration. Inconclusive intervals are bisected. A 2e-7 geometric tolerance and scale margin are reserved. Static press fits on the same rigid assembly and captured silk faces with strictly rigid Pendant weights inside the ferrule assembly are intentional. Per-mesh self-crossing check in manifold_test is bind-pose only; pairwise continuous tests are for distinct components.",
+    "moving_component_pairs": 5592,
+    "time_domain_Blender_frames": [
+      1,
+      109
+    ],
+    "intervals_tested": 108,
+    "minimum_interval_frames": 1.0,
+    "deepest_bisection": 0,
+    "aabb_interval_certifications": 3554608,
+    "triangle_distance_queries": 17906,
+    "narrow_phase_interval_certifications": 17906,
+    "moving_collisions": {},
+    "unresolved_intervals": {},
+    "defined_ferrule_root_interfaces": [
+      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A01",
+      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A02",
+      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A03",
+      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A04",
+      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A05",
+      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A06",
+      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A07",
+      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock B01",
+      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock B02",
+      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock B03",
+      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock B04",
+      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock B05",
+      "Tassel · 10 · fluted chasing 00 / Tassel · 11 · ice silk / lock B04",
+      "Tassel · 10 · fluted chasing 00 / Tassel · 11 · ice silk / lock B05",
+      "Tassel · 10 · fluted chasing 01 / Tassel · 11 · ice silk / lock B04",
+      "Tassel · 10 · fluted chasing 01 / Tassel · 11 · ice silk / lock B05",
+      "Tassel · 10 · fluted chasing 02 / Tassel · 11 · ice silk / lock B03",
+      "Tassel · 10 · fluted chasing 02 / Tassel · 11 · ice silk / lock B04",
+      "Tassel · 10 · fluted chasing 03 / Tassel · 11 · ice silk / lock B03",
+      "Tassel · 10 · fluted chasing 04 / Tassel · 11 · ice silk / lock B02",
+      "Tassel · 10 · fluted chasing 05 / Tassel · 11 · ice silk / lock B01",
+      "Tassel · 10 · fluted chasing 05 / Tassel · 11 · ice silk / lock B02",
+      "Tassel · 10 · fluted chasing 06 / Tassel · 11 · ice silk / lock B01",
+      "Tassel · 10 · fluted chasing 06 / Tassel · 11 · ice silk / lock B02",
+      "Tassel · 10 · fluted chasing 07 / Tassel · 11 · ice silk / lock A01",
+      "Tassel · 10 · fluted chasing 07 / Tassel · 11 · ice silk / lock A02",
+      "Tassel · 10 · fluted chasing 08 / Tassel · 11 · ice silk / lock A02",
+      "Tassel · 10 · fluted chasing 08 / Tassel · 11 · ice silk / lock A03",
+      "Tassel · 10 · fluted chasing 09 / Tassel · 11 · ice silk / lock A04",
+      "Tassel · 10 · fluted chasing 10 / Tassel · 11 · ice silk / lock A04",
+      "Tassel · 10 · fluted chasing 10 / Tassel · 11 · ice silk / lock A05",
+      "Tassel · 10 · fluted chasing 10 / Tassel · 11 · ice silk / lock A06",
+      "Tassel · 10 · fluted chasing 11 / Tassel · 11 · ice silk / lock A05",
+      "Tassel · 10 · fluted chasing 11 / Tassel · 11 · ice silk / lock A06",
+      "Tassel · 10 · fluted chasing 11 / Tassel · 11 · ice silk / lock A07"
+    ],
+    "certified_positive_margin_after_reserve_min": 9.956635149787136e-07,
+    "min_narrow_midpoint_distance": 0.0008587478943946826
+  },
+  "passed": true,
+  "individual_deformed_strands": {
+    "distinct_meshes": 12,
+    "frames_start_end_inclusive": [
+      1,
+      109
+    ],
+    "step_frames": 0.5,
+    "poses": 217,
+    "mesh_pose_tests": 2604,
+    "nonincident_crossing_pairs_found": [],
+    "minimum_deformed_triangle_area": 4.165556519903349e-13,
+    "method": "GLB skinning evaluated from animation samplers. BVH of the complete triangulated mesh for each strand and pose; exact seam-welding from bind POSITION, topological incidences excluded. Discrete half-frame self-tests; inter-component continuous certification is recorded separately."
+  }
+}
