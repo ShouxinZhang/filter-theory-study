@@ -1,0 +1,65 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "menghuan.xuanbing_fan",
+  "name": "玄冰扇",
+  "category": "menghuan",
+  "subcategory": "兵器",
+  "glb": "./assets/menghuan/xuanbing_fan.glb?rev=506887ce15c1",
+  "path": "menghuan/xuanbing_fan.glb",
+  "description": "七根鎏金扇肋承托二十一枚冰晶羽瓣，水滴蓝石下垂十二股丝穗。骨骼动画连续演示合拢、展开与回闭。",
+  "tags": [
+    "梦幻游戏系列",
+    "梦幻西游风格",
+    "玄冰扇",
+    "扇",
+    "法器",
+    "冰晶",
+    "骨骼折展"
+  ],
+  "requiredNodes": [
+    "Hub",
+    "Rib_00",
+    "Rib_03",
+    "Rib_06",
+    "Pendant",
+    "Silk_03"
+  ],
+  "animations": [
+    "玄冰扇 · Fold_Open_Close"
+  ],
+  "render": {
+    "camera": {
+      "azimuth": 2,
+      "elevation": 4,
+      "distanceFactor": 0.98
+    },
+    "studio": {
+      "bg": 2630955,
+      "exposure": 1.03,
+      "envIntensity": 1.08,
+      "hemiIntensity": 0.84,
+      "keyIntensity": 1.78,
+      "fillIntensity": 0.78
+    }
+  },
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 8769568,
+    "meshes": 185,
+    "triangles": 104188,
+    "bboxMeters": {
+      "w": 2.097648,
+      "h": 1.91932,
+      "d": 0.464,
+      "minY": -0.746557
+    }
+  },
+  "pipeline": null,
+  "showcase": "renders/menghuan/xuanbing_fan.jpg",
+  "preview": "./renders/menghuan/xuanbing_fan.jpg"
+}
