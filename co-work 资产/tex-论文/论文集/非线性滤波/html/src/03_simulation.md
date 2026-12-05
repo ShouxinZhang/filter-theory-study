@@ -107,7 +107,7 @@ $$
 <!--tex-file: sections/completed_work/simulation/logistic.tex-->
 
 ## 零过程噪声下粒子贫化与稳健性 {#cw:sec:sim-logistic}
-为剥离过程噪声对粒子多样性的补充并验证{@cw:thm:four-errors} 与{@cw:thm:bpf-impoverishment}，考察零过程噪声下的确定性混沌 Logistic 映射与平方观测：
+为剥离过程噪声对粒子多样性的补充并验证{@cw:thm:four-errors} 与{@cw:prop:bpf-impoverishment}，考察零过程噪声下的确定性混沌 Logistic 映射与平方观测：
 $$ {#cw:eq:sim-logistic-model}
 \begin{aligned}
 &X_k=4X_{k-1}(1-X_{k-1}),\quad X_k\in[0,1],\\
@@ -117,7 +117,7 @@ X_0\sim U[0,1],\quad N_{y,k}\sim\mathcal N(0,0.1).
 $$
 取 $N=128$，共 $64$ 条独立路径，每条 $1000$ 步并独立重复运行 $32$ 次（共 $2048$ 次）。BPF 采用每步多项重采样；ETPF 采用一维排序分位数精确最优输运（$O(N\log N)$），不引入熵正则与迭代截断误差。Bayes 参考风险由 $16384$ 格有限体积法计算，不同粒子位置数 $D_k$ 按双精度精确去重统计。
 
-{@cw:fig:sim-logistic-robustness}（b）验证了{@cw:thm:bpf-impoverishment}：BPF 在全部 $2048$ 次运行中均贫化为单点（$D_k=1$），首次单点步数中位数为 $16$（最晚第 $55$ 步）。ETPF 则无一次发生单点贫化，末步平均保留 $69.67$ 个不同位置：一维最优输运中，当高权重粒子质量超过 $1/N$ 时，跨越等质量分界线的目标槽位会对相邻源粒子作凸组合插值，从而在零过程噪声下持续生成内部支撑点。
+{@cw:fig:sim-logistic-robustness}（b）验证了{@cw:prop:bpf-impoverishment}：BPF 在全部 $2048$ 次运行中均贫化为单点（$D_k=1$），首次单点步数中位数为 $16$（最晚第 $55$ 步）。ETPF 则无一次发生单点贫化，末步平均保留 $69.67$ 个不同位置：一维最优输运中，当高权重粒子质量超过 $1/N$ 时，跨越等质量分界线的目标槽位会对相邻源粒子作凸组合插值，从而在零过程噪声下持续生成内部支撑点。
 
 <figure class="tbl" data-label="cw:tab:sim-logistic-errors">
 <figcaption>Logistic 模型的四项误差与实测总 MSE</figcaption>

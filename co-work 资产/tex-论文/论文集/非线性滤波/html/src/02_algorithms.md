@@ -92,7 +92,7 @@ $X_k^+\mathbf1_N/N=X_k^-\bm\Pi_k\mathbf1_N=X_k^-\bm w_k^+$，因此最后一项�
 
 不过，质心守恒并不能消除算法偏差与随机波动；有限次 Sinkhorn 迭代的边际残差也可能破坏精确守恒。因而实际数值结果会与理想计算有所不同。
 
-::: 定理 {#cw:thm:bpf-impoverishment} 零过程噪声下的粒子贫化
+::: 命题 {#cw:prop:bpf-impoverishment} 零过程噪声下的粒子贫化
 固定 $N\ge2$，预测为确定性映射，每步权重有效且使用新的随机数进行多项重采样。
 固定合法观测记录，记 $D_k:=\#\{x_k^{+,(i)}:i=1..N\}$，则
 $$ {#cw:eq:particle-count-decay}
@@ -149,7 +149,7 @@ $$
 </figure>
 
 四类方法的区别汇总于{@cw:tab:ml-updates}：
-- BPF 只能在初始粒子中复制，零过程噪声下会塌缩为单点（{@cw:thm:bpf-impoverishment}）；ETPF 局限在旧粒子的凸包内，高维空间中权重集中时同样聚向少数粒子；两类 OTPF 不用权重，能把粒子移到 $\mathcal S_Z$ 的任意位置。
+- BPF 只能在初始粒子中复制，零过程噪声下会塌缩为单点（{@cw:prop:bpf-impoverishment}）；ETPF 局限在旧粒子的凸包内，高维空间中权重集中时同样聚向少数粒子；两类 OTPF 不用权重，能把粒子移到 $\mathcal S_Z$ 的任意位置。
 - 逐步在线 OTPF 每步用 $N$ 个粒子在线训练，多步复合 $T_k\circ\cdots\circ T_1$ 会累积近似误差，且合成观测带有 $\mathscr T_{\Leftarrow}$ 的还原误差；静态摊销 OTPF 每步都从初始粒子一步映射，并用真实图像加噪离线训练，避开了这两项误差（一般动态模型的摊销做法可参见文献[@aljarrah2025aotf]，此处直接由命题 {@cw:lem:ml-static|n} 导出）。
 - 逐步在线 OTPF 每步需要训练网络，ETPF 每轮迭代需 $O(N^2)$ 计算，静态摊销 OTPF 在线只需一次 $O(N)$ 前向计算。
 

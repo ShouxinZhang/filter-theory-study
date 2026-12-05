@@ -35,14 +35,14 @@ $X_k^+\mathbf1_N/N=X_k^-\bm\Pi_k\mathbf1_N=X_k^-\bm w_k^+$，因此最后一项�
 
 不过，质心守恒并不能消除算法偏差与随机波动；有限次 Sinkhorn 迭代的边际残差也可能破坏精确守恒。因而实际数值结果会与理想计算有所不同。
 
-\begin{theorem}[零过程噪声下的粒子贫化]\label{cw:thm:bpf-impoverishment}
+\begin{proposition}[零过程噪声下的粒子贫化]\label{cw:prop:bpf-impoverishment}
 固定 $N\ge2$，预测为确定性映射，每步权重有效且使用新的随机数进行多项重采样。
 固定合法观测记录，记 $D_k:=\#\{x_k^{+,(i)}:i=1..N\}$，则
 \begin{equation}\label{cw:eq:particle-count-decay}
 1\le\mathbb E[D_k]\le1+(N-1)(1-N^{1-N})^k,\qquad
 \lim_{k\to\infty}\mathbb E[D_k]=1.
 \end{equation}
-\end{theorem}
+\end{proposition}
 \begin{proof}
 确定性预测与复制使 $D_k$ 不增，单点状态为吸收态。
 每次全部选中同一祖先的条件概率为 $\sum_i(w_k^{+,(i)})^N\ge N^{1-N}$。
