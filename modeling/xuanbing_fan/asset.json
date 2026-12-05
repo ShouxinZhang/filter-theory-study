@@ -4,9 +4,9 @@
   "name": "玄冰扇",
   "category": "menghuan",
   "subcategory": "兵器",
-  "glb": "./assets/menghuan/xuanbing_fan.glb?rev=506887ce15c1",
+  "glb": "./assets/menghuan/xuanbing_fan.glb?rev=1b4967dbda3d",
   "path": "menghuan/xuanbing_fan.glb",
-  "description": "七根鎏金扇肋承托二十一枚冰晶羽瓣，水滴蓝石下垂十二股丝穗。骨骼动画连续演示合拢、展开与回闭。",
+  "description": "薄身玄冰扇。七肋沿短轴折展，下半护壳接靛蓝薄柄，十二股流苏从柄尾垂下。合拢后从侧面可看扇冠与握段的厚度。",
   "tags": [
     "梦幻游戏系列",
     "梦幻西游风格",
@@ -22,7 +22,8 @@
     "Rib_03",
     "Rib_06",
     "Pendant",
-    "Silk_03"
+    "Silk_03",
+    "Mount • indigo hilt and open axle saddle"
   ],
   "animations": [
     "玄冰扇 · Fold_Open_Close"
@@ -49,17 +50,17 @@
   },
   "capabilities": null,
   "stats": {
-    "bytes": 8769568,
-    "meshes": 185,
-    "triangles": 104188,
+    "bytes": 9336420,
+    "meshes": 200,
+    "triangles": 109000,
     "bboxMeters": {
-      "w": 2.097648,
-      "h": 1.91932,
-      "d": 0.464,
-      "minY": -0.746557
+      "w": 2.10074,
+      "h": 2.265557,
+      "d": 0.156832,
+      "minY": -1.092557
     }
   },
   "pipeline": null,
   "showcase": "renders/menghuan/xuanbing_fan.jpg",
-  "preview": "./renders/menghuan/xuanbing_fan.jpg"
+  "preview": "./renders/menghuan/xuanbing_fan.jpg?rev=1b4967dbda3d"
 }
