@@ -1,10 +1,19 @@
 {
   "folders": [
     {
+      "id": "f_mx9n9v9u_1",
+      "name": "其他",
+      "parentId": null,
+      "open": false,
+      "items": [
+        "代数世界模型2026/html"
+      ]
+    },
+    {
       "id": "f_classic",
       "name": "经典文献",
       "parentId": null,
-      "open": true,
+      "open": false,
       "items": []
     },
     {
@@ -76,6 +85,7 @@
   ],
   "root": [
     "非线性滤波/html",
-    "数据结构测试文档/html"
+    "数据结构测试文档/html",
+    "ETPF形式化证明阅读版"
   ]
 }

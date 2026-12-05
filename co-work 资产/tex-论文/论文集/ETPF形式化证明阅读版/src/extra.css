@@ -1,0 +1,28 @@
+/* 双态 Draw.io 架构图：随 html[data-theme] 与系统深色模式自动切换浅色/深色 SVG */
+figure.fig img.fig-light,
+figure.fig img.fig-dark {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+figure.fig img.fig-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) figure.fig img.fig-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) figure.fig img.fig-dark {
+    display: block;
+  }
+}
+
+:root[data-theme="dark"] figure.fig img.fig-light {
+  display: none;
+}
+
+:root[data-theme="dark"] figure.fig img.fig-dark {
+  display: block;
+}
