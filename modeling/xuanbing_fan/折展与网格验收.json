@@ -1,6 +1,6 @@
 {
-  "file_sha256": "1b4967dbda3dc3ea2d92c66c442a8a5a42ab84a27d311ca5860c3057eaef61f2",
-  "file_bytes": 9336420,
+  "file_sha256": "e743e8b8a86de36cb06071b3a26b044e1954f865ae150b5c1239269bfbfc0e39",
+  "file_bytes": 9291364,
   "clip": "玄冰扇 · Fold_Open_Close",
   "fps": 24,
   "keys_in_Blender_frames": [
@@ -30,7 +30,7 @@
   "signed_loop_max_vertex_delta": 0.0,
   "closed_width_X": 0.7870368192852402,
   "open_width_X": 2.100739918033539,
-  "glTF_to_Blender_max_aabb_disagreement_at_test_poses": 3.222729240137667e-07,
+  "glTF_to_Blender_max_aabb_disagreement_at_test_poses": 3.292360124529381e-07,
   "closed_to_open_width_ratio": 0.3746474337584682,
   "rigid": {
     "Y_interval_by_rib": [
@@ -252,22 +252,22 @@
   ],
   "hub_part_rib_group_radial_proofs": {
     "Mount • drop suspension eye / Rib_00": {
-      "Y_clearance": 0.04024576802662909
+      "Y_clearance": 0.04406422592751705
     },
     "Mount • drop suspension eye / Rib_01": {
-      "Y_clearance": 0.02208385024273698
+      "Y_clearance": 0.024417809930167195
     },
     "Mount • drop suspension eye / Rib_02": {
-      "Y_clearance": 0.003921841565482838
+      "Y_clearance": 0.004771722970743041
     },
     "Mount • drop suspension eye / Rib_04": {
-      "Y_clearance": 0.007521865923517956
+      "Y_clearance": 0.0083717358527165
     },
     "Mount • drop suspension eye / Rib_05": {
-      "Y_clearance": 0.025683801342860673
+      "Y_clearance": 0.028017714069577714
     },
     "Mount • drop suspension eye / Rib_06": {
-      "Y_clearance": 0.04384581305411131
+      "Y_clearance": 0.04766472777132277
     },
     "Mount • obverse | east leaf vein 1 / Rib_00": {
       "Y_clearance": 0.0075841944641631895
@@ -1405,9 +1405,9 @@
         "thickness": 0.043826673179865064
       },
       "silk": {
-        "y_min": -0.020716332330256257,
-        "y_max": 0.01667852150621268,
-        "thickness": 0.03739485383646894
+        "y_min": -0.020716329940373125,
+        "y_max": 0.016678521401863627,
+        "thickness": 0.03739485134223675
       },
       "fixed_hilt_and_axle_saddle": {
         "y_min": -0.05015910044312477,
@@ -1447,9 +1447,9 @@
         "thickness": 0.043826673179865064
       },
       "silk": {
-        "y_min": -0.020716332330256118,
-        "y_max": 0.016678521506212667,
-        "thickness": 0.03739485383646879
+        "y_min": -0.020716329940372487,
+        "y_max": 0.01667852140186357,
+        "thickness": 0.03739485134223605
       },
       "fixed_hilt_and_axle_saddle": {
         "y_min": -0.05015910044312477,
@@ -1469,9 +1469,9 @@
     "intervals_tested": 108,
     "minimum_interval_frames": 1.0,
     "deepest_bisection": 0,
-    "aabb_interval_certifications": 3712280,
-    "triangle_distance_queries": 20074,
-    "narrow_phase_interval_certifications": 20074,
+    "aabb_interval_certifications": 3648276,
+    "triangle_distance_queries": 18738,
+    "narrow_phase_interval_certifications": 18738,
     "moving_collisions": {},
     "unresolved_intervals": {},
     "defined_ferrule_root_interfaces": [
@@ -1511,8 +1511,8 @@
       "Tassel · 10 · fluted chasing 11 / Tassel · 11 · ice silk / lock A06",
       "Tassel · 10 · fluted chasing 11 / Tassel · 11 · ice silk / lock A07"
     ],
-    "certified_positive_margin_after_reserve_min": 1.5992979503551665e-07,
-    "min_narrow_midpoint_distance": 0.0008296656547441945
+    "certified_positive_margin_after_reserve_min": 6.99186476881301e-07,
+    "min_narrow_midpoint_distance": 0.0008296655957785953
   },
   "passed": true,
   "individual_deformed_strands": {
@@ -1525,7 +1525,7 @@
     "poses": 217,
     "mesh_pose_tests": 2604,
     "nonincident_crossing_pairs_found": [],
-    "minimum_deformed_triangle_area": 3.0173785406170395e-13,
+    "minimum_deformed_triangle_area": 3.017377346902856e-13,
     "method": "GLB sampler/skin evaluation; exact seam welding of bind POSITION; per-strand complete mesh BVH; half-frame discrete self-tests. Distinct moving component pairs separately have a continuous certificate."
   },
   "vertex_manifold": {
@@ -1540,93 +1540,117 @@
     "y_max": 0.047259099781513214,
     "thickness": 0.09741820022463799,
     "z_range": [
-      -0.44839999079704285,
+      -0.5533999800682068,
       -0.025009313598275185
     ],
     "z_sections": {
-      "-0.44": {
-        "Y_depth": 0.04852007591343083,
-        "X_width": 0.04932128957464826
+      "-0.55": {
+        "Y_depth": 0.031730835743876466,
+        "X_width": 0.027618264274840917
       },
-      "-0.42": {
-        "Y_depth": 0.06708292501588664,
-        "X_width": 0.08413241033714242
+      "-0.53": {
+        "Y_depth": 0.06466971343191075,
+        "X_width": 0.08258504692723803
       },
-      "-0.4": {
-        "Y_depth": 0.071791659262334,
-        "X_width": 0.0895664489229209
+      "-0.51": {
+        "Y_depth": 0.07011488201573236,
+        "X_width": 0.088759999047098
       },
-      "-0.38": {
-        "Y_depth": 0.07531812954616188,
-        "X_width": 0.09328561589248077
+      "-0.49": {
+        "Y_depth": 0.07434017378706212,
+        "X_width": 0.09223642564228261
       },
-      "-0.36": {
-        "Y_depth": 0.07879655011762648,
-        "X_width": 0.09701670012388441
+      "-0.47": {
+        "Y_depth": 0.07773743660344572,
+        "X_width": 0.09587097873545249
       },
-      "-0.34": {
-        "Y_depth": 0.08117538778169525,
-        "X_width": 0.1004545400537784
+      "-0.45": {
+        "Y_depth": 0.08000191219459299,
+        "X_width": 0.0987841280309658
       },
-      "-0.32": {
-        "Y_depth": 0.08355422544576405,
-        "X_width": 0.10389005852153528
+      "-0.43": {
+        "Y_depth": 0.08181846729328264,
+        "X_width": 0.1013929701615864
       },
-      "-0.3": {
-        "Y_depth": 0.08536073333423709,
-        "X_width": 0.10678375167051962
+      "-0.41": {
+        "Y_depth": 0.08363502239197229,
+        "X_width": 0.10400181229220701
       },
-      "-0.28": {
-        "Y_depth": 0.08680895322086182,
-        "X_width": 0.10924541771398705
+      "-0.39": {
+        "Y_depth": 0.08498537963279504,
+        "X_width": 0.10615140011673845
       },
-      "-0.26": {
-        "Y_depth": 0.08834695372479232,
-        "X_width": 0.1116982817329907
+      "-0.37": {
+        "Y_depth": 0.08593909740452561,
+        "X_width": 0.1077702077572043
       },
-      "-0.24": {
-        "Y_depth": 0.09036302668071063,
-        "X_width": 0.11374066285224743
+      "-0.35": {
+        "Y_depth": 0.08689281517625617,
+        "X_width": 0.10938901539767018
       },
-      "-0.22": {
-        "Y_depth": 0.09237909963662894,
-        "X_width": 0.11578304397150416
+      "-0.33": {
+        "Y_depth": 0.08784653294798675,
+        "X_width": 0.11100782303813604
       },
-      "-0.2": {
-        "Y_depth": 0.09387657448206352,
-        "X_width": 0.11826713734307215
+      "-0.31": {
+        "Y_depth": 0.08906358308734438,
+        "X_width": 0.11242420400807979
       },
-      "-0.18": {
-        "Y_depth": 0.0952497908780042,
-        "X_width": 0.12076989562748301
+      "-0.29": {
+        "Y_depth": 0.09034239457528107,
+        "X_width": 0.11371987746028858
       },
-      "-0.16": {
-        "Y_depth": 0.0964872826903042,
-        "X_width": 0.12374297869948694
+      "-0.27": {
+        "Y_depth": 0.09162120606321775,
+        "X_width": 0.11501555091249735
       },
-      "-0.14": {
-        "Y_depth": 0.09731820184323597,
-        "X_width": 0.1275263200448514
+      "-0.25": {
+        "Y_depth": 0.09286288837447879,
+        "X_width": 0.11641952782498839
       },
-      "-0.12": {
-        "Y_depth": 0.09675419790953389,
-        "X_width": 0.13360000704228855
+      "-0.23": {
+        "Y_depth": 0.09378380474397674,
+        "X_width": 0.11810303597814456
       },
-      "-0.1": {
-        "Y_depth": 0.09483385289792587,
-        "X_width": 0.1416000045587621
+      "-0.21": {
+        "Y_depth": 0.0947047211134747,
+        "X_width": 0.11978382526583518
       },
-      "-0.08": {
-        "Y_depth": 0.09293193871519881,
-        "X_width": 0.15138271844863116
+      "-0.19": {
+        "Y_depth": 0.09562563748297262,
+        "X_width": 0.12146461455352581
       },
-      "-0.06": {
-        "Y_depth": 0.08882156912299408,
-        "X_width": 0.16125925956902926
+      "-0.17": {
+        "Y_depth": 0.0964784286046298,
+        "X_width": 0.12371416915272765
       },
-      "-0.04": {
-        "Y_depth": 0.08423275903757158,
-        "X_width": 0.16847656457989726
+      "-0.15": {
+        "Y_depth": 0.09731093335616299,
+        "X_width": 0.12647712572201994
+      },
+      "-0.13": {
+        "Y_depth": 0.09731819868493743,
+        "X_width": 0.13086643661228708
+      },
+      "-0.11": {
+        "Y_depth": 0.09585109685987628,
+        "X_width": 0.13772587995925642
+      },
+      "-0.09": {
+        "Y_depth": 0.09386650557380764,
+        "X_width": 0.1464444478884322
+      },
+      "-0.07": {
+        "Y_depth": 0.0912958173849234,
+        "X_width": 0.15632098900883026
+      },
+      "-0.05": {
+        "Y_depth": 0.08772034723750989,
+        "X_width": 0.16497571899471172
+      },
+      "-0.03": {
+        "Y_depth": 0.0698404361025267,
+        "X_width": 0.17197741016508286
       }
     }
   },
@@ -1634,5 +1658,52 @@
     "previous_max_depth_while_open": 0.46399998664855957,
     "new_max_depth_while_open": 0.156831907337093,
     "percent_reduction": 66.20001899787127
+  },
+  "grip_correction": {
+    "previous_glb_sha256": "1b4967dbda3dc3ea2d92c66c442a8a5a42ab84a27d311ca5860c3057eaef61f2",
+    "hilt_tail_Z_previous": -0.44839999079704285,
+    "hilt_tail_Z_current": -0.5533999800682068,
+    "handle_length_change": 0.10499998927116394,
+    "upper_end_change_Z": 0.0,
+    "pendant_pivot_translation_Y_in_glTF_Z_in_Blender": -0.10499998927116394,
+    "horizontal_rows_in_gold_primitives": [
+      {
+        "z": -0.5533999800682068,
+        "positions": 42,
+        "edges": 42,
+        "x_extent": 0.02199999988079071,
+        "depth_extent": 0.027043800801038742,
+        "peak_to_peak_Z": 0.0,
+        "is_single_closed_cycle": true
+      },
+      {
+        "z": -0.5509999990463257,
+        "positions": 42,
+        "edges": 42,
+        "x_extent": 0.024000000208616257,
+        "depth_extent": 0.028622999787330627,
+        "peak_to_peak_Z": 0.0,
+        "is_single_closed_cycle": true
+      },
+      {
+        "z": -0.5223000049591064,
+        "positions": 42,
+        "edges": 42,
+        "x_extent": 0.08460000157356262,
+        "depth_extent": 0.06751079857349396,
+        "peak_to_peak_Z": 0.0,
+        "is_single_closed_cycle": true
+      },
+      {
+        "z": -0.5189999938011169,
+        "positions": 42,
+        "edges": 42,
+        "x_extent": 0.085999995470047,
+        "depth_extent": 0.06830040365457535,
+        "peak_to_peak_Z": 0.0,
+        "is_single_closed_cycle": true
+      }
+    ],
+    "comparison_note": "The two wide Z=-0.5190 and -0.5223 edges define the corrected gold collar, followed by two narrower lip rows at the very tip. Verified each forms a single 42-edge cycle using glTF vertex positions and triangle indices, with exactly zero circumferential height range."
   }
 }

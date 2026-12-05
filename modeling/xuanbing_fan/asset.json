@@ -4,7 +4,7 @@
   "name": "玄冰扇",
   "category": "menghuan",
   "subcategory": "兵器",
-  "glb": "./assets/menghuan/xuanbing_fan.glb?rev=1b4967dbda3d",
+  "glb": "./assets/menghuan/xuanbing_fan.glb?rev=e743e8b8a86d",
   "path": "menghuan/xuanbing_fan.glb",
   "description": "薄身玄冰扇。七肋沿短轴折展，下半护壳接靛蓝薄柄，十二股流苏从柄尾垂下。合拢后从侧面可看扇冠与握段的厚度。",
   "tags": [
@@ -30,8 +30,8 @@
   ],
   "render": {
     "camera": {
-      "azimuth": 2,
-      "elevation": 4,
+      "azimuth": 0,
+      "elevation": 0,
       "distanceFactor": 0.98
     },
     "studio": {
@@ -46,21 +46,22 @@
   "entries": {
     "showcase": null,
     "playtest": null,
-    "composition": null
+    "composition": "./assets/menghuan/xuanbing_fan_parts/composition.json"
   },
   "capabilities": null,
   "stats": {
-    "bytes": 9336420,
+    "bytes": 9291364,
     "meshes": 200,
     "triangles": 109000,
     "bboxMeters": {
       "w": 2.10074,
-      "h": 2.265557,
+      "h": 2.370557,
       "d": 0.156832,
-      "minY": -1.092557
+      "minY": -1.197557
     }
   },
   "pipeline": null,
   "showcase": "renders/menghuan/xuanbing_fan.jpg",
-  "preview": "./renders/menghuan/xuanbing_fan.jpg?rev=1b4967dbda3d"
+  "preview": "./renders/menghuan/xuanbing_fan.jpg?rev=e743e8b8a86d",
+  "legacyComposition": "menghuan/xuanbing_fan_parts/composition.json"
 }

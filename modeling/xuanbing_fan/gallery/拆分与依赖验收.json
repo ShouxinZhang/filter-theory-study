@@ -1,0 +1,912 @@
+{
+  "sourceBlend": "玄冰扇.blend",
+  "sourceSHA256": "e3e7c9395ac4a09cecfbd4220b39960b06f80f98222d8ddaf5628c4b13d71ce3",
+  "frame": 55,
+  "stageExcluded": [
+    "深靛背景"
+  ],
+  "parts": {
+    "crown": {
+      "meshObjects": 28,
+      "triangles": 5012,
+      "bboxMeters": {
+        "w": 2.10074,
+        "h": 1.24119,
+        "d": 0.156832,
+        "minY": -0.06819
+      }
+    },
+    "mount": {
+      "meshObjects": 135,
+      "triangles": 47832,
+      "bboxMeters": {
+        "w": 1.865408,
+        "h": 0.726771,
+        "d": 0.149693,
+        "minY": -0.186771
+      }
+    },
+    "grip": {
+      "meshObjects": 2,
+      "triangles": 2756,
+      "bboxMeters": {
+        "w": 0.172133,
+        "h": 0.565991,
+        "d": 0.097418,
+        "minY": -0.591
+      }
+    },
+    "tassel": {
+      "meshObjects": 35,
+      "triangles": 53400,
+      "bboxMeters": {
+        "w": 0.262717,
+        "h": 0.625607,
+        "d": 0.043827,
+        "minY": -1.197557
+      }
+    }
+  },
+  "objects": {
+    "Mount • reverse | west navette scroll": {
+      "part": "mount",
+      "triangles": 616
+    },
+    "Mount • reverse | west lotus 5": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | west lotus 4": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | west lotus 3": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | west lotus 2": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | west lotus 1": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | west leaf vein 5": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | west leaf vein 4": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | west leaf vein 3": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | west leaf vein 2": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | west leaf vein 1": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | rose-cut corundum": {
+      "part": "mount",
+      "triangles": 156
+    },
+    "Mount • reverse | milled endplate": {
+      "part": "mount",
+      "triangles": 556
+    },
+    "Mount • reverse | lotus foot": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | knife-edge bezel": {
+      "part": "mount",
+      "triangles": 192
+    },
+    "Mount • reverse | east navette scroll": {
+      "part": "mount",
+      "triangles": 616
+    },
+    "Mount • reverse | east lotus 5": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | east lotus 4": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | east lotus 3": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | east lotus 2": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | east lotus 1": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | east leaf vein 5": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | east leaf vein 4": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | east leaf vein 3": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | east leaf vein 2": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • reverse | east leaf vein 1": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • pivot axle": {
+      "part": "mount",
+      "triangles": 508
+    },
+    "Mount • obverse | west navette scroll": {
+      "part": "mount",
+      "triangles": 616
+    },
+    "Mount • obverse | west lotus 5": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | west lotus 4": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | west lotus 3": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | west lotus 2": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | west lotus 1": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | west leaf vein 5": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | west leaf vein 4": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | west leaf vein 3": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | west leaf vein 2": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | west leaf vein 1": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | rose-cut corundum": {
+      "part": "mount",
+      "triangles": 156
+    },
+    "Mount • obverse | milled endplate": {
+      "part": "mount",
+      "triangles": 556
+    },
+    "Mount • obverse | lotus foot": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | knife-edge bezel": {
+      "part": "mount",
+      "triangles": 192
+    },
+    "Mount • obverse | east navette scroll": {
+      "part": "mount",
+      "triangles": 616
+    },
+    "Mount • obverse | east lotus 5": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | east lotus 4": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | east lotus 3": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | east lotus 2": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | east lotus 1": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | east leaf vein 5": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | east leaf vein 4": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | east leaf vein 3": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | east leaf vein 2": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • obverse | east leaf vein 1": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "Mount • drop suspension eye": {
+      "part": "grip",
+      "triangles": 576
+    },
+    "07 • reed | highlight chase": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "07 • reed | cast fluted rib": {
+      "part": "mount",
+      "triangles": 736
+    },
+    "07 • outer guard | gilded spine": {
+      "part": "mount",
+      "triangles": 736
+    },
+    "07 • outer guard | chasing": {
+      "part": "mount",
+      "triangles": 496
+    },
+    "07 • lotus shoe | right prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "07 • lotus shoe | left prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "07 • lathed through-bearing": {
+      "part": "mount",
+      "triangles": 1024
+    },
+    "07 • lapis channel": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "07 • flame socket": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "07 • enamel heart": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "07 • cloud | pierced ruyi border": {
+      "part": "mount",
+      "triangles": 1800
+    },
+    "07 • cloud | inward hook": {
+      "part": "mount",
+      "triangles": 736
+    },
+    "07 • cloud | finial": {
+      "part": "mount",
+      "triangles": 616
+    },
+    "07 • cloud | electrum engraving": {
+      "part": "mount",
+      "triangles": 496
+    },
+    "06 • right calyx leaf": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "06 • reed | highlight chase": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "06 • reed | cast fluted rib": {
+      "part": "mount",
+      "triangles": 736
+    },
+    "06 • lotus shoe | right prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "06 • lotus shoe | left prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "06 • left calyx leaf": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "06 • lathed through-bearing": {
+      "part": "mount",
+      "triangles": 1024
+    },
+    "06 • flame socket": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "06 • enamel heart": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "05 • right calyx leaf": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "05 • reed | highlight chase": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "05 • reed | cast fluted rib": {
+      "part": "mount",
+      "triangles": 736
+    },
+    "05 • lotus shoe | right prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "05 • lotus shoe | left prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "05 • left calyx leaf": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "05 • lathed through-bearing": {
+      "part": "mount",
+      "triangles": 1024
+    },
+    "05 • lapis channel": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "05 • flame socket": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "05 • enamel heart": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "04 • right calyx leaf": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "04 • reed | highlight chase": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "04 • reed | cast fluted rib": {
+      "part": "mount",
+      "triangles": 736
+    },
+    "04 • lotus shoe | right prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "04 • lotus shoe | left prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "04 • left calyx leaf": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "04 • lathed through-bearing": {
+      "part": "mount",
+      "triangles": 1024
+    },
+    "04 • flame socket": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "04 • enamel heart": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "03 • right calyx leaf": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "03 • reed | highlight chase": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "03 • reed | cast fluted rib": {
+      "part": "mount",
+      "triangles": 736
+    },
+    "03 • lotus shoe | right prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "03 • lotus shoe | left prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "03 • left calyx leaf": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "03 • lathed through-bearing": {
+      "part": "mount",
+      "triangles": 1024
+    },
+    "03 • lapis channel": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "03 • flame socket": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "03 • enamel heart": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "02 • right calyx leaf": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "02 • reed | highlight chase": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "02 • reed | cast fluted rib": {
+      "part": "mount",
+      "triangles": 736
+    },
+    "02 • lotus shoe | right prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "02 • lotus shoe | left prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "02 • left calyx leaf": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "02 • lathed through-bearing": {
+      "part": "mount",
+      "triangles": 1024
+    },
+    "02 • flame socket": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "02 • enamel heart": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "01 • reed | highlight chase": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "01 • reed | cast fluted rib": {
+      "part": "mount",
+      "triangles": 736
+    },
+    "01 • outer guard | gilded spine": {
+      "part": "mount",
+      "triangles": 736
+    },
+    "01 • outer guard | chasing": {
+      "part": "mount",
+      "triangles": 496
+    },
+    "01 • lotus shoe | right prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "01 • lotus shoe | left prong": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "01 • lathed through-bearing": {
+      "part": "mount",
+      "triangles": 1024
+    },
+    "01 • lapis channel": {
+      "part": "mount",
+      "triangles": 376
+    },
+    "01 • flame socket": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "01 • enamel heart": {
+      "part": "mount",
+      "triangles": 116
+    },
+    "01 • cloud | pierced ruyi border": {
+      "part": "mount",
+      "triangles": 1800
+    },
+    "01 • cloud | inward hook": {
+      "part": "mount",
+      "triangles": 736
+    },
+    "01 • cloud | finial": {
+      "part": "mount",
+      "triangles": 616
+    },
+    "01 • cloud | electrum engraving": {
+      "part": "mount",
+      "triangles": 496
+    },
+    "Ice 07 | Trailing plume": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 07 | Royal quill": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 07 | Fore crystal": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 06 | Trailing plume": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 06 | Royal quill": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 06 | Fore crystal": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 05 | Trailing plume": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 05 | Royal quill": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 05 | Fore crystal": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 04 | Trailing plume": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 04 | Royal quill": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 04 | Fore crystal": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 03 | Trailing plume": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 03 | Royal quill": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 03 | Fore crystal": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 02 | Trailing plume": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 02 | Royal quill": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 02 | Fore crystal": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 01 | Trailing plume": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 01 | Royal quill": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Ice 01 | Fore crystal": {
+      "part": "crown",
+      "triangles": 176
+    },
+    "Tassel · 11 · ice silk / lock B05": {
+      "part": "tassel",
+      "triangles": 2572
+    },
+    "Tassel · 11 · ice silk / lock B04": {
+      "part": "tassel",
+      "triangles": 2572
+    },
+    "Tassel · 11 · ice silk / lock B03": {
+      "part": "tassel",
+      "triangles": 2572
+    },
+    "Tassel · 11 · ice silk / lock B02": {
+      "part": "tassel",
+      "triangles": 2572
+    },
+    "Tassel · 11 · ice silk / lock B01": {
+      "part": "tassel",
+      "triangles": 2572
+    },
+    "Tassel · 11 · ice silk / lock A07": {
+      "part": "tassel",
+      "triangles": 2572
+    },
+    "Tassel · 11 · ice silk / lock A06": {
+      "part": "tassel",
+      "triangles": 2572
+    },
+    "Tassel · 11 · ice silk / lock A05": {
+      "part": "tassel",
+      "triangles": 2572
+    },
+    "Tassel · 11 · ice silk / lock A04": {
+      "part": "tassel",
+      "triangles": 2572
+    },
+    "Tassel · 11 · ice silk / lock A03": {
+      "part": "tassel",
+      "triangles": 2572
+    },
+    "Tassel · 11 · ice silk / lock A02": {
+      "part": "tassel",
+      "triangles": 2572
+    },
+    "Tassel · 11 · ice silk / lock A01": {
+      "part": "tassel",
+      "triangles": 2572
+    },
+    "Tassel · 10 · fluted chasing 11": {
+      "part": "tassel",
+      "triangles": 276
+    },
+    "Tassel · 10 · fluted chasing 10": {
+      "part": "tassel",
+      "triangles": 276
+    },
+    "Tassel · 10 · fluted chasing 09": {
+      "part": "tassel",
+      "triangles": 276
+    },
+    "Tassel · 10 · fluted chasing 08": {
+      "part": "tassel",
+      "triangles": 276
+    },
+    "Tassel · 10 · fluted chasing 07": {
+      "part": "tassel",
+      "triangles": 276
+    },
+    "Tassel · 10 · fluted chasing 06": {
+      "part": "tassel",
+      "triangles": 276
+    },
+    "Tassel · 10 · fluted chasing 05": {
+      "part": "tassel",
+      "triangles": 276
+    },
+    "Tassel · 10 · fluted chasing 04": {
+      "part": "tassel",
+      "triangles": 276
+    },
+    "Tassel · 10 · fluted chasing 03": {
+      "part": "tassel",
+      "triangles": 276
+    },
+    "Tassel · 10 · fluted chasing 02": {
+      "part": "tassel",
+      "triangles": 276
+    },
+    "Tassel · 10 · fluted chasing 01": {
+      "part": "tassel",
+      "triangles": 276
+    },
+    "Tassel · 10 · fluted chasing 00": {
+      "part": "tassel",
+      "triangles": 276
+    },
+    "Tassel · 09 · lotus calyx / fluted gold ferrule": {
+      "part": "tassel",
+      "triangles": 2684
+    },
+    "Tassel · 08 · mantle link": {
+      "part": "tassel",
+      "triangles": 1280
+    },
+    "Tassel · 07 · kingfisher silk spiral": {
+      "part": "tassel",
+      "triangles": 2304
+    },
+    "Tassel · 06 · indigo infinity knot": {
+      "part": "tassel",
+      "triangles": 4608
+    },
+    "Tassel · 05 · engraved lotus petal 1": {
+      "part": "tassel",
+      "triangles": 916
+    },
+    "Tassel · 05 · engraved lotus petal -1": {
+      "part": "tassel",
+      "triangles": 916
+    },
+    "Tassel · 04 · fine double bezel 1": {
+      "part": "tassel",
+      "triangles": 1600
+    },
+    "Tassel · 04 · fine double bezel -1": {
+      "part": "tassel",
+      "triangles": 1600
+    },
+    "Tassel · 03 · waterdrop sapphire / rose cut": {
+      "part": "tassel",
+      "triangles": 116
+    },
+    "Tassel · 02 · articulated jump ring": {
+      "part": "tassel",
+      "triangles": 1280
+    },
+    "Tassel · 01 · suspension eye": {
+      "part": "tassel",
+      "triangles": 1920
+    },
+    "Rib_00 · 叠骨薄缘": {
+      "part": "mount",
+      "triangles": 188
+    },
+    "Rib_00 · 冰羽侧脊": {
+      "part": "crown",
+      "triangles": 188
+    },
+    "Rib_01 · 叠骨薄缘": {
+      "part": "mount",
+      "triangles": 188
+    },
+    "Rib_01 · 冰羽侧脊": {
+      "part": "crown",
+      "triangles": 188
+    },
+    "Rib_02 · 叠骨薄缘": {
+      "part": "mount",
+      "triangles": 188
+    },
+    "Rib_02 · 冰羽侧脊": {
+      "part": "crown",
+      "triangles": 188
+    },
+    "Rib_03 · 叠骨薄缘": {
+      "part": "mount",
+      "triangles": 188
+    },
+    "Rib_03 · 冰羽侧脊": {
+      "part": "crown",
+      "triangles": 188
+    },
+    "Rib_04 · 叠骨薄缘": {
+      "part": "mount",
+      "triangles": 188
+    },
+    "Rib_04 · 冰羽侧脊": {
+      "part": "crown",
+      "triangles": 188
+    },
+    "Rib_05 · 叠骨薄缘": {
+      "part": "mount",
+      "triangles": 188
+    },
+    "Rib_05 · 冰羽侧脊": {
+      "part": "crown",
+      "triangles": 188
+    },
+    "Rib_06 · 叠骨薄缘": {
+      "part": "mount",
+      "triangles": 188
+    },
+    "Rib_06 · 冰羽侧脊": {
+      "part": "crown",
+      "triangles": 188
+    },
+    "Mount • indigo hilt and open axle saddle": {
+      "part": "grip",
+      "triangles": 2180
+    }
+  },
+  "sourceGLBSHA256": "e743e8b8a86de36cb06071b3a26b044e1954f865ae150b5c1239269bfbfc0e39",
+  "totalSourceModelMeshes": 200,
+  "independentGLBMeshCoverage": "each source model mesh appears by its original name in exactly one child",
+  "compositionManifestCheck": "manifest_sync v2.0.0 verified 5 atomic assets (14.91 MB, 218,000 tris), 0 pipeline scripts, 5 renders",
+  "rootDependsOn": [
+    {
+      "id": "menghuan.xuanbing_fan_crown",
+      "count": 1
+    },
+    {
+      "id": "menghuan.xuanbing_fan_grip",
+      "count": 1
+    },
+    {
+      "id": "menghuan.xuanbing_fan_mount",
+      "count": 1
+    },
+    {
+      "id": "menghuan.xuanbing_fan_tassel",
+      "count": 1
+    }
+  ],
+  "childUsedBy": {
+    "menghuan.xuanbing_fan_crown": [
+      {
+        "id": "menghuan.xuanbing_fan",
+        "title": "玄冰扇",
+        "category": "menghuan",
+        "count": 1,
+        "thumbnail": "./renders/menghuan/xuanbing_fan.jpg"
+      }
+    ],
+    "menghuan.xuanbing_fan_mount": [
+      {
+        "id": "menghuan.xuanbing_fan",
+        "title": "玄冰扇",
+        "category": "menghuan",
+        "count": 1,
+        "thumbnail": "./renders/menghuan/xuanbing_fan.jpg"
+      }
+    ],
+    "menghuan.xuanbing_fan_grip": [
+      {
+        "id": "menghuan.xuanbing_fan",
+        "title": "玄冰扇",
+        "category": "menghuan",
+        "count": 1,
+        "thumbnail": "./renders/menghuan/xuanbing_fan.jpg"
+      }
+    ],
+    "menghuan.xuanbing_fan_tassel": [
+      {
+        "id": "menghuan.xuanbing_fan",
+        "title": "玄冰扇",
+        "category": "menghuan",
+        "count": 1,
+        "thumbnail": "./renders/menghuan/xuanbing_fan.jpg"
+      }
+    ]
+  }
+}

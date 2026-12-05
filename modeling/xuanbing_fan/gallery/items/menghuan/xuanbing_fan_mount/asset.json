@@ -1,0 +1,55 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "menghuan.xuanbing_fan_mount",
+  "name": "玄冰扇 · 金骨与轴座",
+  "category": "menghuan",
+  "subcategory": "兵器",
+  "glb": "./assets/menghuan/xuanbing_fan_parts/mount.glb?rev=af149eadbcd9",
+  "path": "menghuan/xuanbing_fan_parts/mount.glb",
+  "description": "展开的七组活动扇骨、轴耳、云卷、前后莲座和蓝色水滴石，包含沿肋叠骨薄缘。",
+  "tags": [
+    "梦幻游戏系列",
+    "玄冰扇",
+    "部件",
+    "金骨与轴座"
+  ],
+  "requiredNodes": [
+    "01 • cloud | electrum engraving"
+  ],
+  "animations": [],
+  "render": {
+    "camera": {
+      "azimuth": 9,
+      "elevation": 4,
+      "distanceFactor": 1.02
+    },
+    "studio": {
+      "bg": 2630955,
+      "exposure": 1.03,
+      "envIntensity": 1.08,
+      "hemiIntensity": 0.84,
+      "keyIntensity": 1.78,
+      "fillIntensity": 0.78
+    }
+  },
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 2739132,
+    "meshes": 135,
+    "triangles": 47832,
+    "bboxMeters": {
+      "w": 1.865408,
+      "h": 0.726771,
+      "d": 0.149693,
+      "minY": -0.186771
+    }
+  },
+  "pipeline": null,
+  "showcase": "renders/menghuan/xuanbing_fan_mount.png",
+  "preview": "./renders/menghuan/xuanbing_fan_mount.png?rev=34830dce37c9"
+}

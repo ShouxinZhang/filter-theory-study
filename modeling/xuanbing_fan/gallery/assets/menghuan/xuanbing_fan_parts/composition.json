@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "root": "menghuan.xuanbing_fan",
+  "nodes": [
+    {
+      "id": "menghuan.xuanbing_fan",
+      "label": "玄冰扇",
+      "preview": {
+        "file": "../xuanbing_fan.glb"
+      },
+      "thumbnail": "../../../renders/menghuan/xuanbing_fan.jpg",
+      "children": [
+        {
+          "slot": "crown",
+          "ref": "menghuan.xuanbing_fan_crown",
+          "label": "冰冠"
+        },
+        {
+          "slot": "mount",
+          "ref": "menghuan.xuanbing_fan_mount",
+          "label": "金骨与轴座"
+        },
+        {
+          "slot": "grip",
+          "ref": "menghuan.xuanbing_fan_grip",
+          "label": "握柄"
+        },
+        {
+          "slot": "tassel",
+          "ref": "menghuan.xuanbing_fan_tassel",
+          "label": "挂坠与流苏"
+        }
+      ]
+    },
+    {
+      "id": "menghuan.xuanbing_fan_crown",
+      "label": "冰冠",
+      "preview": {
+        "file": "crown.glb"
+      },
+      "thumbnail": "../../../renders/menghuan/xuanbing_fan_crown.png"
+    },
+    {
+      "id": "menghuan.xuanbing_fan_mount",
+      "label": "金骨与轴座",
+      "preview": {
+        "file": "mount.glb"
+      },
+      "thumbnail": "../../../renders/menghuan/xuanbing_fan_mount.png"
+    },
+    {
+      "id": "menghuan.xuanbing_fan_grip",
+      "label": "握柄",
+      "preview": {
+        "file": "grip.glb"
+      },
+      "thumbnail": "../../../renders/menghuan/xuanbing_fan_grip.png"
+    },
+    {
+      "id": "menghuan.xuanbing_fan_tassel",
+      "label": "挂坠与流苏",
+      "preview": {
+        "file": "tassel.glb"
+      },
+      "thumbnail": "../../../renders/menghuan/xuanbing_fan_tassel.png"
+    }
+  ]
+}

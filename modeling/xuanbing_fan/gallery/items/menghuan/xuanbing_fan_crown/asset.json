@@ -1,0 +1,55 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "menghuan.xuanbing_fan_crown",
+  "name": "玄冰扇 · 冰冠",
+  "category": "menghuan",
+  "subcategory": "兵器",
+  "glb": "./assets/menghuan/xuanbing_fan_parts/crown.glb?rev=f50b9bd3be0c",
+  "path": "menghuan/xuanbing_fan_parts/crown.glb",
+  "description": "层叠的冰羽主瓣、侧羽和晶脊。保留七肋全开时的瓣尖、背部切面及晶面色彩。",
+  "tags": [
+    "梦幻游戏系列",
+    "玄冰扇",
+    "部件",
+    "冰冠"
+  ],
+  "requiredNodes": [
+    "Ice 01 | Fore crystal"
+  ],
+  "animations": [],
+  "render": {
+    "camera": {
+      "azimuth": 5,
+      "elevation": 4,
+      "distanceFactor": 1.02
+    },
+    "studio": {
+      "bg": 2630955,
+      "exposure": 1.03,
+      "envIntensity": 1.08,
+      "hemiIntensity": 0.84,
+      "keyIntensity": 1.78,
+      "fillIntensity": 0.78
+    }
+  },
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 2316348,
+    "meshes": 28,
+    "triangles": 5012,
+    "bboxMeters": {
+      "w": 2.10074,
+      "h": 1.24119,
+      "d": 0.156832,
+      "minY": -0.06819
+    }
+  },
+  "pipeline": null,
+  "showcase": "renders/menghuan/xuanbing_fan_crown.png",
+  "preview": "./renders/menghuan/xuanbing_fan_crown.png?rev=1901583b9178"
+}

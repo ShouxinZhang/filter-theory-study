@@ -1,0 +1,55 @@
+{
+  "schema": "viz3d.asset/3.0.0",
+  "id": "menghuan.xuanbing_fan_grip",
+  "name": "玄冰扇 · 握柄",
+  "category": "menghuan",
+  "subcategory": "兵器",
+  "glb": "./assets/menghuan/xuanbing_fan_parts/grip.glb?rev=3fb922ee0d47",
+  "path": "menghuan/xuanbing_fan_parts/grip.glb",
+  "description": "靛蓝握持件、与柄身一体的护壳及柄尾固定吊耳。可看见上端与轴座的连接轮廓、下端的悬挂位置。",
+  "tags": [
+    "梦幻游戏系列",
+    "玄冰扇",
+    "部件",
+    "握柄"
+  ],
+  "requiredNodes": [
+    "Mount • drop suspension eye"
+  ],
+  "animations": [],
+  "render": {
+    "camera": {
+      "azimuth": 18,
+      "elevation": 4,
+      "distanceFactor": 1.02
+    },
+    "studio": {
+      "bg": 2630955,
+      "exposure": 1.03,
+      "envIntensity": 1.08,
+      "hemiIntensity": 0.84,
+      "keyIntensity": 1.78,
+      "fillIntensity": 0.78
+    }
+  },
+  "entries": {
+    "showcase": null,
+    "playtest": null,
+    "composition": null
+  },
+  "capabilities": null,
+  "stats": {
+    "bytes": 127944,
+    "meshes": 2,
+    "triangles": 2756,
+    "bboxMeters": {
+      "w": 0.172133,
+      "h": 0.565991,
+      "d": 0.097418,
+      "minY": -0.591
+    }
+  },
+  "pipeline": null,
+  "showcase": "renders/menghuan/xuanbing_fan_grip.png",
+  "preview": "./renders/menghuan/xuanbing_fan_grip.png?rev=a0a6e4a091bc"
+}
