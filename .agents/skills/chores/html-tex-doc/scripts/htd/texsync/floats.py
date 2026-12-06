@@ -9,12 +9,13 @@ from pathlib import Path
 import re
 from typing import Any
 from .inline import KALMAN_SPEC, SyncSpec, grab_braced, grab_bracketed, md_inline_to_tex, strip_tex_comment, tex_inline_to_md
+from .notes import NOTE_MD_RE, _mask_comments, patch_table_note, render_table_note_md
 
 _UNSET: Any = object()
 TEX_ROOT: ContextVar[Path | None] = ContextVar("htd_tex_root", default=None)
 _SUB_OVERRIDES: ContextVar[Mapping[Path, str] | None] = ContextVar("htd_sub_overrides", default=None)
 _SKIP_SUB_LABELS: ContextVar[frozenset[str]] = ContextVar("htd_skip_sub_labels", default=frozenset())
-_EMPTY_TBL_RE = re.compile(r'<figure class="tbl" data-label="([^"]*)">\n<figcaption>(?:(?!</figcaption>).)*?</figcaption>\n<table>\n<thead></thead>\n<tbody>\n\n</tbody>\n</table>\n</figure>', re.S)
+_EMPTY_TBL_RE = re.compile(r'<figure class="tbl" data-label="([^"]*)">\n<figcaption>(?:(?!</figcaption>).)*?</figcaption>\n<table>\n<thead></thead>\n<tbody>\n\n</tbody>\n</table>(?:\n<p class="note">.*?</p>)?\n</figure>', re.S)
 _TBL_STRUCT_RE = re.compile(r"\\(?:multicolumn|multirow|cline|cmidrule|midrule|toprule|bottomrule|hline|begin\{tabular)")
 _TABLE_RULES_RE = re.compile(r"\\toprule(?:\[[^\]]*\])?(.*?)\\midrule(?:\[[^\]]*\])?(.*?)\\bottomrule(?:\[[^\]]*\])?", re.S)
 _MD_FIG_INLINE_RE = re.compile(r"^!\[(.*)\]\(([^()\s]+)\)\s*(?:\{#([^}]+)\})?\s*$")
@@ -44,9 +45,6 @@ def _sub_table_path(no_cmt: str) -> Path | None:
 def _read_sub_tex(path: Path) -> str:
     ov = _SUB_OVERRIDES.get()
     return ov[path] if (ov is not None and path in ov) else path.read_text(encoding="utf-8")
-
-def _mask_comments(tex: str) -> str:
-    return "\n".join((c := strip_tex_comment(ln)) + " " * (len(ln) - len(c)) for ln in tex.split("\n"))
 
 def _cmd_arg_span(tex: str, cmd: str) -> tuple[int, int] | None:
     masked, pos = _mask_comments(tex), 0
@@ -129,8 +127,8 @@ def tex_table_to_md(raw_blk: str, spec: SyncSpec) -> tuple[str, str]:
     cap_md, lab = tex_inline_to_md(cmd_arg(no_cmt, r"\caption"), spec), cmd_arg(no_cmt, r"\label")
     thead = "".join("<tr>" + "".join(_cell_html(c, "th", spec) for c in r) + "</tr>" for r in hr)
     tbody = "\n".join("<tr>" + "".join(_cell_html(c, "td", spec) for c in r) + "</tr>" for r in br)
-    return f'<figure class="tbl" data-label="{lab}">\n<figcaption>{cap_md}</figcaption>\n<table>\n<thead>{thead}</thead>\n<tbody>\n{tbody}\n</tbody>\n</table>\n</figure>', lab
-
+    note_s = f"\n{nt}" if (nt := render_table_note_md(raw_blk, spec)) else ""
+    return f'<figure class="tbl" data-label="{lab}">\n<figcaption>{cap_md}</figcaption>\n<table>\n<thead>{thead}</thead>\n<tbody>\n{tbody}\n</tbody>\n</table>{note_s}\n</figure>', lab
 
 def tex_figure_to_md(raw_blk: str, spec: SyncSpec) -> tuple[str, str]:
     no_cmt = _no_comments(raw_blk)
@@ -276,13 +274,15 @@ def patch_float_unit(ou: Any, nu: Any, spec: SyncSpec = KALMAN_SPEC, sub_patches
             return _patch_htdfig_caption(ou.tex_text, mn.group(1), spec) if (mo and mn and mo.group(2) == mn.group(2) and mo.group(3) == mn.group(3)) else None
         strip_cap = lambda s: re.sub(r"<figcaption>.*?</figcaption>", "<figcaption></figcaption>", s, count=1, flags=re.S)
         return patch_caption(ou.tex_text, _tag_inner("figcaption", nu.md_text), spec) if ("<figcaption>" in ou.md_text and "<figcaption>" in nu.md_text and strip_cap(ou.md_text) == strip_cap(nu.md_text)) else None
-    skel = lambda s: re.sub(r"<(figcaption|thead|tbody)[^>]*>.*?</\1>", r"<\1></\1>", s, flags=re.S)
+    skel = lambda s: re.sub(r"<(figcaption|thead|tbody)[^>]*>.*?</\1>", r"<\1></\1>", NOTE_MD_RE.sub('<p class="note"></p>', s), flags=re.S)
     if skel(ou.md_text) != skel(nu.md_text): return None
     o_hr, n_hr = _parse_html_rows(_tag_inner("thead", ou.md_text), "th"), _parse_html_rows(_tag_inner("thead", nu.md_text), "th")
     o_br, n_br = _parse_html_rows(_tag_inner("tbody", ou.md_text), "td"), _parse_html_rows(_tag_inner("tbody", nu.md_text), "td")
     if None in (o_hr, n_hr, o_br, n_br) or len(o_hr) != len(n_hr) or len(o_br) != len(n_br): return None
     res, o_cap, n_cap = ou.tex_text, _tag_inner("figcaption", ou.md_text), _tag_inner("figcaption", nu.md_text)
     if o_cap != n_cap and (res := patch_caption(res, n_cap, spec)) is None: return None
+    o_nt, n_nt = (m.group(1) if (m := NOTE_MD_RE.search(ou.md_text)) else ""), (m.group(1) if (m := NOTE_MD_RE.search(nu.md_text)) else "")
+    if o_nt != n_nt and (res := patch_table_note(res, n_nt, spec)) is None: return None
     if o_hr != n_hr or o_br != n_br:
         if _TABLE_RULES_RE.search(_no_comments(res)): return patch_table_cells(res, o_hr, n_hr, o_br, n_br, spec)
         if sub_patches is not None and (sp := _sub_table_path(_no_comments(res))) and (sub_new := patch_table_cells(sub_patches.get(sp) or _read_sub_tex(sp), o_hr, n_hr, o_br, n_br, spec)) is not None:
