@@ -50,8 +50,18 @@
         "~节"
       ],
       [
+        "alg:",
+        "算法~\\ref{",
+        ""
+      ],
+      [
         "prop:",
         "命题~\\ref{",
+        ""
+      ],
+      [
+        "lem:",
+        "引理~\\ref{",
         ""
       ]
     ],
@@ -71,6 +81,14 @@
       [
         "proposition",
         "命题"
+      ],
+      [
+        "lemma",
+        "引理"
+      ],
+      [
+        "assumption",
+        "假设"
       ]
     ],
     "num_envs": [
@@ -110,28 +128,44 @@
   },
   "pairs": [
     {
-      "tex": "sections/01_引言与可微粒子滤波问题.tex",
-      "md": "src/01_引言与可微粒子滤波问题.md"
+      "tex": "sections/01_引言.tex",
+      "md": "src/01_引言.md"
     },
     {
-      "tex": "sections/02_状态空间模型与不可微重采样瓶颈.tex",
-      "md": "src/02_状态空间模型与不可微重采样瓶颈.md"
+      "tex": "sections/02_基于最优传输的重采样.tex",
+      "md": "src/02_基于最优传输的重采样.md"
     },
     {
-      "tex": "sections/03_熵正则化最优传输重采样与理论性质.tex",
-      "md": "src/03_熵正则化最优传输重采样与理论性质.md"
+      "tex": "sections/03_基于熵正则最优传输的可微重采样.tex",
+      "md": "src/03_基于熵正则最优传输的可微重采样.md"
     },
     {
-      "tex": "sections/04_对数域双向矩阵缩放与梯度反向传播.tex",
-      "md": "src/04_对数域双向矩阵缩放与梯度反向传播.md"
+      "tex": "sections/04_理论分析.tex",
+      "md": "src/04_理论分析.md"
     },
     {
-      "tex": "sections/05_数值复现实验与参数估计验证.tex",
-      "md": "src/05_数值复现实验与参数估计验证.md"
+      "tex": "sections/05_实验.tex",
+      "md": "src/05_实验.md"
     },
     {
-      "tex": "sections/06_讨论展望与参考文献.tex",
-      "md": "src/06_讨论展望与参考文献.md"
+      "tex": "sections/06_讨论与参考文献.tex",
+      "md": "src/06_讨论与参考文献.md"
+    },
+    {
+      "tex": "sections/07_附录A_渐近证据下界梯度命题证明.tex",
+      "md": "src/07_附录A_渐近证据下界梯度命题证明.md"
+    },
+    {
+      "tex": "sections/08_附录B至C_记号假设与定量界证明.tex",
+      "md": "src/08_附录B至C_记号假设与定量界证明.md"
+    },
+    {
+      "tex": "sections/09_附录D_可微粒子滤波相合性证明.tex",
+      "md": "src/09_附录D_可微粒子滤波相合性证明.md"
+    },
+    {
+      "tex": "sections/10_附录E_补充实验与细节.tex",
+      "md": "src/10_附录E_补充实验与细节.md"
     },
     {
       "tex": "sections/99_审核与校勘附录.tex",

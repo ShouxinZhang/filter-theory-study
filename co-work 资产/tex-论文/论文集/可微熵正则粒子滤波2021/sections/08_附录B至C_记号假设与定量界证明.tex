@@ -1,0 +1,197 @@
+\section{附录 B：记号与假设}\label{sec:app-b}
+
+\subsection{滤波记号}\label{sec:app-b-filtering}
+
+回顾状态空间 $\mathcal{S}_X = \mathbb{R}^{d_x}$。以 $\mathcal{B}(\mathcal{S}_X)$ 表示 $\mathcal{S}_X$ 上由开集生成的可测集族，以 $\mathcal{P}(\mathcal{S}_X)$ 表示 $(\mathcal{S}_X, \mathcal{B}(\mathcal{S}_X))$ 上的可测概率测度集合。我们略微滥用记号，用同一个符号表示概率测度及其相对于标准体积测度的密度，即 $\nu(\mathrm{d}x) = \nu(x)\,\mathrm{d}x$。对任意测试函数 $\psi$，还采用标准记号 $\nu(\psi) = \int \psi(x)\,\nu(x)\,\mathrm{d}x$。为使后续推导的记号更清楚，在不必要时省略下标 $\theta, \phi$。
+
+以 $\{\alpha^{(t)}\}_{t \ge 0}$ 表示预测分布，其中对 $t > 1$，$\alpha^{(t)}(x_t) = p(x_t \mid y_{1:t-1})$，并且 $\alpha^{(1)}(x_1) = \mu(x_1)$；以 $\{\beta^{(t)}\}_{t \ge 1}$ 表示滤波分布，即对 $t \ge 1$，$\beta^{(t)}(x_t) = p(x_t \mid y_{1:t})$。采用这些记号，有
+\begin{equation}\label{eq:recurs1}
+\alpha^{(t)}(\psi) = \int \psi(x_t) f(x_t \mid x_{t-1}) \beta^{(t-1)}(x_{t-1})\,\mathrm{d}x_{t-1}\,\mathrm{d}x_t := \beta^{(t-1)} f(\psi),
+\end{equation}
+\begin{equation*}
+\beta^{(t)}(\psi) = \frac{\alpha^{(t)}(g(y_t \mid \cdot)\psi)}{\alpha^{(t)}(g(y_t \mid \cdot))} = \frac{\beta^{(t-1)}(f(g(y_t \mid \cdot)\psi))}{\beta^{(t-1)}(f(g(y_t \mid \cdot)))}.
+\end{equation*}
+更一般地，若提议分布 $q(x_t \mid x_{t-1}, y_t) \neq f(x_t \mid x_{t-1})$ 且参数 $\phi \neq \theta$，则有递推式
+\begin{equation}\label{eq:filtering-operator}
+\beta^{(t)}(\psi) = \frac{\beta^{(t-1)}(q(\omega_t \psi))}{\beta^{(t-1)}(q(\omega_t))},
+\end{equation}
+其中
+\begin{equation}\label{eq:incremental-weight-supp}
+\begin{aligned}
+\omega_t(x_{t-1}, x_t) &:= \omega(x_{t-1}, x_t, y_t) \\
+&= \frac{g(y_t \mid x_t) f(x_t \mid x_{t-1})}{q(x_t \mid x_{t-1}, y_t)}.
+\end{aligned}
+\end{equation}
+
+为简化叙述，下面只分析 $\phi = \theta$ 且 $q(x_t \mid x_{t-1}, y_t) = f(x_t \mid x_{t-1})$ 的情形，即研究 式~\eqref{eq:recurs1}；此时 $\omega_t(x_{t-1}, x_t) = g(y_t \mid x_t)$。在这种情况下，$\mu$ 的粒子近似记作 $\mu_N$；对 $t > 1$，$\alpha^{(t)}$ 和 $\beta^{(t)}$ 的随机测度近似为
+\begin{equation}\label{eq:particle-approximations-supp}
+\begin{aligned}
+\alpha_N^{(t)}(\psi) &= \frac{1}{N}\sum_{i=1}^{N}\psi(X_t^i), \\
+\beta_N^{(t)}(\psi) &= \sum_{i=1}^{N} w_t^i \psi(X_t^i), \\
+\tilde{\beta}_N^{(t)}(\psi) &= \frac{1}{N}\sum_{i=1}^{N}\psi(\tilde{X}_t^i),
+\end{aligned}
+\end{equation}
+其中 $w_t^i \propto g(y_t \mid X_t^i)$，$\sum_{i=1}^{N} w_t^i = 1$，粒子按 $X_t^i \sim f(\cdot \mid \tilde{X}_{t-1}^i)$ 抽取。这里，$\beta_N^{(t)}$ 表示 $\beta^{(t)}$ 的加权粒子近似，而 $\tilde{\beta}_N^{(t)}$ 是经正文所述可微集合变换（DET）后得到的等权近似。
+
+\subsection{最优传输记号}\label{sec:app-b-ot}
+
+回顾正文关于最优传输的定义，记 $\mathcal{P}_t^{\mathrm{OT}}$ 表示 $\alpha^{(t)}$ 与 $\beta^{(t)}$ 之间的最优传输，其对应映射为 $\bm{T}^{(t)}$。$\mathcal{P}_t^{\mathrm{OT},N}$ 表示粒子近似 $\alpha_N^{(t)}$ 与 $\beta_N^{(t)}$ 之间的最优传输；其对应传输矩阵为 $\bm{P}^{\mathrm{OT}}$，第 $(i, j)$ 个元素为 $p_{i,j}^{\mathrm{OT}}$。不致混淆时省略上标 $t$。
+
+类似地，记 $\mathcal{P}_\epsilon^{\mathrm{OT},N}$ 表示 $\alpha_N^{(t)}$ 与 $\beta_N^{(t)}$ 之间的熵正则化传输；相应矩阵 $\bm{P}_\epsilon^{\mathrm{OT}}$ 的第 $(i, j)$ 个元素为 $p_{\epsilon,i,j}^{\mathrm{OT}}$。回顾在可微集合变换下，
+\begin{equation*}
+\tilde{\beta}_N^{(t)} = \frac{1}{N}\sum_{i=1}^{N}\delta_{\tilde{X}^i}
+\end{equation*}
+是 $\beta^{(t)}$ 的等权粒子近似（其中 $\delta_x$ 表示集中在点 $x$ 处的单点质量测度），且
+\begin{equation*}
+\tilde{X}^i = \bm{T}_{N,\epsilon}^{(t)}(X^i) = \int y\,\mathcal{P}_\epsilon^{\mathrm{OT},N}(\mathrm{d}y \mid x^i).
+\end{equation*}
+与其他重采样方案比较时，如需消除歧义，将使用记号 $\tilde{X}_{N,\epsilon}^{i}$。
+
+还需回顾，对 $p > 0$，$p$ 阶最优传输度量定义为
+\begin{equation}\label{eq:ot-metric-p}
+\mathcal{W}_p^p(\alpha, \beta) = \min_{\mathcal{P} \in \mathcal{U}(\alpha, \beta)} \mathbb{E}_{(U, V) \sim \mathcal{P}}\bigl[\lVert U - V \rVert^p\bigr],
+\end{equation}
+其中 $\mathcal{U}(\alpha, \beta)$ 是以 $\alpha, \beta$ 为边缘分布的耦合集合。
+
+\subsection{假设}\label{sec:app-b-assumptions}
+
+本文结果依赖以下四个假设。
+
+\begin{assumption}\label{assump:compact}
+状态空间 $\mathcal{S}_X \subset \mathbb{R}^{d}$ 是紧集，其直径为
+\begin{equation*}
+\mathfrak{d} := \sup_{x, y \in \mathcal{S}_X} |x - y|.
+\end{equation*}
+
+\end{assumption}
+
+\begin{assumption}\label{assump:ot-contraction}
+存在 $\kappa \in (0, 1)$，使得对 $\mathcal{S}_X$ 上任意两个概率测度 $\pi, \rho$，
+\begin{equation*}
+\mathcal{W}_k(\pi f, \rho f) \le \kappa \mathcal{W}_k(\pi, \rho), \; k = 1, 2.
+\end{equation*}
+
+\end{assumption}
+
+\begin{assumption}\label{assump:omega}
+对所有 $t$，权重函数 $\omega^{(t)} : \mathcal{S}_X \to [\Delta, \Delta^{-1}]$ 均为常数为 $1$ 的一致斜率有界函数（即对任意 $x, x' \in \mathcal{S}_X$ 满足 $|\omega^{(t)}(x) - \omega^{(t)}(x')| \le |x - x'|$）。
+
+\end{assumption}
+
+\begin{assumption}\label{assump:ot-map-slope}
+存在 $\lambda > 0$，使得对所有 $t \ge 0$，$\alpha^{(t)}$ 与 $\beta^{(t)}$ 之间唯一的最优传输方案均由确定性的、常数为 $\lambda$ 的一致斜率有界映射 $\bm{T}^{(t)}$ 给出。
+
+\end{assumption}
+
+\section{附录 C：辅助结果与可微集合变换定量界命题的证明}\label{sec:app-c}
+
+我们先建立两个关键辅助结果，再用它们证明 命题~\ref{prop:det-bound}。
+
+\subsection{辅助结果}\label{sec:app-c-aux}
+
+以 $\mathcal{S}(\alpha_N, \beta_N)$ 表示离散概率测度 $\alpha_N = \sum_{i=1}^{N} a_i \delta_{Y^i}$（其中 $a_i > 0$）与 $\beta_N = \sum_{i=1}^{N} b_i \delta_{X^i}$ 之间的耦合矩阵集合。对 $\bm{P} = (p_{i,j})_{i,j} \in \mathcal{S}(\alpha_N, \beta_N)$，还记其熵为 $H(\bm{P}) = \sum_{i,j} p_{i,j} \log(1 / p_{i,j})$。
+
+\begin{lemma}\label{lem:entropic-radius}
+单纯形 $\mathcal{S}(\alpha_N, \beta_N)$ 的熵半径 $R_H$ 可由下式上界：
+\begin{equation*}
+R_H := \max_{\bm{P}_1, \bm{P}_2 \in \mathcal{S}(\alpha_N, \beta_N)} \bigl[H(\bm{P}_1) - H(\bm{P}_2)\bigr] \le 2\log N.
+\end{equation*}
+
+\end{lemma}
+
+\begin{proof}
+注意 $-H(\bm{P})$ 为凸函数，故 $H(\bm{P})$ 为凹函数。于是
+\begin{equation*}
+\begin{aligned}
+\sum_{i,j} p_{i,j}\log\!\left(\frac{1}{p_{i,j}}\right)
+&= N^2 \sum_{i,j} \frac{1}{N^2} p_{i,j}\log\!\left(\frac{1}{p_{i,j}}\right) \\
+&\le N^2 H\!\left(\frac{1}{N^2}\sum_{i,j} p_{i,j}\right) \\
+&= N^2 H(1 / N^2) = 2\log N.
+\end{aligned}
+\end{equation*}
+此外，对所有 $i, j$ 都有 $p_{i,j} \le 1$，所以 $H(\bm{P}) \ge 0$。因此
+\begin{equation*}
+R_H \le \max_{\bm{P}_1 \in \mathcal{S}(\alpha_N, \beta_N)} H(\bm{P}_1) \le 2\log N.
+\end{equation*}
+
+\end{proof}
+
+\begin{lemma}\label{lem:ot-regularized-error}
+设 $\mathcal{S}_X \subset \mathbb{R}^{d}$ 为直径 $\mathfrak{d} > 0$ 的紧集。给定 $\mathcal{S}_X$ 上两个概率测度 $\alpha, \beta$，假设二者之间存在唯一的确定性最优传输映射 $\bm{T}$，且其一致斜率上界常数为 $\lambda$。再设 $\alpha_N = \sum_{i=1}^{N} a_i \delta_{Y^i}$（其中 $a_i > 0$）和 $\beta_N = \sum_{i=1}^{N} b_i \delta_{X^i}$。分别以 $\mathcal{P}^{\mathrm{OT},N}$ 和 $\mathcal{P}^{\mathrm{OT},N}_\epsilon$ 表示 $\alpha_N, \beta_N$ 之间的最优耦合与 $\epsilon$ 正则最优传输方案。则
+\begin{equation*}
+\begin{aligned}
+&\left[\int \lVert y - \bm{T}(x) \rVert^2\, \mathcal{P}^{\mathrm{OT},N}_\epsilon(\mathrm{d}x, \mathrm{d}y)\right]^{1/2} \\
+&\; \le 2\lambda^{1/2}\mathcal{E}^{1/2}\bigl[\mathfrak{d}^{1/2} + \mathcal{E}\bigr]^{1/2}
+  + \max\{\lambda, 1\}\bigl[\mathcal{W}_2(\alpha_N, \alpha) + \mathcal{W}_2(\beta_N, \beta)\bigr],
+\end{aligned}
+\end{equation*}
+其中
+\begin{equation*}
+\mathcal{E} := \mathcal{E}(N, \epsilon, \alpha, \beta) := \mathcal{W}_2(\alpha_N, \alpha) + \mathcal{W}_2(\beta_N, \beta) + \sqrt{2\epsilon\log N}.
+\end{equation*}
+
+\end{lemma}
+
+\begin{proof}
+由文献 \onlinecite{r45} 的推论 3.8，
+\begin{equation*}
+\begin{aligned}
+&\left[\int \lVert \bm{T}(x) - y \rVert^2\, \mathcal{P}^{\mathrm{OT},N}_\epsilon(\mathrm{d}x, \mathrm{d}y)\right]^{1/2} \\
+&\; \le 2\lambda^{1/2}\sqrt{\tilde{e}_{N,\epsilon}}\bigl[\mathcal{W}_2(\alpha, \beta) + \tilde{e}_{N,\epsilon}\bigr]^{1/2}
+  + \lambda\mathcal{W}_2(\alpha_N, \alpha) + \mathcal{W}_2(\beta_N, \beta),
+\end{aligned}
+\end{equation*}
+其中 $\lambda$ 是把 $\alpha$ 传输到 $\beta$ 的最优传输映射 $\bm{T}$ 的一致斜率常数，且
+\begin{equation}\label{eq:tilde-e}
+\begin{aligned}
+\tilde{e}_{N,\epsilon} &:= \mathcal{W}_2(\alpha_N, \alpha) + \mathcal{W}_2(\beta_N, \beta) \\
+&\; + \left[\int \lVert x - y \rVert^2\, \mathcal{P}^{\mathrm{OT},N}_\epsilon(\mathrm{d}x, \mathrm{d}y)\right]^{1/2}
+  - \mathcal{W}_2(\alpha_N, \beta_N).
+\end{aligned}
+\end{equation}
+由文献 \onlinecite{r46} 的命题 4，
+\begin{equation*}
+\sum_{i,j=1}^{N} p_{\epsilon,i,j}^{\mathrm{OT}} |Y_i - X_j|^2 - \mathcal{W}_2^2(\alpha_N, \beta_N) \le \epsilon R_H,
+\end{equation*}
+其中 $R_H$ 是 引理~\ref{lem:entropic-radius} 定义的熵半径。因此，由 引理~\ref{lem:entropic-radius}，
+\begin{equation*}
+\int \lVert x - y \rVert^2\, \mathcal{P}^{\mathrm{OT},N}_\epsilon(\mathrm{d}x, \mathrm{d}y) - \mathcal{W}_2^2(\alpha_N, \beta_N) \le 2\epsilon\log N.
+\end{equation*}
+由于 $x \mapsto \sqrt{x}$ 次可加，对 $r, s > 0$ 有 $\sqrt{r} - \sqrt{s} \le \sqrt{r - s}$，故
+\begin{equation*}
+\left[\int \lVert x - y \rVert^2\, \mathcal{P}^{\mathrm{OT},N}_\epsilon(\mathrm{d}x, \mathrm{d}y)\right]^{1/2} - \mathcal{W}_2(\alpha_N, \beta_N) \le \sqrt{2\epsilon\log N}.
+\end{equation*}
+于是
+\begin{equation*}
+\tilde{e}_{N,\epsilon} \le \mathcal{W}_2(\alpha_N, \alpha) + \mathcal{W}_2(\beta_N, \beta) + \sqrt{2\epsilon\log N}.
+\end{equation*}
+另外，由 \ref{assump:compact} 有 $\mathcal{W}_2(\alpha, \beta) \le \mathfrak{d}^{1/2}$，结论随即成立。
+
+\end{proof}
+
+\subsection{可微集合变换定量界命题的证明}\label{sec:app-c-proof}
+
+\begin{proof}
+\textbf{（命题~\ref{prop:det-bound} 的证明）}
+按照定义，
+\begin{equation*}
+\tilde{\beta}_N(\mathrm{d}\tilde{x}) = \int \alpha_N(\mathrm{d}x)\,\delta_{\bm{T}_{N,\epsilon}(x)}(\mathrm{d}\tilde{x}),
+\end{equation*}
+其中 $\bm{T}_{N,\epsilon}(x) := \int \tilde{x}\,\mathcal{P}^{\mathrm{OT},N}_\epsilon(\mathrm{d}\tilde{x} \mid x)$。另一方面，因为 $\mathcal{P}^{\mathrm{OT},N}_\epsilon \in \mathcal{U}(\alpha_N, \beta_N)$，也有
+\begin{equation*}
+\beta_N(\mathrm{d}\tilde{x}) = \int \alpha_N(\mathrm{d}x)\,\mathcal{P}^{\mathrm{OT},N}_\epsilon(\mathrm{d}\tilde{x} \mid x).
+\end{equation*}
+于是，对任意常数为 $1$ 的一致斜率有界函数 $\psi$，
+\begin{equation*}
+\begin{aligned}
+|\beta_N(\psi) - \tilde{\beta}_N(\psi)| &=
+  \left|\int \left[\int \bigl\{\psi(\tilde{x}) - \psi(\bm{T}_{N,\epsilon}(x))\bigr\}\,\mathcal{P}^{\mathrm{OT},N}_\epsilon(\mathrm{d}\tilde{x} \mid x)\right]\alpha_N(\mathrm{d}x)\right| \\
+&\le \iint |\psi(\tilde{x}) - \psi(\bm{T}_{N,\epsilon}(x))|\,\mathcal{P}^{\mathrm{OT},N}_\epsilon(\mathrm{d}x, \mathrm{d}\tilde{x}) \\
+&\le \iint \lVert \tilde{x} - \bm{T}_{N,\epsilon}(x) \rVert\,\mathcal{P}^{\mathrm{OT},N}_\epsilon(\mathrm{d}x, \mathrm{d}\tilde{x}) \\
+&\le \left(\iint \lVert \tilde{x} - \bm{T}_{N,\epsilon}(x) \rVert^2\,\mathcal{P}^{\mathrm{OT},N}_\epsilon(\mathrm{d}x, \mathrm{d}\tilde{x})\right)^{1/2} \\
+&\le \left(\iint \lVert \tilde{x} - \bm{T}(x) \rVert^2\,\mathcal{P}^{\mathrm{OT},N}_\epsilon(\mathrm{d}x, \mathrm{d}\tilde{x})\right)^{1/2}.
+\end{aligned}
+\end{equation*}
+最后一个不等式来自如下事实：对任意随机向量 $V$，映射 $v \mapsto \mathbb{E}[\lVert V - v \rVert^2]$ 在 $v = \mathbb{E}[V]$ 处取最小值。再应用 引理~\ref{lem:ot-regularized-error} 即得所述结果。
+
+\end{proof}

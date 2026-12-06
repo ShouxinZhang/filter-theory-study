@@ -1,0 +1,21 @@
+\documentclass[varwidth=15.5cm,border=1pt]{standalone}
+\input{common}
+\input{alg2e}
+\begin{document}
+\begin{algorithm}[H]
+\KwIn{观测序列 $y_{1:T}$，粒子数 $N$，模型参数 $\bm{\theta}$，提议参数 $\bm{\phi}$}
+\KwOut{对数似然估计 $\hat{\ell}(\bm{\theta}) = \log \hat{p}_{Y_{1:T} \mid \bm{\Theta}}(y_{1:T} \mid \bm{\theta})$}
+对 $i \in [N]$，采样 $X_1^i \stackrel{\mathrm{i.i.d.}}{\sim} q_{X_1 \mid (Y_1, \bm{\Phi})}(\cdot \mid y_1, \bm{\phi})$\;
+对 $i \in [N]$，计算 $\displaystyle \omega_1^i = \frac{p_{(X_1, Y_1) \mid \bm{\Theta}}(X_1^i, y_1 \mid \bm{\theta})}{q_{X_1 \mid (Y_1, \bm{\Phi})}(X_1^i \mid y_1, \bm{\phi})}$\;
+$\displaystyle \hat{\ell}(\bm{\theta}) \leftarrow \log\!\left(\frac{1}{N} \sum_{i=1}^{N} \omega_1^i\right)$\;
+\For{$t = 2, \dots, T$}{
+    归一化权重 $w_{t-1}^i \propto \omega_{t-1}^i$，使 $\sum_{i=1}^{N} w_{t-1}^i = 1$\;
+    对 $i \in [N]$，重采样 $\tilde{X}_{t-1}^i \sim \sum_{j=1}^{N} w_{t-1}^j \delta_{X_{t-1}^j}$\;
+    对 $i \in [N]$，采样 $X_t^i \sim q_{X_t \mid (X_{t-1}, Y_t, \bm{\Phi})}(\cdot \mid \tilde{X}_{t-1}^i, y_t, \bm{\phi})$\;
+    对 $i \in [N]$，计算 $\displaystyle \omega_t^i = \frac{p_{(X_t, Y_t) \mid (X_{t-1}, \bm{\Theta})}(X_t^i, y_t \mid \tilde{X}_{t-1}^i, \bm{\theta})}{q_{X_t \mid (X_{t-1}, Y_t, \bm{\Phi})}(X_t^i \mid \tilde{X}_{t-1}^i, y_t, \bm{\phi})}$\;
+    计算 $\displaystyle \hat{p}_{Y_t \mid (Y_{1:t-1}, \bm{\Theta})}(y_t \mid y_{1:t-1}, \bm{\theta}) = \frac{1}{N} \sum_{i=1}^{N} \omega_t^i$\;
+    $\hat{\ell}(\bm{\theta}) \leftarrow \hat{\ell}(\bm{\theta}) + \log \hat{p}_{Y_t \mid (Y_{1:t-1}, \bm{\Theta})}(y_t \mid y_{1:t-1}, \bm{\theta})$\;
+}
+返回：对数似然估计 $\hat{\ell}(\bm{\theta}) = \log \hat{p}_{Y_{1:T} \mid \bm{\Theta}}(y_{1:T} \mid \bm{\theta})$\;
+\end{algorithm}
+\end{document}

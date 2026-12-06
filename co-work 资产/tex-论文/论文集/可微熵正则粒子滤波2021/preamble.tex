@@ -3,15 +3,17 @@
 \setlength{\emergencystretch}{2em}
 \usepackage{amsmath,amssymb,amsthm,mathrsfs,bm}
 \usepackage{booktabs,tabularx,array,graphicx}
+\usepackage{fvextra}
 \usepackage{pifont,newunicodechar}
 \usepackage{xcolor}
 \definecolor{accent}{HTML}{1F6FB2}
+\definecolor{accentwarm}{HTML}{C2410C}
 \usepackage{tikz}
 \usepackage{standalone}
 \usepackage{etoolbox}
 
 \IfFileExists{html/src/kalman-style.tex}{\input{html/src/kalman-style}}{%
-  \usetikzlibrary{positioning,fit,calc,arrows.meta,backgrounds,shapes.geometric}%
+  \usetikzlibrary{positioning,fit,calc,arrows.meta,backgrounds,shapes.geometric,shapes.multipart}%
 }
 \IfFileExists{html/src/alg2e.tex}{\input{html/src/alg2e}}{%
   \IfFileExists{html/src/algcommon.tex}{\usepackage{algorithm}\input{html/src/algcommon}}{}%
@@ -28,6 +30,14 @@
 
 \usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
 \providecommand{\cref}[1]{\ref{#1}}
+\makeatletter
+\AtBeginDocument{%
+  \NewCommandCopy{\htd@rawcite}{\cite}%
+  \NewDocumentCommand{\onlinecite}{o m}{\IfValueTF{#1}{\htd@rawcite[#1]{#2}}{\htd@rawcite{#2}}}%
+  \providecommand{\inlinecite}[2][]{\if\relax\detokenize{#1}\relax\onlinecite{#2}\else\onlinecite[#1]{#2}\fi}%
+  \RenewDocumentCommand{\cite}{o m}{\textsuperscript{\IfValueTF{#1}{\htd@rawcite[#1]{#2}}{\htd@rawcite{#2}}}}%
+}
+\makeatother
 
 \renewcommand{\proofname}{证明}
 
@@ -99,6 +109,15 @@
   \tabularx{\textwidth}{#1}%
 }{%
   \endtabularx
+  \par\medskip
+}
+
+\newenvironment{htdcode}[1][]{%
+  \par\medskip
+  \VerbatimEnvironment
+  \begin{Verbatim}[frame=single,framesep=6pt,rulecolor=\color{black!25},breaklines=true,breakanywhere=true,fontsize=\small,label={#1}]%
+}{%
+  \end{Verbatim}%
   \par\medskip
 }
 

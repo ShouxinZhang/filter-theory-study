@@ -1,0 +1,20 @@
+% 所有 standalone 算法共用的导言区（build.py 经 TEXINPUTS 提供）。
+\usepackage{amsmath,amssymb}
+\usepackage{xeCJK}
+\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{1F6FB2}
+\usepackage{mathrsfs,pifont}
+\input{macros}
+
+\makeatletter
+\begingroup\catcode`\#=12 \gdef\lbl@hash{#}\endgroup
+\newcommand{\lbl}[3]{%
+  \expandafter\gdef\csname lbl@d@#1\endcsname{#2}%
+  \expandafter\gdef\csname lbl@i@#1\endcsname{#3}}
+\input{labels}
+\newcommand{\hlink}[2]{\special{html:<a href="\lbl@hash#1">}#2\special{html:</a>}}
+\newcommand{\cref}[1]{\@ifundefined{lbl@d@#1}%
+  {\textbf{??}\typeout{UNDEFINED-REF: #1}}%
+  {\hlink{\csname lbl@i@#1\endcsname}{\textcolor{accent}{\csname lbl@d@#1\endcsname}}}}
+\makeatother

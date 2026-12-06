@@ -1,0 +1,17 @@
+\documentclass[varwidth=15.5cm,border=1pt]{standalone}
+\input{common}
+\input{alg2e}
+\begin{document}
+\begin{algorithm}[H]
+\KwIn{粒子矩阵 $\bm{X} \in \mathbb{R}^{N \times d_x}$，归一化权重向量 $\bm{w} \in \Delta^{N-1}$，粒子数 $N$，正则化参数 $\epsilon > 0$}
+\KwOut{重采样后的粒子矩阵 $\tilde{\bm{X}} \in \mathbb{R}^{N \times d_x}$}
+\tcp{函数 $\mathrm{EnsembleTransform}(\bm{X}, \bm{w}, N)$}
+$\bm{f}, \bm{g} \leftarrow \mathrm{Potentials}\!\left(\bm{w}, \frac{1}{N}\bm{1}_N, \bm{X}, \bm{X}\right)$\;
+\For{$i \in [N]$}{
+    \For{$j \in [N]$}{
+        $\displaystyle p^{\mathrm{OT}}_{\epsilon, i, j} = \frac{w_i}{N} \exp\!\left(\frac{f_i + g_j - c_{i,j}}{\epsilon}\right)$\;
+    }
+}
+返回 $\tilde{\bm{X}} = N \bm{P}^{\mathrm{OT}}_\epsilon \bm{X}$\;
+\end{algorithm}
+\end{document}

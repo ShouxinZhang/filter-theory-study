@@ -1,0 +1,140 @@
+\section{实验}\label{sec:experiments}
+
+在 第~\ref{sec:exp-lgm}~节 中，我们评估 DPF 对正则化参数 $\epsilon$ 的敏感性。本文其余 DPF 实验均采用第 3 节所述的 DET 重采样算法，并取 $\epsilon = 0.5$；该取值既能保证梯度计算稳定，又只会在相对于标准粒子滤波计算 ELBO 时引入很小偏差。我们分别用 PyTorch 和 TensorFlow 实现了该方法；复现实验的代码及更多实验见 <https://github.com/JTT94/filterflow>。更多实验细节与补充结果见 第~\ref{sec:app-e}~节。
+
+\subsection{线性正态状态空间模型}\label{sec:exp-lgm}
+
+首先考虑一个简单的二维线性正态状态空间模型，其精确似然可由线性正态解析滤波器计算：
+\begin{equation*}
+\begin{aligned}
+X_{t+1} \mid \{X_t = x\} &\sim \mathcal{N}\!\left(\operatorname{diag}(\theta_1, \theta_2)x,\, 0.5\bm{I}_2\right), \\
+Y_t \mid \{X_t = x\} &\sim \mathcal{N}(x,\, 0.1\bm{I}_2).
+\end{aligned}
+\end{equation*}
+我们用 $\bm{\theta} = (\theta_1, \theta_2) = (0.5, 0.5)$ 模拟 $T = 150$ 个观测，并分别在 $\bm{\theta} = (0.25, 0.25)$、$\bm{\theta} = (0.5, 0.5)$ 和 $\bm{\theta} = (0.75, 0.75)$ 处评估 ELBO。更具体地，使用 $N = 25$ 个粒子的标准粒子滤波器，在 $\bm{U}$ 的 $100$ 次实现上计算 $\frac{1}{T}(\hat{\ell}(\bm{\theta}; \bm{U}) - \ell(\bm{\theta}))$ 的均值和标准差。该均值估计 ELBO 与真实对数似然之差（再乘以 $1/T$）。随后，我们用相同粒子数，分别取 $\epsilon = 0.25, 0.5, 0.75$，对 DPF 重复计算。
+
+如前文可微集合变换分析与 第~\ref{sec:dpf-consistency}~节 所述，DET 重采样仅在 $\psi$ 为仿射函数时满足重采样无偏性条件，因此 DPF 给出的是有偏似然估计，不能保证相应对数似然估计的期望是严格意义上的 ELBO。不过从 表~\ref{tab:estimates-var} 可见，对三种 $\epsilon$，PF 与 DPF 所计算 ELBO 估计之间的差异均可忽略；两者对数似然估计的标准差也很接近。
+
+\begin{table}[htbp]
+\centering
+\caption{$\frac{1}{T}(\hat{\ell}(\bm{\theta}; \bm{U}) - \ell(\bm{\theta}))$ 的均值与标准差}\label{tab:estimates-var}
+\begin{tabularx}{\textwidth}{llllX}
+\toprule
+$\theta_1, \theta_2$ &  & $0.25$ & $0.5$ & $0.75$ \\
+\midrule
+PF & 均值 & $-1.13$ & $-0.93$ & $-1.05$ \\
+PF & 标准差 & $0.20$ & $0.18$ & $0.17$ \\
+DPF ($\epsilon = 0.25$) & 均值 & $-1.14$ & $-0.94$ & $-1.07$ \\
+DPF ($\epsilon = 0.25$) & 标准差 & $0.20$ & $0.18$ & $0.19$ \\
+DPF ($\epsilon = 0.5$) & 均值 & $-1.14$ & $-0.94$ & $-1.08$ \\
+DPF ($\epsilon = 0.5$) & 标准差 & $0.20$ & $0.18$ & $0.18$ \\
+DPF ($\epsilon = 0.75$) & 均值 & $-1.14$ & $-0.94$ & $-1.08$ \\
+DPF ($\epsilon = 0.75$) & 标准差 & $0.20$ & $0.18$ & $0.18$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+这里还需指出，也可以用粒子平滑算法近似 式~\eqref{eq:score-identity}，以估计得分向量 $\nabla_{\bm{\theta}}\ell(\bm{\theta})$ \cite{r33,r01}，进而估计 $\bm{\theta}$。
+
+\subsection{学习提议分布}\label{sec:exp-proposal}
+
+我们考虑与文献 \onlinecite{r11} 相似的例子：对如下线性正态状态空间模型，用 ELBO 学习提议分布的参数 $\bm{\phi}$：
+\begin{equation}\label{eq:proposal-lgss-1}
+X_{t+1} \mid \{X_t = x\} \sim \mathcal{N}(\bm{A}x, \bm{I}_{d_x}),
+\end{equation}
+\begin{equation}\label{eq:proposal-lgss-2}
+Y_t \mid \{X_t = x\} \sim \mathcal{N}(\bm{I}_{d_y, d_x}x, \bm{I}_{d_y}),
+\end{equation}
+其中 $\bm{A} = (0.42^{|i-j|+1})_{1 \le i,j \le d_x}$；$\bm{I}_{d_y, d_x}$ 是 $d_y \times d_x$ 矩阵，其前 $d_y$ 行的对角元为 $1$，其余元素为 $0$。对 $\bm{\phi} \in \mathbb{R}^{d_x + d_y}$，考虑
+\begin{equation*}
+q_{\bm{\phi}}(x_t \mid x_{t-1}, y_t) = \mathcal{N}\!\left(x_t \,\middle|\, \Delta_{\bm{\phi}}^{-1}(\bm{A}x_{t-1} + \Gamma_{\bm{\phi}} y_t),\, \Delta_{\bm{\phi}}\right),
+\end{equation*}
+其中 $\Delta_{\bm{\phi}} = \operatorname{diag}(\phi_1, \ldots, \phi_{d_x})$，$\Gamma_{\bm{\phi}} = \operatorname{diag}_{d_x, d_y}(\phi_1, \ldots, \phi_{d_x})$ 是 $d_x \times d_y$ 矩阵：前 $d_x$ 行的对角元为 $\phi_i$，其余元素为 $0$。文献 \onlinecite{r49} 中的局部最优提议 $p(x_t \mid x_{t-1}, y_t) \propto g(y_t \mid x_t)f(x_t \mid x_{t-1})$ 对应于 $\bm{\phi} = \bm{1}$，即维数 $d_\phi = d_x + d_y$ 的全 $1$ 向量。
+
+取 $d_x = 25, d_y = 1$，按 式~\eqref{eq:proposal-lgss-1} 与 式~\eqref{eq:proposal-lgss-2} 生成 $M = 100$ 组长度为 $T = 100$ 的观测。在每组数据上，我们用学习率 $0.1$ 进行 $100$ 步随机梯度上升来学习 $\bm{\phi}$。一方面，用标准粒子滤波器和文献 \onlinecite{r10,r09,r11} 所述有偏梯度优化 $\ell^{\mathrm{ELBO}}(\bm{\phi})$；另一方面，用四个相互独立的 DPF 优化 $\ell^{\mathrm{ELBO}}(\bm{\phi})$。为匹配计算复杂度，标准粒子滤波使用 $N = 500$，DPF 使用 $N = 25$。虽然不能保证 $p(x_t \mid x_{t-1}, y_t)$ 使 ELBO 最大，但实验表明它优于优化所得的提议。因此，我们以 $\bm{\phi} - \bm{1}$ 的均方根误差（RMSE）和平均有效样本量（ESS）\cite{r49} 作为代理性能指标。DPF 在两个指标上均优于标准粒子滤波：$100$ 次实验的 RMSE，DPF 为 $0.11$，标准粒子滤波为 $0.22$；收敛后的平均 ESS，DPF 约为 $60\%$，标准粒子滤波约为 $25\%$。两种方法每次迭代平均都约需 $15$ 秒。
+
+\subsection{变分循环神经网络}\label{sec:exp-vrnn}
+
+变分循环神经网络（VRNN）是文献 \onlinecite{r50} 提出的一种状态空间模型。它在长短期记忆网络（LSTM）的隐藏状态中加入随机分量，从而将变分自编码器推广到序列情形。令隐状态 $X_t = (R_t, Z_t)$，其中 $R_t$ 是循环神经网络（RNN）状态，$Z_t$ 是潜在正态变量；$Y_t$ 是二值观测向量。具体模型如下：$\operatorname{RNN}_{\bm{\theta}}$ 表示 LSTM 单元的前向调用，在时刻 $t$ 输出下一 RNN 状态 $R_{t+1}$ 和输出 $O_{t+1}$；$E_{\bm{\theta}}, h_{\bm{\theta}}, \mu_{\bm{\theta}}, \sigma_{\bm{\theta}}$ 均为全连接神经网络，完整细节见 第~\ref{sec:app-e}~节。
+
+我们在复调音乐基准数据集 \cite{r51} 上训练该模型，其中 $Y_t$ 表示当前激活的音符。每个数据集的观测序列截断到长度 $150$，每个观测的维数为 $88$。取潜在状态维数 $d_z = 8$，RNN 状态维数 $d_r = 16$，故 $d_x = 24$。采用 $q_{\bm{\phi}}(x_t \mid x_{t-1}, y_t) = f_{\bm{\theta}}(x_t \mid x_{t-1})$：
+\begin{equation*}
+\begin{aligned}
+(R_{t+1}, O_{t+1}) &= \operatorname{RNN}_{\bm{\theta}}(R_t, Y_{1:t}, E_{\bm{\theta}}(Z_t)), \\
+Z_{t+1} &\sim \mathcal{N}(\mu_{\bm{\theta}}(O_{t+1}), \sigma_{\bm{\theta}}(O_{t+1})), \\
+\hat{p}_{t+1} &= h_{\bm{\theta}}(E_{\bm{\theta}}(Z_{t+1}), O_{t+1}), \\
+Y_t \mid X_t &\sim \operatorname{Binary}(\hat{p}_t).
+\end{aligned}
+\end{equation*}
+
+\begin{table}[htbp]
+\centering
+\caption{在测试数据上评估的 ELBO $\pm$ 标准差}\label{tab:music}
+\begin{tabularx}{\textwidth}{lllX}
+\toprule
+ & MuseData & JSB & Nottingham \\
+\midrule
+DPF & $-\bm{7.59}_{\pm 0.01}$ & $-\bm{7.67}_{\pm 0.08}$ & $\bm{-3.79}_{\pm 0.02}$ \\
+PF & $-7.60_{\pm 0.06}$ & $-7.92_{\pm 0.13}$ & $-3.81_{\pm 0.02}$ \\
+SPF & $-7.73_{\pm 0.14}$ & $-8.17_{\pm 0.07}$ & $-3.91_{\pm 0.05}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+VRNN 模型通过 DPF 最大化 $\ell_\epsilon^{\mathrm{ELBO}}(\bm{\theta})$ 来训练。我们将其与两种训练方式比较：用标准粒子滤波计算 $\ell^{\mathrm{ELBO}}(\bm{\theta})$ 并最大化 \cite{r10}；以及采用文献 \onlinecite{r21} 提出、第 1 节相关工作中介绍的“软重采样”（SPF）训练。这里 SPF 取 $\alpha = 0.1$。与常规重采样不同，SPF 在重采样步骤中部分保留梯度；但它仍包含不可微操作，所得梯度仍然有偏。由于重采样后的近似并非等权，SPF 还会产生更高方差的估计；它实质上在 PF 与重要性加权自编码器（IWAE）之间插值。
+
+三种方法均使用 $N = 32$ 个粒子。虽然 DET 的计算成本高于其他重采样方案，但主要复杂度来自神经网络运算，因此 DPF、PF 与 SPF 的实际计算时间很接近。随后，统一采用多项式重采样在测试数据上评估所学模型，以获得可比较的 ELBO 结果。由于观测模型为二值分布 $\operatorname{Binary}(\hat{p}_t)$，该指标对应于负的对数预测交叉熵。
+
+表~\ref{tab:music} 展示了在 JSB 数据集上 DPF 相对于标准 PF 和 SPF 的优势。在其余数据集上，DPF 与其他启发式方法相比仍具竞争力，但差异较小。我们推测，启发式方法之所以能取得这种表现，可能是因为给定前一观测后，下一观测的预测不确定性较低。
+
+\subsection{机器人定位}\label{sec:exp-maze}
+
+考虑迷宫中的机器人（或智能体）\cite{r24,r21}。给定智能体初始状态 $S_1$ 和输入 $a_t$，希望根据观测 $O_t$ 推断任意时刻的智能体位置。令隐状态 $S_t = (X_t^{(1)}, X_t^{(2)}, \gamma_t)$，其中 $(X_t^{(1)}, X_t^{(2)})$ 是位置坐标，$\gamma_t$ 是机器人朝向。在本文设置中，观测 $O_t$ 为图像；神经网络 $E_{\bm{\theta}}$ 对其编码以提取有用特征，即 $Y_t = E_{\bm{\theta}}(O_t)$。该问题需要学习机器人位置、朝向和观测之间的关系。给定动作 $a_t = (v_t^{(1)}, v_t^{(2)}, \omega_t)$，有
+\begin{equation*}
+\begin{aligned}
+S_{t+1} &= F_{\bm{\theta}}(S_t, a_t) + \nu_t, & \nu_t &\overset{\mathrm{i.i.d.}}{\sim} \mathcal{N}(\bm{0}, \Sigma_F), \\
+Y_t &= G_{\bm{\theta}}(S_t) + \epsilon_t, & \epsilon_t &\overset{\mathrm{i.i.d.}}{\sim} \mathcal{N}(\bm{0}, \sigma_G^2 \bm{I}_{e_d}),
+\end{aligned}
+\end{equation*}
+其中 $\Sigma_F = \operatorname{diag}(\sigma_x^2, \sigma_x^2, \sigma_\theta^2)$，状态 $S_t$ 与图像编码 $Y_t$ 之间的关系由另一个神经网络 $G_{\bm{\theta}}$ 参数化。动力学采用如下简单模型：
+\begin{equation*}
+F(S_t, a_t) =
+\begin{bmatrix}
+X_t^{(1)} + v_t^{(1)}\cos(\gamma_t) + v_t^{(2)}\sin(\gamma_t) \\
+X_t^{(2)} + v_t^{(1)}\sin(\gamma_t) - v_t^{(2)}\cos(\gamma_t) \\
+\gamma_t + \omega_t
+\end{bmatrix}.
+\end{equation*}
+$D_{\bm{\theta}}$ 表示将编码映射回原图像的解码神经网络。训练 $E_{\bm{\theta}}, G_{\bm{\theta}}, D_{\bm{\theta}}$ 时，损失函数由粒子滤波估计的负对数似然 $\hat{\mathcal{L}}_{\mathrm{PF}}$、基于粒子滤波的均方误差 $\hat{\mathcal{L}}_{\mathrm{MSE}}$ 和自编码器损失 $\hat{\mathcal{L}}_{\mathrm{AE}}$ 组成；按照文献 \onlinecite{r52}，每个批次的损失为
+\begin{equation*}
+\begin{aligned}
+\hat{\mathcal{L}}_{\mathrm{MSE}} &:= \frac{1}{T}\sum_{t=1}^{T} \left\lVert X_t^{\text{✫}} - \sum_{i=1}^{N} w_t^i X_t^i \right\rVert^2, \\
+\hat{\mathcal{L}}_{\mathrm{PF}} &:= -\frac{1}{T}\hat{\ell}(\bm{\theta}), \\
+\hat{\mathcal{L}}_{\mathrm{AE}} &:= \sum_{t=1}^{T} \left\lVert D_{\bm{\theta}}(E_{\bm{\theta}}(O_t)) - O_t \right\rVert^2,
+\end{aligned}
+\end{equation*}
+其中 $X_t^{\text{✫}}$ 是训练数据中可获得的真实状态，$\sum_{i=1}^{N} w_t^i X_t^i$ 是 $\mathbb{E}[X_t \mid y_{1:t}]$ 的粒子滤波估计。自编码器（重构）损失 $\hat{\mathcal{L}}_{\mathrm{AE}}$ 保证编码器含有信息，并避免 $G_{\bm{\theta}}, E_{\bm{\theta}}$ 都映射到常数。采用传统重采样时，基于粒子滤波的损失项 $\hat{\mathcal{L}}_{\mathrm{MSE}}$ 和 $\hat{\mathcal{L}}_{\mathrm{PF}}$ 关于 $\bm{\theta}$ 不可微。
+
+\htdfig{figs/fig2_maze_state_obs.png}{fig:map_image}{左：粒子 $(X_t^{(1),i}, X_t^{(2),i})$（绿色）、后验均值 $\mathbb{E}[X_t \mid y_{1:t}]$ 的粒子滤波估计（蓝色）和真实状态 $X_t^{\text{✫}}$（红色）；右：机器人视角观测 $O_t$。}
+
+\begin{table}[htbp]
+\centering
+\caption{测试数据上的 MSE $\pm$ 标准差（越低越好）}\label{tab:maze-res}
+\begin{tabularx}{\textwidth}{lllX}
+\toprule
+ & 迷宫 1 & 迷宫 2 & 迷宫 3 \\
+\midrule
+DPF & $\bm{3.55}_{\pm\bm{0.20}}$ & $\bm{4.65}_{\pm 0.50}$ & $\bm{4.44}_{\pm\bm{0.26}}$ \\
+PF & $10.71_{\pm 0.45}$ & $11.86_{\pm 0.57}$ & $12.88_{\pm 0.65}$ \\
+SPF & $9.14_{\pm 0.39}$ & $10.12_{\pm\bm{0.40}}$ & $11.42_{\pm 0.37}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+我们采用文献 \onlinecite{r24} 的设置和 DeepMind Lab 数据 \cite{r53}，其中包含 $3$ 个大小不同的迷宫布局。每个迷宫都有一条长度为 $1\,000$ 步的“真实”轨迹；每一步都具有上文所述的状态、动作和观测图像。视觉观测 $O_t$ 是 $32 \times 32$ RGB 像素图像，压缩为 $24 \times 24$，如 图~\ref{fig:map_image} 所示。每次训练迭代都随机抽取带噪的定长子序列。为体现本文方法的优势，我们将子序列长度设为 $50$，而文献 \onlinecite{r24} 采用 $20$。学习率、训练步数及 $E_{\bm{\theta}}, G_{\bm{\theta}}, D_{\bm{\theta}}$ 的神经网络结构等训练细节见 第~\ref{sec:app-e}~节。
+
+我们将 DPF 与文献 \onlinecite{r10} 采用的标准 PF，以及文献 \onlinecite{r21,r22,r23} 采用的软 PF（SPF）比较；SPF 的软重采样参数取 $\alpha = 0.1$。由于大部分计算复杂度来自神经网络运算，DPF、SPF 和 PF 的总体计算成本相近。如 表~\ref{tab:maze-res} 与 图~\ref{fig:mse} 所示，在该实验中 DPF 显著优于此前研究的粒子滤波方法。对更长序列，重采样和加权使观测模型愈发重要。事实上，从 图~\ref{fig:maps} 可见，两种模型在序列开始阶段误差都很小，但在序列后段，用 DPF 训练的模型误差明显更小。
+
+\htdfig{figs/fig3_maze_mse.png}{fig:mse}{训练过程中在测试数据上评估的标准粒子滤波（红色）、软重采样粒子滤波（绿色）和可微粒子滤波（蓝色）估计的均方误差，自左至右依次对应：(a) 迷宫 1；(b) 迷宫 2；(c) 迷宫 3。}
+
+\htdfig{figs/fig4_maze_trajectories.png}{fig:maps}{测试数据中一条 $50$ 步轨迹上的粒子滤波路径估计与真实路径（黑色）对比：(a) 标准粒子滤波；(b) 可微粒子滤波。}

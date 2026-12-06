@@ -1,0 +1,71 @@
+\section{基于熵正则最优传输的可微重采样}\label{sec:eot}
+
+\subsection{熵正则最优传输}\label{sec:eot-intro}
+
+熵正则最优传输可用于计算关于输入可微、且计算成本低于无正则版本的传输矩阵。具体而言，对某个 $\epsilon > 0$，考虑 式~\eqref{eq:w2-atomic} 的如下正则化版本 \cite{r39,r34}：
+\begin{equation}\label{eq:w2-entropy}
+W_{2,\epsilon}^2(\alpha_N, \beta_N)
+  = \min_{\bm{P} \in \mathcal{S}(\bm{a}, \bm{b})}
+    \sum_{i,j=1}^{N} p_{i,j}
+    \left(c_{i,j} + \epsilon \log \frac{p_{i,j}}{a_i b_j}\right).
+\end{equation}
+式~\eqref{eq:w2-entropy} 中被最小化的函数严格凸，因而具有唯一最小化解 $\bm{P}^{\mathrm{OT}}_\epsilon = (p^{\mathrm{OT}}_{\epsilon, i, j})_{i,j \in [N]}$。$W_{2,\epsilon}^2(\alpha_N, \beta_N)$ 也可通过正则化对偶问题计算，即 $W_{2,\epsilon}^2(\alpha_N, \beta_N) = \max_{\bm{f}, \bm{g}} \mathrm{DOT}_\epsilon(\bm{f}, \bm{g})$，其中
+\begin{equation}\label{eq:w2-entropy-dual}
+\mathrm{DOT}_\epsilon(\bm{f}, \bm{g})
+  := \bm{a}^{\mathrm{T}}\bm{f} + \bm{b}^{\mathrm{T}}\bm{g}
+   - \epsilon\,\bm{a}^{\mathrm{T}}\bm{M}\bm{b},
+\end{equation}
+$(\bm{M})_{i,j} := \exp(\epsilon^{-1}(f_i + g_j - c_{i,j})) - 1$，且 $\bm{f}, \bm{g}$ 不再受约束。对使 式~\eqref{eq:w2-entropy-dual} 最大化的最优对偶变量 $(\bm{f}^{\text{✫}}, \bm{g}^{\text{✫}})$，有
+\begin{equation*}
+\left.
+  \nabla_{\bm{f}, \bm{g}}\mathrm{DOT}_\epsilon(\bm{f}, \bm{g})
+\right|_{(\bm{f}^{\text{✫}}, \bm{g}^{\text{✫}})}
+  = \bm{0}.
+\end{equation*}
+由此一阶条件得到
+\begin{equation}\label{eq:scaling-fixed-point}
+f_i^{\text{✫}} = \mathcal{T}_\epsilon(\bm{b}, \bm{g}^{\text{✫}}, \bm{C}_{i:}),
+\;
+g_i^{\text{✫}} = \mathcal{T}_\epsilon(\bm{a}, \bm{f}^{\text{✫}}, \bm{C}_{:i}),
+\end{equation}
+其中 $\bm{C}_{i:}$（相应地 $\bm{C}_{:i}$）是 $\bm{C}$ 的第 $i$ 行（相应地第 $i$ 列）。映射 $\mathcal{T}_\epsilon: \mathbb{R}^{N} \times \mathbb{R}^{N} \times \mathbb{R}^{N} \to \mathbb{R}$ 定义为
+\begin{equation*}
+\mathcal{T}_\epsilon(\bm{a}, \bm{f}, \bm{C}_{:i})
+  = -\epsilon \log \sum_{k=1}^{N}
+    \exp\!\left\{\log a_k + \epsilon^{-1}(f_k - c_{k,i})\right\}.
+\end{equation*}
+于是可恢复正则化传输矩阵：
+\begin{equation}\label{eq:transport-plan}
+p^{\mathrm{OT}}_{\epsilon, i, j}
+  = a_i b_j \exp\!\left(\epsilon^{-1}(f_i^{\text{✫}} + g_j^{\text{✫}} - c_{i,j})\right).
+\end{equation}
+
+对偶问题可用文献 \onlinecite{r39} 在最优传输领域的奠基工作所提出的双向矩阵缩放算法求解。算法~\ref{alg:log-scaling} 给出文献 \onlinecite{r40} 的对数域实现，其中对基于 式~\eqref{eq:scaling-fixed-point} 的不动点更新进行了稳定化处理。
+
+\htdfig{algs/log_scaling.tex}{alg:log-scaling}{对数域双向矩阵缩放算法}
+
+随后，可对所得最优对偶向量 $(\bm{f}^{\text{✫}}, \bm{g}^{\text{✫}})$ 求导。例如，可对对数域双向矩阵缩放算法循环直接自动微分 \cite{r41}；也可像本文一样，在收敛后的对偶向量上使用更高效的“梯度拼接”（详见文献 \onlinecite{r40}）。结合 式~\eqref{eq:scaling-fixed-point} 与 式~\eqref{eq:transport-plan} 的导数，便可通过自动微分直接得到 $\bm{P}^{\mathrm{OT}}_\epsilon$ 的导数，而无额外计算成本。
+
+\subsection{可微集合变换重采样}\label{sec:det-resampling}
+
+在时刻 $t$，对加权粒子 $(\bm{X}_t, \bm{w}_t, N)$ 使用 算法~\ref{alg:det} 计算熵正则最优传输，可得到记作 $\bm{T}^{(t)}_{N, \epsilon}$ 的可微集合变换（differentiable ensemble transform，DET）：
+\begin{equation}\label{eq:det-update}
+\tilde{X}_t^i
+  = N \sum_{k=1}^{N} p^{\mathrm{OT}}_{\epsilon, i, k} X_t^k
+  := \bm{T}^{(t)}_{N, \epsilon}(X_t^i).
+\end{equation}
+
+\htdfig{algs/det.tex}{alg:det}{可微集合变换重采样}
+
+与集合变换相比，DET 可微；由于依赖对数域双向矩阵缩放算法，其计算成本为 $O(N^2)$。该算法收敛很快 \cite{r42}，尤其适合在 GPU 上实现。
+
+本文提出的 DPF 与 算法~\ref{alg:pf} 相似，区别在于我们通过重参数化技巧从提议分布 $q_{X_t \mid (X_{t-1}, Y_t, \bm{\Phi})}$ 采样，并以 DET 替换第 6 步。尽管机器学习领域此前已提出集合变换的这种可微近似 \cite{r43,r44}，但从未有人意识到可借此构造可微粒子滤波器。具体而言，我们得到滤波分布下期望关于 $\bm{\theta}, \bm{\phi}$ 的可微估计；对固定的“种子” $\bm{U} = \bm{u}$\htdfnmark{p2}，还可得到对数似然函数 $\bm{\theta} \mapsto \hat{\ell}_\epsilon(\bm{\theta}; \bm{\phi}, \bm{u})$ 的可微估计。
+
+与集合变换一样，DET 也只有在 $\psi$ 为仿射函数时才满足 式~\eqref{eq:resampling-unbiased}。与 $\bm{P}^{\mathrm{OT}}$ 不同，$\bm{P}^{\mathrm{OT}}_\epsilon$ 对 $\bm{X}_t$ 的尺度敏感。为缓解这种敏感性，对 $\bm{X}_t \in \mathbb{R}^{N \times d_x}$ 可计算
+\begin{equation*}
+\delta(\bm{X}_t)
+  = \sqrt{d_x} \max_{k \in [d_x]} \operatorname{std}_{i}\!\left(X_{t,k}^{i}\right),
+\end{equation*}
+并据此缩放 $\bm{C}$，使 $\epsilon$ 近似独立于问题的尺度与维数。
+
+\htdfntext{p2}{这里 $\bm{U}$ 仅表示生成粒子时使用、且与 $\bm{\theta}, \bm{\phi}$ 无关的随机变量集合；不同于标准粒子滤波，DET 重采样不依赖任何额外随机变量。}

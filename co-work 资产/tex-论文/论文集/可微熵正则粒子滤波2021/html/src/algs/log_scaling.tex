@@ -1,0 +1,20 @@
+\documentclass[varwidth=15.5cm,border=1pt]{standalone}
+\input{common}
+\input{alg2e}
+\begin{document}
+\begin{algorithm}[H]
+\KwIn{权重向量 $\bm{a}, \bm{b} \in \Delta^{N-1}$，支点矩阵 $\bm{u}, \bm{v} \in \mathbb{R}^{N \times d_x}$，正则化参数 $\epsilon > 0$}
+\KwOut{对偶势向量 $\bm{f}, \bm{g} \in \mathbb{R}^{N}$}
+\tcp{函数 $\mathrm{Potentials}(\bm{a}, \bm{b}, \bm{u}, \bm{v})$}
+声明局部变量 $\bm{f}, \bm{g} \in \mathbb{R}^{N}$\;
+初始化 $\bm{f} \leftarrow \bm{0}$，$\bm{g} \leftarrow \bm{0}$\;
+计算代价矩阵 $\bm{C} \in \mathbb{R}^{N \times N}$，其元素 $c_{i,j} = \lVert u_i - v_j \rVert^2$\;
+\While{尚未满足停止准则}{
+    \For{$i \in [N]$}{
+        $\displaystyle f_i \leftarrow \frac{1}{2}\Bigl(f_i + \mathcal{T}_\epsilon(\bm{b}, \bm{g}, \bm{C}_{i:})\Bigr)$\;
+        $\displaystyle g_i \leftarrow \frac{1}{2}\Bigl(g_i + \mathcal{T}_\epsilon(\bm{a}, \bm{f}, \bm{C}_{:i})\Bigr)$\;
+    }
+}
+返回 $\bm{f}, \bm{g}$\;
+\end{algorithm}
+\end{document}

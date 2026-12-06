@@ -1,0 +1,81 @@
+\section{理论分析}\label{sec:theory}
+
+本节证明，若在基于粒子滤波的损失中忽略重采样引起的梯度项，则所得梯度估计不相合，并可能具有很大的不消失偏差。相反，我们证明可微粒子滤波器（DPF）可对滤波分布和对数似然函数给出相合且可微的估计。为此，我们建立了可微集合变换（DET）的新定量收敛结果。
+
+\subsection{忽略重采样项所致的梯度偏差}\label{sec:grad-bias}
+
+我们先研究从粒子滤波损失计算梯度时丢弃重采样梯度项所产生的渐近偏差；文献 \onlinecite{r31,r24,r21,r09,r23,r10,r11} 均采用了这种做法。此处仅讨论证据下界（ELBO）损失；对机器人学中使用的不可微重采样方案和损失，也可作类似分析。
+
+\begin{proposition}\label{prop:grad-bias}
+考虑标准粒子滤波算法，并设 $\bm{\phi}$ 与 $\bm{\theta}$ 不同。在正则条件下，文献 \onlinecite{r09,r10,r11} 所研究的、忽略重采样项的 ELBO 梯度估计 $\hat{\nabla}_{\bm{\theta}}\ell^{\mathrm{ELBO}}(\bm{\theta}, \bm{\phi})$ 的期望在 $N \to \infty$ 时收敛到
+\begin{equation*}
+\begin{aligned}
+\mathbb{E}\!\left[\hat{\nabla}_{\bm{\theta}}\ell^{\mathrm{ELBO}}(\bm{\theta}, \bm{\phi})\right] \longrightarrow{} & \int \nabla_{\bm{\theta}}\log p_{\bm{\theta}}(x_1, y_1)\, p_{\bm{\theta}}(x_1 \mid y_1)\,\mathrm{d}x_1 \\
+& + \sum_{t=2}^{T} \int \nabla_{\bm{\theta}}\log p_{\bm{\theta}}(x_t, y_t \mid x_{t-1})\, p_{\bm{\theta}}(x_{t-1:t} \mid y_{1:t})\,\mathrm{d}x_{t-1:t},
+\end{aligned}
+\end{equation*}
+而对数似然得分恒等式给出
+\begin{equation}\label{eq:score-identity}
+\begin{aligned}
+\nabla_{\bm{\theta}}\ell(\bm{\theta}) ={} & \int \nabla_{\bm{\theta}}\log p_{\bm{\theta}}(x_1, y_1)\, p_{\bm{\theta}}(x_1 \mid y_{1:T})\,\mathrm{d}x_1 \\
+& + \sum_{t=2}^{T} \int \nabla_{\bm{\theta}}\log p_{\bm{\theta}}(x_t, y_t \mid x_{t-1})\, p_{\bm{\theta}}(x_{t-1:t} \mid y_{1:T})\,\mathrm{d}x_{t-1:t}.
+\end{aligned}
+\end{equation}
+
+\end{proposition}
+
+因此，虽然在正则假设下 $N \to \infty$ 时有 $\nabla_{\bm{\theta}}\ell^{\mathrm{ELBO}}(\bm{\theta}, \bm{\phi}) \to \nabla_{\bm{\theta}}\ell(\bm{\theta})$，但只有当 $p_{\bm{\theta}}(x_{t-1:t} \mid y_{1:t}) = p_{\bm{\theta}}(x_{t-1:t} \mid y_{1:T})$ 时，$\hat{\nabla}_{\bm{\theta}}\ell^{\mathrm{ELBO}}(\bm{\theta}, \bm{\phi})$ 的渐近偏差才会消失；这对应于各 $X_t$ 相互独立的模型。若在给定观测 $y_{1:t}$ 后，未来观测 $y_{t+1:T}$ 不再为 $X_t$ 提供太多信息，那么这种近似是合理的；文献 \onlinecite{r09,r10,r11} 所研究的模型即属此类，这解释了其报告的良好表现。然而，第~\ref{sec:experiments}~节 将表明，该偏差在实际中也可能导致不准确的参数估计。命题~\ref{prop:grad-bias} 的完整证明见 第~\ref{sec:app-a}~节。
+
+\subsection{可微集合变换的定量界}\label{sec:det-bounds}
+
+已有工作分别建立了集合变换 \cite{r36,r37} 和 DET \cite{r44} 的弱收敛结果。基于文献 \onlinecite{r45,r46} 的结果，我们在此首次给出对任意 $N \ge 1$ 都成立的集合变换（$\epsilon = 0$）与 DET（$\epsilon > 0$）定量界。对任意测度 $\nu$ 和函数 $\psi$，记 $\nu(\psi) := \int \psi(x)\,\nu(\mathrm{d}x)$。
+
+\begin{proposition}\label{prop:det-bound}
+考虑原子概率测度 $\alpha_N = \sum_{i=1}^{N} a_i \delta_{Y^i}$（其中 $a_i > 0$）与 $\beta_N = \sum_{i=1}^{N} b_i \delta_{X^i}$，二者的支撑均为状态空间 $\mathcal{S}_X \subset \mathbb{R}^{d}$。令 $\tilde{\beta}_N = \sum_{i=1}^{N} a_i \delta_{\tilde{X}_{N,\epsilon}^{i}}$，其中 $\tilde{\bm{X}}_{N,\epsilon} = \Delta^{-1}\bm{P}^{\mathrm{OT}}_\epsilon \bm{X}$，$\Delta = \operatorname{diag}(a_1, \ldots, a_N)$，并且 $\bm{P}^{\mathrm{OT}}_\epsilon$ 是 $\alpha_N$ 与 $\beta_N$ 间 $\epsilon$-正则最优传输耦合 $\mathcal{P}^{\mathrm{OT},N}_\epsilon$ 对应的传输矩阵。再令 $\alpha, \beta$ 为另外两个同样支撑在 $\mathcal{S}_X$ 上的概率测度，并假设二者间存在唯一的、全局斜率上界为 $\lambda$ 的连续最优传输映射 $\bm{T}$。则对任意有界单位斜率连续函数 $\psi$，有
+\begin{equation}\label{eq:det-upper-bound}
+\begin{aligned}
+\left|\beta_N(\psi) - \tilde{\beta}_N(\psi)\right| \le{} & 2\lambda^{1/2}\mathcal{E}^{1/2}\left[\mathfrak{d}^{1/2} + \mathcal{E}\right]^{1/2} \\
+& + \max\{\lambda, 1\}\left[\mathcal{W}_2(\alpha_N, \alpha) + \mathcal{W}_2(\beta_N, \beta)\right],
+\end{aligned}
+\end{equation}
+其中 $\mathfrak{d} := \sup_{x,y \in \mathcal{S}_X} |x - y|$，$\mathcal{W}_2(\cdot, \cdot)$ 表示二次最优传输距离，且
+\begin{equation*}
+\mathcal{E} = \mathcal{W}_2(\alpha_N, \alpha) + \mathcal{W}_2(\beta_N, \beta) + \sqrt{2\epsilon\log N}.
+\end{equation*}
+
+\end{proposition}
+
+若 $\mathcal{W}_2(\alpha_N, \alpha), \mathcal{W}_2(\beta_N, \beta) \to 0$，并取 $\epsilon_N = o(1/\log N)$，则 式~\eqref{eq:det-upper-bound} 中的界随 $N \to \infty$ 而消失。这里建议的 $\epsilon$ 对 $N$ 的依赖来自熵半径；参见 第~\ref{sec:app-c}~节 中的熵半径引理和文献 \onlinecite{r46}（命题~\ref{prop:det-bound} 的完整证明亦见 第~\ref{sec:app-c}~节）。它与熵正则最优传输对 $\bm{X}$ 的尺度敏感这一事实密切相关。等价地，在计算代价矩阵时可将 $\bm{X}$ 缩放 $\log N$ 倍。特别地，当 $\alpha_N, \beta_N$ 分别是 $\alpha, \beta$ 的随机抽样近似时，我们预期以高概率有 $\mathcal{W}_2(\alpha_N, \alpha), \mathcal{W}_2(\beta_N, \beta) = O(N^{-1/d})$ \cite{r47}。
+
+\subsection{可微粒子滤波器的相合性}\label{sec:dpf-consistency}
+
+本小节固定参数 $\bm{\theta}, \bm{\phi}$ 并从记号中省略它们。我们证明 DPF 的相合性：所得 $\beta^{(t)} = p(x_t \mid y_{1:t})$ 的粒子近似 $\tilde{\beta}_N^{(t)} = \frac{1}{N}\sum_{i=1}^{N}\delta_{\tilde{X}_t^i}$ 是相合的，相应的 $\log p(y_{1:T})$ 的对数似然近似 $\log\hat{p}_N(y_{1:T})$ 也是相合的。为简化讨论，我们只研究提议分布等于转移分布 $q = f$ 的情形，此时 $\omega(x_{t-1}, x_t, y_t) = g(y_t \mid x_t)$；这称为自助法粒子滤波。我们具体研究文献 \onlinecite{r48} 提出的一个略非标准版本，细节见 第~\ref{sec:app-d}~节。
+
+相合性在 第~\ref{sec:app-b}~节 所列的正则假设下成立：第一项紧致性假设要求状态空间 $\mathcal{S}_X \subset \mathbb{R}^{d}$ 具有有限直径 $\mathfrak{d}$；第二项收缩假设蕴含提议分布在二次最优传输距离意义下以速率 $\kappa$ 指数混合，考虑到紧致性，这一条件是合理的，也是防止误差累积所必需的；第三项权重有界假设要求重要性权重函数有界，即 $g(y_t \mid x_t) \in [\Delta, \Delta^{-1}]$，在紧致性下同样并非不合理；第四项映射正则性假设规定，每个时刻 $\alpha^{(t)}$ 与 $\beta^{(t)}$ 间的最优传输问题都由一个确定性的全局有界斜率映射唯一求解，其唯一性对下一命题的定量稳定性结果至关重要。
+
+\begin{proposition}\label{prop:dpf-consistency}
+在 第~\ref{sec:app-b}~节 所列四项正则假设成立时，对任意 $\delta > 0$，关于采样步骤以至少 $1 - 2\delta$ 的概率，对任意有界单位斜率连续函数 $\psi$ 和任意 $t \in [1:T]$，自助法 DPF 所计算的滤波分布近似和对数似然近似满足
+\begin{equation*}
+\left|\tilde{\beta}_N^{(t)}(\psi) - \beta^{(t)}(\psi)\right| \le \mathfrak{G}_{\epsilon, \delta/T, N, d}^{(t)}\!\left(\lambda(c, C, d, T, N, \delta)\right),
+\end{equation*}
+\begin{equation*}
+\left|\log\frac{\hat{p}_N(y_{1:T})}{p(y_{1:T})}\right| \le \frac{\kappa}{\Delta} \max_{t \in [1:T]} L_{\mathrm{slope}}\!\left[g(y_t \mid \cdot)\right] \times \sum_{t=1}^{T} \mathfrak{G}_{\epsilon, \delta/T, N, d}^{(t)}\!\left(\lambda(c, C, d, T, N, \delta)\right),
+\end{equation*}
+其中
+\begin{equation*}
+\lambda(c, C, d, T, N, \delta) = \sqrt{f_d^{-1}\!\left(\frac{\log(CT/\delta)}{cN}\right)},
+\end{equation*}
+$c, C$ 是与 $T$ 无关的有限常数，$L_{\mathrm{slope}}[f]$ 表示函数 $f$ 的全局斜率上界；$\mathfrak{G}_{\epsilon, \delta/T, N, d}^{(t)}$ 与 $f_d$ 是 第~\ref{sec:app-d}~节 所定义的两个函数。若取 $\epsilon_N = o(1/\log N)$，则依概率有
+\begin{equation*}
+\left|\tilde{\beta}_N^{(t)}(\psi) - \beta^{(t)}(\psi)\right| \to 0, \; \left|\log\frac{\hat{p}_N(y_{1:T})}{p(y_{1:T})}\right| \to 0.
+\end{equation*}
+
+\end{proposition}
+
+上述界显然并不尖锐。仔细考察 第~\ref{sec:app-d}~节 中的递推误差界命题所涉及的量，可以初步了解这些界关于 $T$ 的行为。特别地，当 $\kappa$ 足够小时，结果表明对数似然估计误差的界随 $T$ 线性增长，这与混合假设下的标准粒子滤波一致。还可得到更尖锐的界，例如使用文献 \onlinecite{r45} 定理 3.5 的 $L_1$ 版本。放宽假设同样值得研究，尤其是移除有界空间假设；不过，为得到定量界，粒子滤波文献常采用这一假设，参见文献 \onlinecite{r08,r03}。上述表达式没有明确显示，界对状态维数 $d_x$ 存在指数依赖；但这是不可避免的，也是粒子滤波方法的已知局限。
+
+最后需指出，与标准粒子滤波不同，DPF 给出的是有偏似然估计。因此无法保证其对数的期望
+\begin{equation*}
+\ell_\epsilon^{\mathrm{ELBO}}(\bm{\theta}, \bm{\phi}) := \mathbb{E}_{\bm{U}}\!\left[\hat{\ell}_\epsilon(\bm{\theta}; \bm{\phi}, \bm{U})\right]
+\end{equation*}
+确实是合法 ELBO。不过在我们的全部实验中（例如 第~\ref{sec:exp-lgm}~节），$|\ell_\epsilon^{\mathrm{ELBO}}(\bm{\theta}, \bm{\phi}) - \ell^{\mathrm{ELBO}}(\bm{\theta}, \bm{\phi})|$ 都显著小于 $\ell(\bm{\theta}) - \ell^{\mathrm{ELBO}}(\bm{\theta}, \bm{\phi})$，因而 $\ell_\epsilon^{\mathrm{ELBO}}(\bm{\theta}, \bm{\phi}) < \ell(\bm{\theta})$。据此，我们仍沿用 ELBO 这一术语。
