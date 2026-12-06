@@ -221,10 +221,11 @@ $$ {#cw:eq:particle-update-exact}
 $$
 将上式中的预测测度替换为等权经验测度，再用单点质量测度的积分性质展开；假设样本似然总和有限且严格为正，约去 $1/N$ 后得到加权后验近似：
 $$ {#cw:eq:particle-update}
-\begin{aligned}
-&\hat{\mathbb{P}}_{N,\bm w_k^+;X_k}^+(A):=\frac{\displaystyle\int_A p(y_k\mid x)\,\mathrm{d}\hat{\mathbb{P}}_{N;X_k}^-(x)}{\displaystyle\int_{\mathcal{S}_X}p(y_k\mid x)\,\mathrm{d}\hat{\mathbb{P}}_{N;X_k}^-(x)}=\sum_{i=1}^N w_k^{+,(i)}\delta_{x_k^{-,(i)}}(A),\\
-&w_k^{+,(i)}:=\frac{p(y_k\mid x_k^{-,(i)})}{\displaystyle\sum_{j=1}^N p(y_k\mid x_k^{-,(j)})},\;i=1..N.
-\end{aligned}
+\hat{\mathbb{P}}_{N,\bm w_k^+;X_k}^+(A):=\frac{\displaystyle\int_A p(y_k\mid x)\,\mathrm{d}\hat{\mathbb{P}}_{N;X_k}^-(x)}{\displaystyle\int_{\mathcal{S}_X}p(y_k\mid x)\,\mathrm{d}\hat{\mathbb{P}}_{N;X_k}^-(x)}=\sum_{i=1}^N w_k^{+,(i)}\delta_{x_k^{-,(i)}}(A),
+$$
+其中归一化权重定义为
+$$ {#cw:eq:particle-weights}
+w_k^{+,(i)}:=\frac{p(y_k\mid x_k^{-,(i)})}{\displaystyle\sum_{j=1}^N p(y_k\mid x_k^{-,(j)})},\qquad i=1..N.
 $$
 
 **重采样：**
