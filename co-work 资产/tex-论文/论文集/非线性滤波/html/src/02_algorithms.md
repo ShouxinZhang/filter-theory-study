@@ -57,17 +57,14 @@ $$
 <!--tex-file: sections/completed_work/algorithms/error_analysis.tex-->
 
 ## 均方误差的四项分解 {#cw:sec:algorithm-errors}
-令 $\mathcal H=L^2(\Omega,\mathcal F,\mathbb P;\mathbb R^{n_x})$，概率空间包含真实系统与算法随机性。
-记 $\mathcal Y_k\leqslant\mathcal H$ 为所有关于 $\sigma(Y_{1:k})$ 可测的随机变量构成的闭子空间，
-$\mathscr P_{\mathcal Y_k}X_k$ 是利用全部历史观测的最优均方估计。
-本节将粒子矩阵 $X_k^\pm$（其第 $i$ 列记为随机向量 $X_k^{\pm,(i)}$）与权重向量 $\bm w_k^+$ 均视为 $(\Omega,\mathcal F,\mathbb P)$ 上的随机变量，记 $\hat X_k=X_k^+\mathbf1_N/N$ 为重采样后均值；{@cw:alg:bpf} 与 {@cw:alg:etpf|n} 的在线输出 $X_k^-\bm w_k^+$ 是重采样前的加权均值。
+令 $\mathcal H=L^2(\Omega,\mathcal F,\mathbb P;\mathbb R^{n_x})$，概率空间包含真实系统与算法随机性。记 $\mathcal Y_k\leqslant\mathcal H$ 为关于 $\sigma(Y_{1:k})$ 可测随机变量的闭子空间，$\mathscr P_{\mathcal Y_k}X_k$ 为最优均方估计。将粒子矩阵 $X_k^\pm$（第 $i$ 列为 $X_k^{\pm,(i)}$）与权重 $\bm w_k^+$ 视为随机变量，记 $\hat X_k=X_k^+\mathbf1_N/N$ 为重采样后均值；{@cw:alg:bpf} 与 {@cw:alg:etpf|n} 的在线输出 $X_k^-\bm w_k^+$ 为重采样前加权均值。
 
 ::: 定理 {#cw:thm:four-errors} 四项误差分解
 假设所涉及随机变量平方可积，算法随机源与真实系统独立。
 对每步使用新的随机数进行多项重采样的 BPF，或满足精确边际约束的 ETPF，有
 $$ {#cw:eq:four-errors}
 \begin{aligned}
-&\|X_k-\hat X_k\|_{\mathcal H}^2\\
+\|X_k-\hat X_k\|_{\mathcal H}^2
 = &\underbrace{\|\mathscr P_{\mathcal Y_k}^{\perp}X_k\|_{\mathcal H}^2}_{\text{不可约 Bayes 误差}}
 +\underbrace{\|\mathscr P_{\mathcal Y_k}(X_k-X_k^-\bm w_k^+)\|_{\mathcal H}^2}_{\text{算法偏差平方}}\\
 &+\underbrace{\|\mathscr P_{\mathcal Y_k}^{\perp}(X_k^-\bm w_k^+)\|_{\mathcal H}^2}_{\text{算法随机波动}}
