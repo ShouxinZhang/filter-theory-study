@@ -1,6 +1,6 @@
 # BPF: Bootstrap Particle Filter
 
-依据 [Gordon 1993](https://people.bordeaux.inria.fr/pierre.delmoral/gordon-salmond-smith-1993.pdf) 第 3.1 节与 [仓库 BPF 笔记](../../粒子滤波/bpf-basic.md)。
+依据 [Gordon 1993](https://people.bordeaux.inria.fr/pierre.delmoral/gordon-salmond-smith-1993.pdf) 第 3.1 节与 [仓库 BPF 笔记](../../../粒子滤波/bpf-basic.md)。
 完整输入输出遵守 [公共接口](接口-在线滤波.md); 输入模型, 初始先验, $N$, 随机流与当前观测 $y_k$, 返回当前 `FilterStep`。
 采用转移先验作为提议分布; 预测与似然归一化完全使用公共接口, 每步重采样。
 给定当前预测粒子与归一化权重, 条件独立地抽取祖先索引, 并复制对应位置:

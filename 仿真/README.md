@@ -9,6 +9,6 @@
 | [数字识别](数字识别/README.md) | 潜空间中的五种粒子更新，含摊销输运映射 | 4.5 节 |
 | [论文图表](论文图表/README.md) | 第 4 章全部图表的生成脚本与所用数据 | 第 4 章图表 |
 | [code](code/README.md) | 通用 C++ 滤波库（BPF 与精确输运的 ETPF），供 Logistic 实验调用 | 4.4 节 |
-| [docs](docs/README.md) | 上述 C++ 库的数学规范 | |
+| [docs/ai](docs/ai/README.md) | 上述 C++ 库的数学规范（AI 整理） | |
 
 各目录的 README 给出依赖与复现命令。在作者的机器上，Gordon 基准约 30 秒，Logistic 实验约 25 秒，数字识别约 19 分钟。

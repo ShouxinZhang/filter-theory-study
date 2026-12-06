@@ -1,6 +1,6 @@
 # C++ 滤波仿真
 
-环境, 算法, 冻结数据, 数值参考与评估分别实现, 数学规范见 [docs](../docs/README.md)。
+环境, 算法, 冻结数据, 数值参考与评估分别实现, 数学规范见 [docs/ai](../docs/ai/README.md)。
 需要 C++20, CMake, Eigen3 与 OpenSSL; 已复用本机依赖, 不需要 Python 环境。
 Ubuntu 缺少依赖时安装 `build-essential cmake ninja-build libeigen3-dev libssl-dev`。
 在本目录执行:
