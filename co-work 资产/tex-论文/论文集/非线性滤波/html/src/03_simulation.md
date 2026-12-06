@@ -89,7 +89,9 @@ $$
 <!--tex-env: \FloatBarrier-->
 ## 粒子数与正则强度及计算开销
 
-固定 $m=1$ 考察粒子数 $N$、正则参数 $\varepsilon$ 与单步串行耗时（{@cw:fig:sim-ablation} 与{@cw:tab:sim-runtime}）。{@cw:fig:sim-ablation}（a）中，EnKF 在 $N\in\{100,250,500\}$ 下维持在 $5.09$--$5.12$，说明其误差主要受限于线性更新偏差而非样本量。BPF 随 $N$ 单调下降（$4.95\to 4.65$），ETPF（$\varepsilon=1$）在 $N=250$ 时取最低值 $4.57$，$N=500$ 时为 $4.71$：由于{@cw:alg:bpf} 与 {@cw:alg:etpf|n} 在重采样前输出相同的加权均值 $X_k^-\bm w_k^+$，两者差异仅通过下一时刻状态传播体现，重心凸组合的轻微方差收缩与 $8$ 条轨迹的抽样波动与该有限样本下的非单调表现相一致。{@cw:fig:sim-ablation}（b）体现了 $\varepsilon$ 的数值折中（以 $N=500$ 为例）：$\varepsilon=10$ 收敛最快（未收敛率 $1.13\%$），但耦合矩阵趋向秩一乘积而过度收缩方差（RMSE 升至 $4.81$）；$\varepsilon\le 0.1$ 虽更接近精确输运，但 $1000$ 步 Sinkhorn 迭代的未收敛率超过 $78\%$，边际修正后的近似耦合偏离最优解（RMSE 回退至 $4.91$ 以上），故 $\varepsilon=1$ 在平滑偏差与截断误差间较为均衡。
+固定观测间隔 $m=1$，{@cw:fig:sim-ablation}（a）（b）分别考察粒子规模 $N$ 与熵正则强度 $\varepsilon$ 对全时域 RMSE 的影响：
+- **粒子规模 $N$（{@cw:fig:sim-ablation}（a））：** EnKF 在 $N\in\{100,250,500\}$ 下始终维持在 $5.09$--$5.12$，表明其误差主要受限于线性更新偏差而非样本量。BPF 随 $N$ 增大单调改善（$4.95\to 4.65$）；ETPF（$\varepsilon=1$）在 $N=250$ 与 $N=500$ 处结果接近（$4.57$ 对 $4.71$），小幅倒挂主要源于仅 $8$ 条轨迹的有限样本波动。
+- **正则强度 $\varepsilon$（{@cw:fig:sim-ablation}（b），以 $N=500$ 为例）：** $\varepsilon=10$ 时 Sinkhorn 收敛最快（未收敛率 $1.13\%$），但耦合过于平滑（亦即熵正则项占主导、距离代价被弱化，使各输出粒子过度向加权均值聚拢，导致方差过度收缩），RMSE 升至 $4.81$；$\varepsilon\le 0.1$ 时 $1000$ 步迭代的未收敛率超过 $78\%$，截断近似反而使 RMSE 回退至 $4.91$ 以上。因此 $\varepsilon=1$ 在平滑偏差与迭代截断误差间最为均衡。
 
 <figure class="fig" data-label="cw:fig:sim-ablation">
 <img src="figs/ablation_runtime.svg" alt="">
