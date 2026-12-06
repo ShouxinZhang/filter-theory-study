@@ -32,7 +32,7 @@ X_0\sim\mathcal N(0,2),\ N_{x,k}\sim\mathcal N(0,10),\ N_{y,k}\sim\mathcal N(0,1
 \end{equation}
 其中正态分布记号 $\mathcal N(\mu,\sigma^2)$ 的第二参数表示方差。状态在每一时间步演化，仅在 $k\in m\mathbb N$ 时提供观测，参数 $m$ 表示观测间隔。
 
-对照方法包括扩展 Kalman 滤波（EKF）\cite{bar2001estimation}、自举粒子滤波（BPF）\cite{gordon1993novel}、集合 Kalman 滤波（EnKF）\cite{evensen2003ensemble}及熵正则化集合输运粒子滤波（ETPF）\cite{reich2013nonparametric,cuturi2013sinkhorn}。不同算法与观测间隔复用同一批冻结状态真值与全量观测。为在强过程噪声场景下构造方差更低的粒子滤波基线，4.1--4.3 节中的 BPF 采用系统重采样\cite{doucet2001sequential}（区别于第 3 章理论分析及 4.4 节退化实验采用的多项重采样）。ETPF 的熵正则化输运耦合通过稳定化 Sinkhorn 迭代\cite{schmitzer2019stabilized}与边际修正\cite{altschuler2017nearlinear}求解；将 Sinkhorn 在 $1000$ 次迭代内未达到边缘容差 $10^{-8}$ 的观测更新次数占比记为未收敛率，其补数为收敛率。
+对照方法包括扩展 Kalman 滤波（EKF）\cite{bar2001estimation}、自举粒子滤波（BPF）\cite{gordon1993novel}、集合 Kalman 滤波（EnKF）\cite{evensen2003ensemble}及熵正则化集合输运粒子滤波（ETPF）\cite{reich2013nonparametric,cuturi2013sinkhorn}。不同算法与观测间隔共用同一组预先生成的状态真值与完整观测序列。为在强过程噪声场景下构造方差更低的粒子滤波基线，4.1--4.3 节中的 BPF 采用系统重采样\cite{doucet2001sequential}（区别于第 3 章理论分析及 4.4 节退化实验采用的多项重采样）。ETPF 的熵正则化输运耦合通过稳定化 Sinkhorn 迭代\cite{schmitzer2019stabilized}与边际修正\cite{altschuler2017nearlinear}求解；将 Sinkhorn 在 $1000$ 次迭代内未达到边缘容差 $10^{-8}$ 的观测更新次数占比记为未收敛率，其补数为收敛率。
 
 
 实验共生成 $B=8$ 条独立轨迹，每条包含 $K=100$ 个状态步。记第 $b$ 条轨迹在第 $k$ 步的状态真值为 $x_k^{(b)}$，在线点估计为 $\widehat x_k^{+,(b)}$（缺测步取预测均值）。定义逐时刻与全时域均方根误差（RMSE）及归一化均方根误差（NRMSE）如下：
