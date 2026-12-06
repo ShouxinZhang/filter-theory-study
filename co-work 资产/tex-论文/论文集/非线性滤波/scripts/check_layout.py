@@ -103,7 +103,7 @@ def analyze_whitespace(
     footer_frac: float = 0.115,
     min_ink_px: int = 3,
     gap_ratio: float = 0.18,
-    bottom_ratio: float = 0.22,
+    bottom_ratio: float = 0.08,
     orphan_ratio: float = 0.25,
     start_page: int = 1,
 ) -> list[dict]:
@@ -155,7 +155,7 @@ def main() -> int:
     ap.add_argument("--dpi", type=int, default=72)
     ap.add_argument("--start-page", type=int, default=8, help="起始 PDF 页码（默认 8，跳过封面与目录）")
     ap.add_argument("--gap-ratio", type=float, default=0.18)
-    ap.add_argument("--bottom-ratio", type=float, default=0.22)
+    ap.add_argument("--bottom-ratio", type=float, default=0.08)
     ap.add_argument("--orphan-ratio", type=float, default=0.25)
     args = ap.parse_args()
     texts = extract_page_texts(args.pdf)
