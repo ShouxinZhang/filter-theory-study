@@ -7,7 +7,7 @@ $$
 $$
 两种算法都从初始密度 $p(x_0)$ 采样，每轮依次预测粒子，用当前观测更新权重，再生成供下一轮使用的等权粒子。假设每轮的粒子似然总和有限且严格为正。
 
-**初始化与第一次迭代** 第一次观测到达时，精确的预测与更新为
+**初始化与第一次迭代：**第一次观测到达时，精确的预测与更新为
 $$ {#cw:eq:algorithm-first-bayes}
 \begin{aligned}
 &p(x_1)=\int_{\mathcal S_X} p(x_1\mid x_0)p(x_0)\,\mathrm dv_X(x_0),\\
@@ -29,7 +29,7 @@ $$
 
 {@cw:alg:bpf} 的权重更新由 Bayes 公式得到；重采样只改变粒子的位置及复制次数；每轮总是从等权粒子开始（亦即，总是暴力重采样而不考虑有效粒子数）。
 
-**间隔观测** 若只在 $\mathcal O\subseteq\{1,\dots,T\}$ 提供观测，输入改为带时刻的观测记录 $\{(k,y_k):k\in\mathcal O\}$。在 $k\notin\mathcal O$ 时，两种算法均只执行预测，令 $x_k^{+,(i)}=x_k^{-,(i)}$，输出 $\hat x_k=N^{-1}\sum_i x_k^{-,(i)}$，然后进入下一时刻。每隔 $m$ 步观测对应 $\mathcal O=\{m,2m,\dots\}\cap\{1,\dots,T\}$。
+**间隔观测：**若只在 $\mathcal O\subseteq\{1,\dots,T\}$ 提供观测，输入改为带时刻的观测记录 $\{(k,y_k):k\in\mathcal O\}$。在 $k\notin\mathcal O$ 时，两种算法均只执行预测，令 $x_k^{+,(i)}=x_k^{-,(i)}$，输出 $\hat x_k=N^{-1}\sum_i x_k^{-,(i)}$，然后进入下一时刻。每隔 $m$ 步观测对应 $\mathcal O=\{m,2m,\dots\}\cap\{1,\dots,T\}$。
 <figure class="alg" data-label="cw:alg:bpf" data-tex="algs/bpf.tex">
 <figcaption>BPF 预测与似然加权及独立重采样</figcaption>
 <!--TEX-->
@@ -47,7 +47,7 @@ $$
 <!--TEX-->
 </figure>
 
-**熵正则化版本与基本 Sinkhorn 迭代** 使用{@cw:eq:regularized-matrix} 的熵正则化问题[@cuturi2013sinkhorn]近似上述线性规划，将{@cw:alg:etpf} 中的耦合求解替换为{@cw:alg:sinkhorn-basic}，再执行相同的重心变换。固定 $\varepsilon>0$ 时得到的是正则化 ETPF，与原始 ETPF 的输运目标有所不同。达到迭代上限时仍可返回近似耦合，其边际误差由 $r$ 表示。
+**熵正则化版本与基本 Sinkhorn 迭代：**使用{@cw:eq:regularized-matrix} 的熵正则化问题[@cuturi2013sinkhorn]近似上述线性规划，将{@cw:alg:etpf} 中的耦合求解替换为{@cw:alg:sinkhorn-basic}，再执行相同的重心变换。固定 $\varepsilon>0$ 时得到的是正则化 ETPF，与原始 ETPF 的输运目标有所不同。达到迭代上限时仍可返回近似耦合，其边际误差由 $r$ 表示。
 
 <figure class="alg" data-label="cw:alg:sinkhorn-basic" data-tex="algs/sinkhorn-basic.tex">
 <figcaption>求解正则化耦合的基本 Sinkhorn 迭代</figcaption>
