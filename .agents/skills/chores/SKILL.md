@@ -1,6 +1,6 @@
 ---
 name: chores
-description: '杂务总入口: 本机运维、工具排障、Google Colab 远程 GPU/TPU 实验闭环（colab-run，默认 colab --auth adc + gdrive 零残留断点同步，colab-mcp 备选）、前端风格体系（frontend-style）、3D 可视化与资产工程（3d-viz）、透明音频与音乐图鉴（audio-lib）、Draw.io 双态架构图与图鉴素材库（drawio）、PDF 视觉 OCR 重建 TeX（pdf-tex-rebuild）、HTML+TeX 无页混合排版（html-tex-doc）与开发工具维护，按场景路由到对应子技能。'
+description: '杂务总入口: 硕士论文预审、查重与第三方匿名送审，本机运维、工具排障、Google Colab 远程 GPU/TPU 实验闭环（colab-run，默认 colab --auth adc + gdrive 零残留断点同步，colab-mcp 备选）、前端风格体系（frontend-style）、3D 可视化与资产工程（3d-viz）、透明音频与音乐图鉴（audio-lib）、Draw.io 双态架构图与图鉴素材库（drawio）、PDF 视觉 OCR 重建 TeX（pdf-tex-rebuild）、HTML+TeX 无页混合排版（html-tex-doc）与开发工具维护，按场景路由到对应子技能。'
 ---
 
 # chores
@@ -9,6 +9,7 @@ description: '杂务总入口: 本机运维、工具排障、Google Colab 远程
 
 | 场景 | 子技能 | 入口 |
 | --- | --- | --- |
+| 硕士论文提交：预审和查重复制实名编译稿，第三方评阅生成匿名 PDF 与中文摘要。 | thesis-submission | [thesis-submission/SKILL.md](thesis-submission/SKILL.md) |
 | 面向架构/流程/拓扑/论文框图的图鉴式 Draw.io 子技能：双态单源 .drawio.svg 引擎（外层 SVG + 内嵌可编辑 mxfile）、3 套主题令牌包、原生 mxlibrary 素材库、双态与溢出 lint 及 2x 无头 Chrome 视觉验收 CLI。 | drawio | [drawio/SKILL.md](drawio/SKILL.md) |
 | 面向 Google Colab 远程 GPU/TPU 实验的全自动 bash 运维子技能：默认以 colab --auth adc 完成开机、上传、后台执行、孤儿会话接管与停机闭环，配合 gdrive 流式同步断点至 Google Drive（本机零残留）应对 12-24h 回收，并以 colab-mcp 作为交互式 Notebook 备选。 | colab-run | [colab-run/SKILL.md](colab-run/SKILL.md) |
 | 分层解耦的前端风格体系（内置 X Dark 等主题令牌包、正交布局骨架、原子组件与 Canvas 令牌桥接），附脚手架生成与硬编码字面量自动体检 CLI。 | frontend-style | [frontend-style/SKILL.md](frontend-style/SKILL.md) |
@@ -23,6 +24,7 @@ description: '杂务总入口: 本机运维、工具排障、Google Colab 远程
 ```text
 chores/
 ├── SKILL.md                 # 本路由
+├── thesis-submission/       # 预审与查重复制原稿，第三方匿名 PDF 和摘要构建
 ├── colab-run/               # Google Colab 远程 GPU/TPU 实验全自动 bash 运维（colab --auth adc + Drive 零残留同步 + colab-mcp 备选）
 │   ├── SKILL.md
 │   ├── references/          # playbook.md（G4/503 孤儿接管/Py3.13/EGL/12-24h 容灾/colab-mcp）
