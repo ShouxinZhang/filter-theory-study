@@ -296,6 +296,54 @@
       "dependsOn": [
         "zidian.glb"
       ]
+    },
+    "qingshuang.geometry": {
+      "role": "geometry",
+      "path": "modeling/qingshuang_sword/geometry.py",
+      "dependsOn": []
+    },
+    "qingshuang.body": {
+      "role": "geometry",
+      "path": "modeling/qingshuang_sword/body.py",
+      "dependsOn": [
+        "qingshuang.geometry"
+      ]
+    },
+    "qingshuang.hilt": {
+      "role": "geometry",
+      "path": "modeling/qingshuang_sword/hilt.py",
+      "dependsOn": [
+        "qingshuang.geometry"
+      ]
+    },
+    "qingshuang.frost": {
+      "role": "animation",
+      "path": "modeling/qingshuang_sword/frost.py",
+      "dependsOn": []
+    },
+    "qingshuang.scene": {
+      "role": "assembly",
+      "path": "modeling/qingshuang_sword/build.py",
+      "dependsOn": [
+        "qingshuang.body",
+        "qingshuang.hilt",
+        "qingshuang.frost"
+      ]
+    },
+    "qingshuang.export": {
+      "role": "export",
+      "path": "modeling/qingshuang_sword/export_scene.py",
+      "dependsOn": [
+        "qingshuang.scene",
+        "qingshuang.frost"
+      ]
+    },
+    "qingshuang.live": {
+      "role": "animation",
+      "path": "modeling/qingshuang_sword/showcase.js",
+      "dependsOn": [
+        "qingshuang.export"
+      ]
     }
   },
   "recipes": {
@@ -315,6 +363,7 @@
     "vehicles.engine_bay_4x4": "modeling/recipes/vehicles.engine_bay_4x4.json",
     "vehicles.cargo_bay_4x4": "modeling/recipes/vehicles.cargo_bay_4x4.json",
     "jewelry.aurora_crystal_gamepad": "modeling/recipes/jewelry.aurora_crystal_gamepad.json",
-    "menghuan.zidian_sword": "modeling/recipes/menghuan.zidian_sword.json"
+    "menghuan.zidian_sword": "modeling/recipes/menghuan.zidian_sword.json",
+    "menghuan.qingshuang_sword": "modeling/recipes/menghuan.qingshuang_sword.json"
   }
 }

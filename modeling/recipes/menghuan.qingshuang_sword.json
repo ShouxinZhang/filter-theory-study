@@ -1,0 +1,58 @@
+{
+  "assetId": "menghuan.qingshuang_sword",
+  "release": "qingshuang-frost-1",
+  "entrypoint": "modeling/qingshuang_sword/export_scene.py",
+  "modules": [
+    "qingshuang.export",
+    "qingshuang.live"
+  ],
+  "units": "m",
+  "parameters": {
+    "frames": 96,
+    "fps": 24,
+    "bladeSnowflakes": 7,
+    "iceMotes": 11
+  },
+  "environment": {
+    "blender": "5.3.0",
+    "scene": {
+      "path": "modeling/qingshuang_sword/Qingshuang.blend",
+      "sha256": "4389d9430f3421aead3919e79dada51ff7f905d8d751a43e67ef11a8c83c9e05"
+    }
+  },
+  "argv": [
+    "blender",
+    "-b",
+    "modeling/qingshuang_sword/Qingshuang.blend",
+    "--python-exit-code",
+    "1",
+    "-P",
+    "modeling/qingshuang_sword/export_scene.py",
+    "--",
+    "{output}"
+  ],
+  "rebuildScene": [
+    "blender",
+    "-b",
+    "--python-exit-code",
+    "1",
+    "-P",
+    "modeling/qingshuang_sword/build.py",
+    "--",
+    "build",
+    "{output}"
+  ],
+  "output": {
+    "file": "qingshuang_sword.glb",
+    "sha256": "cd94cb231d982ac6b1482c84b816411790ea7714b3acbf3719776599e62a090c"
+  },
+  "effects": {
+    "file": "fx.json",
+    "sha256": "27b30b966445d65832232524086040bb777116e6c6f46f7c0dd7bee85e51f802"
+  },
+  "install": [
+    "python3",
+    "-m",
+    "modeling.qingshuang_sword.publish"
+  ]
+}
