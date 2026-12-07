@@ -1,7 +1,7 @@
 {
   "sourceBlend": "玄冰扇.blend",
-  "sourceSHA256": "0634b9c92c73574a02cc8c3e1dec6cb7e70a90e5cbca70b6e8641ba91b1d21b9",
-  "sourceGLBSHA256": "5b21aa9796642b62be4df032a024a64dca5c733502dcc13254a58daa7d8917d5",
+  "sourceSHA256": "107670d3b228cec5ba3aee287f6711d3caadd0f2f680553b5d6b2e43e790271a",
+  "sourceGLBSHA256": "9c3fbf10cdd4b759a48f4d4afdf9e271014bb754f608306c5418414c31c73f31",
   "stageExcluded": [
     "深靛背景"
   ],
@@ -47,27 +47,27 @@
       "meshObjects": 28,
       "triangles": 5012,
       "bboxMeters": {
-        "w": 2.10074,
-        "h": 1.24119,
-        "d": 0.156832,
-        "minY": -0.06819
+        "w": 2.1007396900018396,
+        "h": 1.241190367141841,
+        "d": 0.15683189863847333,
+        "minY": -0.06819038907635033
       },
-      "sha256": "f50b9bd3be0cc7f923e9712b553a819860d553e6962f069aef80f8d3153ca3d8",
-      "thumbnailSHA256": "1901583b9178a3c735ad1fff2b698d88491ac8e132ccc47cbe08bfd25a55ad61",
-      "pose": "closed-origin geometry posed at the previous edition’s frame 55 (open)"
+      "sha256": "2af65c90bb7ecaab611e6be3c9f68d670387b5034dd03b755565dcef579a8fad",
+      "thumbnailSHA256": "b2ed05cd6965e982652bca61fc27bf1315e1450c6e3dfb80da6213d5ea65391d",
+      "pose": "static; first keyframe of Tassel_Sway_Return, opened fan with grip at rest"
     },
     "mount": {
       "meshObjects": 135,
       "triangles": 47832,
       "bboxMeters": {
-        "w": 1.865408,
-        "h": 0.726771,
-        "d": 0.149693,
-        "minY": -0.186771
+        "w": 1.8654078983325648,
+        "h": 0.7267715010383597,
+        "d": 0.14969277453560342,
+        "minY": -0.1867714795806876
       },
-      "sha256": "8e8da8a451ac554a2ff6ee396bdefdc1aae40c261f0ba8c0acbdd0e38f5627a0",
-      "thumbnailSHA256": "601b39ac19f155572e82568b8b964b12f9a382d33c04bfd5e46afc499f3215ca",
-      "pose": "closed-origin geometry posed at the previous edition’s frame 55 (open)"
+      "sha256": "ba6a25fe2e040ab4986b7113b3e6a08b0b7520e8ab6ca03e837082ca968550a1",
+      "thumbnailSHA256": "131821345ab3ba1e0655246038a77404004f82adc804c975b149e08a4abb663c",
+      "pose": "static; first keyframe of Tassel_Sway_Return, opened fan with grip at rest"
     },
     "grip": {
       "meshObjects": 2,
@@ -854,16 +854,14 @@
       "triangles": 41536
     }
   },
-  "localPreviewCoverage": "All final source mesh nodes and triangle counts match exactly one local preview. Crown, mount and grip reuse previously published binaries and thumbnails. Tassel is regenerated from the final source.",
+  "localPreviewCoverage": "Each source mesh name and triangle count has a single preview owner. Locally updated previews are static snapshots at the first sway key. Other previews and covers retain their 7b6dcec file hashes.",
   "baselineForStaticParts": {
-    "sourceGLBSHA256": "9736309d0483dfd470937e626ce8d0eeb58b173453b945d871944f86ecfea2f2",
-    "gitBaseline": "a20114e814608f092572fe4eddd0d7b9f843357e",
-    "localGLBsByteIdentical": [
-      "crown",
-      "mount",
-      "grip"
-    ],
-    "sourceOfThumbnailHashes": "Each of the three reused GLBs and each PNG was compared byte-for-byte by SHA-256 with its stored Git blob. Only the local tassel GLB and thumbnail are published in this change."
+    "gitBaseline": "7b6dcec634ecee0faf30e6cbfe6727d73fa461e2",
+    "sourceGLBSHA256": "5b21aa9796642b62be4df032a024a64dca5c733502dcc13254a58daa7d8917d5",
+    "allByteIdenticalPreviewsAndCovers": [
+      "grip",
+      "tassel"
+    ]
   },
   "tasselSkinAndMotion": {
     "bindings": {
@@ -909,5 +907,225 @@
       "冰穗 | 湖蓝渐染丝绦"
     ],
     "attributes": "Vertex attributes, UVs, weights, named joint influences, inverse bind matrices, primitive indices and PBR materials checked against final assembly. Animation sampler times, outputs and interpolation equal the parent sway for each retained channel. Rest is the first pose of sway."
+  },
+  "clawRefinement": {
+    "newBlendSHA256": "107670d3b228cec5ba3aee287f6711d3caadd0f2f680553b5d6b2e43e790271a",
+    "newGLBSHA256": "9c3fbf10cdd4b759a48f4d4afdf9e271014bb754f608306c5418414c31c73f31",
+    "baseGLBSHA256": "5b21aa9796642b62be4df032a024a64dca5c733502dcc13254a58daa7d8917d5",
+    "sourceChanges": {
+      "01 • lotus shoe | left prong": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0",
+        "indices"
+      ],
+      "01 • lotus shoe | right prong": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0",
+        "indices"
+      ],
+      "02 • left calyx leaf": [
+        "NORMAL",
+        "POSITION"
+      ],
+      "02 • lotus shoe | left prong": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0",
+        "indices"
+      ],
+      "02 • lotus shoe | right prong": [
+        "NORMAL",
+        "POSITION"
+      ],
+      "02 • right calyx leaf": [
+        "NORMAL",
+        "POSITION"
+      ],
+      "03 • left calyx leaf": [
+        "NORMAL",
+        "POSITION"
+      ],
+      "03 • lotus shoe | left prong": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0",
+        "indices"
+      ],
+      "03 • lotus shoe | right prong": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0",
+        "indices"
+      ],
+      "03 • right calyx leaf": [
+        "NORMAL",
+        "POSITION"
+      ],
+      "04 • left calyx leaf": [
+        "NORMAL",
+        "POSITION"
+      ],
+      "04 • lotus shoe | left prong": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0",
+        "indices"
+      ],
+      "04 • lotus shoe | right prong": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0",
+        "indices"
+      ],
+      "04 • right calyx leaf": [
+        "NORMAL",
+        "POSITION"
+      ],
+      "05 • left calyx leaf": [
+        "NORMAL",
+        "POSITION"
+      ],
+      "05 • lotus shoe | left prong": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0",
+        "indices"
+      ],
+      "05 • lotus shoe | right prong": [
+        "NORMAL",
+        "POSITION"
+      ],
+      "05 • right calyx leaf": [
+        "NORMAL",
+        "POSITION"
+      ],
+      "06 • left calyx leaf": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0",
+        "indices"
+      ],
+      "06 • lotus shoe | left prong": [
+        "NORMAL",
+        "POSITION"
+      ],
+      "06 • lotus shoe | right prong": [
+        "NORMAL",
+        "POSITION"
+      ],
+      "06 • right calyx leaf": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0",
+        "indices"
+      ],
+      "07 • lotus shoe | left prong": [
+        "NORMAL",
+        "POSITION"
+      ],
+      "07 • lotus shoe | right prong": [
+        "NORMAL",
+        "POSITION",
+        "TEXCOORD_0",
+        "indices"
+      ],
+      "Rib_00 · 冰羽侧脊": [
+        "NORMAL",
+        "POSITION",
+        "indices"
+      ],
+      "Rib_01 · 冰羽侧脊": [
+        "NORMAL",
+        "POSITION",
+        "indices"
+      ],
+      "Rib_02 · 冰羽侧脊": [
+        "NORMAL",
+        "POSITION",
+        "indices"
+      ],
+      "Rib_03 · 冰羽侧脊": [
+        "NORMAL",
+        "POSITION",
+        "indices"
+      ],
+      "Rib_04 · 冰羽侧脊": [
+        "NORMAL",
+        "POSITION",
+        "indices"
+      ],
+      "Rib_05 · 冰羽侧脊": [
+        "NORMAL",
+        "POSITION",
+        "indices"
+      ],
+      "Rib_06 · 冰羽侧脊": [
+        "NORMAL",
+        "POSITION",
+        "indices"
+      ]
+    },
+    "affectedParts": [
+      "crown",
+      "mount"
+    ],
+    "motionClipsUnchanged": [
+      "玄冰扇 · Fold_Open_Close",
+      "玄冰扇 · Tassel_Sway_Return"
+    ],
+    "bboxMeters": {
+      "crown": {
+        "w": 2.1007396900018396,
+        "h": 1.241190367141841,
+        "d": 0.15683189863847333,
+        "minY": -0.06819038907635033
+      },
+      "mount": {
+        "w": 1.8654078983325648,
+        "h": 0.7267715010383597,
+        "d": 0.14969277453560342,
+        "minY": -0.1867714795806876
+      }
+    },
+    "staticPreviewAudit": {
+      "crown": {
+        "verifiedPrimitives": 70,
+        "materials": [
+          "Ice crown | lavender tip",
+          "Ice crown | polished bevel",
+          "Ice crown | sapphire and nacre crystal",
+          "冰脊 · 冰青"
+        ],
+        "shape": "All triangle indices, source position, normal, UV and other non-skin attribute buffers match. Every mesh node carries its one source-joint world transform from the first sway key."
+      },
+      "mount": {
+        "verifiedPrimitives": 426,
+        "materials": [
+          "Champlevé | Glacial enamel",
+          "Champlevé | Lapis enamel",
+          "Orfèvrerie | Polished champagne",
+          "Sapphire | Azure",
+          "Sapphire | Blue",
+          "Sapphire | Cobalt",
+          "Sapphire | Glacier",
+          "Sapphire | Night",
+          "金工 · 双錾羽线 / Chased feather",
+          "金工 · 抛亮金唇 / Burnished lip",
+          "金工 · 温缎金 / Longitudinal satin",
+          "金工 · 琥珀色凹槽 / Recess gold",
+          "金工 · 细锤叶面 / Planished gold"
+        ],
+        "shape": "All triangle indices, source position, normal, UV and other non-skin attribute buffers match. Every mesh node carries its one source-joint world transform from the first sway key."
+      }
+    },
+    "bothAnimationSamplersSemanticallyIdentical": true,
+    "inverseBindMatricesCompared": true,
+    "localTasselAnimations": [
+      "流苏 · 静垂 / Rest",
+      "玄冰扇 · Tassel_Sway_Return"
+    ],
+    "inheritedTasselAuditApplies": "The local GLB and thumbnail retain their baseline hashes. Parent tassel mesh attributes, skin inverse bind matrices, resting joint transforms and both motion tracks were rechecked against the baseline."
   }
 }

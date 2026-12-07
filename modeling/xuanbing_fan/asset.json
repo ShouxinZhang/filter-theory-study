@@ -4,7 +4,7 @@
   "name": "玄冰扇",
   "category": "menghuan",
   "subcategory": "兵器",
-  "glb": "./assets/menghuan/xuanbing_fan.glb?rev=5b21aa979664",
+  "glb": "./assets/menghuan/xuanbing_fan.glb?rev=9c3fbf10cdd4",
   "path": "menghuan/xuanbing_fan.glb",
   "description": "七肋玄冰扇，明金扇骨配墨蓝透漆乌木柄。冰蓝丝穗平时从帽口自然垂下，切换轻晃动作可看见穗尖回摆、停稳。四个部件可在模型依赖图中查看。",
   "tags": [
@@ -51,7 +51,7 @@
   },
   "capabilities": null,
   "stats": {
-    "bytes": 9687160,
+    "bytes": 9683924,
     "meshes": 189,
     "triangles": 119672,
     "bboxMeters": {
@@ -63,6 +63,6 @@
   },
   "pipeline": null,
   "showcase": "renders/menghuan/xuanbing_fan.jpg",
-  "preview": "./renders/menghuan/xuanbing_fan.jpg?rev=5b21aa979664",
+  "preview": "./renders/menghuan/xuanbing_fan.jpg?rev=9c3fbf10cdd4",
   "legacyComposition": "menghuan/xuanbing_fan_parts/composition.json"
 }
