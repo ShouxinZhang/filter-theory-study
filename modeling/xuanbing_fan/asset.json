@@ -4,9 +4,9 @@
   "name": "玄冰扇",
   "category": "menghuan",
   "subcategory": "兵器",
-  "glb": "./assets/menghuan/xuanbing_fan.glb?rev=9736309d0483",
+  "glb": "./assets/menghuan/xuanbing_fan.glb?rev=5b21aa979664",
   "path": "menghuan/xuanbing_fan.glb",
-  "description": "七肋玄冰扇，墨蓝透漆乌木柄。扇骨取明亮暖金，肋面带浅錾羽线，莲座有细锤纹，镶口及云卷边缘抛光。从模型依赖图可转动查看四个部件。",
+  "description": "七肋玄冰扇，明金扇骨配墨蓝透漆乌木柄。冰蓝丝穗平时从帽口自然垂下，切换轻晃动作可看见穗尖回摆、停稳。四个部件可在模型依赖图中查看。",
   "tags": [
     "梦幻游戏系列",
     "梦幻西游风格",
@@ -26,7 +26,8 @@
     "Mount • indigo hilt and open axle saddle"
   ],
   "animations": [
-    "玄冰扇 · Fold_Open_Close"
+    "玄冰扇 · Fold_Open_Close",
+    "玄冰扇 · Tassel_Sway_Return"
   ],
   "render": {
     "camera": {
@@ -50,18 +51,18 @@
   },
   "capabilities": null,
   "stats": {
-    "bytes": 9024644,
-    "meshes": 200,
-    "triangles": 109000,
+    "bytes": 9687160,
+    "meshes": 189,
+    "triangles": 119672,
     "bboxMeters": {
       "w": 2.10074,
-      "h": 2.370557,
+      "h": 2.346538,
       "d": 0.156832,
-      "minY": -1.197557
+      "minY": -1.173538
     }
   },
   "pipeline": null,
   "showcase": "renders/menghuan/xuanbing_fan.jpg",
-  "preview": "./renders/menghuan/xuanbing_fan.jpg?rev=9736309d0483",
+  "preview": "./renders/menghuan/xuanbing_fan.jpg?rev=5b21aa979664",
   "legacyComposition": "menghuan/xuanbing_fan_parts/composition.json"
 }

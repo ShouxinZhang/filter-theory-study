@@ -1,1786 +1,649 @@
 {
-  "file_sha256": "9736309d0483dfd470937e626ce8d0eeb58b173453b945d871944f86ecfea2f2",
-  "file_bytes": 9024644,
-  "clip": "玄冰扇 · Fold_Open_Close",
+  "file_sha256": "5b21aa9796642b62be4df032a024a64dca5c733502dcc13254a58daa7d8917d5",
+  "file_bytes": 9687160,
+  "passed": true,
+  "checks": {
+    "two_distinct_requested_clips": true,
+    "rigid_meshes_and_fold_clip_match_validated_reference": true,
+    "new_all_meshes_closed_and_oriented": true,
+    "four_main_links_with_two_nonzero_animated_terminal_branches": true,
+    "rest_shape_under_cap": true,
+    "top_follows_cap": true,
+    "tip_lag_and_reversal": true,
+    "hold_during_fold": true,
+    "soft_sway_ends_settled": true,
+    "new_cross_component_trajectories_clear": true,
+    "no_deformed_silk_self_intersections_at_checked_poses": true,
+    "GLB_evaluator_agrees_with_clean_Blender_import": true
+  },
   "fps": 24,
-  "keys_in_Blender_frames": [
-    1,
-    109
+  "animations": [
+    "玄冰扇 · Fold_Open_Close",
+    "玄冰扇 · Tassel_Sway_Return"
   ],
-  "duration_between_end_keys_s": 4.5,
-  "bones": [
-    "Hub",
-    "Pendant",
-    "Silk_01",
-    "Silk_02",
-    "Silk_03",
-    "Rib_00",
-    "Rib_01",
-    "Rib_02",
-    "Rib_03",
-    "Rib_04",
-    "Rib_05",
-    "Rib_06"
+  "bones": 16,
+  "meshes": 189,
+  "triangles": 119672,
+  "units": "asset model units; glTF Y is up; timing is measured on the Blender 24 fps timebase",
+  "rest_and_animation_metrics": {
+    "sha256": "5b21aa9796642b62be4df032a024a64dca5c733502dcc13254a58daa7d8917d5",
+    "exported_bone_hierarchy": {
+      "Hub": "Grip_Sway",
+      "Pendant": "Hub",
+      "Silk_01": "Pendant",
+      "Silk_02": "Silk_01",
+      "Silk_03": "Silk_02",
+      "Silk_04": "Silk_03",
+      "Silk_Outer_L": "Silk_03",
+      "Silk_Outer_R": "Silk_03"
+    },
+    "main_chain_four_and_independent_terminal_branches": true,
+    "weight_usage": {
+      "Pendant": {
+        "vertices": 2772,
+        "min_positive": 0.10362083464860916,
+        "max": 1.0
+      },
+      "Silk_01": {
+        "vertices": 6930,
+        "min_positive": 0.005307205021381378,
+        "max": 1.0
+      },
+      "Silk_02": {
+        "vertices": 10000,
+        "min_positive": 0.00010357370047131553,
+        "max": 0.9959809184074402
+      },
+      "Silk_03": {
+        "vertices": 10457,
+        "min_positive": 0.00010427225788589567,
+        "max": 1.0
+      },
+      "Silk_04": {
+        "vertices": 7486,
+        "min_positive": 0.00011497015657369047,
+        "max": 1.0
+      },
+      "Silk_Outer_L": {
+        "vertices": 2874,
+        "min_positive": 0.0001028214319376275,
+        "max": 0.3187551498413086
+      },
+      "Silk_Outer_R": {
+        "vertices": 2988,
+        "min_positive": 0.00010589107114356011,
+        "max": 0.3199999928474426
+      }
+    },
+    "root_vertices_checked": 462,
+    "root_minimum_Pendant_weight": 1.0,
+    "default_unanimated_rest": {
+      "rim": [
+        -2.168404344971009e-19,
+        -0.761599997361485,
+        -4.775964449752651e-10
+      ],
+      "root_inset_at_rest_along_up": 0.004599948724106406,
+      "tip": {
+        "X": -0.0009156681052234338,
+        "depth_Z": 0.0011421815609479631,
+        "drop": 0.4053258698186556,
+        "horizontal_offset": 0.0014639080562292837,
+        "tilt_deg": 0.20693322278907872
+      },
+      "surface_centroid": {
+        "X": -0.00014405630362445294,
+        "depth_Z": -0.0007091260259737375,
+        "drop": 0.22824166846032334,
+        "horizontal_offset": 0.0007236103504837713,
+        "tilt_deg": 0.18164816471803308
+      }
+    },
+    "clips": {
+      "玄冰扇 · Fold_Open_Close": {
+        "sample_step_frames": 0.5,
+        "poses_evaluated": 217,
+        "frames_first_last": [
+          1,
+          109
+        ],
+        "duration_s": 4.499999839812517,
+        "start": {
+          "rim": [
+            -2.168404344971009e-19,
+            -0.761599997361485,
+            -4.775964449752651e-10
+          ],
+          "root_inset_at_rest_along_up": 0.004599948724106406,
+          "tip": {
+            "X": -0.0009156681052234338,
+            "depth_Z": 0.0011421815609479631,
+            "drop": 0.40532592942328594,
+            "horizontal_offset": 0.0014639080562292837,
+            "tilt_deg": 0.2069331923590714
+          },
+          "surface_centroid": {
+            "X": -0.00014405627773539416,
+            "depth_Z": -0.0007091259727263994,
+            "drop": 0.22824170689973566,
+            "horizontal_offset": 0.0007236102931482797,
+            "tilt_deg": 0.1816481197330445
+          }
+        },
+        "end": {
+          "rim": [
+            -2.168404344971009e-19,
+            -0.761599997361485,
+            -4.775964449752651e-10
+          ],
+          "root_inset_at_rest_along_up": 0.004599948724106406,
+          "tip": {
+            "X": -0.0009156681052234338,
+            "depth_Z": 0.0011421815609479631,
+            "drop": 0.40532592942328594,
+            "horizontal_offset": 0.0014639080562292837,
+            "tilt_deg": 0.2069331923590714
+          },
+          "surface_centroid": {
+            "X": -0.00014405627773539416,
+            "depth_Z": -0.0007091259727263994,
+            "drop": 0.22824170689973566,
+            "horizontal_offset": 0.0007236102931482797,
+            "tilt_deg": 0.1816481197330445
+          }
+        },
+        "first_to_last_max_vertex_error": 0.0,
+        "first_to_last_motion_max_silk_displacement": 0.0,
+        "maximum_captured_root_vertex_drift_in_cap_space": 0.0,
+        "root_motion_connection_check": "Original top vertices down to 0.002 below the mouth, transformed into animated Pendant coordinates.",
+        "nonadjacent_self_intersections_by_pose": [],
+        "distinct_self_bvh_mesh_pose_tests": 1,
+        "minimum_deformed_triangle_area": 2.3122122575339065e-07,
+        "sampled_main_chain_length_ranges": [
+          [
+            0.09900006681677953,
+            0.09900006681677953
+          ],
+          [
+            0.10000005364415687,
+            0.10000005364415687
+          ],
+          [
+            0.11000004112718453,
+            0.11000004112718453
+          ]
+        ],
+        "last_eight_frames_max_silk_speed_per_s": 0.0,
+        "peak_silk_vertex_speed_per_s": 0.0,
+        "handle_joint_peak_lateral_excursion": 0.0,
+        "cap_peak_lateral_excursion": 0.0,
+        "tip_peak_lateral_excursion": 0.0,
+        "selected_lateral_extrema_frames_and_signed_offsets": {
+          "handle_joint": [],
+          "cap": [],
+          "tip": []
+        },
+        "first_same_direction_tip_peak_lag_frames": null,
+        "handle_motion_last_measurable_frame": 1.0,
+        "tip_max_lateral_residual_after_driver_stops": 0.0,
+        "tip_last_eight_frames_max_lateral_residual": 0.0,
+        "frame_sweep_definition": "glTF Y up; lateral direction glTF X. Measured driver at Pendant pivot and deformed mesh centroids for cap mouth and lower 0.012 of bind-pose silk. Common baseline is first sample. Individual self-crossing checks are discrete (half-frame), with repeated identical geometry counted once."
+      },
+      "玄冰扇 · Tassel_Sway_Return": {
+        "sample_step_frames": 0.5,
+        "poses_evaluated": 265,
+        "frames_first_last": [
+          1,
+          133
+        ],
+        "duration_s": 5.499999839812517,
+        "start": {
+          "rim": [
+            -2.168404344971009e-19,
+            -0.761599997361485,
+            -4.775964449752651e-10
+          ],
+          "root_inset_at_rest_along_up": 0.004599948724106406,
+          "tip": {
+            "X": -0.0009156681052234338,
+            "depth_Z": 0.0011421815609479631,
+            "drop": 0.40532592942328594,
+            "horizontal_offset": 0.0014639080562292837,
+            "tilt_deg": 0.2069331923590714
+          },
+          "surface_centroid": {
+            "X": -0.00014405627773539416,
+            "depth_Z": -0.0007091259727263994,
+            "drop": 0.22824170689973566,
+            "horizontal_offset": 0.0007236102931482797,
+            "tilt_deg": 0.1816481197330445
+          }
+        },
+        "end": {
+          "rim": [
+            -2.168404344971009e-19,
+            -0.761599997361485,
+            -4.775964449752651e-10
+          ],
+          "root_inset_at_rest_along_up": 0.004599948724106406,
+          "tip": {
+            "X": -0.0009156681052234338,
+            "depth_Z": 0.0011421815609479631,
+            "drop": 0.40532592942328594,
+            "horizontal_offset": 0.0014639080562292837,
+            "tilt_deg": 0.2069331923590714
+          },
+          "surface_centroid": {
+            "X": -0.00014405627773539416,
+            "depth_Z": -0.0007091259727263994,
+            "drop": 0.22824170689973566,
+            "horizontal_offset": 0.0007236102931482797,
+            "tilt_deg": 0.1816481197330445
+          }
+        },
+        "first_to_last_max_vertex_error": 0.0,
+        "first_to_last_motion_max_silk_displacement": 0.18758550650130754,
+        "maximum_captured_root_vertex_drift_in_cap_space": 1.3877787807814457e-16,
+        "root_motion_connection_check": "Original top vertices down to 0.002 below the mouth, transformed into animated Pendant coordinates.",
+        "nonadjacent_self_intersections_by_pose": [],
+        "distinct_self_bvh_mesh_pose_tests": 265,
+        "minimum_deformed_triangle_area": 2.2259048945666454e-07,
+        "sampled_main_chain_length_ranges": [
+          [
+            0.09900006681677945,
+            0.09900006732797322
+          ],
+          [
+            0.10000005364415682,
+            0.10000005555660131
+          ],
+          [
+            0.11000004112718435,
+            0.11000004670341497
+          ]
+        ],
+        "last_eight_frames_max_silk_speed_per_s": 0.0002218195822026928,
+        "peak_silk_vertex_speed_per_s": 0.8694673044458777,
+        "handle_joint_peak_lateral_excursion": 0.09193886705049581,
+        "cap_peak_lateral_excursion": 0.10306003773067784,
+        "tip_peak_lateral_excursion": 0.17971843274240817,
+        "selected_lateral_extrema_frames_and_signed_offsets": {
+          "handle_joint": [
+            [
+              16.0,
+              0.038752
+            ],
+            [
+              28.0,
+              -0.0919389
+            ]
+          ],
+          "cap": [
+            [
+              18.0,
+              0.0416888
+            ],
+            [
+              31.0,
+              -0.10306
+            ],
+            [
+              56.0,
+              0.0113197
+            ],
+            [
+              66.0,
+              -0.0069345
+            ]
+          ],
+          "tip": [
+            [
+              26.0,
+              0.0609232
+            ],
+            [
+              38.0,
+              -0.1797184
+            ],
+            [
+              51.0,
+              0.0833671
+            ],
+            [
+              70.0,
+              -0.0188382
+            ]
+          ]
+        },
+        "first_same_direction_tip_peak_lag_frames": 10.0,
+        "handle_motion_last_measurable_frame": 44.0,
+        "tip_max_lateral_residual_after_driver_stops": 0.08336705282478518,
+        "tip_last_eight_frames_max_lateral_residual": 2.2579258101066888e-05,
+        "frame_sweep_definition": "glTF Y up; lateral direction glTF X. Measured driver at Pendant pivot and deformed mesh centroids for cap mouth and lower 0.012 of bind-pose silk. Common baseline is first sample. Individual self-crossing checks are discrete (half-frame), with repeated identical geometry counted once."
+      }
+    }
+  },
+  "terminal_branch_counterfactual": {
+    "sha256": "5b21aa9796642b62be4df032a024a64dca5c733502dcc13254a58daa7d8917d5",
+    "clip": "玄冰扇 · Tassel_Sway_Return",
+    "branches": {
+      "Silk_Outer_L": {
+        "parent": "Silk_03",
+        "weighted_vertices": 2874,
+        "bound_local_x_extent": [
+          -0.04464628919959068,
+          -0.008682852610945702
+        ],
+        "maximum_weight": 0.3187551498413086,
+        "peak_angle_relative_to_rest_local_degrees": 12.378393627983392,
+        "maximum_weighted_vertex_displacement_relative_to_an_identical_clip_with_only_this_branch_fixed": 0.008691161315804594,
+        "peak_displacement_at_frame": 42.0
+      },
+      "Silk_Outer_R": {
+        "parent": "Silk_03",
+        "weighted_vertices": 2988,
+        "bound_local_x_extent": [
+          0.0043365564197301865,
+          0.0461457222700119
+        ],
+        "maximum_weight": 0.3199999928474426,
+        "peak_angle_relative_to_rest_local_degrees": 12.342651710882913,
+        "maximum_weighted_vertex_displacement_relative_to_an_identical_clip_with_only_this_branch_fixed": 0.008699688557962638,
+        "peak_displacement_at_frame": 42.0
+      }
+    }
+  },
+  "topology": {
+    "meshes_tested": 189,
+    "total_geometric_vertices_after_POSITION_weld": 60176,
+    "total_closed_components": 189,
+    "topology_errors": {},
+    "nonpositive_volume_components": {},
+    "new_silk_mesh": {
+      "vertices": 20770,
+      "triangles": 41536,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "inconsistent_winding": 0,
+      "noncycle_vertex_links": 0,
+      "degenerate_faces": 0,
+      "self_cross_pairs_rest": 0,
+      "signed_volume": 0.0009964469098982776
+    },
+    "new_silk_connected_components": 1,
+    "method": "对所有导出实体，按精确着色拆点前POSITION合点，逐边查次数与方向、查每个顶点邻环是否单周期、三角面积、每个连通壳的有向体积及静置非邻接三角 BVH 自交。"
+  },
+  "upper_fan_fold": {
+    "source_verified_GLB_sha256": "9736309d0483dfd470937e626ce8d0eeb58b173453b945d871944f86ecfea2f2",
+    "equivalence_test": {
+      "verified": true,
+      "same_rigid_meshes": 165,
+      "different_rigid_meshes": [],
+      "same_single_Hub_parent_of_all_seven_ribs": true,
+      "fold_union_knots_and_midpoints_compared": 217,
+      "fold_max_matrix_component_disagreement_in_hub_space": 0.0,
+      "sway_fixed_full_open_ribs": true,
+      "sway_max_local_transform_difference_from_reference_open": 2.86526498638473e-07,
+      "rotation_interpolation": "Each active upper rib is a direct child of Hub. Compared skin matrices in Hub space for every union key time and midpoint. Shortest-arc LINEAR quaternion interpolation and constant STEP tracks. New whole-fan parent motion cancels for inter-rib clearance.",
+      "source_sha256": "9736309d0483dfd470937e626ce8d0eeb58b173453b945d871944f86ecfea2f2"
+    },
+    "inherited_rigid_clearance": {
+      "Y_interval_by_rib": [
+        [
+          "Rib_00",
+          -0.07841594201539565,
+          -0.02943199505646734
+        ],
+        [
+          "Rib_01",
+          -0.05553604507738337,
+          -0.017992008201534265
+        ],
+        [
+          "Rib_02",
+          -0.03265597658307865,
+          -0.006551996409565787
+        ],
+        [
+          "Rib_03",
+          -0.009775999933481216,
+          0.009775999933481216
+        ],
+        [
+          "Rib_04",
+          0.006552003538846783,
+          0.032656030741125885
+        ],
+        [
+          "Rib_05",
+          0.017991993943473332,
+          0.05553595242410404
+        ],
+        [
+          "Rib_06",
+          0.02943200526908897,
+          0.07841606674159199
+        ]
+      ],
+      "minimum_axial_gap": 0.0011993032947128085,
+      "moving_to_fixed_front_rear_axial_gap": null,
+      "axle_radius": 0.03160000162063908,
+      "minimum_radius_of_all_triangles_on_ribs": 0.04065096360800389,
+      "bore_radial_gap": 0.009050961987364811,
+      "max_deviation_of_rib_rotation_axis_at_glTF_keys": 2.636493097588326e-07,
+      "maximum_animated_translation_range": 0,
+      "maximum_animated_scale_range": 0,
+      "coverage": "Seven rigid rib assemblies, including all fins, ornaments, and endguards. All 21 rib pairs checked by true projected triangular radial extents rather than whole-depth slabs. Shortest-arc glTF slerp around the same axis preserves cylindrical coordinates up to numerical tolerance. Radial pin clearance is a projected triangle bound. Hub pieces which overlap the moving axial range, including the combined lower saddle and hilt, are individually covered by the continuous triangle-distance test.",
+      "global_Y_intervals_projection_gap_only": -0.02610405002091603,
+      "coaxial_triangular_radial_sections": {
+        "band_width": 0.001,
+        "subtriangles_enveloped": 2402367,
+        "pairs_minimum_Y_clearance_and_radius_band": {
+          "Rib_00 / Rib_01": [
+            0.0012789677485099335,
+            0.181,
+            0.182
+          ],
+          "Rib_00 / Rib_02": [
+            0.012877603550861958,
+            0.181,
+            0.182
+          ],
+          "Rib_00 / Rib_03": [
+            0.024476220737807662,
+            0.181,
+            0.182
+          ],
+          "Rib_00 / Rib_04": [
+            0.03598400138715201,
+            0.178,
+            0.179
+          ],
+          "Rib_00 / Rib_05": [
+            0.04742398899994067,
+            0.178,
+            0.179
+          ],
+          "Rib_00 / Rib_06": [
+            0.05886400433068904,
+            0.178,
+            0.179
+          ],
+          "Rib_01 / Rib_02": [
+            0.0014376224882664407,
+            0.181,
+            0.182
+          ],
+          "Rib_01 / Rib_03": [
+            0.013036239675212145,
+            0.181,
+            0.182
+          ],
+          "Rib_01 / Rib_04": [
+            0.02454401174038105,
+            0.073,
+            0.074
+          ],
+          "Rib_01 / Rib_05": [
+            0.035984007603171816,
+            0.078,
+            0.079
+          ],
+          "Rib_01 / Rib_06": [
+            0.047424013470623236,
+            0.073,
+            0.074
+          ],
+          "Rib_02 / Rib_03": [
+            0.0015962220909061086,
+            0.181,
+            0.182
+          ],
+          "Rib_02 / Rib_04": [
+            0.013104002719363895,
+            0.085,
+            0.08600000000000001
+          ],
+          "Rib_02 / Rib_05": [
+            0.02454399035303912,
+            0.178,
+            0.179
+          ],
+          "Rib_02 / Rib_06": [
+            0.035984004491379215,
+            0.077,
+            0.078
+          ],
+          "Rib_03 / Rib_04": [
+            0.001596232116457829,
+            0.181,
+            0.182
+          ],
+          "Rib_03 / Rib_05": [
+            0.013036219624813654,
+            0.181,
+            0.182
+          ],
+          "Rib_03 / Rib_06": [
+            0.024476235105379867,
+            0.181,
+            0.182
+          ],
+          "Rib_04 / Rib_05": [
+            0.0014375922034506258,
+            0.181,
+            0.182
+          ],
+          "Rib_04 / Rib_06": [
+            0.012877607684016839,
+            0.181,
+            0.182
+          ],
+          "Rib_05 / Rib_06": [
+            0.0011993032947128085,
+            0.209,
+            0.21
+          ]
+        },
+        "method": "Exact minimum projected radius to triangle/edges and maximum at a vertex; recursively subdivided linear triangles. Included full Y range in every cylindrical radius band they meet; expanded band tests 2e-7. Common-axis rotation preserves radius and axial position. Each positive listed Y bound certifies all angles, including overlapping global Y projections. Numerical rotation slack 1e-5."
+      },
+      "guaranteed_rib_clearance_after_rotation_reserve": 0.0011893032947128085
+    },
+    "inherited_upper_width_closed": 0.7870368192852402,
+    "inherited_upper_width_open": 2.100739918033539,
+    "scope": "七根同轴肋、装饰、固定握柄与镶座维持原几何、刚性蒙皮及相对于扇心的折展轨迹。摆动发生在共同父级，开启片保持全开。上版刚件径向/三角扫掠证据仅在该范围继承；本版挂件和丝束依下列实测。"
+  },
+  "updated_cross_component_collision": [
+    {
+      "clip": "玄冰扇 · Fold_Open_Close",
+      "component_pairs": 3983,
+      "intervals": 108,
+      "evaluated_intervals": 108,
+      "max_bisection_depth": 0,
+      "exact_distance_calls": 108,
+      "swept_aabb_certifications": 653292,
+      "narrow_interval_certifications": 108,
+      "collisions": {},
+      "unresolved": {},
+      "minimum_positive_bound_after_numerical_reserve": 0.0008595215425815839,
+      "intentional_fixed_silk_root_interfaces": [
+        "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / waterfall fringe"
+      ],
+      "method": "所有新丝束、刚性挂件跟其他运动组的三角面。按关节局部旋转/位移速度上界、加权顶点至各祖骨的保守半径、相对共同祖骨消去求位移界。逐区间中点用包围盒，必要时用 FCL 三角面距离减速度界×半区间；未能解出的区间二分，容差 2e-7。帽口只豁免全部顶点刚性随 Pendant 的压接三角面。同一刚体内的雕饰装配与连通丝束自身的离散检测另列。",
+      "elapsed_s": 3.1594183550041635,
+      "sha256": "5b21aa9796642b62be4df032a024a64dca5c733502dcc13254a58daa7d8917d5"
+    },
+    {
+      "clip": "玄冰扇 · Tassel_Sway_Return",
+      "component_pairs": 3983,
+      "intervals": 132,
+      "evaluated_intervals": 440,
+      "max_bisection_depth": 3,
+      "exact_distance_calls": 501,
+      "swept_aabb_certifications": 798241,
+      "narrow_interval_certifications": 347,
+      "collisions": {},
+      "unresolved": {},
+      "minimum_positive_bound_after_numerical_reserve": 2.4653909553108096e-05,
+      "intentional_fixed_silk_root_interfaces": [
+        "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / waterfall fringe",
+        "Tassel · 10 · fluted chasing 00 / Tassel · 11 · ice silk / waterfall fringe",
+        "Tassel · 10 · fluted chasing 01 / Tassel · 11 · ice silk / waterfall fringe",
+        "Tassel · 10 · fluted chasing 02 / Tassel · 11 · ice silk / waterfall fringe",
+        "Tassel · 10 · fluted chasing 03 / Tassel · 11 · ice silk / waterfall fringe",
+        "Tassel · 10 · fluted chasing 04 / Tassel · 11 · ice silk / waterfall fringe",
+        "Tassel · 10 · fluted chasing 05 / Tassel · 11 · ice silk / waterfall fringe",
+        "Tassel · 10 · fluted chasing 06 / Tassel · 11 · ice silk / waterfall fringe",
+        "Tassel · 10 · fluted chasing 07 / Tassel · 11 · ice silk / waterfall fringe",
+        "Tassel · 10 · fluted chasing 08 / Tassel · 11 · ice silk / waterfall fringe",
+        "Tassel · 10 · fluted chasing 09 / Tassel · 11 · ice silk / waterfall fringe",
+        "Tassel · 10 · fluted chasing 10 / Tassel · 11 · ice silk / waterfall fringe",
+        "Tassel · 10 · fluted chasing 11 / Tassel · 11 · ice silk / waterfall fringe"
+      ],
+      "method": "所有新丝束、刚性挂件跟其他运动组的三角面。按关节局部旋转/位移速度上界、加权顶点至各祖骨的保守半径、相对共同祖骨消去求位移界。逐区间中点用包围盒，必要时用 FCL 三角面距离减速度界×半区间；未能解出的区间二分，容差 2e-7。帽口只豁免全部顶点刚性随 Pendant 的压接三角面。同一刚体内的雕饰装配与连通丝束自身的离散检测另列。",
+      "elapsed_s": 13.63828326901421,
+      "sha256": "5b21aa9796642b62be4df032a024a64dca5c733502dcc13254a58daa7d8917d5"
+    }
   ],
-  "meshes": 200,
-  "materials": 30,
-  "triangles": 109000,
-  "topology_issues_per_mesh": {},
-  "manifold_test": "Exact POSITION welding at split normals and UV seams. Every undirected edge has exactly two opposite triangles; area threshold 1e-16; BVH tests nonincident triangles within each individual mesh. Different pieces on same rigid assembly intentionally retain fitting intersections.",
-  "signed_loop_max_vertex_delta": 0.0,
-  "closed_width_X": 0.7870368192852402,
-  "open_width_X": 2.100739918033539,
-  "glTF_to_Blender_max_aabb_disagreement_at_test_poses": 3.292360124529381e-07,
-  "closed_to_open_width_ratio": 0.3746474337584682,
-  "rigid": {
-    "Y_interval_by_rib": [
-      [
-        "Rib_00",
-        -0.07841594201539565,
-        -0.02943199505646734
-      ],
-      [
-        "Rib_01",
-        -0.05553604507738337,
-        -0.017992008201534265
-      ],
-      [
-        "Rib_02",
-        -0.03265597658307865,
-        -0.006551996409565787
-      ],
-      [
-        "Rib_03",
-        -0.009775999933481216,
-        0.009775999933481216
-      ],
-      [
-        "Rib_04",
-        0.006552003538846783,
-        0.032656030741125885
-      ],
-      [
-        "Rib_05",
-        0.017991993943473332,
-        0.05553595242410404
-      ],
-      [
-        "Rib_06",
-        0.02943200526908897,
-        0.07841606674159199
-      ]
+  "roundtrip": {
+    "Blender": "5.3.0",
+    "bone_count": 16,
+    "imported_actions": [
+      "玄冰扇 · Fold_Open_Close",
+      "玄冰扇 · Tassel_Sway_Return"
     ],
-    "minimum_axial_gap": 0.0011993032947128085,
-    "moving_to_fixed_front_rear_axial_gap": null,
-    "axle_radius": 0.03160000162063908,
-    "minimum_radius_of_all_triangles_on_ribs": 0.04065096360800389,
-    "bore_radial_gap": 0.009050961987364811,
-    "max_deviation_of_rib_rotation_axis_at_glTF_keys": 2.636493097588326e-07,
-    "maximum_animated_translation_range": 0,
-    "maximum_animated_scale_range": 0,
-    "coverage": "Seven rigid rib assemblies, including all fins, ornaments, and endguards. All 21 rib pairs checked by true projected triangular radial extents rather than whole-depth slabs. Shortest-arc glTF slerp around the same axis preserves cylindrical coordinates up to numerical tolerance. Radial pin clearance is a projected triangle bound. Hub pieces which overlap the moving axial range, including the combined lower saddle and hilt, are individually covered by the continuous triangle-distance test.",
-    "global_Y_intervals_projection_gap_only": -0.02610405002091603,
-    "coaxial_triangular_radial_sections": {
-      "band_width": 0.001,
-      "subtriangles_enveloped": 2402367,
-      "pairs_minimum_Y_clearance_and_radius_band": {
-        "Rib_00 / Rib_01": [
-          0.0012789677485099335,
-          0.181,
-          0.182
-        ],
-        "Rib_00 / Rib_02": [
-          0.012877603550861958,
-          0.181,
-          0.182
-        ],
-        "Rib_00 / Rib_03": [
-          0.024476220737807662,
-          0.181,
-          0.182
-        ],
-        "Rib_00 / Rib_04": [
-          0.03598400138715201,
-          0.178,
-          0.179
-        ],
-        "Rib_00 / Rib_05": [
-          0.04742398899994067,
-          0.178,
-          0.179
-        ],
-        "Rib_00 / Rib_06": [
-          0.05886400433068904,
-          0.178,
-          0.179
-        ],
-        "Rib_01 / Rib_02": [
-          0.0014376224882664407,
-          0.181,
-          0.182
-        ],
-        "Rib_01 / Rib_03": [
-          0.013036239675212145,
-          0.181,
-          0.182
-        ],
-        "Rib_01 / Rib_04": [
-          0.02454401174038105,
-          0.073,
-          0.074
-        ],
-        "Rib_01 / Rib_05": [
-          0.035984007603171816,
-          0.078,
-          0.079
-        ],
-        "Rib_01 / Rib_06": [
-          0.047424013470623236,
-          0.073,
-          0.074
-        ],
-        "Rib_02 / Rib_03": [
-          0.0015962220909061086,
-          0.181,
-          0.182
-        ],
-        "Rib_02 / Rib_04": [
-          0.013104002719363895,
-          0.085,
-          0.08600000000000001
-        ],
-        "Rib_02 / Rib_05": [
-          0.02454399035303912,
-          0.178,
-          0.179
-        ],
-        "Rib_02 / Rib_06": [
-          0.035984004491379215,
-          0.077,
-          0.078
-        ],
-        "Rib_03 / Rib_04": [
-          0.001596232116457829,
-          0.181,
-          0.182
-        ],
-        "Rib_03 / Rib_05": [
-          0.013036219624813654,
-          0.181,
-          0.182
-        ],
-        "Rib_03 / Rib_06": [
-          0.024476235105379867,
-          0.181,
-          0.182
-        ],
-        "Rib_04 / Rib_05": [
-          0.0014375922034506258,
-          0.181,
-          0.182
-        ],
-        "Rib_04 / Rib_06": [
-          0.012877607684016839,
-          0.181,
-          0.182
-        ],
-        "Rib_05 / Rib_06": [
-          0.0011993032947128085,
-          0.209,
-          0.21
+    "actual_mesh_vs_GLTF_sampling": {
+      "玄冰扇 · Fold_Open_Close": {
+        "pose_comparisons": 6,
+        "mesh_pose_aabb_comparisons": 1134,
+        "max_world_space_bounding_coordinate_difference": 7.267525553023013e-07,
+        "times_s": [
+          0.0416666679084301,
+          0.5816666486859321,
+          1.4479166178498417,
+          2.606666576601565,
+          3.416666547767818,
+          4.541666507720947
         ]
       },
-      "method": "Exact minimum projected radius to triangle/edges and maximum at a vertex; recursively subdivided linear triangles. Included full Y range in every cylindrical radius band they meet; expanded band tests 2e-7. Common-axis rotation preserves radius and axial position. Each positive listed Y bound certifies all angles, including overlapping global Y projections. Numerical rotation slack 1e-5."
-    },
-    "guaranteed_rib_clearance_after_rotation_reserve": 0.0011893032947128085
-  },
-  "non_axle_hub_meshes_overlapping_rib_Y_range": [
-    "Mount • drop suspension eye",
-    "Mount • indigo hilt and open axle saddle",
-    "Mount • obverse | east leaf vein 1",
-    "Mount • obverse | east leaf vein 2",
-    "Mount • obverse | east leaf vein 3",
-    "Mount • obverse | east leaf vein 4",
-    "Mount • obverse | east leaf vein 5",
-    "Mount • obverse | east lotus 1",
-    "Mount • obverse | east lotus 2",
-    "Mount • obverse | east lotus 3",
-    "Mount • obverse | east lotus 4",
-    "Mount • obverse | east lotus 5",
-    "Mount • obverse | east navette scroll",
-    "Mount • obverse | knife-edge bezel",
-    "Mount • obverse | lotus foot",
-    "Mount • obverse | milled endplate",
-    "Mount • obverse | rose-cut corundum",
-    "Mount • obverse | west leaf vein 1",
-    "Mount • obverse | west leaf vein 2",
-    "Mount • obverse | west leaf vein 3",
-    "Mount • obverse | west leaf vein 4",
-    "Mount • obverse | west leaf vein 5",
-    "Mount • obverse | west lotus 1",
-    "Mount • obverse | west lotus 2",
-    "Mount • obverse | west lotus 3",
-    "Mount • obverse | west lotus 4",
-    "Mount • obverse | west lotus 5",
-    "Mount • obverse | west navette scroll",
-    "Mount • reverse | east leaf vein 1",
-    "Mount • reverse | east leaf vein 2",
-    "Mount • reverse | east leaf vein 3",
-    "Mount • reverse | east leaf vein 4",
-    "Mount • reverse | east leaf vein 5",
-    "Mount • reverse | east lotus 1",
-    "Mount • reverse | east lotus 2",
-    "Mount • reverse | east lotus 3",
-    "Mount • reverse | east lotus 4",
-    "Mount • reverse | east lotus 5",
-    "Mount • reverse | east navette scroll",
-    "Mount • reverse | knife-edge bezel",
-    "Mount • reverse | lotus foot",
-    "Mount • reverse | milled endplate",
-    "Mount • reverse | rose-cut corundum",
-    "Mount • reverse | west leaf vein 1",
-    "Mount • reverse | west leaf vein 2",
-    "Mount • reverse | west leaf vein 3",
-    "Mount • reverse | west leaf vein 4",
-    "Mount • reverse | west leaf vein 5",
-    "Mount • reverse | west lotus 1",
-    "Mount • reverse | west lotus 2",
-    "Mount • reverse | west lotus 3",
-    "Mount • reverse | west lotus 4",
-    "Mount • reverse | west lotus 5",
-    "Mount • reverse | west navette scroll"
-  ],
-  "hub_part_rib_group_radial_proofs": {
-    "Mount • drop suspension eye / Rib_00": {
-      "Y_clearance": 0.04406422592751705
-    },
-    "Mount • drop suspension eye / Rib_01": {
-      "Y_clearance": 0.024417809930167195
-    },
-    "Mount • drop suspension eye / Rib_02": {
-      "Y_clearance": 0.004771722970743041
-    },
-    "Mount • drop suspension eye / Rib_04": {
-      "Y_clearance": 0.0083717358527165
-    },
-    "Mount • drop suspension eye / Rib_05": {
-      "Y_clearance": 0.028017714069577714
-    },
-    "Mount • drop suspension eye / Rib_06": {
-      "Y_clearance": 0.04766472777132277
-    },
-    "Mount • obverse | east leaf vein 1 / Rib_00": {
-      "Y_clearance": 0.0075841944641631895
-    },
-    "Mount • obverse | east leaf vein 1 / Rib_01": {
-      "Y_clearance": 0.019024189896312958
-    },
-    "Mount • obverse | east leaf vein 1 / Rib_02": {
-      "Y_clearance": 0.030464198682841014
-    },
-    "Mount • obverse | east leaf vein 1 / Rib_03": {
-      "Y_clearance": 0.04190419800579548
-    },
-    "Mount • obverse | east leaf vein 1 / Rib_04": {
-      "Y_clearance": 0.05334420151138287
-    },
-    "Mount • obverse | east leaf vein 1 / Rib_05": {
-      "Y_clearance": 0.06478419489224051
-    },
-    "Mount • obverse | east leaf vein 1 / Rib_06": {
-      "Y_clearance": 0.07622420324162506
-    },
-    "Mount • obverse | east leaf vein 2 / Rib_00": {
-      "Y_clearance": 0.00784419737525404
-    },
-    "Mount • obverse | east leaf vein 2 / Rib_01": {
-      "Y_clearance": 0.01928419263335513
-    },
-    "Mount • obverse | east leaf vein 2 / Rib_02": {
-      "Y_clearance": 0.030724201593931865
-    },
-    "Mount • obverse | east leaf vein 2 / Rib_03": {
-      "Y_clearance": 0.04216420091688633
-    },
-    "Mount • obverse | east leaf vein 2 / Rib_04": {
-      "Y_clearance": 0.05360420442247372
-    },
-    "Mount • obverse | east leaf vein 2 / Rib_05": {
-      "Y_clearance": 0.06504419762928268
-    },
-    "Mount • obverse | east leaf vein 2 / Rib_06": {
-      "Y_clearance": 0.07648420615271591
-    },
-    "Mount • obverse | east leaf vein 3 / Rib_00": {
-      "Y_clearance": 0.008104196561054593
-    },
-    "Mount • obverse | east leaf vein 3 / Rib_01": {
-      "Y_clearance": 0.019544191906180022
-    },
-    "Mount • obverse | east leaf vein 3 / Rib_02": {
-      "Y_clearance": 0.030984200779732417
-    },
-    "Mount • obverse | east leaf vein 3 / Rib_03": {
-      "Y_clearance": 0.04242420010268688
-    },
-    "Mount • obverse | east leaf vein 3 / Rib_04": {
-      "Y_clearance": 0.05386420360827427
-    },
-    "Mount • obverse | east leaf vein 3 / Rib_05": {
-      "Y_clearance": 0.06530419690210756
-    },
-    "Mount • obverse | east leaf vein 3 / Rib_06": {
-      "Y_clearance": 0.07674420533851646
-    },
-    "Mount • obverse | east leaf vein 4 / Rib_00": {
-      "Y_clearance": 0.008364195746855145
-    },
-    "Mount • obverse | east leaf vein 4 / Rib_01": {
-      "Y_clearance": 0.0198041909179319
-    },
-    "Mount • obverse | east leaf vein 4 / Rib_02": {
-      "Y_clearance": 0.03124419996553297
-    },
-    "Mount • obverse | east leaf vein 4 / Rib_03": {
-      "Y_clearance": 0.042684199288487434
-    },
-    "Mount • obverse | east leaf vein 4 / Rib_04": {
-      "Y_clearance": 0.05412420279407482
-    },
-    "Mount • obverse | east leaf vein 4 / Rib_05": {
-      "Y_clearance": 0.06556419591385945
-    },
-    "Mount • obverse | east leaf vein 4 / Rib_06": {
-      "Y_clearance": 0.07700420452431701
-    },
-    "Mount • obverse | east leaf vein 5 / Rib_00": {
-      "Y_clearance": 0.008624198657945996
-    },
-    "Mount • obverse | east leaf vein 5 / Rib_01": {
-      "Y_clearance": 0.020064193741998415
-    },
-    "Mount • obverse | east leaf vein 5 / Rib_02": {
-      "Y_clearance": 0.031504202876623824
-    },
-    "Mount • obverse | east leaf vein 5 / Rib_03": {
-      "Y_clearance": 0.042944202199578285
-    },
-    "Mount • obverse | east leaf vein 5 / Rib_04": {
-      "Y_clearance": 0.054384205705165674
-    },
-    "Mount • obverse | east leaf vein 5 / Rib_05": {
-      "Y_clearance": 0.06582419873792597
-    },
-    "Mount • obverse | east leaf vein 5 / Rib_06": {
-      "Y_clearance": 0.07726420743540786
-    },
-    "Mount • obverse | east lotus 1 / Rib_00": {
-      "Y_clearance": 0.0037829976505798155
-    },
-    "Mount • obverse | east lotus 1 / Rib_01": {
-      "Y_clearance": 0.015222992473559217
-    },
-    "Mount • obverse | east lotus 1 / Rib_02": {
-      "Y_clearance": 0.02666300186925764
-    },
-    "Mount • obverse | east lotus 1 / Rib_03": {
-      "Y_clearance": 0.038103001192212105
-    },
-    "Mount • obverse | east lotus 1 / Rib_04": {
-      "Y_clearance": 0.04954300469779949
-    },
-    "Mount • obverse | east lotus 1 / Rib_05": {
-      "Y_clearance": 0.060982997469486766
-    },
-    "Mount • obverse | east lotus 1 / Rib_06": {
-      "Y_clearance": 0.07242300642804168
-    },
-    "Mount • obverse | east lotus 2 / Rib_00": {
-      "Y_clearance": 0.004042996836380368
-    },
-    "Mount • obverse | east lotus 2 / Rib_01": {
-      "Y_clearance": 0.015482991311262417
-    },
-    "Mount • obverse | east lotus 2 / Rib_02": {
-      "Y_clearance": 0.026923001055058193
-    },
-    "Mount • obverse | east lotus 2 / Rib_03": {
-      "Y_clearance": 0.03836300037801266
-    },
-    "Mount • obverse | east lotus 2 / Rib_04": {
-      "Y_clearance": 0.049803003883600046
-    },
-    "Mount • obverse | east lotus 2 / Rib_05": {
-      "Y_clearance": 0.06124299630718997
-    },
-    "Mount • obverse | east lotus 2 / Rib_06": {
-      "Y_clearance": 0.07268300561384224
-    },
-    "Mount • obverse | east lotus 3 / Rib_00": {
-      "Y_clearance": 0.00430299602218092
-    },
-    "Mount • obverse | east lotus 3 / Rib_01": {
-      "Y_clearance": 0.015742990584087305
-    },
-    "Mount • obverse | east lotus 3 / Rib_02": {
-      "Y_clearance": 0.027183000240858745
-    },
-    "Mount • obverse | east lotus 3 / Rib_03": {
-      "Y_clearance": 0.03862299956381321
-    },
-    "Mount • obverse | east lotus 3 / Rib_04": {
-      "Y_clearance": 0.0500630030694006
-    },
-    "Mount • obverse | east lotus 3 / Rib_05": {
-      "Y_clearance": 0.06150299558001486
-    },
-    "Mount • obverse | east lotus 3 / Rib_06": {
-      "Y_clearance": 0.07294300479964279
-    },
-    "Mount • obverse | east lotus 4 / Rib_00": {
-      "Y_clearance": 0.004562995207981473
-    },
-    "Mount • obverse | east lotus 4 / Rib_01": {
-      "Y_clearance": 0.016002989421790507
-    },
-    "Mount • obverse | east lotus 4 / Rib_02": {
-      "Y_clearance": 0.027442999426659297
-    },
-    "Mount • obverse | east lotus 4 / Rib_03": {
-      "Y_clearance": 0.03888299874961376
-    },
-    "Mount • obverse | east lotus 4 / Rib_04": {
-      "Y_clearance": 0.05032300225520115
-    },
-    "Mount • obverse | east lotus 4 / Rib_05": {
-      "Y_clearance": 0.061762994417718056
-    },
-    "Mount • obverse | east lotus 4 / Rib_06": {
-      "Y_clearance": 0.07320300398544334
-    },
-    "Mount • obverse | east lotus 5 / Rib_00": {
-      "Y_clearance": 0.004822994393782025
-    },
-    "Mount • obverse | east lotus 5 / Rib_01": {
-      "Y_clearance": 0.01626298852056672
-    },
-    "Mount • obverse | east lotus 5 / Rib_02": {
-      "Y_clearance": 0.02770299861245985
-    },
-    "Mount • obverse | east lotus 5 / Rib_03": {
-      "Y_clearance": 0.039142997935414314
-    },
-    "Mount • obverse | east lotus 5 / Rib_04": {
-      "Y_clearance": 0.0505830014410017
-    },
-    "Mount • obverse | east lotus 5 / Rib_05": {
-      "Y_clearance": 0.062022993516494276
-    },
-    "Mount • obverse | east lotus 5 / Rib_06": {
-      "Y_clearance": 0.07346300317124389
-    },
-    "Mount • obverse | east navette scroll / Rib_00": {
-      "Y_clearance": 0.00667549557753027
-    },
-    "Mount • obverse | east navette scroll / Rib_01": {
-      "Y_clearance": 0.018115491270752973
-    },
-    "Mount • obverse | east navette scroll / Rib_02": {
-      "Y_clearance": 0.029555499796208095
-    },
-    "Mount • obverse | east navette scroll / Rib_03": {
-      "Y_clearance": 0.04099549911916256
-    },
-    "Mount • obverse | east navette scroll / Rib_04": {
-      "Y_clearance": 0.05243550262474995
-    },
-    "Mount • obverse | east navette scroll / Rib_05": {
-      "Y_clearance": 0.06387549626668051
-    },
-    "Mount • obverse | east navette scroll / Rib_06": {
-      "Y_clearance": 0.07531550435499214
-    },
-    "Mount • obverse | knife-edge bezel / Rib_00": {
-      "Y_clearance": 0.009671996159033185
-    },
-    "Mount • obverse | knife-edge bezel / Rib_01": {
-      "Y_clearance": 0.02111199211332878
-    },
-    "Mount • obverse | knife-edge bezel / Rib_02": {
-      "Y_clearance": 0.03255200037771101
-    },
-    "Mount • obverse | knife-edge bezel / Rib_03": {
-      "Y_clearance": 0.043991999700665474
-    },
-    "Mount • obverse | knife-edge bezel / Rib_04": {
-      "Y_clearance": 0.05543200320625286
-    },
-    "Mount • obverse | knife-edge bezel / Rib_05": {
-      "Y_clearance": 0.06687199710925633
-    },
-    "Mount • obverse | knife-edge bezel / Rib_06": {
-      "Y_clearance": 0.07831200493649505
-    },
-    "Mount • obverse | lotus foot / Rib_00": {
-      "Y_clearance": 0.006603996080831891
-    },
-    "Mount • obverse | lotus foot / Rib_01": {
-      "Y_clearance": 0.01804399186107889
-    },
-    "Mount • obverse | lotus foot / Rib_02": {
-      "Y_clearance": 0.029484000299509715
-    },
-    "Mount • obverse | lotus foot / Rib_03": {
-      "Y_clearance": 0.04092399962246418
-    },
-    "Mount • obverse | lotus foot / Rib_04": {
-      "Y_clearance": 0.05236400312805157
-    },
-    "Mount • obverse | lotus foot / Rib_05": {
-      "Y_clearance": 0.06380399685700644
-    },
-    "Mount • obverse | lotus foot / Rib_06": {
-      "Y_clearance": 0.07524400485829376
-    },
-    "Mount • obverse | milled endplate / Rib_00": {
-      "Y_clearance": 0.00265199579067648
-    },
-    "Mount • obverse | milled endplate / Rib_01": {
-      "Y_clearance": 0.01409199370475938
-    },
-    "Mount • obverse | milled endplate / Rib_02": {
-      "Y_clearance": 0.025532000009354305
-    },
-    "Mount • obverse | milled endplate / Rib_03": {
-      "Y_clearance": 0.03697199933230877
-    },
-    "Mount • obverse | milled endplate / Rib_04": {
-      "Y_clearance": 0.04841200283789616
-    },
-    "Mount • obverse | milled endplate / Rib_05": {
-      "Y_clearance": 0.05985199870068693
-    },
-    "Mount • obverse | milled endplate / Rib_06": {
-      "Y_clearance": 0.07129200456813835
-    },
-    "Mount • obverse | rose-cut corundum / Rib_00": {
-      "Y_clearance": 0.010809496208778413
-    },
-    "Mount • obverse | rose-cut corundum / Rib_01": {
-      "Y_clearance": 0.02224949232114171
-    },
-    "Mount • obverse | rose-cut corundum / Rib_02": {
-      "Y_clearance": 0.03368949863918902
-    },
-    "Mount • obverse | rose-cut corundum / Rib_03": {
-      "Y_clearance": 0.04512949823401868
-    },
-    "Mount • obverse | rose-cut corundum / Rib_04": {
-      "Y_clearance": 0.056569501467730876
-    },
-    "Mount • obverse | rose-cut corundum / Rib_05": {
-      "Y_clearance": 0.06800949731706926
-    },
-    "Mount • obverse | rose-cut corundum / Rib_06": {
-      "Y_clearance": 0.07944950188339668
-    },
-    "Mount • obverse | west leaf vein 1 / Rib_00": {
-      "Y_clearance": 0.0075841944641631895
-    },
-    "Mount • obverse | west leaf vein 1 / Rib_01": {
-      "Y_clearance": 0.019024189896312958
-    },
-    "Mount • obverse | west leaf vein 1 / Rib_02": {
-      "Y_clearance": 0.030464198682841014
-    },
-    "Mount • obverse | west leaf vein 1 / Rib_03": {
-      "Y_clearance": 0.04190419800579548
-    },
-    "Mount • obverse | west leaf vein 1 / Rib_04": {
-      "Y_clearance": 0.05334420151138287
-    },
-    "Mount • obverse | west leaf vein 1 / Rib_05": {
-      "Y_clearance": 0.06478419489224051
-    },
-    "Mount • obverse | west leaf vein 1 / Rib_06": {
-      "Y_clearance": 0.07622420324162506
-    },
-    "Mount • obverse | west leaf vein 2 / Rib_00": {
-      "Y_clearance": 0.00784419737525404
-    },
-    "Mount • obverse | west leaf vein 2 / Rib_01": {
-      "Y_clearance": 0.01928419263335513
-    },
-    "Mount • obverse | west leaf vein 2 / Rib_02": {
-      "Y_clearance": 0.030724201593931865
-    },
-    "Mount • obverse | west leaf vein 2 / Rib_03": {
-      "Y_clearance": 0.04216420091688633
-    },
-    "Mount • obverse | west leaf vein 2 / Rib_04": {
-      "Y_clearance": 0.05360420442247372
-    },
-    "Mount • obverse | west leaf vein 2 / Rib_05": {
-      "Y_clearance": 0.06504419762928268
-    },
-    "Mount • obverse | west leaf vein 2 / Rib_06": {
-      "Y_clearance": 0.07648420615271591
-    },
-    "Mount • obverse | west leaf vein 3 / Rib_00": {
-      "Y_clearance": 0.008104196561054593
-    },
-    "Mount • obverse | west leaf vein 3 / Rib_01": {
-      "Y_clearance": 0.019544191906180022
-    },
-    "Mount • obverse | west leaf vein 3 / Rib_02": {
-      "Y_clearance": 0.030984200779732417
-    },
-    "Mount • obverse | west leaf vein 3 / Rib_03": {
-      "Y_clearance": 0.04242420010268688
-    },
-    "Mount • obverse | west leaf vein 3 / Rib_04": {
-      "Y_clearance": 0.05386420360827427
-    },
-    "Mount • obverse | west leaf vein 3 / Rib_05": {
-      "Y_clearance": 0.06530419690210756
-    },
-    "Mount • obverse | west leaf vein 3 / Rib_06": {
-      "Y_clearance": 0.07674420533851646
-    },
-    "Mount • obverse | west leaf vein 4 / Rib_00": {
-      "Y_clearance": 0.008364195746855145
-    },
-    "Mount • obverse | west leaf vein 4 / Rib_01": {
-      "Y_clearance": 0.0198041909179319
-    },
-    "Mount • obverse | west leaf vein 4 / Rib_02": {
-      "Y_clearance": 0.03124419996553297
-    },
-    "Mount • obverse | west leaf vein 4 / Rib_03": {
-      "Y_clearance": 0.042684199288487434
-    },
-    "Mount • obverse | west leaf vein 4 / Rib_04": {
-      "Y_clearance": 0.05412420279407482
-    },
-    "Mount • obverse | west leaf vein 4 / Rib_05": {
-      "Y_clearance": 0.06556419591385945
-    },
-    "Mount • obverse | west leaf vein 4 / Rib_06": {
-      "Y_clearance": 0.07700420452431701
-    },
-    "Mount • obverse | west leaf vein 5 / Rib_00": {
-      "Y_clearance": 0.008624198657945996
-    },
-    "Mount • obverse | west leaf vein 5 / Rib_01": {
-      "Y_clearance": 0.020064193741998415
-    },
-    "Mount • obverse | west leaf vein 5 / Rib_02": {
-      "Y_clearance": 0.031504202876623824
-    },
-    "Mount • obverse | west leaf vein 5 / Rib_03": {
-      "Y_clearance": 0.042944202199578285
-    },
-    "Mount • obverse | west leaf vein 5 / Rib_04": {
-      "Y_clearance": 0.054384205705165674
-    },
-    "Mount • obverse | west leaf vein 5 / Rib_05": {
-      "Y_clearance": 0.06582419873792597
-    },
-    "Mount • obverse | west leaf vein 5 / Rib_06": {
-      "Y_clearance": 0.07726420743540786
-    },
-    "Mount • obverse | west lotus 1 / Rib_00": {
-      "Y_clearance": 0.0037829976505798155
-    },
-    "Mount • obverse | west lotus 1 / Rib_01": {
-      "Y_clearance": 0.015222992473559217
-    },
-    "Mount • obverse | west lotus 1 / Rib_02": {
-      "Y_clearance": 0.02666300186925764
-    },
-    "Mount • obverse | west lotus 1 / Rib_03": {
-      "Y_clearance": 0.038103001192212105
-    },
-    "Mount • obverse | west lotus 1 / Rib_04": {
-      "Y_clearance": 0.04954300469779949
-    },
-    "Mount • obverse | west lotus 1 / Rib_05": {
-      "Y_clearance": 0.060982997469486766
-    },
-    "Mount • obverse | west lotus 1 / Rib_06": {
-      "Y_clearance": 0.07242300642804168
-    },
-    "Mount • obverse | west lotus 2 / Rib_00": {
-      "Y_clearance": 0.004042996836380368
-    },
-    "Mount • obverse | west lotus 2 / Rib_01": {
-      "Y_clearance": 0.015482991311262417
-    },
-    "Mount • obverse | west lotus 2 / Rib_02": {
-      "Y_clearance": 0.026923001055058193
-    },
-    "Mount • obverse | west lotus 2 / Rib_03": {
-      "Y_clearance": 0.03836300037801266
-    },
-    "Mount • obverse | west lotus 2 / Rib_04": {
-      "Y_clearance": 0.049803003883600046
-    },
-    "Mount • obverse | west lotus 2 / Rib_05": {
-      "Y_clearance": 0.06124299630718997
-    },
-    "Mount • obverse | west lotus 2 / Rib_06": {
-      "Y_clearance": 0.07268300561384224
-    },
-    "Mount • obverse | west lotus 3 / Rib_00": {
-      "Y_clearance": 0.00430299602218092
-    },
-    "Mount • obverse | west lotus 3 / Rib_01": {
-      "Y_clearance": 0.015742990584087305
-    },
-    "Mount • obverse | west lotus 3 / Rib_02": {
-      "Y_clearance": 0.027183000240858745
-    },
-    "Mount • obverse | west lotus 3 / Rib_03": {
-      "Y_clearance": 0.03862299956381321
-    },
-    "Mount • obverse | west lotus 3 / Rib_04": {
-      "Y_clearance": 0.0500630030694006
-    },
-    "Mount • obverse | west lotus 3 / Rib_05": {
-      "Y_clearance": 0.06150299558001486
-    },
-    "Mount • obverse | west lotus 3 / Rib_06": {
-      "Y_clearance": 0.07294300479964279
-    },
-    "Mount • obverse | west lotus 4 / Rib_00": {
-      "Y_clearance": 0.004562995207981473
-    },
-    "Mount • obverse | west lotus 4 / Rib_01": {
-      "Y_clearance": 0.016002989421790507
-    },
-    "Mount • obverse | west lotus 4 / Rib_02": {
-      "Y_clearance": 0.027442999426659297
-    },
-    "Mount • obverse | west lotus 4 / Rib_03": {
-      "Y_clearance": 0.03888299874961376
-    },
-    "Mount • obverse | west lotus 4 / Rib_04": {
-      "Y_clearance": 0.05032300225520115
-    },
-    "Mount • obverse | west lotus 4 / Rib_05": {
-      "Y_clearance": 0.061762994417718056
-    },
-    "Mount • obverse | west lotus 4 / Rib_06": {
-      "Y_clearance": 0.07320300398544334
-    },
-    "Mount • obverse | west lotus 5 / Rib_00": {
-      "Y_clearance": 0.004822994393782025
-    },
-    "Mount • obverse | west lotus 5 / Rib_01": {
-      "Y_clearance": 0.01626298852056672
-    },
-    "Mount • obverse | west lotus 5 / Rib_02": {
-      "Y_clearance": 0.02770299861245985
-    },
-    "Mount • obverse | west lotus 5 / Rib_03": {
-      "Y_clearance": 0.039142997935414314
-    },
-    "Mount • obverse | west lotus 5 / Rib_04": {
-      "Y_clearance": 0.0505830014410017
-    },
-    "Mount • obverse | west lotus 5 / Rib_05": {
-      "Y_clearance": 0.062022993516494276
-    },
-    "Mount • obverse | west lotus 5 / Rib_06": {
-      "Y_clearance": 0.07346300317124389
-    },
-    "Mount • obverse | west navette scroll / Rib_00": {
-      "Y_clearance": 0.00667549557753027
-    },
-    "Mount • obverse | west navette scroll / Rib_01": {
-      "Y_clearance": 0.018115491270752973
-    },
-    "Mount • obverse | west navette scroll / Rib_02": {
-      "Y_clearance": 0.029555499796208095
-    },
-    "Mount • obverse | west navette scroll / Rib_03": {
-      "Y_clearance": 0.04099549911916256
-    },
-    "Mount • obverse | west navette scroll / Rib_04": {
-      "Y_clearance": 0.05243550262474995
-    },
-    "Mount • obverse | west navette scroll / Rib_05": {
-      "Y_clearance": 0.06387549626668051
-    },
-    "Mount • obverse | west navette scroll / Rib_06": {
-      "Y_clearance": 0.07531550435499214
-    },
-    "Mount • reverse | east leaf vein 1 / Rib_00": {
-      "Y_clearance": 0.07615400125967617
-    },
-    "Mount • reverse | east leaf vein 1 / Rib_01": {
-      "Y_clearance": 0.06471401052897643
-    },
-    "Mount • reverse | east leaf vein 1 / Rib_02": {
-      "Y_clearance": 0.053274000225176005
-    },
-    "Mount • reverse | east leaf vein 1 / Rib_03": {
-      "Y_clearance": 0.04183400236070156
-    },
-    "Mount • reverse | east leaf vein 1 / Rib_04": {
-      "Y_clearance": 0.030393997396634148
-    },
-    "Mount • reverse | east leaf vein 1 / Rib_05": {
-      "Y_clearance": 0.018954005533048886
-    },
-    "Mount • reverse | east leaf vein 1 / Rib_06": {
-      "Y_clearance": 0.007513993195221794
-    },
-    "Mount • reverse | east leaf vein 2 / Rib_00": {
-      "Y_clearance": 0.07641400021882361
-    },
-    "Mount • reverse | east leaf vein 2 / Rib_01": {
-      "Y_clearance": 0.06497400971477699
-    },
-    "Mount • reverse | east leaf vein 2 / Rib_02": {
-      "Y_clearance": 0.05353399932394917
-    },
-    "Mount • reverse | east leaf vein 2 / Rib_03": {
-      "Y_clearance": 0.04209400154650211
-    },
-    "Mount • reverse | east leaf vein 2 / Rib_04": {
-      "Y_clearance": 0.030653996495407315
-    },
-    "Mount • reverse | east leaf vein 2 / Rib_05": {
-      "Y_clearance": 0.019214004718849438
-    },
-    "Mount • reverse | east leaf vein 2 / Rib_06": {
-      "Y_clearance": 0.007773992256174006
-    },
-    "Mount • reverse | east leaf vein 3 / Rib_00": {
-      "Y_clearance": 0.07667399951795072
-    },
-    "Mount • reverse | east leaf vein 3 / Rib_01": {
-      "Y_clearance": 0.06523400890057754
-    },
-    "Mount • reverse | east leaf vein 3 / Rib_02": {
-      "Y_clearance": 0.05379399855326342
-    },
-    "Mount • reverse | east leaf vein 3 / Rib_03": {
-      "Y_clearance": 0.042354000732302666
-    },
-    "Mount • reverse | east leaf vein 3 / Rib_04": {
-      "Y_clearance": 0.03091399572472156
-    },
-    "Mount • reverse | east leaf vein 3 / Rib_05": {
-      "Y_clearance": 0.01947400390464999
-    },
-    "Mount • reverse | east leaf vein 3 / Rib_06": {
-      "Y_clearance": 0.008033991504398728
-    },
-    "Mount • reverse | east leaf vein 4 / Rib_00": {
-      "Y_clearance": 0.07693399847709814
-    },
-    "Mount • reverse | east leaf vein 4 / Rib_01": {
-      "Y_clearance": 0.06549400808637809
-    },
-    "Mount • reverse | east leaf vein 4 / Rib_02": {
-      "Y_clearance": 0.054053997652036584
-    },
-    "Mount • reverse | east leaf vein 4 / Rib_03": {
-      "Y_clearance": 0.04261399991810322
-    },
-    "Mount • reverse | east leaf vein 4 / Rib_04": {
-      "Y_clearance": 0.031173994823494727
-    },
-    "Mount • reverse | east leaf vein 4 / Rib_05": {
-      "Y_clearance": 0.019734003090450543
-    },
-    "Mount • reverse | east leaf vein 4 / Rib_06": {
-      "Y_clearance": 0.008293990565350934
-    },
-    "Mount • reverse | east leaf vein 5 / Rib_00": {
-      "Y_clearance": 0.07719399754957214
-    },
-    "Mount • reverse | east leaf vein 5 / Rib_01": {
-      "Y_clearance": 0.06575400727217864
-    },
-    "Mount • reverse | east leaf vein 5 / Rib_02": {
-      "Y_clearance": 0.054313996794323444
-    },
-    "Mount • reverse | east leaf vein 5 / Rib_03": {
-      "Y_clearance": 0.04287399910390377
-    },
-    "Mount • reverse | east leaf vein 5 / Rib_04": {
-      "Y_clearance": 0.03143399396578159
-    },
-    "Mount • reverse | east leaf vein 5 / Rib_05": {
-      "Y_clearance": 0.019994002276251095
-    },
-    "Mount • reverse | east leaf vein 5 / Rib_06": {
-      "Y_clearance": 0.00855398968872731
-    },
-    "Mount • reverse | east lotus 1 / Rib_00": {
-      "Y_clearance": 0.07207199872068941
-    },
-    "Mount • reverse | east lotus 1 / Rib_01": {
-      "Y_clearance": 0.0606320087832756
-    },
-    "Mount • reverse | east lotus 1 / Rib_02": {
-      "Y_clearance": 0.04919199817487932
-    },
-    "Mount • reverse | east lotus 1 / Rib_03": {
-      "Y_clearance": 0.037752000615000725
-    },
-    "Mount • reverse | east lotus 1 / Rib_04": {
-      "Y_clearance": 0.026311995346337463
-    },
-    "Mount • reverse | east lotus 1 / Rib_05": {
-      "Y_clearance": 0.01487200378734805
-    },
-    "Mount • reverse | east lotus 1 / Rib_06": {
-      "Y_clearance": 0.0034319910125517467
-    },
-    "Mount • reverse | east lotus 2 / Rib_00": {
-      "Y_clearance": 0.07233200117847402
-    },
-    "Mount • reverse | east lotus 2 / Rib_01": {
-      "Y_clearance": 0.06089201169436645
-    },
-    "Mount • reverse | east lotus 2 / Rib_02": {
-      "Y_clearance": 0.0494520009119154
-    },
-    "Mount • reverse | east lotus 2 / Rib_03": {
-      "Y_clearance": 0.038012003526091576
-    },
-    "Mount • reverse | east lotus 2 / Rib_04": {
-      "Y_clearance": 0.026571998083373544
-    },
-    "Mount • reverse | east lotus 2 / Rib_05": {
-      "Y_clearance": 0.0151320066984389
-    },
-    "Mount • reverse | east lotus 2 / Rib_06": {
-      "Y_clearance": 0.0036919936739459036
-    },
-    "Mount • reverse | east lotus 3 / Rib_00": {
-      "Y_clearance": 0.07259199675231083
-    },
-    "Mount • reverse | east lotus 3 / Rib_01": {
-      "Y_clearance": 0.0611520071548767
-    },
-    "Mount • reverse | east lotus 3 / Rib_02": {
-      "Y_clearance": 0.04971199641593935
-    },
-    "Mount • reverse | east lotus 3 / Rib_03": {
-      "Y_clearance": 0.03827199898660183
-    },
-    "Mount • reverse | east lotus 3 / Rib_04": {
-      "Y_clearance": 0.02683199358739749
-    },
-    "Mount • reverse | east lotus 3 / Rib_05": {
-      "Y_clearance": 0.015392002158949154
-    },
-    "Mount • reverse | east lotus 3 / Rib_06": {
-      "Y_clearance": 0.0039519891968803345
-    },
-    "Mount • reverse | east lotus 4 / Rib_00": {
-      "Y_clearance": 0.07285199548480513
-    },
-    "Mount • reverse | east lotus 4 / Rib_01": {
-      "Y_clearance": 0.061412006340677255
-    },
-    "Mount • reverse | east lotus 4 / Rib_02": {
-      "Y_clearance": 0.04997199542768513
-    },
-    "Mount • reverse | east lotus 4 / Rib_03": {
-      "Y_clearance": 0.03853199817240238
-    },
-    "Mount • reverse | east lotus 4 / Rib_04": {
-      "Y_clearance": 0.027091992599143272
-    },
-    "Mount • reverse | east lotus 4 / Rib_05": {
-      "Y_clearance": 0.015652001344749707
-    },
-    "Mount • reverse | east lotus 4 / Rib_06": {
-      "Y_clearance": 0.004211988132984193
-    },
-    "Mount • reverse | east lotus 5 / Rib_00": {
-      "Y_clearance": 0.07311199828256942
-    },
-    "Mount • reverse | east lotus 5 / Rib_01": {
-      "Y_clearance": 0.061672009251768106
-    },
-    "Mount • reverse | east lotus 5 / Rib_02": {
-      "Y_clearance": 0.05023199829526229
-    },
-    "Mount • reverse | east lotus 5 / Rib_03": {
-      "Y_clearance": 0.03879200108349323
-    },
-    "Mount • reverse | east lotus 5 / Rib_04": {
-      "Y_clearance": 0.02735199546672043
-    },
-    "Mount • reverse | east lotus 5 / Rib_05": {
-      "Y_clearance": 0.015912004255840557
-    },
-    "Mount • reverse | east lotus 5 / Rib_06": {
-      "Y_clearance": 0.004471990981650867
-    },
-    "Mount • reverse | east navette scroll / Rib_00": {
-      "Y_clearance": 0.07506199991721349
-    },
-    "Mount • reverse | east navette scroll / Rib_01": {
-      "Y_clearance": 0.0636220087332077
-    },
-    "Mount • reverse | east navette scroll / Rib_02": {
-      "Y_clearance": 0.052181998603461996
-    },
-    "Mount • reverse | east navette scroll / Rib_03": {
-      "Y_clearance": 0.04074200056493282
-    },
-    "Mount • reverse | east navette scroll / Rib_04": {
-      "Y_clearance": 0.02930199577492014
-    },
-    "Mount • reverse | east navette scroll / Rib_05": {
-      "Y_clearance": 0.017862003737280148
-    },
-    "Mount • reverse | east navette scroll / Rib_06": {
-      "Y_clearance": 0.006421991649149611
-    },
-    "Mount • reverse | knife-edge bezel / Rib_00": {
-      "Y_clearance": 0.07831199927959914
-    },
-    "Mount • reverse | knife-edge bezel / Rib_01": {
-      "Y_clearance": 0.06687200786894035
-    },
-    "Mount • reverse | knife-edge bezel / Rib_02": {
-      "Y_clearance": 0.055431997826222004
-    },
-    "Mount • reverse | knife-edge bezel / Rib_03": {
-      "Y_clearance": 0.043991999700665474
-    },
-    "Mount • reverse | knife-edge bezel / Rib_04": {
-      "Y_clearance": 0.03255199499768015
-    },
-    "Mount • reverse | knife-edge bezel / Rib_05": {
-      "Y_clearance": 0.0211120028730128
-    },
-    "Mount • reverse | knife-edge bezel / Rib_06": {
-      "Y_clearance": 0.009671990909730518
-    },
-    "Mount • reverse | lotus foot / Rib_00": {
-      "Y_clearance": 0.07493199846166806
-    },
-    "Mount • reverse | lotus foot / Rib_01": {
-      "Y_clearance": 0.06349200727766227
-    },
-    "Mount • reverse | lotus foot / Rib_02": {
-      "Y_clearance": 0.05205199714791657
-    },
-    "Mount • reverse | lotus foot / Rib_03": {
-      "Y_clearance": 0.0406119991093874
-    },
-    "Mount • reverse | lotus foot / Rib_04": {
-      "Y_clearance": 0.029171994319374714
-    },
-    "Mount • reverse | lotus foot / Rib_05": {
-      "Y_clearance": 0.017732002281734723
-    },
-    "Mount • reverse | lotus foot / Rib_06": {
-      "Y_clearance": 0.0062919901936041855
-    },
-    "Mount • reverse | milled endplate / Rib_00": {
-      "Y_clearance": 0.07129200157214911
-    },
-    "Mount • reverse | milled endplate / Rib_01": {
-      "Y_clearance": 0.05985200750058364
-    },
-    "Mount • reverse | milled endplate / Rib_02": {
-      "Y_clearance": 0.04841199847956649
-    },
-    "Mount • reverse | milled endplate / Rib_03": {
-      "Y_clearance": 0.03697199933230877
-    },
-    "Mount • reverse | milled endplate / Rib_04": {
-      "Y_clearance": 0.025531995651024632
-    },
-    "Mount • reverse | milled endplate / Rib_05": {
-      "Y_clearance": 0.014092002504656094
-    },
-    "Mount • reverse | milled endplate / Rib_06": {
-      "Y_clearance": 0.0026519920070926933
-    },
-    "Mount • reverse | rose-cut corundum / Rib_00": {
-      "Y_clearance": 0.07944950036541233
-    },
-    "Mount • reverse | rose-cut corundum / Rib_01": {
-      "Y_clearance": 0.06800950459926253
-    },
-    "Mount • reverse | rose-cut corundum / Rib_02": {
-      "Y_clearance": 0.05656949782650651
-    },
-    "Mount • reverse | rose-cut corundum / Rib_03": {
-      "Y_clearance": 0.04512949823401868
-    },
-    "Mount • reverse | rose-cut corundum / Rib_04": {
-      "Y_clearance": 0.033689494997964656
-    },
-    "Mount • reverse | rose-cut corundum / Rib_05": {
-      "Y_clearance": 0.022249499603334985
-    },
-    "Mount • reverse | rose-cut corundum / Rib_06": {
-      "Y_clearance": 0.010809493843560239
-    },
-    "Mount • reverse | west leaf vein 1 / Rib_00": {
-      "Y_clearance": 0.07615400125967617
-    },
-    "Mount • reverse | west leaf vein 1 / Rib_01": {
-      "Y_clearance": 0.06471401052897643
-    },
-    "Mount • reverse | west leaf vein 1 / Rib_02": {
-      "Y_clearance": 0.053274000225176005
-    },
-    "Mount • reverse | west leaf vein 1 / Rib_03": {
-      "Y_clearance": 0.04183400236070156
-    },
-    "Mount • reverse | west leaf vein 1 / Rib_04": {
-      "Y_clearance": 0.030393997396634148
-    },
-    "Mount • reverse | west leaf vein 1 / Rib_05": {
-      "Y_clearance": 0.018954005533048886
-    },
-    "Mount • reverse | west leaf vein 1 / Rib_06": {
-      "Y_clearance": 0.007513993195221794
-    },
-    "Mount • reverse | west leaf vein 2 / Rib_00": {
-      "Y_clearance": 0.07641400021882361
-    },
-    "Mount • reverse | west leaf vein 2 / Rib_01": {
-      "Y_clearance": 0.06497400971477699
-    },
-    "Mount • reverse | west leaf vein 2 / Rib_02": {
-      "Y_clearance": 0.05353399932394917
-    },
-    "Mount • reverse | west leaf vein 2 / Rib_03": {
-      "Y_clearance": 0.04209400154650211
-    },
-    "Mount • reverse | west leaf vein 2 / Rib_04": {
-      "Y_clearance": 0.030653996495407315
-    },
-    "Mount • reverse | west leaf vein 2 / Rib_05": {
-      "Y_clearance": 0.019214004718849438
-    },
-    "Mount • reverse | west leaf vein 2 / Rib_06": {
-      "Y_clearance": 0.007773992256174006
-    },
-    "Mount • reverse | west leaf vein 3 / Rib_00": {
-      "Y_clearance": 0.07667399951795072
-    },
-    "Mount • reverse | west leaf vein 3 / Rib_01": {
-      "Y_clearance": 0.06523400890057754
-    },
-    "Mount • reverse | west leaf vein 3 / Rib_02": {
-      "Y_clearance": 0.05379399855326342
-    },
-    "Mount • reverse | west leaf vein 3 / Rib_03": {
-      "Y_clearance": 0.042354000732302666
-    },
-    "Mount • reverse | west leaf vein 3 / Rib_04": {
-      "Y_clearance": 0.03091399572472156
-    },
-    "Mount • reverse | west leaf vein 3 / Rib_05": {
-      "Y_clearance": 0.01947400390464999
-    },
-    "Mount • reverse | west leaf vein 3 / Rib_06": {
-      "Y_clearance": 0.008033991504398728
-    },
-    "Mount • reverse | west leaf vein 4 / Rib_00": {
-      "Y_clearance": 0.07693399847709814
-    },
-    "Mount • reverse | west leaf vein 4 / Rib_01": {
-      "Y_clearance": 0.06549400808637809
-    },
-    "Mount • reverse | west leaf vein 4 / Rib_02": {
-      "Y_clearance": 0.054053997652036584
-    },
-    "Mount • reverse | west leaf vein 4 / Rib_03": {
-      "Y_clearance": 0.04261399991810322
-    },
-    "Mount • reverse | west leaf vein 4 / Rib_04": {
-      "Y_clearance": 0.031173994823494727
-    },
-    "Mount • reverse | west leaf vein 4 / Rib_05": {
-      "Y_clearance": 0.019734003090450543
-    },
-    "Mount • reverse | west leaf vein 4 / Rib_06": {
-      "Y_clearance": 0.008293990565350934
-    },
-    "Mount • reverse | west leaf vein 5 / Rib_00": {
-      "Y_clearance": 0.07719399754957214
-    },
-    "Mount • reverse | west leaf vein 5 / Rib_01": {
-      "Y_clearance": 0.06575400727217864
-    },
-    "Mount • reverse | west leaf vein 5 / Rib_02": {
-      "Y_clearance": 0.054313996794323444
-    },
-    "Mount • reverse | west leaf vein 5 / Rib_03": {
-      "Y_clearance": 0.04287399910390377
-    },
-    "Mount • reverse | west leaf vein 5 / Rib_04": {
-      "Y_clearance": 0.03143399396578159
-    },
-    "Mount • reverse | west leaf vein 5 / Rib_05": {
-      "Y_clearance": 0.019994002276251095
-    },
-    "Mount • reverse | west leaf vein 5 / Rib_06": {
-      "Y_clearance": 0.00855398968872731
-    },
-    "Mount • reverse | west lotus 1 / Rib_00": {
-      "Y_clearance": 0.07207199883401597
-    },
-    "Mount • reverse | west lotus 1 / Rib_01": {
-      "Y_clearance": 0.0606320087832756
-    },
-    "Mount • reverse | west lotus 1 / Rib_02": {
-      "Y_clearance": 0.04919199821839301
-    },
-    "Mount • reverse | west lotus 1 / Rib_03": {
-      "Y_clearance": 0.037752000615000725
-    },
-    "Mount • reverse | west lotus 1 / Rib_04": {
-      "Y_clearance": 0.026311995389851156
-    },
-    "Mount • reverse | west lotus 1 / Rib_05": {
-      "Y_clearance": 0.01487200378734805
-    },
-    "Mount • reverse | west lotus 1 / Rib_06": {
-      "Y_clearance": 0.0034319910749759236
-    },
-    "Mount • reverse | west lotus 2 / Rib_00": {
-      "Y_clearance": 0.07233200117847402
-    },
-    "Mount • reverse | west lotus 2 / Rib_01": {
-      "Y_clearance": 0.06089201169436645
-    },
-    "Mount • reverse | west lotus 2 / Rib_02": {
-      "Y_clearance": 0.0494520009119154
-    },
-    "Mount • reverse | west lotus 2 / Rib_03": {
-      "Y_clearance": 0.038012003526091576
-    },
-    "Mount • reverse | west lotus 2 / Rib_04": {
-      "Y_clearance": 0.026571998083373544
-    },
-    "Mount • reverse | west lotus 2 / Rib_05": {
-      "Y_clearance": 0.0151320066984389
-    },
-    "Mount • reverse | west lotus 2 / Rib_06": {
-      "Y_clearance": 0.0036919936739459036
-    },
-    "Mount • reverse | west lotus 3 / Rib_00": {
-      "Y_clearance": 0.07259199675231083
-    },
-    "Mount • reverse | west lotus 3 / Rib_01": {
-      "Y_clearance": 0.0611520071548767
-    },
-    "Mount • reverse | west lotus 3 / Rib_02": {
-      "Y_clearance": 0.04971199641593935
-    },
-    "Mount • reverse | west lotus 3 / Rib_03": {
-      "Y_clearance": 0.03827199898660183
-    },
-    "Mount • reverse | west lotus 3 / Rib_04": {
-      "Y_clearance": 0.02683199358739749
-    },
-    "Mount • reverse | west lotus 3 / Rib_05": {
-      "Y_clearance": 0.015392002158949154
-    },
-    "Mount • reverse | west lotus 3 / Rib_06": {
-      "Y_clearance": 0.0039519891968803345
-    },
-    "Mount • reverse | west lotus 4 / Rib_00": {
-      "Y_clearance": 0.07285199548480513
-    },
-    "Mount • reverse | west lotus 4 / Rib_01": {
-      "Y_clearance": 0.061412006340677255
-    },
-    "Mount • reverse | west lotus 4 / Rib_02": {
-      "Y_clearance": 0.04997199542768513
-    },
-    "Mount • reverse | west lotus 4 / Rib_03": {
-      "Y_clearance": 0.03853199817240238
-    },
-    "Mount • reverse | west lotus 4 / Rib_04": {
-      "Y_clearance": 0.027091992599143272
-    },
-    "Mount • reverse | west lotus 4 / Rib_05": {
-      "Y_clearance": 0.015652001344749707
-    },
-    "Mount • reverse | west lotus 4 / Rib_06": {
-      "Y_clearance": 0.004211988132984193
-    },
-    "Mount • reverse | west lotus 5 / Rib_00": {
-      "Y_clearance": 0.07311199828256942
-    },
-    "Mount • reverse | west lotus 5 / Rib_01": {
-      "Y_clearance": 0.061672009251768106
-    },
-    "Mount • reverse | west lotus 5 / Rib_02": {
-      "Y_clearance": 0.05023199829526229
-    },
-    "Mount • reverse | west lotus 5 / Rib_03": {
-      "Y_clearance": 0.03879200108349323
-    },
-    "Mount • reverse | west lotus 5 / Rib_04": {
-      "Y_clearance": 0.02735199546672043
-    },
-    "Mount • reverse | west lotus 5 / Rib_05": {
-      "Y_clearance": 0.015912004255840557
-    },
-    "Mount • reverse | west lotus 5 / Rib_06": {
-      "Y_clearance": 0.004471990981650867
-    },
-    "Mount • reverse | west navette scroll / Rib_00": {
-      "Y_clearance": 0.07506200014386649
-    },
-    "Mount • reverse | west navette scroll / Rib_01": {
-      "Y_clearance": 0.0636220087332077
-    },
-    "Mount • reverse | west navette scroll / Rib_02": {
-      "Y_clearance": 0.05218199869048935
-    },
-    "Mount • reverse | west navette scroll / Rib_03": {
-      "Y_clearance": 0.04074200056493282
-    },
-    "Mount • reverse | west navette scroll / Rib_04": {
-      "Y_clearance": 0.029301995861947497
-    },
-    "Mount • reverse | west navette scroll / Rib_05": {
-      "Y_clearance": 0.017862003737280148
-    },
-    "Mount • reverse | west navette scroll / Rib_06": {
-      "Y_clearance": 0.006421991773997868
-    }
-  },
-  "hub_part_rib_group_pairs_requiring_continuous_triangles": [
-    "Mount • drop suspension eye / Rib_03",
-    "Mount • indigo hilt and open axle saddle / Rib_00",
-    "Mount • indigo hilt and open axle saddle / Rib_01",
-    "Mount • indigo hilt and open axle saddle / Rib_02",
-    "Mount • indigo hilt and open axle saddle / Rib_03",
-    "Mount • indigo hilt and open axle saddle / Rib_04",
-    "Mount • indigo hilt and open axle saddle / Rib_05",
-    "Mount • indigo hilt and open axle saddle / Rib_06"
-  ],
-  "side_depth_in_Blender_Y": {
-    "closed": {
-      "all_ribs": {
-        "y_min": -0.07841594201539565,
-        "y_max": 0.07841606674159199,
-        "thickness": 0.15683200875698763
-      },
-      "entire_model": {
-        "y_min": -0.07841594201539565,
-        "y_max": 0.07841606674159199,
-        "thickness": 0.15683200875698763
-      },
-      "moving_crystals": {
-        "y_min": -0.07648718911066041,
-        "y_max": 0.07763809362331602,
-        "thickness": 0.1541252827339764
-      },
-      "moving_ribs_and_adornment": {
-        "y_min": -0.07841594201539565,
-        "y_max": 0.07841606674159199,
-        "thickness": 0.15683200875698763
-      },
-      "other_fixed_hub": {
-        "y_min": -0.06031999737024307,
-        "y_max": 0.06031999737024307,
-        "thickness": 0.12063999474048615
-      },
-      "pendant": {
-        "y_min": -0.02191333845257768,
-        "y_max": 0.021913334727287383,
-        "thickness": 0.043826673179865064
-      },
-      "silk": {
-        "y_min": -0.020716329940373125,
-        "y_max": 0.016678521401863627,
-        "thickness": 0.03739485134223675
-      },
-      "fixed_hilt_and_axle_saddle": {
-        "y_min": -0.05015910044312477,
-        "y_max": 0.047259099781513214,
-        "thickness": 0.09741820022463799
-      }
-    },
-    "open": {
-      "all_ribs": {
-        "y_min": -0.0784159836637871,
-        "y_max": 0.07841592367330591,
-        "thickness": 0.156831907337093
-      },
-      "entire_model": {
-        "y_min": -0.0784159836637871,
-        "y_max": 0.07841592367330591,
-        "thickness": 0.156831907337093
-      },
-      "moving_crystals": {
-        "y_min": -0.07648722161184975,
-        "y_max": 0.07763796199920867,
-        "thickness": 0.15412518361105843
-      },
-      "moving_ribs_and_adornment": {
-        "y_min": -0.0784159836637871,
-        "y_max": 0.07841592367330591,
-        "thickness": 0.156831907337093
-      },
-      "other_fixed_hub": {
-        "y_min": -0.06031999737024307,
-        "y_max": 0.06031999737024307,
-        "thickness": 0.12063999474048615
-      },
-      "pendant": {
-        "y_min": -0.02191333845257768,
-        "y_max": 0.021913334727287383,
-        "thickness": 0.043826673179865064
-      },
-      "silk": {
-        "y_min": -0.020716329940372487,
-        "y_max": 0.01667852140186357,
-        "thickness": 0.03739485134223605
-      },
-      "fixed_hilt_and_axle_saddle": {
-        "y_min": -0.05015910044312477,
-        "y_max": 0.047259099781513214,
-        "thickness": 0.09741820022463799
+      "玄冰扇 · Tassel_Sway_Return": {
+        "pose_comparisons": 6,
+        "mesh_pose_aabb_comparisons": 1134,
+        "max_world_space_bounding_coordinate_difference": 2.4731011483147824e-07,
+        "times_s": [
+          0.0416666679084301,
+          0.7016666486859321,
+          1.7604166178498417,
+          3.1766665766015647,
+          4.166666547767818,
+          5.541666507720947
+        ]
       }
     }
   },
-  "side_depth_over_open_width": 0.0746555563545916,
-  "articulated_clearance": {
-    "coverage": "All distinct-owner moving objects not covered by the hard-layer/axle test, and all distinct silk lock pairs. Silk meshes are partitioned along the strands. Per-pair relative speed is bounded using exported shortest-arc quaternion angular rates, weighted joint-to-descendant lengths, distal rest-space vertex radii, and removal of common rigid ancestor. Each time interval is certified first by AABB or exact FCL triangle separation at its midpoint minus speed bound times half its duration. Inconclusive intervals are bisected. A 2e-7 geometric tolerance and scale margin are reserved. Static press fits on the same rigid assembly and captured silk faces with strictly rigid Pendant weights inside the ferrule assembly are intentional. Per-mesh self-crossing check in manifold_test is bind-pose only; pairwise continuous tests are for distinct components.",
-    "moving_component_pairs": 6241,
-    "time_domain_Blender_frames": [
-      1,
-      109
-    ],
-    "intervals_tested": 108,
-    "minimum_interval_frames": 1.0,
-    "deepest_bisection": 0,
-    "aabb_interval_certifications": 3648276,
-    "triangle_distance_queries": 18738,
-    "narrow_phase_interval_certifications": 18738,
-    "moving_collisions": {},
-    "unresolved_intervals": {},
-    "defined_ferrule_root_interfaces": [
-      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A01",
-      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A02",
-      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A03",
-      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A04",
-      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A05",
-      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A06",
-      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock A07",
-      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock B01",
-      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock B02",
-      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock B03",
-      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock B04",
-      "Tassel · 09 · lotus calyx / fluted gold ferrule / Tassel · 11 · ice silk / lock B05",
-      "Tassel · 10 · fluted chasing 00 / Tassel · 11 · ice silk / lock B04",
-      "Tassel · 10 · fluted chasing 00 / Tassel · 11 · ice silk / lock B05",
-      "Tassel · 10 · fluted chasing 01 / Tassel · 11 · ice silk / lock B04",
-      "Tassel · 10 · fluted chasing 01 / Tassel · 11 · ice silk / lock B05",
-      "Tassel · 10 · fluted chasing 02 / Tassel · 11 · ice silk / lock B03",
-      "Tassel · 10 · fluted chasing 02 / Tassel · 11 · ice silk / lock B04",
-      "Tassel · 10 · fluted chasing 03 / Tassel · 11 · ice silk / lock B03",
-      "Tassel · 10 · fluted chasing 04 / Tassel · 11 · ice silk / lock B02",
-      "Tassel · 10 · fluted chasing 05 / Tassel · 11 · ice silk / lock B01",
-      "Tassel · 10 · fluted chasing 05 / Tassel · 11 · ice silk / lock B02",
-      "Tassel · 10 · fluted chasing 06 / Tassel · 11 · ice silk / lock B01",
-      "Tassel · 10 · fluted chasing 06 / Tassel · 11 · ice silk / lock B02",
-      "Tassel · 10 · fluted chasing 07 / Tassel · 11 · ice silk / lock A01",
-      "Tassel · 10 · fluted chasing 07 / Tassel · 11 · ice silk / lock A02",
-      "Tassel · 10 · fluted chasing 08 / Tassel · 11 · ice silk / lock A02",
-      "Tassel · 10 · fluted chasing 08 / Tassel · 11 · ice silk / lock A03",
-      "Tassel · 10 · fluted chasing 09 / Tassel · 11 · ice silk / lock A04",
-      "Tassel · 10 · fluted chasing 10 / Tassel · 11 · ice silk / lock A04",
-      "Tassel · 10 · fluted chasing 10 / Tassel · 11 · ice silk / lock A05",
-      "Tassel · 10 · fluted chasing 10 / Tassel · 11 · ice silk / lock A06",
-      "Tassel · 10 · fluted chasing 11 / Tassel · 11 · ice silk / lock A05",
-      "Tassel · 10 · fluted chasing 11 / Tassel · 11 · ice silk / lock A06",
-      "Tassel · 10 · fluted chasing 11 / Tassel · 11 · ice silk / lock A07"
-    ],
-    "certified_positive_margin_after_reserve_min": 6.99186476881301e-07,
-    "min_narrow_midpoint_distance": 0.0008296655957785953
-  },
-  "passed": true,
-  "individual_deformed_strands": {
-    "distinct_meshes": 12,
-    "frames_start_end_inclusive": [
-      1,
-      109
-    ],
-    "step_frames": 0.5,
-    "poses": 217,
-    "mesh_pose_tests": 2604,
-    "nonincident_crossing_pairs_found": [],
-    "minimum_deformed_triangle_area": 3.017377346902856e-13,
-    "method": "GLB sampler/skin evaluation; exact seam welding of bind POSITION; per-strand complete mesh BVH; half-frame discrete self-tests. Distinct moving component pairs separately have a continuous certificate."
-  },
-  "vertex_manifold": {
-    "checked_vertex_links": 54862,
-    "disconnected_or_noncycle_vertex_links": {},
-    "closed_connected_components": 200,
-    "inward_or_zero_signed_volume_components": {}
-  },
-  "fixed_hilt_and_saddle_cross_sections": {
-    "source": "Mount • indigo hilt and open axle saddle",
-    "y_min": -0.05015910044312477,
-    "y_max": 0.047259099781513214,
-    "thickness": 0.09741820022463799,
-    "z_range": [
-      -0.5533999800682068,
-      -0.025009313598275185
-    ],
-    "z_sections": {
-      "-0.55": {
-        "Y_depth": 0.031730835743876466,
-        "X_width": 0.027618264274840917
-      },
-      "-0.53": {
-        "Y_depth": 0.06466971343191075,
-        "X_width": 0.08258504692723803
-      },
-      "-0.51": {
-        "Y_depth": 0.07011488201573236,
-        "X_width": 0.088759999047098
-      },
-      "-0.49": {
-        "Y_depth": 0.07434017378706212,
-        "X_width": 0.09223642564228261
-      },
-      "-0.47": {
-        "Y_depth": 0.07773743660344572,
-        "X_width": 0.09587097873545249
-      },
-      "-0.45": {
-        "Y_depth": 0.08000191219459299,
-        "X_width": 0.0987841280309658
-      },
-      "-0.43": {
-        "Y_depth": 0.08181846729328264,
-        "X_width": 0.1013929701615864
-      },
-      "-0.41": {
-        "Y_depth": 0.08363502239197229,
-        "X_width": 0.10400181229220701
-      },
-      "-0.39": {
-        "Y_depth": 0.08498537963279504,
-        "X_width": 0.10615140011673845
-      },
-      "-0.37": {
-        "Y_depth": 0.08593909740452561,
-        "X_width": 0.1077702077572043
-      },
-      "-0.35": {
-        "Y_depth": 0.08689281517625617,
-        "X_width": 0.10938901539767018
-      },
-      "-0.33": {
-        "Y_depth": 0.08784653294798675,
-        "X_width": 0.11100782303813604
-      },
-      "-0.31": {
-        "Y_depth": 0.08906358308734438,
-        "X_width": 0.11242420400807979
-      },
-      "-0.29": {
-        "Y_depth": 0.09034239457528107,
-        "X_width": 0.11371987746028858
-      },
-      "-0.27": {
-        "Y_depth": 0.09162120606321775,
-        "X_width": 0.11501555091249735
-      },
-      "-0.25": {
-        "Y_depth": 0.09286288837447879,
-        "X_width": 0.11641952782498839
-      },
-      "-0.23": {
-        "Y_depth": 0.09378380474397674,
-        "X_width": 0.11810303597814456
-      },
-      "-0.21": {
-        "Y_depth": 0.0947047211134747,
-        "X_width": 0.11978382526583518
-      },
-      "-0.19": {
-        "Y_depth": 0.09562563748297262,
-        "X_width": 0.12146461455352581
-      },
-      "-0.17": {
-        "Y_depth": 0.0964784286046298,
-        "X_width": 0.12371416915272765
-      },
-      "-0.15": {
-        "Y_depth": 0.09731093335616299,
-        "X_width": 0.12647712572201994
-      },
-      "-0.13": {
-        "Y_depth": 0.09731819868493743,
-        "X_width": 0.13086643661228708
-      },
-      "-0.11": {
-        "Y_depth": 0.09585109685987628,
-        "X_width": 0.13772587995925642
-      },
-      "-0.09": {
-        "Y_depth": 0.09386650557380764,
-        "X_width": 0.1464444478884322
-      },
-      "-0.07": {
-        "Y_depth": 0.0912958173849234,
-        "X_width": 0.15632098900883026
-      },
-      "-0.05": {
-        "Y_depth": 0.08772034723750989,
-        "X_width": 0.16497571899471172
-      },
-      "-0.03": {
-        "Y_depth": 0.0698404361025267,
-        "X_width": 0.17197741016508286
-      }
-    }
-  },
-  "comparison_to_previous_edition": {
-    "previous_max_depth_while_open": 0.46399998664855957,
-    "new_max_depth_while_open": 0.156831907337093,
-    "percent_reduction": 66.20001899787127
-  },
-  "grip_correction": {
-    "previous_glb_sha256": "1b4967dbda3dc3ea2d92c66c442a8a5a42ab84a27d311ca5860c3057eaef61f2",
-    "hilt_tail_Z_previous": -0.44839999079704285,
-    "hilt_tail_Z_current": -0.5533999800682068,
-    "handle_length_change": 0.10499998927116394,
-    "upper_end_change_Z": 0.0,
-    "pendant_pivot_translation_Y_in_glTF_Z_in_Blender": -0.10499998927116394,
-    "horizontal_rows_in_gold_primitives": [
-      {
-        "z": -0.5533999800682068,
-        "positions": 42,
-        "edges": 42,
-        "x_extent": 0.02199999988079071,
-        "depth_extent": 0.027043800801038742,
-        "peak_to_peak_Z": 0.0,
-        "is_single_closed_cycle": true
-      },
-      {
-        "z": -0.5509999990463257,
-        "positions": 42,
-        "edges": 42,
-        "x_extent": 0.024000000208616257,
-        "depth_extent": 0.028622999787330627,
-        "peak_to_peak_Z": 0.0,
-        "is_single_closed_cycle": true
-      },
-      {
-        "z": -0.5223000049591064,
-        "positions": 42,
-        "edges": 42,
-        "x_extent": 0.08460000157356262,
-        "depth_extent": 0.06751079857349396,
-        "peak_to_peak_Z": 0.0,
-        "is_single_closed_cycle": true
-      },
-      {
-        "z": -0.5189999938011169,
-        "positions": 42,
-        "edges": 42,
-        "x_extent": 0.085999995470047,
-        "depth_extent": 0.06830040365457535,
-        "peak_to_peak_Z": 0.0,
-        "is_single_closed_cycle": true
-      }
-    ],
-    "comparison_note": "The two wide Z=-0.5190 and -0.5223 edges define the corrected gold collar, followed by two narrower lip rows at the very tip. Verified each forms a single 42-edge cycle using glTF vertex positions and triangle indices, with exactly zero circumferential height range."
-  },
-  "geometry_animation_equivalence": {
-    "reference_glb_sha256": "2a839f6078165f04e67b39d818b5c8cb56048dd0fb637e8e6a0d3f2e10b42584",
-    "new_glb_sha256": "9736309d0483dfd470937e626ce8d0eeb58b173453b945d871944f86ecfea2f2",
-    "checks": {
-      "same_all_200_named_wound_triangle_meshes_and_skin_weights": true,
-      "same_named_bind_matrices_and_joint_order": true,
-      "same_node_parents_children_and_local_transforms": true,
-      "same_scene_roots": true,
-      "same_animation_channels_keys_values_and_interpolation": true
-    },
-    "checked_meshes": 200,
-    "checked_triangles": 109000,
-    "checked_bones": 12,
-    "scene_graph_nodes": 213,
-    "checked_animation_channels": {
-      "玄冰扇 · Fold_Open_Close": 36
-    },
-    "canonical_reference_geometry_and_skin_sha256": "d55e458daab66cbde0e09bb4271f6ae494d401c6d21ca415e5d325007ba082ab",
-    "canonical_new_geometry_and_skin_sha256": "d55e458daab66cbde0e09bb4271f6ae494d401c6d21ca415e5d325007ba082ab",
-    "canonical_animation_sha256": "b60259f894b81a703f70a02e28a03dcdc222900bb598b123e5e80e04fe207ce4",
-    "canonical_bindings_sha256": "09ac922044e2ee6d6a24d887752abba38954bbfaf921d9e2cff5a6923fcb4d99",
-    "methods": [
-      "Matched glTF nodes by unique name and compared child sets, skin links, rest translation, scale, rotation (quaternion signs normalized), and active scene roots.",
-      "For each actual skinned MESH node, decoded all triangle primitives and joined them by geometry independent of primitive, material, indexed vertex duplication, UV seam or polygon order. Canonical cyclic orientation retains triangle winding, duplicate triangles retain multiplicity. Position, then position plus per-named-joint weights, compared using exact binary64 promotions of decoded accessor values.",
-      "Compared named inverse bind matrices and complete time/value sequences plus interpolation for every animation channel. The same evaluated positions therefore follow for the whole clip, including all intermediate times; collision and manifold results from the verified reference can be transferred.",
-      "Visual attributes (normal, tangent, UV, vertex color and material assignment) were compared independently; they do not drive mesh displacement in this triangle-skinned GLB."
-    ],
-    "material_revision": {
-      "component_counts": {
-        "crown": {
-          "meshes": 28,
-          "appearance_changed": 0
-        },
-        "grip": {
-          "meshes": 2,
-          "appearance_changed": 0
-        },
-        "mount": {
-          "meshes": 135,
-          "appearance_changed": 112
-        },
-        "tassel": {
-          "meshes": 35,
-          "appearance_changed": 0
-        }
-      },
-      "changed_existing_materials": [
-        "金工 · 双錾羽线 / Chased feather",
-        "金工 · 抛亮金唇 / Burnished lip",
-        "金工 · 温缎金 / Longitudinal satin",
-        "金工 · 琥珀色凹槽 / Recess gold",
-        "金工 · 细锤叶面 / Planished gold"
-      ],
-      "added_materials": [],
-      "removed_materials": [],
-      "non_mount_appearance_verified": true,
-      "local_mount_appearance_matches_assembly": true
-    }
-  },
-  "qa_provenance": {
-    "newly_measured": "Canonical cyclically oriented triangles, per-corner named joint weights, node transforms, inverse bind matrices, animation samplers, material assignments, rendering properties and actual embedded images from the revised GLB.",
-    "inherited_measurements": "Numeric full-fold collision distances, surface topology, deformed strand self-tests and grip dimensions from the equivalent previously inspected geometry and animation. These numeric tests were not re-run for this material-only revision."
-  },
-  "previous_material_revision_equivalence_reference": {
-    "immediate_reference": "2a839f6078165f04e67b39d818b5c8cb56048dd0fb637e8e6a0d3f2e10b42584",
-    "first_full_geometric_validation_file_sha256": "e743e8b8a86de36cb06071b3a26b044e1954f865ae150b5c1239269bfbfc0e39",
-    "previous_equivalence_checks": {
-      "hierarchy_and_rest_transforms": true,
-      "scene_roots": true,
-      "named_skin_inverse_bind_matrices": true,
-      "named_skeletal_animation_channels": true,
-      "mesh_node_set": true,
-      "all_wound_triangle_meshes": true,
-      "all_triangle_corner_skin_influences": true,
-      "non_mount_appearance_isolated": true
-    }
-  }
+  "coverage_limits": [
+    "逐幀/半帧的单一可变形丝穗自身相交检查为离散复检；两不同组件间的间隙另以连续区间速度界验证。",
+    "动画范围涵盖交付文件的两个独立片段。不同片段的任意混合、自由骨骼拖拽或外部场景碰撞不在本次测量范围内。",
+    "同一刚体内历史压接与帽口完全锁定到Pendant的丝根三角被视为设计连接。"
+  ]
 }
