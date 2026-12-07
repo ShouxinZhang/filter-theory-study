@@ -1,0 +1,47 @@
+{
+  "assetId": "menghuan.zidian_sword",
+  "release": "zidian-storm-1",
+  "entrypoint": "modeling/zidian_sword/export_scene.py",
+  "modules": [
+    "zidian.glb",
+    "zidian.storm"
+  ],
+  "units": "m",
+  "parameters": {
+    "frames": 96,
+    "fps": 24,
+    "sheets": 2,
+    "strikes": 14
+  },
+  "environment": {
+    "blender": "5.3.0",
+    "scene": {
+      "path": "modeling/zidian_sword/Zidian-storm.blend",
+      "sha256": "96cbada46258c317924523ee2aa6d1ccee282ab9a956b9c017cb5f9078bd63c2"
+    }
+  },
+  "argv": [
+    "blender",
+    "-b",
+    "modeling/zidian_sword/Zidian-storm.blend",
+    "--python-exit-code",
+    "1",
+    "-P",
+    "modeling/zidian_sword/export_scene.py",
+    "--",
+    "{output}"
+  ],
+  "output": {
+    "file": "zidian_sword.glb",
+    "sha256": "c59b875013cfde7222fd9aa744059b16cd2467004f17999d13b355149ffd304f"
+  },
+  "effects": {
+    "file": "fx.json",
+    "sha256": "407a3c65a67d9226be14314b2a6eb72adf179f207b608b0f8e8cf8eac17de422"
+  },
+  "install": [
+    "python3",
+    "-m",
+    "modeling.zidian_sword.publish"
+  ]
+}

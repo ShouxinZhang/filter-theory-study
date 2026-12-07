@@ -284,6 +284,18 @@
         "aurora.backends",
         "aurora.gallery"
       ]
+    },
+    "zidian.glb": {
+      "role": "export",
+      "path": "modeling/zidian_sword/export_scene.py",
+      "dependsOn": []
+    },
+    "zidian.storm": {
+      "role": "animation",
+      "path": "modeling/zidian_sword/showcase.js",
+      "dependsOn": [
+        "zidian.glb"
+      ]
     }
   },
   "recipes": {
@@ -302,6 +314,7 @@
     "vehicles.touring_4x4": "modeling/recipes/vehicles.touring_4x4.json",
     "vehicles.engine_bay_4x4": "modeling/recipes/vehicles.engine_bay_4x4.json",
     "vehicles.cargo_bay_4x4": "modeling/recipes/vehicles.cargo_bay_4x4.json",
-    "jewelry.aurora_crystal_gamepad": "modeling/recipes/jewelry.aurora_crystal_gamepad.json"
+    "jewelry.aurora_crystal_gamepad": "modeling/recipes/jewelry.aurora_crystal_gamepad.json",
+    "menghuan.zidian_sword": "modeling/recipes/menghuan.zidian_sword.json"
   }
 }
