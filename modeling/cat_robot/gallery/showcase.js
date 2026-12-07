@@ -60,7 +60,8 @@ export default function gardenStudio() {
       photo.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;background:var(--fs-bg);pointer-events:auto';
       photo.draggable = false;
       overlay.replaceChildren(photo);
-      select(new URLSearchParams(location.search).get('view') === 'orbit' ? 'orbit' : 'exterior');
+      const requested = new URLSearchParams(location.search).get('view');
+      select(requested === 'orbit' || views.some(view => view.id === requested) ? requested : 'exterior');
       const url = ctx.asset.render?.surroundings;
       if (url) {
         const {scene} = await viewer.loader.loadAsync(new URL(url, document.baseURI).href);

@@ -60,7 +60,7 @@ def collect(charts):
     for obj in bpy.context.scene.objects:
         if obj.type not in ('MESH', 'CURVE') or obj.hide_render or not obj.visible_camera:
             continue
-        if obj.get('gallery_tree_part'):
+        if obj.get('gallery_tree_part') or obj.get('gallery_desktop'):
             continue
         group = obj.users_collection[0].name
         if group in ('Garden • distant woodland patches', 'Garden • rolling distant woodland margin'):
@@ -116,19 +116,19 @@ def collect(charts):
     return groups
 
 
-def start_with_trees(work):
-    """Use Blender's glTF writer for linked meshes, alpha-cutout leaves and normal maps."""
-    specimens = [obj for obj in bpy.context.scene.objects
-                 if obj.get('gallery_tree_part') and not obj.hide_render]
-    if specimens:
+def start_with_native_meshes(work):
+    """Keep the trees and desktop assemblies in their native hierarchy with PBR materials."""
+    native_objects = [obj for obj in bpy.context.scene.objects
+                 if (obj.get('gallery_tree_part') or obj.get('gallery_desktop')) and not obj.hide_render]
+    if native_objects:
         bpy.ops.object.select_all(action='DESELECT')
-        for obj in specimens:
+        for obj in native_objects:
             obj.select_set(True)
-        tree_file = work / 'trees.glb'
-        bpy.ops.export_scene.gltf(filepath=str(tree_file), use_selection=True, export_extras=True,
+        native_file = work / 'native.glb'
+        bpy.ops.export_scene.gltf(filepath=str(native_file), use_selection=True, export_apply=True, export_extras=True,
                                   export_animations=False, export_tangents=True,
                                   export_vertex_color='ACTIVE', export_image_format='AUTO')
-        with tree_file.open('rb') as stream:
+        with native_file.open('rb') as stream:
             stream.seek(12)
             size, tag = struct.unpack('<I4s', stream.read(8))
             assert tag == b'JSON'
@@ -149,7 +149,7 @@ def start_with_trees(work):
 
 
 def export(destination, charts, work):
-    doc, blob, root = start_with_trees(work)
+    doc, blob, root = start_with_native_meshes(work)
     doc['asset']['generator'] = 'Garden Studio static gallery export'
     doc.setdefault('extensionsUsed', []).extend(['KHR_mesh_quantization', 'KHR_materials_unlit'])
     doc.setdefault('extensionsRequired', []).append('KHR_mesh_quantization')
