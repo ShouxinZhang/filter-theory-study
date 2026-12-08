@@ -5,7 +5,7 @@ use eframe::egui::{self, Frame, Key, Margin, Modifiers, Stroke};
 
 use crate::ingest::{discover_sessions, load_turn_detail, parse_turns_incremental};
 use crate::layout::{compute_layout, GraphLayout, LayoutMode};
-use crate::model::{GraphDoc, NodeKind, ProposalQueue, SessionInfo, TurnDetail};
+use crate::model::{GraphDoc, ProposalQueue, SessionInfo, TurnDetail};
 use crate::ui::demo::{empty_initial_state, session_from_external_path};
 use crate::store::{
     add_cross_link, apply_proposal, collapse_to_top_level, create_topic,
@@ -13,13 +13,14 @@ use crate::store::{
     remove_cross_link, rename_node, set_active_topic, set_link_note_path, toggle_collapse,
     GraphStore, SessionWatcher, UiState, UiStateStore, UndoStack, WatchEvent,
 };
-use crate::ui::i18n::{fmt_live_hot_sync, fmt_live_offline, strings, Locale};
+use crate::ui::i18n::{fmt_live_offline, strings, Locale};
 use crate::ui::tokens::{apply_theme, colors, configure_fonts, spacing};
 use crate::ui::views::{
-    activity_bar::render_activity_bar,
+    activity_bar::{render_activity_bar, ActivityBarProps},
     file_viewer_drawer::{
         ensure_link_note_file, load_local_file, parse_local_link, FileViewerState,
     },
+    proposal_drawer::render_proposal_drawer,
     settings_modal::render_settings_modal,
     top_bar::{render_top_bar, TopBarProps},
     AppAction,
@@ -33,7 +34,7 @@ pub struct PromptGraphApp {
     pub(super) active_session_idx: usize,
     pub(super) doc: GraphDoc,
     pub(super) layout: GraphLayout,
-    layout_mode: LayoutMode,
+    pub(super) layout_mode: LayoutMode,
     undo_stack: UndoStack,
     pub(super) proposals: ProposalQueue,
     watcher: Option<SessionWatcher>,
@@ -113,12 +114,14 @@ impl PromptGraphApp {
     }
 
     fn restore_right_panels(&mut self) {
+        if self.ui_state.show_proposals {
+            self.show_proposals = true;
+            self.show_outline = false;
+        }
         if let Some(nid) = self.ui_state.inspected_node_id.clone() {
             if self.doc.nodes.contains_key(&nid) {
                 self.inspect_prompt_reply(nid);
             }
-        } else if self.ui_state.show_proposals {
-            self.show_proposals = true;
         }
         let Some(path_str) = self.ui_state.open_file_path.clone() else { return };
         let path = PathBuf::from(&path_str);
@@ -143,7 +146,7 @@ impl PromptGraphApp {
                 ingest_new_turns(&mut self.doc, &turns);
                 let _ = GraphStore::save_atomic(&session.map_dir, &self.doc);
                 self.watcher = Some(SessionWatcher::start(session.clone(), offset, total));
-                self.live_status = format!("Live · p{total}");
+                self.live_status = "Live".to_string();
             }
             Err(err) => {
                 self.watcher = Some(SessionWatcher::start(session.clone(), 0, 0));
@@ -226,9 +229,8 @@ impl PromptGraphApp {
                     let added = ingest_new_turns(&mut self.doc, &turns);
                     self.save_doc();
                     self.recompute_layout();
-                    let n = self.doc.nodes.values().filter(|x| x.kind == NodeKind::Prompt).count();
                     if added > 0 {
-                        self.live_status = fmt_live_hot_sync(self.ui_state.locale, added, n);
+                        self.live_status = "Live".to_string();
                     }
                 }
                 WatchEvent::ProposalsUpdated(q) => self.proposals = q,
@@ -288,9 +290,29 @@ impl PromptGraphApp {
             AppAction::FitCanvas => self.canvas_state.needs_fit = true,
             AppAction::ResetPositions => { self.mutate_with_undo(|d| { d.nodes.values_mut().for_each(|n| n.pos_override = None); true }); self.canvas_state.needs_fit = true; }
             AppAction::SetNodePositionOverride { node_id, pos } => self.set_node_position_override(&node_id, pos),
-            AppAction::ToggleOutline => { self.show_outline = !self.show_outline; self.ui_state.show_outline = self.show_outline; self.ui_state_dirty = true; }
+            AppAction::ToggleOutline => {
+                if self.show_proposals {
+                    self.show_proposals = false;
+                    self.show_outline = true;
+                } else {
+                    self.show_outline = !self.show_outline;
+                }
+                self.ui_state.show_outline = self.show_outline;
+                self.ui_state.show_proposals = self.show_proposals;
+                self.ui_state_dirty = true;
+            }
             AppAction::ToggleGraph => self.toggle_graph(),
-            AppAction::ToggleProposalDrawer => { self.show_proposals = !self.show_proposals; if self.show_proposals { self.inspected_detail = None; } }
+            AppAction::ToggleProposalDrawer => {
+                if self.show_proposals {
+                    self.show_proposals = false;
+                } else {
+                    self.show_proposals = true;
+                    self.show_outline = false;
+                }
+                self.ui_state.show_outline = self.show_outline;
+                self.ui_state.show_proposals = self.show_proposals;
+                self.ui_state_dirty = true;
+            }
             AppAction::ToggleSettings => self.show_settings = !self.show_settings,
             AppAction::SetLocale(loc) => self.set_locale(ctx, loc),
             AppAction::AcceptProposal(id) => self.accept_proposal(&id),
@@ -327,7 +349,6 @@ impl PromptGraphApp {
         } else {
             load_turn_detail(Path::new(&self.doc.source_path), self.doc.harness, node.byte_offset, node.byte_len, idx)
         };
-        self.show_proposals = false;
         self.inspected_detail = Some((id, detail));
     }
 
@@ -447,14 +468,8 @@ impl PromptGraphApp {
         actions: &mut Vec<AppAction>,
     ) {
         let top_bar_props = TopBarProps {
-            doc: &self.doc,
-            selected_node: self.selected_node.as_deref(),
-            layout_mode: self.layout_mode,
             can_undo: self.undo_stack.can_undo(),
             can_redo: self.undo_stack.can_redo(),
-            link_mode_active: self.link_source.is_some(),
-            show_graph: self.show_graph,
-            proposal_count: self.proposals.proposals.len(),
             live_status: &self.live_status,
             locale,
         };
@@ -469,6 +484,14 @@ impl PromptGraphApp {
             )
             .show(ctx, |ui| render_top_bar(ui, &top_bar_props, actions));
 
+        let activity_bar_props = ActivityBarProps {
+            show_outline: self.show_outline,
+            show_proposals: self.show_proposals,
+            proposal_count: self.proposals.proposals.len(),
+            show_graph: self.show_graph,
+            settings_open: self.show_settings,
+            locale,
+        };
         egui::SidePanel::left("pg_activity_bar")
             .exact_width(spacing::ACTIVITY_BAR_WIDTH)
             .resizable(false)
@@ -478,34 +501,29 @@ impl PromptGraphApp {
                     .stroke(Stroke::new(1.0, colors::DIVIDER))
                     .inner_margin(Margin::symmetric(0.0, spacing::SM)),
             )
-            .show(ctx, |ui| {
-                render_activity_bar(
-                    ui,
-                    self.show_outline,
-                    self.show_graph,
-                    self.show_settings,
-                    locale,
-                    actions,
-                );
-            });
+            .show(ctx, |ui| render_activity_bar(ui, &activity_bar_props, actions));
 
-        if self.show_outline {
+        if self.show_proposals || self.show_outline {
             egui::SidePanel::left("pg_outline")
                 .default_width(spacing::OUTLINE_WIDTH)
                 .min_width(220.0)
                 .frame(panel_frame(Margin::same(spacing::MD)))
                 .show(ctx, |ui| {
-                    render_tree_outline(
-                        ui,
-                        &self.sessions,
-                        self.active_session_idx,
-                        &self.doc,
-                        self.selected_node.as_deref(),
-                        self.link_source.as_deref(),
-                        &mut self.outline_state,
-                        locale,
-                        actions,
-                    );
+                    if self.show_proposals {
+                        render_proposal_drawer(ui, &self.proposals, locale, actions);
+                    } else {
+                        render_tree_outline(
+                            ui,
+                            &self.sessions,
+                            self.active_session_idx,
+                            &self.doc,
+                            self.selected_node.as_deref(),
+                            self.link_source.as_deref(),
+                            &mut self.outline_state,
+                            locale,
+                            actions,
+                        );
+                    }
                 });
         }
     }

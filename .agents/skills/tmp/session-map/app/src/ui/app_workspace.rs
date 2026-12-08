@@ -7,7 +7,6 @@ use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::{
     detail_drawer::render_detail_drawer,
     file_viewer_drawer::render_file_viewer_drawer,
-    proposal_drawer::render_proposal_drawer,
     AppAction,
 };
 use crate::ui::widgets::render_graph_canvas;
@@ -61,14 +60,6 @@ impl PromptGraphApp {
                         render_detail_drawer(ui, node, detail, &mut self.md_cache, locale, actions);
                     });
             }
-        } else if self.show_proposals {
-            egui::SidePanel::right("pg_proposals")
-                .default_width(spacing::DRAWER_WIDTH)
-                .min_width(340.0)
-                .frame(panel_frame(Margin::same(spacing::MD)))
-                .show(ctx, |ui| {
-                    render_proposal_drawer(ui, &self.proposals, locale, actions);
-                });
         }
 
         egui::CentralPanel::default()
@@ -78,6 +69,7 @@ impl PromptGraphApp {
                     ui,
                     &self.doc,
                     &self.layout,
+                    self.layout_mode,
                     self.selected_node.as_deref(),
                     self.link_source.as_deref(),
                     &mut self.canvas_state,
@@ -97,10 +89,8 @@ impl PromptGraphApp {
             .inspected_detail
             .as_ref()
             .is_some_and(|(nid, _)| self.doc.nodes.contains_key(nid));
-        let has_proposals = !has_detail && self.show_proposals;
-        let has_secondary = has_detail || has_proposals;
 
-        if has_secondary {
+        if has_detail {
             if let Some(viewer) = &mut self.file_viewer {
                 let workspace_root = self.workspace_root.as_deref();
                 egui::SidePanel::right("pg_file_viewer")
@@ -132,8 +122,6 @@ impl PromptGraphApp {
                                 actions,
                             );
                         }
-                    } else if self.show_proposals {
-                        render_proposal_drawer(ui, &self.proposals, locale, actions);
                     }
                 });
             return;

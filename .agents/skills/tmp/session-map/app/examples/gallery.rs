@@ -276,6 +276,7 @@ impl GalleryApp {
                         ui,
                         &self.doc,
                         &self.layout,
+                        self.layout_mode,
                         self.selected_node.as_deref(),
                         self.link_source.as_deref(),
                         &mut self.canvas_state,

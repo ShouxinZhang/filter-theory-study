@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 
 use egui::{vec2, Align2, Color32, FontId, Key, Painter, PointerButton, Pos2, Rect, Rounding, Sense, Ui};
 
-use crate::layout::GraphLayout;
+use crate::layout::{GraphLayout, LayoutMode};
 use crate::model::GraphDoc;
 use crate::ui::i18n::{strings, Locale};
 use crate::ui::tokens::colors;
@@ -16,7 +16,9 @@ use crate::ui::views::AppAction;
 
 use self::cards::render_node_card;
 use self::edges::{paint_cross_edge_and_label, paint_linking_guide, paint_tree_edge};
-use self::hud::{render_canvas_hud, render_link_confirm_popover, render_link_mode_banner};
+use self::hud::{
+    render_canvas_hud, render_canvas_left_hud, render_link_confirm_popover, render_link_mode_banner,
+};
 use self::viewport::{
     effective_node_pos, handle_zoom_and_pan, paint_dot_grid, screen_to_world, world_to_screen,
     FIT_ZOOM_MAX, ZOOM_MIN,
@@ -91,6 +93,7 @@ pub fn render_graph_canvas(
     ui: &mut Ui,
     doc: &GraphDoc,
     layout: &GraphLayout,
+    layout_mode: LayoutMode,
     selected_node: Option<&str>,
     link_source: Option<&str>,
     state: &mut CanvasState,
@@ -126,7 +129,17 @@ pub fn render_graph_canvas(
     }
 
     render_canvas_overlays(
-        ui, &painter, viewport, doc, layout, link_source, state, locale, actions,
+        ui,
+        &painter,
+        viewport,
+        doc,
+        layout,
+        layout_mode,
+        selected_node,
+        link_source,
+        state,
+        locale,
+        actions,
     );
 }
 
@@ -354,6 +367,8 @@ fn render_canvas_overlays(
     viewport: Rect,
     doc: &GraphDoc,
     layout: &GraphLayout,
+    layout_mode: LayoutMode,
+    selected_node: Option<&str>,
     link_source: Option<&str>,
     state: &mut CanvasState,
     locale: Locale,
@@ -388,6 +403,18 @@ fn render_canvas_overlays(
             );
         }
     }
+
+    // 左下角悬浮图谱模式与连线控制条（Floating Left Canvas HUD）
+    render_canvas_left_hud(
+        ui,
+        viewport,
+        doc,
+        layout_mode,
+        selected_node,
+        link_source,
+        locale,
+        actions,
+    );
 
     // 右下角悬浮画布控制条（Floating Canvas HUD）
     render_canvas_hud(ui, viewport, state, locale, actions);

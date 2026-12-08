@@ -1,9 +1,9 @@
 use egui::{
-    pos2, vec2, Align2, Area, CursorIcon, FontId, Frame, Id, Key, Margin, Order, Pos2, Rect,
-    Rounding, Sense, Stroke, TextEdit, Ui, Vec2,
+    pos2, vec2, Align2, Area, Color32, CursorIcon, FontId, Frame, Id, Key, Margin, Order, Pos2,
+    Rect, Response, Rounding, Sense, Stroke, TextEdit, Ui, Vec2,
 };
 
-use crate::layout::GraphLayout;
+use crate::layout::{GraphLayout, LayoutMode};
 use crate::model::GraphDoc;
 use crate::ui::i18n::{fmt_canvas_link_banner, strings, Locale};
 use crate::ui::icons::{paint_icon, Icon};
@@ -194,6 +194,235 @@ fn render_link_confirm_row(
     });
 }
 
+fn floating_hud_frame() -> Frame {
+    let shadow = egui::epaint::Shadow {
+        offset: vec2(0.0, 4.0),
+        blur: 14.0,
+        spread: 0.0,
+        color: colors::CARD_SHADOW,
+    };
+    Frame::none()
+        .fill(colors::with_alpha(colors::TOOLBAR_GROUP_BG, 0xEC))
+        .stroke(Stroke::new(1.0, colors::DIVIDER))
+        .rounding(Rounding::same(radii::PILL))
+        .shadow(shadow)
+        .inner_margin(Margin::symmetric(7.0, 4.0))
+}
+
+/// 画布左下角悬浮控制条：布局切换（横向/纵向）、跨枝连线显隐与连线模式开关。
+#[allow(clippy::too_many_arguments)]
+pub(super) fn render_canvas_left_hud(
+    ui: &mut Ui,
+    viewport: Rect,
+    doc: &GraphDoc,
+    layout_mode: LayoutMode,
+    selected_node: Option<&str>,
+    link_source: Option<&str>,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    if viewport.width() < 120.0 || viewport.height() < 60.0 {
+        return;
+    }
+
+    let anchor = pos2(viewport.left() + 14.0, viewport.bottom() - 14.0);
+    Area::new(Id::new("canvas_floating_left_hud"))
+        .order(Order::Foreground)
+        .pivot(Align2::LEFT_BOTTOM)
+        .fixed_pos(anchor)
+        .interactable(true)
+        .show(ui.ctx(), |ui| {
+            floating_hud_frame().show(ui, |ui| {
+                render_left_hud_controls(
+                    ui,
+                    doc,
+                    layout_mode,
+                    selected_node,
+                    link_source,
+                    locale,
+                    actions,
+                );
+            });
+        });
+}
+
+fn render_left_hud_controls(
+    ui: &mut Ui,
+    doc: &GraphDoc,
+    layout_mode: LayoutMode,
+    selected_node: Option<&str>,
+    link_source: Option<&str>,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let s = strings(locale);
+    let is_h = layout_mode == LayoutMode::HorizontalMindMap;
+    let is_v = layout_mode == LayoutMode::VerticalTree;
+    let link_mode_active = link_source.is_some();
+
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 2.0;
+
+        if hud_segment_button(ui, s.top_bar_layout_horizontal, is_h)
+            .on_hover_text(s.top_bar_layout_horizontal_tip)
+            .clicked()
+            && !is_h
+        {
+            actions.push(AppAction::SetLayoutMode(LayoutMode::HorizontalMindMap));
+        }
+
+        if hud_segment_button(ui, s.top_bar_layout_vertical, is_v)
+            .on_hover_text(s.top_bar_layout_vertical_tip)
+            .clicked()
+            && !is_v
+        {
+            actions.push(AppAction::SetLayoutMode(LayoutMode::VerticalTree));
+        }
+
+        paint_hud_separator(ui);
+
+        let cross_icon = if doc.show_cross_links { Icon::Eye } else { Icon::EyeOff };
+        let cross_tip = if doc.show_cross_links {
+            s.top_bar_hide_cross_links_tip
+        } else {
+            s.top_bar_show_cross_links_tip
+        };
+        if hud_icon_label_button(
+            ui,
+            cross_icon,
+            s.top_bar_cross_links,
+            cross_tip,
+            doc.show_cross_links,
+        )
+        .clicked()
+        {
+            actions.push(AppAction::ToggleShowCrossLinks);
+        }
+
+        let link_tip = if link_mode_active {
+            s.top_bar_exit_link_mode_tip
+        } else {
+            s.top_bar_enter_link_mode_tip
+        };
+        if hud_toggle_icon_button(ui, Icon::Link, link_tip, link_mode_active).clicked() {
+            if link_mode_active {
+                actions.push(AppAction::CancelLinkMode);
+            } else {
+                let source_id = resolve_link_source_id(doc, selected_node);
+                actions.push(AppAction::StartLinkFrom(source_id));
+            }
+        }
+    });
+}
+
+fn resolve_link_source_id(doc: &GraphDoc, selected_node: Option<&str>) -> String {
+    selected_node
+        .filter(|id| doc.nodes.contains_key(*id))
+        .map(str::to_string)
+        .or_else(|| {
+            (!doc.active_topic_id.is_empty() && doc.nodes.contains_key(&doc.active_topic_id))
+                .then(|| doc.active_topic_id.clone())
+        })
+        .unwrap_or_else(|| doc.root_id.clone())
+}
+
+fn hud_segment_button(ui: &mut Ui, label: &str, active: bool) -> Response {
+    let font = FontId::proportional(11.5);
+    let galley = ui
+        .painter()
+        .layout_no_wrap(label.to_owned(), font.clone(), colors::TEXT_PRIMARY);
+    let desired = Vec2::new((galley.size().x + 16.0).max(40.0), 24.0);
+    let (rect, resp) = ui.allocate_exact_size(desired, Sense::click());
+
+    if resp.hovered() {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+
+    if ui.is_rect_visible(rect) {
+        let (bg, fg) = hud_toggle_colors(active, resp.hovered(), resp.is_pointer_button_down_on());
+        let painter = ui.painter();
+        if bg != Color32::TRANSPARENT {
+            painter.rect_filled(rect, Rounding::same(radii::PILL), bg);
+        }
+        painter.text(rect.center(), Align2::CENTER_CENTER, label, font, fg);
+    }
+
+    resp
+}
+
+fn hud_icon_label_button(
+    ui: &mut Ui,
+    icon: Icon,
+    label: &str,
+    tooltip: &str,
+    active: bool,
+) -> Response {
+    let font = FontId::proportional(11.5);
+    let galley = ui
+        .painter()
+        .layout_no_wrap(label.to_owned(), font.clone(), colors::TEXT_PRIMARY);
+    let (icon_size, gap, pad_x) = (13.0, 5.0, 9.0);
+    let desired = Vec2::new(pad_x * 2.0 + icon_size + gap + galley.size().x, 24.0);
+    let (rect, resp) = ui.allocate_exact_size(desired, Sense::click());
+
+    if resp.hovered() {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+
+    if ui.is_rect_visible(rect) {
+        let (bg, fg) = hud_toggle_colors(active, resp.hovered(), resp.is_pointer_button_down_on());
+        let painter = ui.painter();
+        if bg != Color32::TRANSPARENT {
+            painter.rect_filled(rect, Rounding::same(radii::PILL), bg);
+        }
+        let icon_center = pos2(rect.left() + pad_x + icon_size * 0.5, rect.center().y);
+        paint_icon(
+            painter,
+            Rect::from_center_size(icon_center, Vec2::splat(icon_size)),
+            icon,
+            fg,
+        );
+        let text_pos = pos2(rect.left() + pad_x + icon_size + gap, rect.center().y);
+        painter.text(text_pos, Align2::LEFT_CENTER, label, font, fg);
+    }
+
+    resp.on_hover_text(tooltip)
+}
+
+fn hud_toggle_icon_button(ui: &mut Ui, icon: Icon, tooltip: &str, active: bool) -> Response {
+    let (rect, resp) = ui.allocate_exact_size(Vec2::splat(24.0), Sense::click());
+    if resp.hovered() {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+    if ui.is_rect_visible(rect) {
+        let (bg, fg) = hud_toggle_colors(active, resp.hovered(), resp.is_pointer_button_down_on());
+        if bg != Color32::TRANSPARENT {
+            ui.painter().rect_filled(rect, Rounding::same(radii::PILL), bg);
+        }
+        paint_icon(ui.painter(), rect.shrink(5.0), icon, fg);
+    }
+    resp.on_hover_text(tooltip)
+}
+
+fn hud_toggle_colors(active: bool, hovered: bool, pressed: bool) -> (Color32, Color32) {
+    if active {
+        let bg = if pressed {
+            colors::PILL_ACTIVE_PRESS
+        } else if hovered {
+            colors::PILL_ACTIVE_HOVER
+        } else {
+            colors::PILL_ACTIVE_BG
+        };
+        (bg, colors::PILL_ACTIVE_FG)
+    } else if pressed {
+        (colors::BG_PRESS, colors::TEXT_PRIMARY)
+    } else if hovered {
+        (colors::BG_HOVER, colors::TEXT_PRIMARY)
+    } else {
+        (Color32::TRANSPARENT, colors::TEXT_SECONDARY)
+    }
+}
+
 /// 画布右下角悬浮控制条（Floating Canvas HUD）：缩放 `- / N% / +`、适应画布、重置位置。
 pub(super) fn render_canvas_hud(
     ui: &mut Ui,
@@ -207,28 +436,15 @@ pub(super) fn render_canvas_hud(
     }
 
     let anchor = pos2(viewport.right() - 14.0, viewport.bottom() - 14.0);
-    let shadow = egui::epaint::Shadow {
-        offset: vec2(0.0, 4.0),
-        blur: 14.0,
-        spread: 0.0,
-        color: colors::CARD_SHADOW,
-    };
-
     Area::new(Id::new("canvas_floating_hud"))
         .order(Order::Foreground)
         .pivot(Align2::RIGHT_BOTTOM)
         .fixed_pos(anchor)
         .interactable(true)
         .show(ui.ctx(), |ui| {
-            Frame::none()
-                .fill(colors::with_alpha(colors::TOOLBAR_GROUP_BG, 0xEC))
-                .stroke(Stroke::new(1.0, colors::DIVIDER))
-                .rounding(Rounding::same(radii::PILL))
-                .shadow(shadow)
-                .inner_margin(Margin::symmetric(7.0, 4.0))
-                .show(ui, |ui| {
-                    render_hud_controls(ui, viewport, state, locale, actions);
-                });
+            floating_hud_frame().show(ui, |ui| {
+                render_hud_controls(ui, viewport, state, locale, actions);
+            });
         });
 }
 
