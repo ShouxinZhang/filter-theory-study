@@ -66,6 +66,19 @@ pub mod colors {
     pub const LIVE_GREEN: Color32 = Color32::from_rgb(0x22, 0xC5, 0x5E);
     pub const DANGER: Color32 = Color32::from_rgb(0xEF, 0x5F, 0x5F);
 
+    // ── Markdown 代码语法高亮与 Eq 公式卡片语义色 ──
+    pub const SYNTAX_KEYWORD: Color32 = Color32::from_rgb(0xC0, 0x84, 0xFC); // 紫罗兰关键字
+    pub const SYNTAX_STRING: Color32 = Color32::from_rgb(0x6E, 0xE7, 0xB7); // 薄荷字符串
+    pub const SYNTAX_COMMENT: Color32 = Color32::from_rgb(0x78, 0x7D, 0x8C); // 柔灰注释
+    pub const SYNTAX_NUMBER: Color32 = Color32::from_rgb(0xFB, 0xBF, 0x24); // 暖琥珀数字/常量
+    pub const SYNTAX_TYPE: Color32 = Color32::from_rgb(0x38, 0xBD, 0xF8); // 冰蓝类型
+    pub const SYNTAX_FUNC: Color32 = Color32::from_rgb(0x93, 0xC5, 0xFD); // 浅天蓝函数
+    pub const SYNTAX_OPERATOR: Color32 = Color32::from_rgb(0xF4, 0x72, 0xB6); // 粉红运算符
+    pub const MATH_BLOCK_BG: Color32 = Color32::from_rgb(0x10, 0x12, 0x18);
+    pub const MATH_BLOCK_BORDER: Color32 = Color32::from_rgb(0x2B, 0x30, 0x40);
+    pub const INLINE_CODE_BG: Color32 = Color32::from_rgb(0x20, 0x22, 0x2B);
+    pub const QUOTE_BAR: Color32 = Color32::from_rgb(0x4B, 0x52, 0x66);
+
     /// 按分支序号循环获取分支强调色。
     #[inline]
     pub fn branch_color(idx: usize) -> Color32 {

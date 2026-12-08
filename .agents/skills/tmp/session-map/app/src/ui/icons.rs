@@ -23,10 +23,13 @@ pub enum Icon {
     Close,
     Refresh,
     Search,
+    Copy,
+    Check,
+    Code,
 }
 
 impl Icon {
-    pub fn all() -> [Icon; 19] {
+    pub fn all() -> [Icon; 22] {
         [
             Icon::Logo,
             Icon::Tree,
@@ -47,6 +50,9 @@ impl Icon {
             Icon::Close,
             Icon::Refresh,
             Icon::Search,
+            Icon::Copy,
+            Icon::Check,
+            Icon::Code,
         ]
     }
 
@@ -71,6 +77,9 @@ impl Icon {
             Icon::Close => "Close",
             Icon::Refresh => "Refresh",
             Icon::Search => "Search",
+            Icon::Copy => "Copy",
+            Icon::Check => "Check",
+            Icon::Code => "Code",
         }
     }
 
@@ -96,6 +105,9 @@ impl Icon {
             Icon::Close => regular::X,
             Icon::Refresh => regular::ARROWS_CLOCKWISE,
             Icon::Search => regular::MAGNIFYING_GLASS,
+            Icon::Copy => regular::COPY,
+            Icon::Check => regular::CHECK,
+            Icon::Code => regular::CODE,
         }
     }
 }

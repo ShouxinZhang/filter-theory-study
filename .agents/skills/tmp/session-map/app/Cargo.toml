@@ -8,6 +8,10 @@ description = "Hot-reloading pure-Rust session prompt tree & semantic graph orga
 eframe = "0.29"
 egui = "0.29"
 egui-phosphor = "0.7"
+pulldown-cmark = "0.13"
+syntect = "5"
+leaf-math = "0.5"
+resvg = "0.45"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 chrono = { version = "0.4", features = ["serde"] }

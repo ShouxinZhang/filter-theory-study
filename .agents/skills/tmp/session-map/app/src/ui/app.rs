@@ -19,7 +19,9 @@ use crate::ui::views::{
     detail_drawer::render_detail_drawer, proposal_drawer::render_proposal_drawer,
     top_bar::render_top_bar, AppAction,
 };
-use crate::ui::widgets::{render_graph_canvas, render_tree_outline, CanvasState, OutlineState};
+use crate::ui::widgets::{
+    render_graph_canvas, render_tree_outline, CanvasState, MarkdownCache, OutlineState,
+};
 
 pub struct PromptGraphApp {
     workspace_root: Option<PathBuf>,
@@ -38,6 +40,7 @@ pub struct PromptGraphApp {
     show_proposals: bool,
     outline_state: OutlineState,
     canvas_state: CanvasState,
+    md_cache: MarkdownCache,
     live_status: String,
     is_demo: bool,
 }
@@ -63,6 +66,7 @@ impl PromptGraphApp {
             proposals, watcher: None, selected_node: None, link_source: None,
             inspected_detail: None, show_outline: true, show_proposals: false,
             outline_state: OutlineState::default(), canvas_state: CanvasState::default(),
+            md_cache: MarkdownCache::default(),
             live_status: "演示模式 · 可打开 .jsonl".into(), is_demo: true,
         };
         if !app.sessions.is_empty() {
@@ -298,7 +302,7 @@ impl eframe::App for PromptGraphApp {
             if let Some(node) = self.doc.nodes.get(nid) {
                 egui::SidePanel::right("pg_detail").default_width(spacing::DRAWER_WIDTH).min_width(340.0)
                     .frame(panel_frame(Margin::same(spacing::MD)))
-                    .show(ctx, |ui| render_detail_drawer(ui, node, detail, &mut actions));
+                    .show(ctx, |ui| render_detail_drawer(ui, node, detail, &mut self.md_cache, &mut actions));
             }
         } else if self.show_proposals {
             egui::SidePanel::right("pg_proposals").default_width(spacing::DRAWER_WIDTH).min_width(340.0)

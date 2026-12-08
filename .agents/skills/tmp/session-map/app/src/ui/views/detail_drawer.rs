@@ -1,13 +1,19 @@
+use std::time::Duration;
+
 use egui::{
-    pos2, vec2, Align, Frame, Layout, Margin, Painter, Rect, RichText, Rounding, ScrollArea,
-    Stroke, Ui,
+    pos2, vec2, Align, Align2, Color32, CursorIcon, FontId, Frame, Layout, Margin, Painter, Rect,
+    Response, RichText, Rounding, ScrollArea, Sense, Stroke, Ui, Vec2,
 };
 
 use crate::model::{GraphNode, TurnDetail};
-use crate::ui::atoms::{icon_button, pill_badge};
+use crate::ui::atoms::{icon_button, pill_badge, toolbar_group};
 use crate::ui::icons::{icon_view, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::AppAction;
+use crate::ui::widgets::{render_markdown, MarkdownCache};
+
+/// 复制原文反馈持续时长（秒）。
+const COPY_RAW_FEEDBACK_SECS: f64 = 1.8;
 
 #[inline]
 fn paint_top_highlight(painter: &Painter, rect: Rect, inset_x: f32) {
@@ -32,11 +38,12 @@ fn paint_subtle_divider(ui: &mut Ui) {
     }
 }
 
-/// 按需懒加载的右侧详情抽屉：展示完整人类 Prompt 与 Agent 回答。
+/// 按需懒加载的右侧详情抽屉：展示完整人类 Prompt 与 Agent 回答（支持 Markdown 预览 / 原文双模式）。
 pub fn render_detail_drawer(
     ui: &mut Ui,
     node: &GraphNode,
     detail: &Result<TurnDetail, String>,
+    md_cache: &mut MarkdownCache,
     actions: &mut Vec<AppAction>,
 ) {
     let badge_text = match node.turn_index {
@@ -54,7 +61,7 @@ pub fn render_detail_drawer(
 
     let tool_calls = detail.as_ref().ok().map(|d| d.tool_call_count).unwrap_or(0);
 
-    // ── 抽屉顶部标题栏 ──
+    // ── 抽屉顶部标题栏（右侧：[ 预览 | 原文 ] 双段胶囊 + 关闭按钮） ──
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = spacing::SM;
 
@@ -74,9 +81,28 @@ pub fn render_detail_drawer(
         );
 
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = spacing::SM;
+
             if icon_button(ui, Icon::Close, "关闭详情抽屉", false).clicked() {
                 actions.push(AppAction::CloseDetailDrawer);
             }
+
+            // right_to_left 下先放「原文」再放「预览」，视觉从左到右为 [ 预览 | 原文 ]
+            toolbar_group(ui, |ui| {
+                let is_raw = md_cache.raw_mode;
+                if drawer_segment_button(ui, "原文", is_raw)
+                    .on_hover_text("查看完整原始 Markdown 与 LaTeX 源码")
+                    .clicked()
+                {
+                    md_cache.raw_mode = true;
+                }
+                if drawer_segment_button(ui, "预览", !is_raw)
+                    .on_hover_text("富文本预览（语法高亮代码 + Eq 公式渲染）")
+                    .clicked()
+                {
+                    md_cache.raw_mode = false;
+                }
+            });
         });
     });
 
@@ -142,7 +168,11 @@ pub fn render_detail_drawer(
                             paint_subtle_divider(ui);
                             ui.add_space(spacing::SM + 2.0);
 
-                            render_prose_paragraphs(ui, prompt_text, colors::TEXT_PRIMARY);
+                            if md_cache.raw_mode {
+                                render_raw_markdown(ui, prompt_text);
+                            } else {
+                                render_markdown(ui, prompt_text, md_cache);
+                            }
                         });
 
                     let p_rect = prompt_card.response.rect;
@@ -164,7 +194,25 @@ pub fn render_detail_drawer(
 
                     ui.add_space(spacing::LG);
 
-                    // ── 2. Agent 回答卡片（工具调用次数徽章 + 舒展行距与内边距 + 代码块清晰留白） ──
+                    // ── 2. Agent 回答卡片（工具调用次数徽章 + 原文复制按钮 + 富文本/原文切换） ──
+                    let now = ui.input(|i| i.time);
+                    let is_raw_copied = match md_cache.copied_raw_at {
+                        Some(ts) if (now - ts) < COPY_RAW_FEEDBACK_SECS => {
+                            let remaining = (COPY_RAW_FEEDBACK_SECS - (now - ts)).max(0.05);
+                            ui.ctx()
+                                .request_repaint_after(Duration::from_secs_f64(remaining));
+                            true
+                        }
+                        Some(ts) if (now - ts) >= COPY_RAW_FEEDBACK_SECS => {
+                            md_cache.copied_raw_at = None;
+                            false
+                        }
+                        _ => false,
+                    };
+
+                    let has_response = !turn_detail.agent_response.trim().is_empty();
+                    let mut copy_raw_clicked = false;
+
                     let response_card = Frame::none()
                         .fill(colors::TOOLBAR_GROUP_BG)
                         .stroke(Stroke::new(1.0, colors::DIVIDER))
@@ -173,7 +221,7 @@ pub fn render_detail_drawer(
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
 
-                            // 卡片 Header：Sparkles + Agent 回答 + 右侧工具调用次数徽章
+                            // 卡片 Header：Sparkles + Agent 回答 + 右侧工具调用徽章 / 原文复制按钮
                             ui.horizontal(|ui| {
                                 ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
                                 icon_view(ui, Icon::Sparkles, 14.0, colors::PROPOSAL_ACCENT);
@@ -184,23 +232,31 @@ pub fn render_detail_drawer(
                                         .color(colors::TEXT_PRIMARY),
                                 );
 
-                                if tool_calls > 0 {
-                                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                    ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
+
+                                    if md_cache.raw_mode && has_response
+                                        && render_copy_raw_button(ui, is_raw_copied)
+                                    {
+                                        copy_raw_clicked = true;
+                                    }
+
+                                    if tool_calls > 0 {
                                         pill_badge(
                                             ui,
                                             &format!("{} 次工具调用", tool_calls),
                                             colors::PROPOSAL_ACCENT,
                                             colors::PROPOSAL_BG,
                                         );
-                                    });
-                                }
+                                    }
+                                });
                             });
 
                             ui.add_space(spacing::SM);
                             paint_subtle_divider(ui);
                             ui.add_space(spacing::MD);
 
-                            if turn_detail.agent_response.trim().is_empty() {
+                            if !has_response {
                                 ui.add(
                                     egui::Label::new(
                                         RichText::new(
@@ -211,10 +267,19 @@ pub fn render_detail_drawer(
                                     )
                                     .wrap(),
                                 );
+                            } else if md_cache.raw_mode {
+                                render_raw_markdown(ui, &turn_detail.agent_response);
                             } else {
-                                render_response_with_code_blocks(ui, &turn_detail.agent_response);
+                                render_markdown(ui, &turn_detail.agent_response, md_cache);
                             }
                         });
+
+                    if copy_raw_clicked {
+                        ui.ctx().copy_text(turn_detail.agent_response.clone());
+                        md_cache.copied_raw_at = Some(now);
+                        ui.ctx()
+                            .request_repaint_after(Duration::from_secs_f64(COPY_RAW_FEEDBACK_SECS));
+                    }
 
                     if ui.is_rect_visible(response_card.response.rect) {
                         paint_top_highlight(ui.painter(), response_card.response.rect, radii::LG);
@@ -312,136 +377,106 @@ pub fn render_detail_drawer(
         });
 }
 
-/// 按空行拆分段落，给予更舒展的段落间距，提升长文本可读性。
-fn render_prose_paragraphs(ui: &mut Ui, text: &str, color: egui::Color32) {
-    let mut rendered_any = false;
-    for para in text.split("\n\n") {
-        let trimmed = para.trim();
-        if trimmed.is_empty() {
-            continue;
-        }
-        if rendered_any {
-            ui.add_space(spacing::SM + 2.0);
-        }
-        ui.add(
-            egui::Label::new(
-                RichText::new(trimmed)
-                    .size(13.5)
-                    .line_height(Some(21.0))
-                    .color(color),
-            )
-            .wrap()
-            .selectable(true),
-        );
-        rendered_any = true;
-    }
-}
-
-enum ResponseSegment<'a> {
-    Prose(String),
-    Code { lang: &'a str, body: String },
-}
-
-fn split_code_blocks(text: &str) -> Vec<ResponseSegment<'_>> {
-    let mut segments = Vec::new();
-    let mut prose_buf: Vec<&str> = Vec::new();
-    let mut code_buf: Vec<&str> = Vec::new();
-    let mut in_code = false;
-    let mut code_lang: &str = "";
-
-    for line in text.lines() {
-        let trimmed = line.trim_start();
-        if let Some(rest) = trimmed.strip_prefix("```") {
-            if !in_code {
-                if !prose_buf.is_empty() {
-                    segments.push(ResponseSegment::Prose(prose_buf.join("\n")));
-                    prose_buf.clear();
-                }
-                in_code = true;
-                code_lang = rest.trim();
-            } else {
-                segments.push(ResponseSegment::Code {
-                    lang: code_lang,
-                    body: code_buf.join("\n"),
-                });
-                code_buf.clear();
-                in_code = false;
-                code_lang = "";
-            }
-        } else if in_code {
-            code_buf.push(line);
-        } else {
-            prose_buf.push(line);
-        }
-    }
-
-    if in_code {
-        segments.push(ResponseSegment::Code {
-            lang: code_lang,
-            body: code_buf.join("\n"),
+/// 以清晰等宽字体展示完整原始 Markdown 源码，支持框选核对 LaTeX 与代码块。
+fn render_raw_markdown(ui: &mut Ui, raw_text: &str) {
+    Frame::none()
+        .fill(colors::BG_CANVAS)
+        .stroke(Stroke::new(1.0, colors::DIVIDER))
+        .rounding(Rounding::same(radii::MD))
+        .inner_margin(Margin::symmetric(spacing::MD, spacing::SM + 2.0))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.add(
+                egui::Label::new(
+                    RichText::new(raw_text)
+                        .font(FontId::monospace(12.0))
+                        .line_height(Some(18.5))
+                        .color(colors::TEXT_PRIMARY),
+                )
+                .wrap()
+                .selectable(true),
+            );
         });
-    } else if !prose_buf.is_empty() {
-        segments.push(ResponseSegment::Prose(prose_buf.join("\n")));
-    }
-
-    segments
 }
 
-fn render_response_with_code_blocks(ui: &mut Ui, text: &str) {
-    let segments = split_code_blocks(text);
-    let mut rendered_any = false;
+/// 抽屉标题栏双段胶囊切换按钮（与顶栏 `toolbar_group` 风格一致）。
+fn drawer_segment_button(ui: &mut Ui, label: &str, active: bool) -> Response {
+    let font = FontId::proportional(11.5);
+    let galley = ui
+        .painter()
+        .layout_no_wrap(label.to_owned(), font.clone(), colors::TEXT_PRIMARY);
+    let desired = Vec2::new((galley.size().x + 16.0).max(42.0), 22.0);
+    let (rect, response) = ui.allocate_exact_size(desired, Sense::click());
 
-    for seg in segments {
-        match seg {
-            ResponseSegment::Prose(body) => {
-                if body.trim().is_empty() {
-                    continue;
-                }
-                if rendered_any {
-                    ui.add_space(spacing::MD);
-                }
-                render_prose_paragraphs(ui, &body, colors::TEXT_SECONDARY);
-                rendered_any = true;
-            }
-            ResponseSegment::Code { lang, body } => {
-                if rendered_any {
-                    ui.add_space(spacing::MD);
-                }
-                let code_resp = Frame::none()
-                    .fill(colors::BG_VOID)
-                    .stroke(Stroke::new(1.0, colors::DIVIDER))
-                    .rounding(Rounding::same(radii::MD))
-                    .inner_margin(Margin::symmetric(spacing::MD, spacing::SM + 2.0))
-                    .show(ui, |ui| {
-                        ui.set_width(ui.available_width());
-                        if !lang.is_empty() {
-                            ui.label(
-                                RichText::new(lang)
-                                    .size(10.5)
-                                    .monospace()
-                                    .color(colors::TEXT_MUTED),
-                            );
-                            ui.add_space(spacing::XS);
-                            paint_subtle_divider(ui);
-                            ui.add_space(spacing::XS + 2.0);
-                        }
-                        ui.add(
-                            egui::Label::new(
-                                RichText::new(body)
-                                    .size(12.0)
-                                    .line_height(Some(18.5))
-                                    .monospace()
-                                    .color(colors::TEXT_PRIMARY),
-                            )
-                            .wrap()
-                            .selectable(true),
-                        );
-                    });
-                if ui.is_rect_visible(code_resp.response.rect) {
-                    paint_top_highlight(ui.painter(), code_resp.response.rect, radii::MD);
-                }
-                rendered_any = true;
-            }
-        }
+    if response.hovered() {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
     }
+
+    if ui.is_rect_visible(rect) {
+        let hovered = response.hovered();
+        let pressed = response.is_pointer_button_down_on();
+        let (bg, fg, draw_highlight) = if active {
+            let bg = if pressed {
+                colors::PILL_ACTIVE_PRESS
+            } else if hovered {
+                colors::PILL_ACTIVE_HOVER
+            } else {
+                colors::PILL_ACTIVE_BG
+            };
+            (bg, colors::PILL_ACTIVE_FG, false)
+        } else if pressed {
+            (colors::BG_PRESS, colors::TEXT_PRIMARY, false)
+        } else if hovered {
+            (colors::BG_HOVER, colors::TEXT_PRIMARY, true)
+        } else {
+            (Color32::TRANSPARENT, colors::PILL_INACTIVE_FG, false)
+        };
+
+        let painter = ui.painter();
+        if bg != Color32::TRANSPARENT {
+            painter.rect_filled(rect, Rounding::same(radii::PILL), bg);
+        }
+        if draw_highlight {
+            paint_top_highlight(painter, rect, rect.height() * 0.45);
+        }
+        painter.text(rect.center(), Align2::CENTER_CENTER, label, font, fg);
+    }
+
+    response
+}
+
+/// 原文模式下的「复制原文」紧凑按钮。
+fn render_copy_raw_button(ui: &mut Ui, is_copied: bool) -> bool {
+    let (icon, label, fg) = if is_copied {
+        (Icon::Check, "已复制", colors::LIVE_GREEN)
+    } else {
+        (Icon::Copy, "复制原文", colors::TEXT_MUTED)
+    };
+
+    let bg = if is_copied {
+        colors::BG_ELEVATED
+    } else {
+        colors::BG_PILL
+    };
+
+    let resp = Frame::none()
+        .fill(bg)
+        .stroke(Stroke::new(1.0, colors::DIVIDER))
+        .rounding(Rounding::same(radii::SM))
+        .inner_margin(Margin::symmetric(spacing::SM, 2.5))
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = spacing::XS;
+                icon_view(ui, icon, 12.0, fg);
+                ui.label(RichText::new(label).size(11.0).color(fg));
+            });
+        })
+        .response
+        .interact(Sense::click());
+
+    if resp.hovered() {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+
+    resp.on_hover_text("复制完整原始 Markdown 回答").clicked()
 }

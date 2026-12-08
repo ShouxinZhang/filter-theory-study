@@ -17,7 +17,8 @@ use prompt_graph::ui::icons::{icon_view, Icon};
 use prompt_graph::ui::tokens::{apply_theme, colors, configure_fonts, radii, spacing};
 use prompt_graph::ui::views::{detail_drawer::render_detail_drawer, AppAction};
 use prompt_graph::ui::widgets::{
-    render_graph_canvas, render_proposal_card, render_tree_outline, CanvasState, OutlineState,
+    render_graph_canvas, render_proposal_card, render_tree_outline, CanvasState, MarkdownCache,
+    OutlineState,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,6 +39,7 @@ struct GalleryApp {
     link_source: Option<String>,
     outline_state: OutlineState,
     canvas_state: CanvasState,
+    md_cache: MarkdownCache,
     proposals: Vec<AgentProposal>,
     last_event: String,
 }
@@ -62,6 +64,7 @@ impl GalleryApp {
             link_source: None,
             outline_state: OutlineState::default(),
             canvas_state: CanvasState::default(),
+            md_cache: MarkdownCache::default(),
             proposals,
             last_event: "就绪 · 可交互预览全部 L0~L4 组件".to_string(),
         }
@@ -307,7 +310,9 @@ impl GalleryApp {
                         .stroke(Stroke::new(1.0, colors::DIVIDER))
                         .rounding(Rounding::same(radii::LG))
                         .inner_margin(Margin::same(spacing::MD))
-                        .show(ui, |ui| render_detail_drawer(ui, node, &detail, actions));
+                        .show(ui, |ui| {
+                            render_detail_drawer(ui, node, &detail, &mut self.md_cache, actions)
+                        });
                 }
             });
         });
