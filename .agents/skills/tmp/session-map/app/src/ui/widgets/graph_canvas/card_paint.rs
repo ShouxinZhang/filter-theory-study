@@ -227,7 +227,7 @@ fn paint_topic_right_indicator(
         return dot_center.x - outer_r - (6.0 * zoom).clamp(3.0, 8.0);
     }
 
-    if has_children {
+    if has_children && !node.collapsed {
         let count_text = node.children.len().to_string();
         let count_font = FontId::monospace((10.0 * zoom).clamp(7.5, 13.5));
         let count_galley = painter.layout_no_wrap(count_text, count_font, colors::TEXT_MUTED);
