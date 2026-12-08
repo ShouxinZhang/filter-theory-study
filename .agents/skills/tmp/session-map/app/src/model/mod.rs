@@ -81,6 +81,17 @@ pub struct ReplySegment {
     pub response: String,
 }
 
+/// 轮次 Worked 时长的计时来源。
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TimingSource {
+    /// Antigravity 本地会话库 metadata（毫秒级）。
+    AgyDb,
+    /// 公开 transcript 日志时间戳（秒级）。
+    #[default]
+    PublicLog,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TurnDetail {
     pub turn_index: usize,
@@ -94,6 +105,8 @@ pub struct TurnDetail {
     pub duration_secs: Option<u64>,
     #[serde(default)]
     pub segments: Vec<ReplySegment>,
+    #[serde(default)]
+    pub timing_source: TimingSource,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -2,7 +2,7 @@ use egui::{
     pos2, CursorIcon, FontId, Frame, Id, Margin, RichText, Rounding, Sense, Stroke, Ui,
 };
 
-use crate::model::{WorkStep, WorkStepKind};
+use crate::model::{TimingSource, WorkStep, WorkStepKind};
 use crate::ui::i18n::{
     fmt_work_verb, fmt_worked_header, fmt_worked_summary, strings, Locale,
 };
@@ -27,6 +27,7 @@ pub(crate) fn render_worked_section(
     seg_idx: usize,
     steps: &[WorkStep],
     duration_secs: Option<u64>,
+    timing_source: TimingSource,
     md_cache: &mut MarkdownCache,
     locale: Locale,
     actions: &mut Vec<AppAction>,
@@ -38,7 +39,8 @@ pub(crate) fn render_worked_section(
     let toggle_id = Id::new(("worked_section_open", turn_index, seg_idx));
     let mut is_open = load_bool_state(ui, toggle_id);
 
-    if render_worked_header_row(ui, toggle_id, duration_secs, steps.len(), is_open, locale) {
+    let header = WorkedHeader { duration_secs, timing_source, step_count: steps.len() };
+    if render_worked_header_row(ui, toggle_id, &header, is_open, locale) {
         is_open = !is_open;
         store_bool_state(ui, toggle_id, is_open);
     }
@@ -51,15 +53,21 @@ pub(crate) fn render_worked_section(
     ui.add_space(spacing::SM);
 }
 
+/// Worked 折叠栏标题所需的时长、计时来源与步骤数。
+struct WorkedHeader {
+    duration_secs: Option<u64>,
+    timing_source: TimingSource,
+    step_count: usize,
+}
+
 fn render_worked_header_row(
     ui: &mut Ui,
     toggle_id: Id,
-    duration_secs: Option<u64>,
-    step_count: usize,
+    header: &WorkedHeader,
     is_open: bool,
     locale: Locale,
 ) -> bool {
-    let label = fmt_worked_header(locale, duration_secs, step_count);
+    let label = fmt_worked_header(locale, header.duration_secs, header.step_count);
     let chevron = if is_open {
         Icon::ChevronDown
     } else {
@@ -84,6 +92,15 @@ fn render_worked_header_row(
         })
         .inner;
 
+    let row = if header.duration_secs.is_some() {
+        let s = strings(locale);
+        row.on_hover_text(match header.timing_source {
+            TimingSource::AgyDb => s.detail_worked_timing_db_tip,
+            TimingSource::PublicLog => s.detail_worked_timing_log_tip,
+        })
+    } else {
+        row
+    };
     store_bool_state(ui, hover_id, row.hovered());
     if row.hovered() {
         ui.ctx().set_cursor_icon(CursorIcon::PointingHand);

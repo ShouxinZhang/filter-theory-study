@@ -109,6 +109,8 @@ pub const ZH_CN: Strings = Strings {
     detail_demo_reply: "演示模式懒加载预览。打开本机 .jsonl 后将按字节偏移直读真实回答。",
     detail_worked_open_file_tip: "点击在右侧文件预览抽屉打开",
     detail_worked_toggle_cmd_tip: "点击展开 / 收起完整命令行",
+    detail_worked_timing_db_tip: "计时来源：本地 db（毫秒）",
+    detail_worked_timing_log_tip: "计时来源：公开日志（秒级）",
 
     // ── File Viewer Drawer ──
     file_viewer_no_history_tip: "暂无上一条文件历史",

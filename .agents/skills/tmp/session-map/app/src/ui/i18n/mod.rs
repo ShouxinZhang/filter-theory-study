@@ -127,6 +127,8 @@ pub struct Strings {
     pub detail_demo_reply: &'static str,
     pub detail_worked_open_file_tip: &'static str,
     pub detail_worked_toggle_cmd_tip: &'static str,
+    pub detail_worked_timing_db_tip: &'static str,
+    pub detail_worked_timing_log_tip: &'static str,
 
     // ── File Viewer Drawer ──
     pub file_viewer_no_history_tip: &'static str,

@@ -1,3 +1,4 @@
+pub mod agy_db;
 pub mod antigravity;
 pub mod claude;
 pub mod codex;

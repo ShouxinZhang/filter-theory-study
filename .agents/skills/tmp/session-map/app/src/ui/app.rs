@@ -357,6 +357,7 @@ impl PromptGraphApp {
                 work_steps: Vec::new(),
                 duration_secs: None,
                 segments: Vec::new(),
+                timing_source: Default::default(),
             })
         } else {
             load_turn_detail(Path::new(&self.doc.source_path), self.doc.harness, node.byte_offset, node.byte_len, idx)
