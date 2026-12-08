@@ -1,5 +1,6 @@
 pub mod code_block;
 pub mod math_block;
+pub mod math_engine;
 pub mod parser;
 
 use std::collections::hash_map::DefaultHasher;
