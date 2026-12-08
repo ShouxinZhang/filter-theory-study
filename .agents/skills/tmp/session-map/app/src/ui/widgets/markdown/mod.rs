@@ -124,9 +124,32 @@ impl InlineStyle {
 
 /// 将完整 Markdown 文本解析并渲染为 X Dark 风格富文本、语法高亮代码块与 Eq 数学公式。
 pub fn render_markdown(ui: &mut Ui, text: &str, cache: &mut MarkdownCache) {
+    let mut ignored_links = Vec::new();
+    render_markdown_with_links(ui, text, cache, &mut ignored_links);
+}
+
+/// 渲染 Markdown 文本，并将用户点击的非外部链接（如 `file://`、绝对/相对本地路径）收集到 `clicked_links`。
+pub fn render_markdown_with_links(
+    ui: &mut Ui,
+    text: &str,
+    cache: &mut MarkdownCache,
+    clicked_links: &mut Vec<String>,
+) {
     let blocks = parse_markdown(text);
     let mut table_counter = 0usize;
-    render_blocks(ui, &blocks, cache, InlineStyle::body(), &mut table_counter);
+    render_blocks(
+        ui,
+        &blocks,
+        cache,
+        InlineStyle::body(),
+        &mut table_counter,
+        clicked_links,
+    );
+}
+
+fn is_external_url(url: &str) -> bool {
+    let lower = url.trim().to_ascii_lowercase();
+    lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("mailto:")
 }
 
 fn render_blocks(
@@ -135,6 +158,7 @@ fn render_blocks(
     cache: &mut MarkdownCache,
     base_style: InlineStyle,
     table_counter: &mut usize,
+    clicked_links: &mut Vec<String>,
 ) {
     for (idx, block) in blocks.iter().enumerate() {
         if idx > 0 {
@@ -149,7 +173,7 @@ fn render_blocks(
             ui.add_space(gap);
         }
 
-        render_block(ui, block, cache, base_style, table_counter);
+        render_block(ui, block, cache, base_style, table_counter, clicked_links);
     }
 }
 
@@ -159,18 +183,19 @@ fn render_block(
     cache: &mut MarkdownCache,
     base_style: InlineStyle,
     table_counter: &mut usize,
+    clicked_links: &mut Vec<String>,
 ) {
     match block {
         MdBlock::Heading { level, inlines } => {
             let style = InlineStyle::heading(*level);
-            render_inlines(ui, inlines, style, cache);
+            render_inlines(ui, inlines, style, cache, clicked_links);
             if *level <= 2 {
                 ui.add_space(spacing::XS + 1.0);
                 paint_divider_line(ui, colors::with_alpha(colors::DIVIDER, 200));
             }
         }
         MdBlock::Paragraph(inlines) => {
-            render_inlines(ui, inlines, base_style, cache);
+            render_inlines(ui, inlines, base_style, cache, clicked_links);
         }
         MdBlock::CodeBlock { lang, code } => {
             code_block::render_code_block(ui, lang, code, &mut cache.code);
@@ -192,7 +217,7 @@ fn render_block(
                 })
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    render_blocks(ui, children, cache, quote_style, table_counter);
+                    render_blocks(ui, children, cache, quote_style, table_counter, clicked_links);
                 });
 
             let rect = resp.response.rect;
@@ -233,7 +258,14 @@ fn render_block(
                     );
                     ui.vertical(|ui| {
                         ui.set_width(ui.available_width());
-                        render_blocks(ui, item_blocks, cache, base_style, table_counter);
+                        render_blocks(
+                            ui,
+                            item_blocks,
+                            cache,
+                            base_style,
+                            table_counter,
+                            clicked_links,
+                        );
                     });
                 });
             }
@@ -269,6 +301,7 @@ fn render_block(
                                                         cell,
                                                         InlineStyle::table_header(),
                                                         cache,
+                                                        clicked_links,
                                                     );
                                                 });
                                         }
@@ -282,6 +315,7 @@ fn render_block(
                                                 cell,
                                                 InlineStyle::table_cell(),
                                                 cache,
+                                                clicked_links,
                                             );
                                         }
                                         ui.end_row();
@@ -306,6 +340,7 @@ fn render_inlines(
     inlines: &[MdInline],
     base_style: InlineStyle,
     cache: &mut MarkdownCache,
+    clicked_links: &mut Vec<String>,
 ) {
     if inlines.is_empty() {
         return;
@@ -381,7 +416,11 @@ fn render_inlines(
                             ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
                         }
                         if resp.clicked() {
-                            ui.ctx().open_url(OpenUrl::new_tab((*url).to_string()));
+                            if is_external_url(url) {
+                                ui.ctx().open_url(OpenUrl::new_tab((*url).to_string()));
+                            } else {
+                                clicked_links.push((*url).to_string());
+                            }
                         }
                     }
                     FlatInline::HardBreak => {}

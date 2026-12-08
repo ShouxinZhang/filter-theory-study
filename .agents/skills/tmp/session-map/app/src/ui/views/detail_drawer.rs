@@ -10,7 +10,7 @@ use crate::ui::atoms::{icon_button, pill_badge, toolbar_group};
 use crate::ui::icons::{icon_view, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::AppAction;
-use crate::ui::widgets::{render_markdown, MarkdownCache};
+use crate::ui::widgets::{render_markdown_with_links, MarkdownCache};
 
 /// 复制原文反馈持续时长（秒）。
 const COPY_RAW_FEEDBACK_SECS: f64 = 1.8;
@@ -171,7 +171,19 @@ pub fn render_detail_drawer(
                             if md_cache.raw_mode {
                                 render_raw_markdown(ui, prompt_text);
                             } else {
-                                render_markdown(ui, prompt_text, md_cache);
+                                let mut clicked_links = Vec::new();
+                                render_markdown_with_links(
+                                    ui,
+                                    prompt_text,
+                                    md_cache,
+                                    &mut clicked_links,
+                                );
+                                for url in clicked_links {
+                                    actions.push(AppAction::OpenLocalLink {
+                                        url,
+                                        base_dir: None,
+                                    });
+                                }
                             }
                         });
 
@@ -270,7 +282,19 @@ pub fn render_detail_drawer(
                             } else if md_cache.raw_mode {
                                 render_raw_markdown(ui, &turn_detail.agent_response);
                             } else {
-                                render_markdown(ui, &turn_detail.agent_response, md_cache);
+                                let mut clicked_links = Vec::new();
+                                render_markdown_with_links(
+                                    ui,
+                                    &turn_detail.agent_response,
+                                    md_cache,
+                                    &mut clicked_links,
+                                );
+                                for url in clicked_links {
+                                    actions.push(AppAction::OpenLocalLink {
+                                        url,
+                                        base_dir: None,
+                                    });
+                                }
                             }
                         });
 

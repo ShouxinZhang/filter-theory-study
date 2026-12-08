@@ -16,8 +16,13 @@ use crate::store::{
 };
 use crate::ui::tokens::{apply_theme, colors, configure_fonts, spacing};
 use crate::ui::views::{
-    detail_drawer::render_detail_drawer, proposal_drawer::render_proposal_drawer,
-    top_bar::render_top_bar, AppAction,
+    detail_drawer::render_detail_drawer,
+    file_viewer_drawer::{
+        load_local_file, parse_local_link, render_file_viewer_drawer, FileViewerState,
+    },
+    proposal_drawer::render_proposal_drawer,
+    top_bar::render_top_bar,
+    AppAction,
 };
 use crate::ui::widgets::{
     render_graph_canvas, render_tree_outline, CanvasState, MarkdownCache, OutlineState,
@@ -36,6 +41,7 @@ pub struct PromptGraphApp {
     selected_node: Option<String>,
     link_source: Option<String>,
     inspected_detail: Option<(String, Result<TurnDetail, String>)>,
+    file_viewer: Option<FileViewerState>,
     show_outline: bool,
     show_proposals: bool,
     outline_state: OutlineState,
@@ -64,7 +70,7 @@ impl PromptGraphApp {
             workspace_root, sessions, active_session_idx: 0, doc, layout,
             layout_mode: LayoutMode::HorizontalMindMap, undo_stack: UndoStack::default(),
             proposals, watcher: None, selected_node: None, link_source: None,
-            inspected_detail: None, show_outline: true, show_proposals: false,
+            inspected_detail: None, file_viewer: None, show_outline: true, show_proposals: false,
             outline_state: OutlineState::default(), canvas_state: CanvasState::default(),
             md_cache: MarkdownCache::default(),
             live_status: "演示模式 · 可打开 .jsonl".into(), is_demo: true,
@@ -159,7 +165,8 @@ impl PromptGraphApp {
 
     fn handle_shortcuts(&self, ctx: &egui::Context, actions: &mut Vec<AppAction>) {
         if ctx.input(|i| i.key_pressed(Key::Escape)) {
-            if self.link_source.is_some() { actions.push(AppAction::CancelLinkMode); }
+            if self.file_viewer.is_some() { actions.push(AppAction::CloseFileViewer); }
+            else if self.link_source.is_some() { actions.push(AppAction::CancelLinkMode); }
             else if self.inspected_detail.is_some() { actions.push(AppAction::CloseDetailDrawer); }
             else if self.show_proposals { actions.push(AppAction::ToggleProposalDrawer); }
             return;
@@ -210,6 +217,24 @@ impl PromptGraphApp {
                 self.inspected_detail = Some((id, detail));
             },
             AppAction::CloseDetailDrawer => self.inspected_detail = None,
+            AppAction::OpenLocalLink { url, base_dir } => {
+                if let Some((path, line_range)) =
+                    parse_local_link(&url, base_dir.as_deref(), self.workspace_root.as_deref())
+                {
+                    let entry = load_local_file(&path, line_range);
+                    if let Some(viewer) = &mut self.file_viewer {
+                        viewer.push_entry(entry);
+                    } else {
+                        self.file_viewer = Some(FileViewerState::new(entry));
+                    }
+                }
+            }
+            AppAction::FileViewerBack => {
+                if let Some(viewer) = &mut self.file_viewer {
+                    viewer.go_back();
+                }
+            }
+            AppAction::CloseFileViewer => self.file_viewer = None,
             AppAction::StartLinkFrom(id) => self.link_source = Some(id),
             AppAction::CancelLinkMode => self.link_source = None,
             AppAction::CompleteLink { from, to, label } => { self.link_source = None; self.mutate_with_undo(|d| add_cross_link(d, &from, &to, &label).is_ok()); }
@@ -297,6 +322,16 @@ impl eframe::App for PromptGraphApp {
             .is_some_and(|(nid, _)| !self.doc.nodes.contains_key(nid))
         {
             self.inspected_detail = None;
+        }
+        if let Some(viewer) = &mut self.file_viewer {
+            let workspace_root = self.workspace_root.as_deref();
+            egui::SidePanel::right("pg_file_viewer")
+                .default_width(540.0)
+                .min_width(360.0)
+                .frame(panel_frame(Margin::same(spacing::MD)))
+                .show(ctx, |ui| {
+                    render_file_viewer_drawer(ui, viewer, workspace_root, &mut actions);
+                });
         }
         if let Some((nid, detail)) = &self.inspected_detail {
             if let Some(node) = self.doc.nodes.get(nid) {

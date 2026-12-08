@@ -1,6 +1,9 @@
 pub mod detail_drawer;
+pub mod file_viewer_drawer;
 pub mod proposal_drawer;
 pub mod top_bar;
+
+use std::path::PathBuf;
 
 use crate::layout::LayoutMode;
 
@@ -19,6 +22,12 @@ pub enum AppAction {
     DeleteTopic(String),
     InspectPromptReply(String),
     CloseDetailDrawer,
+    OpenLocalLink {
+        url: String,
+        base_dir: Option<PathBuf>,
+    },
+    CloseFileViewer,
+    FileViewerBack,
     StartLinkFrom(String),
     CancelLinkMode,
     CompleteLink { from: String, to: String, label: String },
