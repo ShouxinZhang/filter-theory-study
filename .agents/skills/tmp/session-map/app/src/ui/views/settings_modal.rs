@@ -120,9 +120,16 @@ pub fn render_settings_modal(ctx: &egui::Context, locale: Locale, actions: &mut 
                             })
                             .inner_margin(Margin::symmetric(spacing::SM, spacing::MD))
                             .show(ui, |ui| {
-                                ui.set_width(SIDEBAR_WIDTH - spacing::SM * 2.0);
-                                ui.set_min_height(body_height);
-                                render_nav_item(ui, Icon::Settings, s.settings_nav_general, true);
+                                ui.vertical(|ui| {
+                                    ui.set_width(SIDEBAR_WIDTH - spacing::SM * 2.0);
+                                    ui.set_min_height(body_height);
+                                    render_nav_item(
+                                        ui,
+                                        Icon::Settings,
+                                        s.settings_nav_general,
+                                        true,
+                                    );
+                                });
                             });
 
                         // 垂直 1px 分割线
@@ -135,96 +142,104 @@ pub fn render_settings_modal(ctx: &egui::Context, locale: Locale, actions: &mut 
                             );
                         }
 
-                        // 右侧设置列表
+                        // 右侧设置列表（显式 vertical，避免继承外层 horizontal_top 导致元素横排挤扁）
                         let right_inner_w = (card_width - SIDEBAR_WIDTH - 1.0 - spacing::LG * 2.0)
                             .max(180.0);
                         Frame::none()
                             .inner_margin(Margin::symmetric(spacing::LG, spacing::MD))
                             .show(ui, |ui| {
-                                ui.set_width(right_inner_w);
-                                ui.set_min_height(body_height);
+                                ui.vertical(|ui| {
+                                    ui.set_width(right_inner_w);
+                                    ui.set_min_height(body_height);
 
-                                ui.label(
-                                    RichText::new(s.settings_section_general)
-                                        .size(12.0)
-                                        .strong()
-                                        .color(colors::TEXT_MUTED),
-                                );
+                                    ui.label(
+                                        RichText::new(s.settings_section_general)
+                                            .size(12.0)
+                                            .strong()
+                                            .color(colors::TEXT_MUTED),
+                                    );
 
-                                ui.add_space(spacing::SM + 2.0);
+                                    ui.add_space(spacing::SM + 2.0);
 
-                                // 首项：界面语言 / Language + [ 中文 | English ] 双段胶囊
-                                let row_resp = Frame::none()
-                                    .fill(colors::BG_SURFACE)
-                                    .stroke(Stroke::new(1.0, colors::DIVIDER))
-                                    .rounding(Rounding::same(radii::MD))
-                                    .inner_margin(Margin::symmetric(spacing::MD, spacing::MD))
-                                    .show(ui, |ui| {
-                                        ui.set_width(ui.available_width());
-                                        ui.horizontal(|ui| {
-                                            ui.label(
-                                                RichText::new(s.settings_language_label)
-                                                    .size(13.5)
-                                                    .strong()
-                                                    .color(colors::TEXT_PRIMARY),
-                                            );
+                                    // 首项：界面语言 / Language + [ 中文 | English ] 双段胶囊
+                                    let row_resp = Frame::none()
+                                        .fill(colors::BG_SURFACE)
+                                        .stroke(Stroke::new(1.0, colors::DIVIDER))
+                                        .rounding(Rounding::same(radii::MD))
+                                        .inner_margin(Margin::symmetric(spacing::MD, spacing::MD))
+                                        .show(ui, |ui| {
+                                            ui.vertical(|ui| {
+                                                ui.set_width(ui.available_width());
+                                                ui.horizontal(|ui| {
+                                                    ui.label(
+                                                        RichText::new(s.settings_language_label)
+                                                            .size(13.5)
+                                                            .strong()
+                                                            .color(colors::TEXT_PRIMARY),
+                                                    );
 
-                                            ui.with_layout(
-                                                Layout::right_to_left(Align::Center),
-                                                |ui| {
-                                                    // right_to_left 下先放 English 再放 中文，视觉从左到右为 [ 中文 | English ]
-                                                    toolbar_group(ui, |ui| {
-                                                        let is_en = locale == Locale::EnUs;
-                                                        let is_zh = locale == Locale::ZhCn;
+                                                    ui.with_layout(
+                                                        Layout::right_to_left(Align::Center),
+                                                        |ui| {
+                                                            // right_to_left 下先放 English 再放 中文，视觉从左到右为 [ 中文 | English ]
+                                                            toolbar_group(ui, |ui| {
+                                                                let is_en = locale == Locale::EnUs;
+                                                                let is_zh = locale == Locale::ZhCn;
 
-                                                        if modal_segment_button(
-                                                            ui,
-                                                            s.settings_lang_en,
-                                                            is_en,
-                                                        )
-                                                        .clicked()
-                                                            && !is_en
-                                                        {
-                                                            actions.push(AppAction::SetLocale(
-                                                                Locale::EnUs,
-                                                            ));
-                                                        }
+                                                                if modal_segment_button(
+                                                                    ui,
+                                                                    s.settings_lang_en,
+                                                                    is_en,
+                                                                )
+                                                                .clicked()
+                                                                    && !is_en
+                                                                {
+                                                                    actions.push(
+                                                                        AppAction::SetLocale(
+                                                                            Locale::EnUs,
+                                                                        ),
+                                                                    );
+                                                                }
 
-                                                        if modal_segment_button(
-                                                            ui,
-                                                            s.settings_lang_zh,
-                                                            is_zh,
-                                                        )
-                                                        .clicked()
-                                                            && !is_zh
-                                                        {
-                                                            actions.push(AppAction::SetLocale(
-                                                                Locale::ZhCn,
-                                                            ));
-                                                        }
-                                                    });
-                                                },
-                                            );
+                                                                if modal_segment_button(
+                                                                    ui,
+                                                                    s.settings_lang_zh,
+                                                                    is_zh,
+                                                                )
+                                                                .clicked()
+                                                                    && !is_zh
+                                                                {
+                                                                    actions.push(
+                                                                        AppAction::SetLocale(
+                                                                            Locale::ZhCn,
+                                                                        ),
+                                                                    );
+                                                                }
+                                                            });
+                                                        },
+                                                    );
+                                                });
+
+                                                ui.add_space(spacing::XS + 2.0);
+                                                ui.add(
+                                                    egui::Label::new(
+                                                        RichText::new(s.settings_language_desc)
+                                                            .size(12.0)
+                                                            .color(colors::TEXT_MUTED),
+                                                    )
+                                                    .wrap(),
+                                                );
+                                            });
                                         });
 
-                                        ui.add_space(spacing::XS + 2.0);
-                                        ui.add(
-                                            egui::Label::new(
-                                                RichText::new(s.settings_language_desc)
-                                                    .size(12.0)
-                                                    .color(colors::TEXT_MUTED),
-                                            )
-                                            .wrap(),
+                                    if ui.is_rect_visible(row_resp.response.rect) {
+                                        paint_top_highlight(
+                                            ui.painter(),
+                                            row_resp.response.rect,
+                                            radii::MD,
                                         );
-                                    });
-
-                                if ui.is_rect_visible(row_resp.response.rect) {
-                                    paint_top_highlight(
-                                        ui.painter(),
-                                        row_resp.response.rect,
-                                        radii::MD,
-                                    );
-                                }
+                                    }
+                                });
                             });
                     });
                 });
