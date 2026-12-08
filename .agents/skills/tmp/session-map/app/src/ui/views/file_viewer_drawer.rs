@@ -35,13 +35,12 @@ pub struct FileViewerEntry {
     pub truncated: bool,
 }
 
-/// 右侧 AGY 风格本地文件预览侧边栏状态。
+/// 右侧 AGY 风格本地文件预览侧边栏状态（轻量无重资产，复用顶层 App 共享热缓存）。
 pub struct FileViewerState {
     pub current: FileViewerEntry,
     pub history: Vec<FileViewerEntry>,
     pub raw_mode: bool,
     pub copied_at: Option<f64>,
-    pub md_cache: MarkdownCache,
     pub scroll_to_line_pending: bool,
 }
 
@@ -53,7 +52,6 @@ impl FileViewerState {
             history: Vec::new(),
             raw_mode: false,
             copied_at: None,
-            md_cache: MarkdownCache::default(),
             scroll_to_line_pending,
         }
     }
@@ -204,6 +202,7 @@ fn load_local_file_with_limit(
 pub fn render_file_viewer_drawer(
     ui: &mut Ui,
     state: &mut FileViewerState,
+    md_cache: &mut MarkdownCache,
     workspace_root: Option<&Path>,
     actions: &mut Vec<AppAction>,
 ) {
@@ -381,7 +380,7 @@ pub fn render_file_viewer_drawer(
                                 render_markdown_with_links(
                                     ui,
                                     text,
-                                    &mut state.md_cache,
+                                    md_cache,
                                     &mut clicked_links,
                                 );
                             });
@@ -406,7 +405,7 @@ pub fn render_file_viewer_drawer(
                     &text_owned,
                     line_range,
                     state.raw_mode,
-                    &mut state.md_cache,
+                    md_cache,
                     &mut state.scroll_to_line_pending,
                 );
             }

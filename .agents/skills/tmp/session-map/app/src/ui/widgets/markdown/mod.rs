@@ -2,6 +2,11 @@ pub mod code_block;
 pub mod math_block;
 pub mod parser;
 
+use std::collections::hash_map::DefaultHasher;
+use std::collections::{HashMap, VecDeque};
+use std::hash::{Hash, Hasher};
+use std::sync::Arc;
+
 use egui::text::LayoutJob;
 use egui::{
     pos2, vec2, Color32, CursorIcon, FontFamily, FontId, Frame, Margin, OpenUrl, RichText,
@@ -14,13 +19,41 @@ use self::code_block::CodeHighlighter;
 use self::math_block::MathCache;
 use self::parser::{parse_markdown, MdBlock, MdInline};
 
-/// Markdown 渲染缓存与抽屉显示状态（语法高亮器、Eq 公式纹理缓存、原文模式开关与复制反馈时间戳）。
+/// Markdown AST 热缓存容量上限（按 `(text_hash, byte_len)` 键控，避免每帧重复解析）。
+const MAX_PARSED_DOCS: usize = 16;
+
+/// Markdown 渲染缓存与抽屉显示状态（挂载于顶层 App，跨面板共享热缓存）。
 #[derive(Default)]
 pub struct MarkdownCache {
     pub code: CodeHighlighter,
     pub math: MathCache,
     pub raw_mode: bool,
     pub copied_raw_at: Option<f64>,
+    ast_cache: HashMap<(u64, usize), Arc<Vec<MdBlock>>>,
+    ast_order: VecDeque<(u64, usize)>,
+}
+
+impl MarkdownCache {
+    /// 获取或解析 Markdown AST（O(1) `Arc` 克隆，避免每帧重复跑 `pulldown-cmark`）。
+    fn get_or_parse(&mut self, text: &str) -> Arc<Vec<MdBlock>> {
+        let mut hasher = DefaultHasher::new();
+        text.hash(&mut hasher);
+        let key = (hasher.finish(), text.len());
+
+        if let Some(cached) = self.ast_cache.get(&key) {
+            return Arc::clone(cached);
+        }
+
+        let parsed = Arc::new(parse_markdown(text));
+        if self.ast_cache.len() >= MAX_PARSED_DOCS {
+            if let Some(oldest) = self.ast_order.pop_front() {
+                self.ast_cache.remove(&oldest);
+            }
+        }
+        self.ast_order.push_back(key);
+        self.ast_cache.insert(key, Arc::clone(&parsed));
+        parsed
+    }
 }
 
 /// 行内排版样式上下文，用于递归渲染粗体、斜体、删除线、标题等嵌套行内节点。
@@ -135,7 +168,7 @@ pub fn render_markdown_with_links(
     cache: &mut MarkdownCache,
     clicked_links: &mut Vec<String>,
 ) {
-    let blocks = parse_markdown(text);
+    let blocks = cache.get_or_parse(text);
     let mut table_counter = 0usize;
     render_blocks(
         ui,

@@ -14,8 +14,8 @@ use egui::{
 use crate::ui::icons::{paint_icon, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 
-/// 纹理缓存容量上限，防止长会话中公式纹理无限增长占用显存。
-pub const MAX_MATH_TEXTURES: usize = 64;
+/// 纹理缓存容量上限，兼顾详情抽屉与右侧长公式文档共享复用且防止显存无限增长。
+pub const MAX_MATH_TEXTURES: usize = 128;
 
 /// 光栅化安全上限（像素），防止超大矩阵或极端公式爆内存。
 const MAX_PIXEL_WIDTH: u32 = 2400;

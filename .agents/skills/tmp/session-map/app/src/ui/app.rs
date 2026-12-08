@@ -70,10 +70,8 @@ impl PromptGraphApp {
         let ui_state = UiStateStore::load(workspace_root.as_deref());
         let layout_mode = ui_state.to_layout_mode();
         let show_outline = ui_state.show_outline;
-        let md_cache = MarkdownCache {
-            raw_mode: ui_state.md_raw_mode,
-            ..Default::default()
-        };
+        let mut md_cache = MarkdownCache::default();
+        md_cache.raw_mode = ui_state.md_raw_mode;
 
         let sessions = discover_sessions(workspace_root.as_deref());
         let (doc, proposals) = build_demo_state();
@@ -397,7 +395,13 @@ impl eframe::App for PromptGraphApp {
                 .min_width(360.0)
                 .frame(panel_frame(Margin::same(spacing::MD)))
                 .show(ctx, |ui| {
-                    render_file_viewer_drawer(ui, viewer, workspace_root, &mut actions);
+                    render_file_viewer_drawer(
+                        ui,
+                        viewer,
+                        &mut self.md_cache,
+                        workspace_root,
+                        &mut actions,
+                    );
                 });
         }
         if let Some((nid, detail)) = &self.inspected_detail {

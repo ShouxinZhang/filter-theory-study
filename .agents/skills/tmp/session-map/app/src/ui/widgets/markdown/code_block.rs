@@ -1,5 +1,7 @@
 use std::collections::hash_map::DefaultHasher;
+use std::collections::{HashMap, VecDeque};
 use std::hash::{Hash, Hasher};
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use egui::text::LayoutJob;
@@ -15,25 +17,29 @@ use crate::ui::tokens::{colors, radii, spacing};
 
 /// 复制反馈保持时长（秒）。
 const COPY_FEEDBACK_SECS: f64 = 1.8;
+/// 语法高亮 LayoutJob 热缓存容量上限（防止长会话内存膨胀）。
+const MAX_HIGHLIGHT_JOBS: usize = 64;
 
-/// 代码块语法高亮与复制反馈状态管理器。
+/// 进程级只读冷资产：全局共享的 `syntect` 语法集，首次懒加载一次，永不随面板开关重复反序列化与释放。
+static GLOBAL_SYNTAX_SET: OnceLock<SyntaxSet> = OnceLock::new();
+
+#[inline]
+fn global_syntax_set() -> &'static SyntaxSet {
+    GLOBAL_SYNTAX_SET.get_or_init(SyntaxSet::load_defaults_newlines)
+}
+
+/// 代码块语法高亮与复制反馈状态管理器（轻量无重资产，可零开销构造与释放）。
+#[derive(Default)]
 pub struct CodeHighlighter {
-    syntax_set: SyntaxSet,
+    /// 热计算缓存：`(code_hash, font_size_bits) -> LayoutJob`。
+    job_cache: HashMap<(u64, u32), LayoutJob>,
+    job_order: VecDeque<(u64, u32)>,
     /// 记录最近一次复制的代码块 `(content_hash, copied_at_time)`。
     copied_hash: Option<(u64, f64)>,
 }
 
-impl Default for CodeHighlighter {
-    fn default() -> Self {
-        Self {
-            syntax_set: SyntaxSet::load_defaults_newlines(),
-            copied_hash: None,
-        }
-    }
-}
-
 impl CodeHighlighter {
-    /// 创建一个带默认语法集的新高亮器。
+    /// 创建一个轻量高亮器（共享进程级 `OnceLock<SyntaxSet>`）。
     pub fn new() -> Self {
         Self::default()
     }
@@ -44,13 +50,14 @@ impl CodeHighlighter {
             return Vec::new();
         }
 
+        let syntax_set = global_syntax_set();
         let syntax = self.find_syntax(lang);
         let mut parse_state = ParseState::new(syntax);
         let mut scope_stack = ScopeStack::new();
         let mut spans: Vec<(String, Color32)> = Vec::new();
 
         for line in LinesWithEndings::from(code) {
-            match parse_state.parse_line(line, &self.syntax_set) {
+            match parse_state.parse_line(line, syntax_set) {
                 Ok(ops) => {
                     let mut cursor = 0usize;
                     for (offset, op) in ops {
@@ -92,22 +99,45 @@ impl CodeHighlighter {
         job
     }
 
+    /// 带 LRU 容量上限的 `LayoutJob` 热缓存查询，避免每帧重跑正则分词。
+    pub fn get_or_build_layout_job(
+        &mut self,
+        lang: &str,
+        code: &str,
+        font_id: FontId,
+    ) -> LayoutJob {
+        let key = (compute_code_hash(lang, code), font_id.size.to_bits());
+        if let Some(cached) = self.job_cache.get(&key) {
+            return cached.clone();
+        }
+        let job = self.build_layout_job(lang, code, font_id);
+        if self.job_cache.len() >= MAX_HIGHLIGHT_JOBS {
+            if let Some(oldest) = self.job_order.pop_front() {
+                self.job_cache.remove(&oldest);
+            }
+        }
+        self.job_order.push_back(key);
+        self.job_cache.insert(key, job.clone());
+        job
+    }
+
     /// 根据语言标识符解析对应的 `syntect` 语法定义，找不到时回退到纯文本。
     fn find_syntax(&self, lang: &str) -> &SyntaxReference {
+        let syntax_set = global_syntax_set();
         let raw = lang.trim();
         if raw.is_empty() {
-            return self.syntax_set.find_syntax_plain_text();
+            return syntax_set.find_syntax_plain_text();
         }
 
         let lower = raw.to_ascii_lowercase();
         let normalized = normalize_lang_alias(&lower);
 
-        self.syntax_set
+        syntax_set
             .find_syntax_by_token(normalized)
-            .or_else(|| self.syntax_set.find_syntax_by_extension(normalized))
-            .or_else(|| self.syntax_set.find_syntax_by_token(&lower))
-            .or_else(|| self.syntax_set.find_syntax_by_name(raw))
-            .unwrap_or_else(|| self.syntax_set.find_syntax_plain_text())
+            .or_else(|| syntax_set.find_syntax_by_extension(normalized))
+            .or_else(|| syntax_set.find_syntax_by_token(&lower))
+            .or_else(|| syntax_set.find_syntax_by_name(raw))
+            .unwrap_or_else(|| syntax_set.find_syntax_plain_text())
     }
 }
 
@@ -196,7 +226,7 @@ pub fn render_code_block(
                 .inner_margin(Margin::symmetric(spacing::MD, spacing::SM + 2.0))
                 .show(ui, |ui| {
                     let font_id = TextStyle::Monospace.resolve(ui.style());
-                    let job = highlighter.build_layout_job(lang, code, font_id);
+                    let job = highlighter.get_or_build_layout_job(lang, code, font_id);
 
                     ScrollArea::horizontal()
                         .id_salt(("code_block_scroll", hash))
