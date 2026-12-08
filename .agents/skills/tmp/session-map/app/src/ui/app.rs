@@ -5,10 +5,8 @@ use eframe::egui::{self, Frame, Key, Margin, Modifiers, Stroke};
 
 use crate::ingest::{discover_sessions, load_turn_detail, parse_turns_incremental};
 use crate::layout::{compute_layout, GraphLayout, LayoutMode};
-use crate::model::{
-    AgentProposal, GraphDoc, HarnessKind, NodeKind, ProposalOp, ProposalQueue, SessionInfo,
-    TurnDetail, TurnSummary,
-};
+use crate::model::{GraphDoc, NodeKind, ProposalQueue, SessionInfo, TurnDetail};
+use crate::ui::demo::{empty_initial_state, session_from_external_path};
 use crate::store::{
     add_cross_link, apply_proposal, collapse_to_top_level, create_topic,
     delete_topic_promote_children, find_workspace_root, ingest_new_turns, move_node,
@@ -77,7 +75,7 @@ impl PromptGraphApp {
         md_cache.raw_mode = ui_state.md_raw_mode;
 
         let sessions = discover_sessions(workspace_root.as_deref());
-        let (doc, proposals) = build_demo_state();
+        let (doc, proposals) = empty_initial_state();
         let layout = compute_layout(&doc, layout_mode);
         let initial_live_status = strings(ui_state.locale).top_bar_demo_status.to_string();
         let mut app = Self {
@@ -109,8 +107,28 @@ impl PromptGraphApp {
                 })
                 .unwrap_or(0);
             app.open_session(target_idx);
+            app.restore_right_panels();
         }
         app
+    }
+
+    fn restore_right_panels(&mut self) {
+        if let Some(nid) = self.ui_state.inspected_node_id.clone() {
+            if self.doc.nodes.contains_key(&nid) {
+                self.inspect_prompt_reply(nid);
+            }
+        } else if self.ui_state.show_proposals {
+            self.show_proposals = true;
+        }
+        let Some(path_str) = self.ui_state.open_file_path.clone() else { return };
+        let path = PathBuf::from(&path_str);
+        if !path.is_file() {
+            return;
+        }
+        let entry = load_local_file(&path, self.ui_state.open_file_line_range);
+        let mut viewer = FileViewerState::new(entry);
+        viewer.raw_mode = self.ui_state.file_viewer_raw_mode;
+        self.file_viewer = Some(viewer);
     }
 
     fn open_session(&mut self, idx: usize) {
@@ -509,12 +527,7 @@ impl PromptGraphApp {
             self.ui_state.md_raw_mode = self.md_cache.raw_mode;
             self.ui_state_dirty = true;
         }
-        if let Some(viewer) = &self.file_viewer {
-            if self.ui_state.file_viewer_raw_mode != viewer.raw_mode {
-                self.ui_state.file_viewer_raw_mode = viewer.raw_mode;
-                self.ui_state_dirty = true;
-            }
-        }
+        self.sample_right_panels_state();
 
         if !self.is_demo && !self.canvas_state.needs_fit {
             if let Some(session) = self.sessions.get(self.active_session_idx) {
@@ -536,35 +549,40 @@ impl PromptGraphApp {
             self.last_state_save = Instant::now();
         }
     }
+
+    fn sample_right_panels_state(&mut self) {
+        if self.ui_state.show_proposals != self.show_proposals {
+            self.ui_state.show_proposals = self.show_proposals;
+            self.ui_state_dirty = true;
+        }
+        let cur_inspected = self.inspected_detail.as_ref().map(|(id, _)| id.clone());
+        if self.ui_state.inspected_node_id != cur_inspected {
+            self.ui_state.inspected_node_id = cur_inspected;
+            self.ui_state_dirty = true;
+        }
+        let (cur_path, cur_range) = match &self.file_viewer {
+            Some(viewer) => {
+                if self.ui_state.file_viewer_raw_mode != viewer.raw_mode {
+                    self.ui_state.file_viewer_raw_mode = viewer.raw_mode;
+                    self.ui_state_dirty = true;
+                }
+                (
+                    Some(viewer.current.path.to_string_lossy().to_string()),
+                    viewer.current.line_range,
+                )
+            }
+            None => (None, None),
+        };
+        if self.ui_state.open_file_path != cur_path
+            || self.ui_state.open_file_line_range != cur_range
+        {
+            self.ui_state.open_file_path = cur_path;
+            self.ui_state.open_file_line_range = cur_range;
+            self.ui_state_dirty = true;
+        }
+    }
 }
 
 fn panel_frame(margin: Margin) -> Frame {
     Frame::none().fill(colors::BG_SURFACE).stroke(Stroke::new(1.0, colors::DIVIDER)).inner_margin(margin)
-}
-
-fn session_from_external_path(path: &Path) -> SessionInfo {
-    let s = path.to_string_lossy();
-    let harness = if s.contains("antigravity") || s.contains("transcript") { HarnessKind::Antigravity }
-        else if s.contains(".codex") || s.contains("rollout-") { HarnessKind::Codex }
-        else if s.contains(".claude") { HarnessKind::ClaudeCode } else { HarnessKind::Unknown };
-    let stem = path.file_stem().and_then(|n| n.to_str()).unwrap_or("external").to_string();
-    SessionInfo { session_id: stem.clone(), harness, title: stem.clone(), source_path: path.to_path_buf(), map_dir: std::env::temp_dir().join("prompt-graph-external").join(stem) }
-}
-
-fn build_demo_state() -> (GraphDoc, ProposalQueue) {
-    let mut doc = GraphStore::new_empty_doc(&SessionInfo { session_id: "demo".into(), harness: HarnessKind::Antigravity, title: "演示会话".into(), source_path: PathBuf::new(), map_dir: PathBuf::new() });
-    if let Ok(t1) = create_topic(&mut doc, "t_root", "理论推导分支") {
-        let _ = set_active_topic(&mut doc, &t1);
-        ingest_new_turns(&mut doc, &[
-            TurnSummary { turn_index: 0, first_line: "推导熵正则化最优传输的梯度稳定性界".into(), timestamp_bj: "2026-12-07 17:45:00".into(), byte_offset: 0, byte_len: 0 },
-            TurnSummary { turn_index: 1, first_line: "验证 Sinkhorn 迭代在病态权重下的收敛速度".into(), timestamp_bj: "2026-12-07 17:48:00".into(), byte_offset: 0, byte_len: 0 },
-        ]);
-    }
-    if let Ok(t2) = create_topic(&mut doc, "t_root", "工程实现分支") {
-        let _ = set_active_topic(&mut doc, &t2);
-        ingest_new_turns(&mut doc, &[TurnSummary { turn_index: 2, first_line: "设计零硬编码五层 Rust 桌面图谱渲染架构".into(), timestamp_bj: "2026-12-07 17:52:00".into(), byte_offset: 0, byte_len: 0 }]);
-        let _ = add_cross_link(&mut doc, "p_2", "p_0", "理论指导");
-    }
-    let proposals = ProposalQueue { proposals: vec![AgentProposal { id: "demo_prop_1".into(), summary: "将 p2 与 p3 建立跨枝引用关系".into(), created_at: "2026-12-07 17:55:00".into(), op: ProposalOp::AddLink { from: "p_1".into(), to: "p_2".into(), label: "数值实验".into() } }] };
-    (doc, proposals)
 }

@@ -83,6 +83,14 @@ pub struct UiState {
     #[serde(default = "default_true")]
     pub show_outline: bool,
     #[serde(default)]
+    pub show_proposals: bool,
+    #[serde(default)]
+    pub inspected_node_id: Option<String>,
+    #[serde(default)]
+    pub open_file_path: Option<String>,
+    #[serde(default)]
+    pub open_file_line_range: Option<(usize, usize)>,
+    #[serde(default)]
     pub md_raw_mode: bool,
     #[serde(default)]
     pub file_viewer_raw_mode: bool,
@@ -103,6 +111,10 @@ impl Default for UiState {
             last_session_id: None,
             layout_mode: default_layout_mode(),
             show_outline: true,
+            show_proposals: false,
+            inspected_node_id: None,
+            open_file_path: None,
+            open_file_line_range: None,
             md_raw_mode: false,
             file_viewer_raw_mode: false,
             locale: crate::ui::i18n::Locale::default(),
