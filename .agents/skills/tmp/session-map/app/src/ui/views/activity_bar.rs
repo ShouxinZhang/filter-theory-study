@@ -5,7 +5,7 @@ use egui::{
 
 use crate::ui::i18n::{strings, Locale};
 use crate::ui::icons::{paint_icon, Icon};
-use crate::ui::tokens::{colors, radii, spacing};
+use crate::ui::tokens::{self, colors, radii, spacing};
 use crate::ui::views::AppAction;
 
 /// 最左侧活动栏渲染所需的只读状态快照。
@@ -108,7 +108,7 @@ fn activity_bar_button(
             let indicator_color = if icon == Icon::Sparkles {
                 colors::PROPOSAL_ACCENT
             } else {
-                colors::NODE_ACTIVE_TOPIC
+                tokens::accent_color()
             };
             let indicator = Rect::from_min_max(
                 pos2(rect.left(), rect.top() + 8.0),
@@ -147,7 +147,7 @@ fn paint_badge(painter: &Painter, button_rect: Rect, count: usize) {
     painter.rect_stroke(
         badge_rect,
         Rounding::same(radii::PILL),
-        Stroke::new(1.0, colors::ACTIVITY_BAR_BG),
+        Stroke::new(1.0, tokens::activity_bar_bg()),
     );
     painter.text(badge_rect.center(), Align2::CENTER_CENTER, text, font, colors::PILL_ACTIVE_FG);
 }

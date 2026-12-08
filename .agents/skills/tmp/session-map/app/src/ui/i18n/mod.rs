@@ -165,11 +165,34 @@ pub struct Strings {
     pub settings_title: &'static str,
     pub settings_close_tip: &'static str,
     pub settings_nav_general: &'static str,
+    pub settings_nav_appearance: &'static str,
     pub settings_section_general: &'static str,
+    pub settings_section_appearance: &'static str,
     pub settings_language_label: &'static str,
     pub settings_language_desc: &'static str,
     pub settings_lang_zh: &'static str,
     pub settings_lang_en: &'static str,
+    pub settings_shape_label: &'static str,
+    pub settings_shape_desc: &'static str,
+    pub settings_shape_pill: &'static str,
+    pub settings_shape_rounded: &'static str,
+    pub settings_shape_sharp: &'static str,
+    pub settings_shape_preview_label: &'static str,
+    pub settings_shape_preview_primary: &'static str,
+    pub settings_shape_preview_action: &'static str,
+    pub settings_colors_label: &'static str,
+    pub settings_colors_desc: &'static str,
+    pub settings_color_title_bar: &'static str,
+    pub settings_color_activity_bar: &'static str,
+    pub settings_color_surface: &'static str,
+    pub settings_color_canvas: &'static str,
+    pub settings_color_accent: &'static str,
+    pub settings_presets_label: &'static str,
+    pub settings_presets_desc: &'static str,
+    pub settings_preset_x_dark: &'static str,
+    pub settings_preset_linear_slate: &'static str,
+    pub settings_preset_obsidian: &'static str,
+    pub settings_reset_defaults: &'static str,
 }
 
 /// 根据当前语言返回对应的只读静态文案表。
@@ -393,7 +416,7 @@ mod tests {
         let zh = strings(Locale::ZhCn);
         let en = strings(Locale::EnUs);
 
-        let pairs: [(&str, &str); 35] = [
+        let pairs: [(&str, &str); 41] = [
             (zh.app_window_title, en.app_window_title),
             (zh.menu_file, en.menu_file),
             (zh.menu_file_open_jsonl, en.menu_file_open_jsonl),
@@ -429,6 +452,12 @@ mod tests {
             (zh.proposal_reject, en.proposal_reject),
             (zh.settings_title, en.settings_title),
             (zh.settings_language_label, en.settings_language_label),
+            (zh.settings_nav_appearance, en.settings_nav_appearance),
+            (zh.settings_shape_label, en.settings_shape_label),
+            (zh.settings_shape_pill, en.settings_shape_pill),
+            (zh.settings_colors_label, en.settings_colors_label),
+            (zh.settings_presets_label, en.settings_presets_label),
+            (zh.settings_reset_defaults, en.settings_reset_defaults),
         ];
 
         for (z, e) in pairs {

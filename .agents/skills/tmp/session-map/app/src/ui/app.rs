@@ -11,17 +11,17 @@ use crate::store::{
     add_cross_link, apply_proposal, collapse_to_top_level, create_topic,
     delete_topic_promote_children, find_workspace_root, ingest_new_turns, move_node,
     remove_cross_link, rename_node, set_active_topic, set_link_note_path, toggle_collapse,
-    GraphStore, SessionWatcher, UiState, UiStateStore, UndoStack, WatchEvent,
+    GraphStore, SessionWatcher, ThemeConfig, UiState, UiStateStore, UndoStack, WatchEvent,
 };
 use crate::ui::i18n::{fmt_live_offline, strings, Locale};
-use crate::ui::tokens::{apply_theme, colors, configure_fonts, spacing};
+use crate::ui::tokens::{self, apply_theme, colors, configure_fonts, spacing, sync_runtime_theme};
 use crate::ui::views::{
     activity_bar::{render_activity_bar, ActivityBarProps},
     file_viewer_drawer::{
         ensure_link_note_file, load_local_file, parse_local_link, FileViewerState,
     },
     proposal_drawer::render_proposal_drawer,
-    settings_modal::render_settings_modal,
+    settings_modal::{render_settings_modal, SettingsTab},
     top_bar::{render_top_bar, TopBarProps},
     AppAction,
 };
@@ -46,6 +46,7 @@ pub struct PromptGraphApp {
     pub(super) show_graph: bool,
     pub(super) show_proposals: bool,
     show_settings: bool,
+    settings_tab: SettingsTab,
     outline_state: OutlineState,
     pub(super) canvas_state: CanvasState,
     pub(super) md_cache: MarkdownCache,
@@ -69,6 +70,7 @@ impl PromptGraphApp {
         apply_theme(&cc.egui_ctx);
         let workspace_root = find_workspace_root();
         let ui_state = UiStateStore::load(workspace_root.as_deref());
+        sync_runtime_theme(&cc.egui_ctx, &ui_state.theme);
         let layout_mode = ui_state.to_layout_mode();
         let show_outline = ui_state.show_outline;
         let show_graph = ui_state.show_graph;
@@ -84,7 +86,7 @@ impl PromptGraphApp {
             layout_mode, undo_stack: UndoStack::default(),
             proposals, watcher: None, selected_node: None, link_source: None,
             inspected_detail: None, file_viewer: None, show_outline, show_graph,
-            show_proposals: false, show_settings: false,
+            show_proposals: false, show_settings: false, settings_tab: SettingsTab::default(),
             outline_state: OutlineState::default(), canvas_state: CanvasState::default(),
             md_cache, ui_state, ui_state_dirty: false, last_state_save: Instant::now(),
             live_status: initial_live_status, is_demo: true,
@@ -315,6 +317,7 @@ impl PromptGraphApp {
             }
             AppAction::ToggleSettings => self.show_settings = !self.show_settings,
             AppAction::SetLocale(loc) => self.set_locale(ctx, loc),
+            AppAction::UpdateTheme(cfg) => self.update_theme(ctx, cfg),
             AppAction::AcceptProposal(id) => self.accept_proposal(&id),
             AppAction::AcceptAllProposals => self.accept_all_proposals(),
             AppAction::RejectProposal(id) => { self.proposals.proposals.retain(|p| p.id != id); self.save_proposals(); }
@@ -414,6 +417,13 @@ impl PromptGraphApp {
         let _ = UiStateStore::save_atomic(self.workspace_root.as_deref(), &self.ui_state);
     }
 
+    fn update_theme(&mut self, ctx: &egui::Context, cfg: ThemeConfig) {
+        if self.ui_state.theme == cfg { return; }
+        self.ui_state.theme = cfg;
+        sync_runtime_theme(ctx, &self.ui_state.theme);
+        self.ui_state_dirty = true;
+    }
+
     fn toggle_graph(&mut self) {
         self.show_graph = !self.show_graph;
         self.ui_state.show_graph = self.show_graph;
@@ -478,7 +488,7 @@ impl PromptGraphApp {
             .exact_height(spacing::TOP_BAR_HEIGHT)
             .frame(
                 Frame::none()
-                    .fill(colors::TITLE_BAR_BG)
+                    .fill(tokens::title_bar_bg())
                     .stroke(Stroke::new(1.0, colors::DIVIDER))
                     .inner_margin(Margin::symmetric(spacing::MD, 0.0)),
             )
@@ -497,7 +507,7 @@ impl PromptGraphApp {
             .resizable(false)
             .frame(
                 Frame::none()
-                    .fill(colors::ACTIVITY_BAR_BG)
+                    .fill(tokens::activity_bar_bg())
                     .stroke(Stroke::new(1.0, colors::DIVIDER))
                     .inner_margin(Margin::symmetric(0.0, spacing::SM)),
             )
@@ -551,7 +561,13 @@ impl eframe::App for PromptGraphApp {
         self.render_main_workspace(ctx, locale, &mut actions);
 
         if self.show_settings {
-            render_settings_modal(ctx, locale, &mut actions);
+            render_settings_modal(
+                ctx,
+                locale,
+                &self.ui_state.theme,
+                &mut self.settings_tab,
+                &mut actions,
+            );
         }
         for action in actions {
             self.dispatch_action(ctx, action);
@@ -567,7 +583,7 @@ impl eframe::App for PromptGraphApp {
 
 pub(super) fn panel_frame(margin: Margin) -> Frame {
     Frame::none()
-        .fill(colors::BG_SURFACE)
+        .fill(tokens::surface_bg())
         .stroke(Stroke::new(1.0, colors::DIVIDER))
         .inner_margin(margin)
 }

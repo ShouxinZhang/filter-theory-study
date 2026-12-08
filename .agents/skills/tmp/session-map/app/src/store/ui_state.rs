@@ -27,6 +27,95 @@ fn default_zoom() -> f32 {
     1.0
 }
 
+fn default_title_bar_bg() -> [u8; 3] {
+    [0x1A, 0x1B, 0x20]
+}
+
+fn default_activity_bar_bg() -> [u8; 3] {
+    [0x0E, 0x0F, 0x13]
+}
+
+fn default_surface_bg() -> [u8; 3] {
+    [0x12, 0x12, 0x12]
+}
+
+fn default_canvas_bg() -> [u8; 3] {
+    [0x0B, 0x0B, 0x0D]
+}
+
+fn default_accent_color() -> [u8; 3] {
+    [0x38, 0xBD, 0xF8]
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ButtonShape {
+    #[default]
+    Pill,
+    Rounded,
+    Sharp,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ThemeConfig {
+    #[serde(default)]
+    pub button_shape: ButtonShape,
+    #[serde(default = "default_title_bar_bg")]
+    pub title_bar_bg: [u8; 3],
+    #[serde(default = "default_activity_bar_bg")]
+    pub activity_bar_bg: [u8; 3],
+    #[serde(default = "default_surface_bg")]
+    pub surface_bg: [u8; 3],
+    #[serde(default = "default_canvas_bg")]
+    pub canvas_bg: [u8; 3],
+    #[serde(default = "default_accent_color")]
+    pub accent_color: [u8; 3],
+}
+
+impl Default for ThemeConfig {
+    fn default() -> Self {
+        Self::preset_x_dark()
+    }
+}
+
+impl ThemeConfig {
+    /// X Dark 纯黑高对比默认预设。
+    pub fn preset_x_dark() -> Self {
+        Self {
+            button_shape: ButtonShape::Pill,
+            title_bar_bg: default_title_bar_bg(),
+            activity_bar_bg: default_activity_bar_bg(),
+            surface_bg: default_surface_bg(),
+            canvas_bg: default_canvas_bg(),
+            accent_color: default_accent_color(),
+        }
+    }
+
+    /// Linear Slate 柔和蓝灰暗色预设。
+    pub fn preset_linear_slate() -> Self {
+        Self {
+            button_shape: ButtonShape::Rounded,
+            title_bar_bg: [0x1C, 0x21, 0x2B],
+            activity_bar_bg: [0x13, 0x17, 0x20],
+            surface_bg: [0x17, 0x1B, 0x24],
+            canvas_bg: [0x10, 0x13, 0x1A],
+            accent_color: [0x81, 0x8C, 0xF8],
+        }
+    }
+
+    /// Obsidian 极深纯黑 + 柔紫强调预设。
+    pub fn preset_obsidian() -> Self {
+        Self {
+            button_shape: ButtonShape::Pill,
+            title_bar_bg: [0x14, 0x13, 0x1A],
+            activity_bar_bg: [0x09, 0x09, 0x0D],
+            surface_bg: [0x0D, 0x0C, 0x11],
+            canvas_bg: [0x05, 0x05, 0x07],
+            accent_color: [0xA7, 0x8B, 0xFA],
+        }
+    }
+}
+
 /// 向上查找包含 `.agents/.tmp/session` 的仓库根目录；若未命中则返回当前工作目录。
 pub fn find_workspace_root() -> Option<PathBuf> {
     let cwd = std::env::current_dir().ok()?;
@@ -99,6 +188,8 @@ pub struct UiState {
     #[serde(default)]
     pub locale: crate::ui::i18n::Locale,
     #[serde(default)]
+    pub theme: ThemeConfig,
+    #[serde(default)]
     pub canvas_views: BTreeMap<String, CanvasViewState>,
     #[serde(default)]
     pub initialized_collapse_sessions: BTreeSet<String>,
@@ -121,6 +212,7 @@ impl Default for UiState {
             md_raw_mode: false,
             file_viewer_raw_mode: false,
             locale: crate::ui::i18n::Locale::default(),
+            theme: ThemeConfig::default(),
             canvas_views: BTreeMap::new(),
             initialized_collapse_sessions: BTreeSet::new(),
         }
@@ -364,6 +456,40 @@ mod tests {
         UiStateStore::save_atomic(Some(&ws), &state).expect("保存 show_graph=false");
         let loaded = UiStateStore::load(Some(&ws));
         assert!(!loaded.show_graph);
+
+        let _ = fs::remove_dir_all(&ws);
+    }
+
+    #[test]
+    fn test_theme_config_persistence_presets_and_legacy_fallback() {
+        let ws = make_temp_workspace("theme_config");
+        let path = resolve_state_path(Some(&ws)).unwrap();
+
+        // 1. 旧版 JSON 缺省 theme 字段时回退至 X Dark 默认值
+        fs::write(&path, r#"{"show_outline": true}"#).expect("写入旧版 JSON");
+        let legacy = UiStateStore::load(Some(&ws));
+        assert_eq!(legacy.theme, ThemeConfig::preset_x_dark());
+        assert_eq!(legacy.theme.button_shape, ButtonShape::Pill);
+
+        // 2. 部分缺失子字段的 theme 对象也能安全补齐默认值
+        fs::write(&path, r#"{"theme": {"button_shape": "sharp"}}"#).expect("写入部分 theme JSON");
+        let partial = UiStateStore::load(Some(&ws));
+        assert_eq!(partial.theme.button_shape, ButtonShape::Sharp);
+        assert_eq!(partial.theme.canvas_bg, ThemeConfig::preset_x_dark().canvas_bg);
+
+        // 3. 预设往返持久化
+        let obsidian = ThemeConfig::preset_obsidian();
+        let slate = ThemeConfig::preset_linear_slate();
+        assert_ne!(obsidian, ThemeConfig::preset_x_dark());
+        assert_ne!(slate, ThemeConfig::preset_x_dark());
+
+        let state = UiState {
+            theme: slate.clone(),
+            ..UiState::default()
+        };
+        UiStateStore::save_atomic(Some(&ws), &state).expect("保存自定义主题");
+        let loaded = UiStateStore::load(Some(&ws));
+        assert_eq!(loaded.theme, slate);
 
         let _ = fs::remove_dir_all(&ws);
     }

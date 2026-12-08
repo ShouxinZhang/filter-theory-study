@@ -16,7 +16,8 @@ pub use ops::{
     set_active_topic, set_link_note_path, toggle_collapse, UndoStack,
 };
 pub use ui_state::{
-    find_workspace_root, resolve_state_path, CanvasViewState, UiState, UiStateStore,
+    find_workspace_root, resolve_state_path, ButtonShape, CanvasViewState, ThemeConfig, UiState,
+    UiStateStore,
 };
 pub use watcher::{SessionWatcher, WatchEvent};
 

@@ -1,26 +1,43 @@
+mod appearance;
+
 use egui::{
     pos2, vec2, Align, Align2, Area, Color32, CursorIcon, FontId, Frame, Id, Layout, Margin, Order,
-    Painter, Rect, Response, RichText, Rounding, Sense, Stroke, Ui, Vec2,
+    Painter, Rect, Response, RichText, Rounding, ScrollArea, Sense, Stroke, Ui, Vec2,
 };
 
+use crate::store::ThemeConfig;
 use crate::ui::atoms::{icon_button, toolbar_group};
 use crate::ui::i18n::{strings, Locale, Strings};
 use crate::ui::icons::{icon_view, paint_icon, Icon};
-use crate::ui::tokens::{colors, radii, spacing};
+use crate::ui::tokens::{self, colors, radii, spacing};
 use crate::ui::views::AppAction;
 
-const MODAL_WIDTH: f32 = 520.0;
-const MODAL_MIN_HEIGHT: f32 = 280.0;
-const SIDEBAR_WIDTH: f32 = 136.0;
+const MODAL_WIDTH: f32 = 620.0;
+const MODAL_HEIGHT: f32 = 440.0;
+const SIDEBAR_WIDTH: f32 = 148.0;
 
-/// 居中 X Dark 设置模态弹窗（扁平模块化骨架，各子块 ≤ 3 层缩进）。
-pub fn render_settings_modal(ctx: &egui::Context, locale: Locale, actions: &mut Vec<AppAction>) {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SettingsTab {
+    #[default]
+    General,
+    Appearance,
+}
+
+/// 居中 X Dark 设置模态弹窗（扁平模块化骨架，各子块 ≤ 4 层缩进）。
+pub fn render_settings_modal(
+    ctx: &egui::Context,
+    locale: Locale,
+    theme: &ThemeConfig,
+    active_tab: &mut SettingsTab,
+    actions: &mut Vec<AppAction>,
+) {
     let s = strings(locale);
     let screen_rect = ctx.screen_rect();
-    let card_width = MODAL_WIDTH.min((screen_rect.width() - 32.0).max(320.0));
+    let card_width = MODAL_WIDTH.min((screen_rect.width() - 32.0).max(360.0));
+    let card_height = MODAL_HEIGHT.min((screen_rect.height() - 48.0).max(300.0));
 
     render_backdrop(ctx, screen_rect, actions);
-    render_modal_card(ctx, card_width, locale, s, actions);
+    render_modal_card(ctx, card_width, card_height, locale, theme, active_tab, s, actions);
 }
 
 fn render_backdrop(ctx: &egui::Context, screen_rect: Rect, actions: &mut Vec<AppAction>) {
@@ -38,10 +55,14 @@ fn render_backdrop(ctx: &egui::Context, screen_rect: Rect, actions: &mut Vec<App
         });
 }
 
+#[allow(clippy::too_many_arguments)]
 fn render_modal_card(
     ctx: &egui::Context,
     card_width: f32,
+    card_height: f32,
     locale: Locale,
+    theme: &ThemeConfig,
+    active_tab: &mut SettingsTab,
     s: &Strings,
     actions: &mut Vec<AppAction>,
 ) {
@@ -65,9 +86,18 @@ fn render_modal_card(
                 .inner_margin(Margin::ZERO)
                 .show(ui, |ui| {
                     ui.set_width(card_width);
-                    ui.set_min_height(MODAL_MIN_HEIGHT);
+                    ui.set_min_height(card_height);
                     render_modal_header(ui, card_width, s, actions);
-                    render_modal_body(ui, card_width, locale, s, actions);
+                    render_modal_body(
+                        ui,
+                        card_width,
+                        card_height,
+                        locale,
+                        theme,
+                        active_tab,
+                        s,
+                        actions,
+                    );
                 });
 
             if ui.is_rect_visible(card_resp.response.rect) {
@@ -82,7 +112,7 @@ fn render_modal_header(ui: &mut Ui, card_width: f32, s: &Strings, actions: &mut 
         .show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = spacing::SM;
-                icon_view(ui, Icon::Settings, 16.0, colors::NODE_ACTIVE_TOPIC);
+                icon_view(ui, Icon::Settings, 16.0, tokens::accent_color());
                 ui.label(
                     RichText::new(s.settings_title)
                         .size(15.0)
@@ -106,25 +136,29 @@ fn render_modal_header(ui: &mut Ui, card_width: f32, s: &Strings, actions: &mut 
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn render_modal_body(
     ui: &mut Ui,
     card_width: f32,
+    card_height: f32,
     locale: Locale,
+    theme: &ThemeConfig,
+    active_tab: &mut SettingsTab,
     s: &Strings,
     actions: &mut Vec<AppAction>,
 ) {
-    let body_height = MODAL_MIN_HEIGHT - 56.0;
-    let right_inner_w = (card_width - SIDEBAR_WIDTH - 1.0 - spacing::LG * 2.0).max(180.0);
+    let body_height = (card_height - 56.0).max(200.0);
+    let right_inner_w = (card_width - SIDEBAR_WIDTH - 1.0 - spacing::LG * 2.0).max(200.0);
 
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing.x = 0.0;
-        render_sidebar(ui, body_height, s);
+        render_sidebar(ui, body_height, active_tab, s);
         paint_vertical_divider(ui, body_height + spacing::MD * 2.0);
-        render_general_pane(ui, right_inner_w, body_height, locale, s, actions);
+        render_right_scroll_pane(ui, right_inner_w, body_height, locale, theme, *active_tab, s, actions);
     });
 }
 
-fn render_sidebar(ui: &mut Ui, body_height: f32, s: &Strings) {
+fn render_sidebar(ui: &mut Ui, body_height: f32, active_tab: &mut SettingsTab, s: &Strings) {
     let rounding = Rounding {
         nw: 0.0,
         ne: 0.0,
@@ -132,47 +166,84 @@ fn render_sidebar(ui: &mut Ui, body_height: f32, s: &Strings) {
         se: 0.0,
     };
     Frame::none()
-        .fill(colors::BG_SURFACE)
+        .fill(tokens::surface_bg())
         .rounding(rounding)
         .inner_margin(Margin::symmetric(spacing::SM, spacing::MD))
         .show(ui, |ui| {
             ui.vertical(|ui| {
                 ui.set_width(SIDEBAR_WIDTH - spacing::SM * 2.0);
                 ui.set_min_height(body_height);
-                render_nav_item(ui, Icon::Settings, s.settings_nav_general, true);
+                ui.spacing_mut().item_spacing.y = spacing::XS;
+                if render_nav_item(
+                    ui,
+                    Icon::Settings,
+                    s.settings_nav_general,
+                    *active_tab == SettingsTab::General,
+                )
+                .clicked()
+                {
+                    *active_tab = SettingsTab::General;
+                }
+                if render_nav_item(
+                    ui,
+                    Icon::Sparkles,
+                    s.settings_nav_appearance,
+                    *active_tab == SettingsTab::Appearance,
+                )
+                .clicked()
+                {
+                    *active_tab = SettingsTab::Appearance;
+                }
             });
         });
 }
 
-fn render_general_pane(
+#[allow(clippy::too_many_arguments)]
+fn render_right_scroll_pane(
     ui: &mut Ui,
     inner_width: f32,
     body_height: f32,
     locale: Locale,
+    theme: &ThemeConfig,
+    active_tab: SettingsTab,
     s: &Strings,
     actions: &mut Vec<AppAction>,
 ) {
     Frame::none()
         .inner_margin(Margin::symmetric(spacing::LG, spacing::MD))
         .show(ui, |ui| {
-            ui.vertical(|ui| {
-                ui.set_width(inner_width);
-                ui.set_min_height(body_height);
-                ui.label(
-                    RichText::new(s.settings_section_general)
-                        .size(12.0)
-                        .strong()
-                        .color(colors::TEXT_MUTED),
-                );
-                ui.add_space(spacing::SM + 2.0);
-                render_language_row(ui, locale, s, actions);
-            });
+            ui.set_width(inner_width);
+            ui.set_min_height(body_height);
+            ScrollArea::vertical()
+                .id_salt("settings_content_scroll")
+                .max_height(body_height)
+                .auto_shrink([false, false])
+                .show(ui, |ui| {
+                    ui.set_width(inner_width);
+                    match active_tab {
+                        SettingsTab::General => render_general_pane(ui, locale, s, actions),
+                        SettingsTab::Appearance => {
+                            appearance::render_appearance_pane(ui, theme, s, actions);
+                        }
+                    }
+                });
         });
+}
+
+fn render_general_pane(ui: &mut Ui, locale: Locale, s: &Strings, actions: &mut Vec<AppAction>) {
+    ui.label(
+        RichText::new(s.settings_section_general)
+            .size(12.0)
+            .strong()
+            .color(colors::TEXT_MUTED),
+    );
+    ui.add_space(spacing::SM + 2.0);
+    render_language_row(ui, locale, s, actions);
 }
 
 fn render_language_row(ui: &mut Ui, locale: Locale, s: &Strings, actions: &mut Vec<AppAction>) {
     let row_resp = Frame::none()
-        .fill(colors::BG_SURFACE)
+        .fill(tokens::surface_bg())
         .stroke(Stroke::new(1.0, colors::DIVIDER))
         .rounding(Rounding::same(radii::MD))
         .inner_margin(Margin::same(spacing::MD))
@@ -236,7 +307,7 @@ fn paint_vertical_divider(ui: &mut Ui, height: f32) {
 }
 
 #[inline]
-fn paint_top_highlight(painter: &Painter, rect: Rect, inset_x: f32) {
+pub(super) fn paint_top_highlight(painter: &Painter, rect: Rect, inset_x: f32) {
     let x0 = rect.left() + inset_x;
     let x1 = rect.right() - inset_x;
     if x1 > x0 {
@@ -268,20 +339,17 @@ fn render_nav_item(ui: &mut Ui, icon: Icon, label: &str, active: bool) -> Respon
         if bg != Color32::TRANSPARENT {
             painter.rect_filled(rect, Rounding::same(radii::SM), bg);
         }
+        let accent = tokens::accent_color();
         if active {
             let bar = Rect::from_min_max(
                 pos2(rect.left() + 1.5, rect.top() + 5.0),
                 pos2(rect.left() + 4.0, rect.bottom() - 5.0),
             );
-            painter.rect_filled(bar, Rounding::same(1.5), colors::NODE_ACTIVE_TOPIC);
+            painter.rect_filled(bar, Rounding::same(1.5), accent);
             paint_top_highlight(painter, rect, radii::SM);
         }
 
-        let icon_color = if active {
-            colors::NODE_ACTIVE_TOPIC
-        } else {
-            colors::TEXT_MUTED
-        };
+        let icon_color = if active { accent } else { colors::TEXT_MUTED };
         let icon_rect = Rect::from_center_size(
             pos2(rect.left() + 18.0, rect.center().y),
             Vec2::splat(13.5),
@@ -305,8 +373,8 @@ fn render_nav_item(ui: &mut Ui, icon: Icon, label: &str, active: bool) -> Respon
     resp
 }
 
-/// 模态框内双段胶囊切换按钮（与顶栏/抽屉 `toolbar_group` 风格一致）。
-fn modal_segment_button(ui: &mut Ui, label: &str, active: bool) -> Response {
+/// 模态框内分段切换按钮（跟随运行时按钮形状令牌）。
+pub(super) fn modal_segment_button(ui: &mut Ui, label: &str, active: bool) -> Response {
     let font = FontId::proportional(12.0);
     let galley = ui
         .painter()
@@ -338,12 +406,13 @@ fn modal_segment_button(ui: &mut Ui, label: &str, active: bool) -> Response {
             (Color32::TRANSPARENT, colors::PILL_INACTIVE_FG, false)
         };
 
+        let rounding = tokens::button_rounding(rect.height());
         let painter = ui.painter();
         if bg != Color32::TRANSPARENT {
-            painter.rect_filled(rect, Rounding::same(radii::PILL), bg);
+            painter.rect_filled(rect, rounding, bg);
         }
         if draw_highlight {
-            paint_top_highlight(painter, rect, rect.height() * 0.45);
+            paint_top_highlight(painter, rect, rounding.nw.min(rect.height() * 0.45));
         }
         painter.text(rect.center(), Align2::CENTER_CENTER, label, font, fg);
     }

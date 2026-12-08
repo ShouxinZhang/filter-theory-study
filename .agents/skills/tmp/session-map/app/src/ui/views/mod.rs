@@ -8,6 +8,7 @@ pub mod top_bar;
 use std::path::PathBuf;
 
 use crate::layout::LayoutMode;
+use crate::store::ThemeConfig;
 use crate::ui::i18n::Locale;
 
 /// 全局单向数据流用户意图（由 L3/L4 发出，由 L5 `app.rs` 统一调度）。
@@ -47,6 +48,7 @@ pub enum AppAction {
     ToggleProposalDrawer,
     ToggleSettings,
     SetLocale(Locale),
+    UpdateTheme(ThemeConfig),
     AcceptProposal(String),
     AcceptAllProposals,
     RejectProposal(String),

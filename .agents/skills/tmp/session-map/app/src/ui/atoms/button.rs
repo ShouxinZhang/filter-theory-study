@@ -1,10 +1,10 @@
 use egui::{
-    pos2, Align2, Color32, CursorIcon, FontId, Frame, Margin, Painter, Rect, Response, Rounding,
-    Sense, Stroke, Ui, Vec2,
+    pos2, Align2, Color32, CursorIcon, FontId, Frame, Margin, Painter, Rect, Response, Sense,
+    Stroke, Ui, Vec2,
 };
 
 use crate::ui::icons::{paint_icon, Icon};
-use crate::ui::tokens::{colors, radii};
+use crate::ui::tokens::{self, colors};
 
 /// 在深色控件顶部内缘绘制 1px 极淡纯白微高光，营造 Linear / Raycast 质感。
 #[inline]
@@ -98,15 +98,16 @@ pub fn ghost_pill_button(ui: &mut Ui, label: &str, active: bool) -> Response {
         let pressed = enabled && response.is_pointer_button_down_on();
         let v = resolve_ghost_pill_visual(enabled, active, hovered, pressed);
 
+        let rounding = tokens::button_rounding(rect.height());
         let painter = ui.painter();
         if v.bg != Color32::TRANSPARENT {
-            painter.rect_filled(rect, Rounding::same(radii::PILL), v.bg);
+            painter.rect_filled(rect, rounding, v.bg);
         }
         if v.draw_highlight {
-            paint_top_highlight(painter, rect, rect.height() * 0.45);
+            paint_top_highlight(painter, rect, rounding.nw.min(rect.height() * 0.45));
         }
         if v.stroke != Stroke::NONE {
-            painter.rect_stroke(rect, Rounding::same(radii::PILL), v.stroke);
+            painter.rect_stroke(rect, rounding, v.stroke);
         }
         painter.text(rect.center(), Align2::CENTER_CENTER, label, FontId::proportional(12.5), v.fg);
     }
@@ -150,10 +151,11 @@ pub fn primary_pill_button(ui: &mut Ui, label: &str, enabled: bool) -> Response 
             (colors::PILL_ACTIVE_BG, colors::PILL_ACTIVE_FG, Stroke::NONE)
         };
 
+        let rounding = tokens::button_rounding(rect.height());
         let painter = ui.painter();
-        painter.rect_filled(rect, Rounding::same(radii::PILL), bg);
+        painter.rect_filled(rect, rounding, bg);
         if stroke != Stroke::NONE {
-            painter.rect_stroke(rect, Rounding::same(radii::PILL), stroke);
+            painter.rect_stroke(rect, rounding, stroke);
         }
         painter.text(
             rect.center(),
@@ -228,16 +230,11 @@ pub fn icon_button(ui: &mut Ui, icon: Icon, tooltip: &str, active: bool) -> Resp
             )
         };
 
+        let rounding = tokens::button_rounding(rect.height());
         let painter = ui.painter();
-        if bg != Color32::TRANSPARENT {
-            painter.rect_filled(rect, Rounding::same(radii::MD), bg);
-        }
-        if draw_highlight {
-            paint_top_highlight(painter, rect, radii::SM);
-        }
-        if stroke != Stroke::NONE {
-            painter.rect_stroke(rect, Rounding::same(radii::MD), stroke);
-        }
+        if bg != Color32::TRANSPARENT { painter.rect_filled(rect, rounding, bg); }
+        if draw_highlight { paint_top_highlight(painter, rect, rounding.nw.min(rect.height() * 0.45)); }
+        if stroke != Stroke::NONE { painter.rect_stroke(rect, rounding, stroke); }
         let icon_rect = Rect::from_center_size(rect.center(), Vec2::splat(15.0));
         paint_icon(painter, icon_rect, icon, fg);
     }
@@ -317,13 +314,14 @@ pub fn icon_label_button(
         let pressed = enabled && response.is_pointer_button_down_on();
         let v = resolve_icon_label_visual(enabled, active, hovered, pressed);
 
+        let rounding = tokens::button_rounding(rect.height());
         let painter = ui.painter();
-        painter.rect_filled(rect, Rounding::same(radii::PILL), v.bg);
+        painter.rect_filled(rect, rounding, v.bg);
         if v.draw_highlight {
-            paint_top_highlight(painter, rect, rect.height() * 0.45);
+            paint_top_highlight(painter, rect, rounding.nw.min(rect.height() * 0.45));
         }
         if v.stroke != Stroke::NONE {
-            painter.rect_stroke(rect, Rounding::same(radii::PILL), v.stroke);
+            painter.rect_stroke(rect, rounding, v.stroke);
         }
 
         let icon_center = pos2(rect.left() + pad_x + icon_size * 0.5, rect.center().y);
@@ -351,10 +349,11 @@ pub fn toolbar_divider(ui: &mut Ui) {
 
 /// 顶栏精致分组胶囊底板，继承父级水平流向（兼容 left_to_right 与 right_to_left，无重叠）。
 pub fn toolbar_group(ui: &mut Ui, add_contents: impl FnOnce(&mut Ui)) {
+    let rounding = tokens::button_rounding(32.0);
     let inner = Frame::none()
         .fill(colors::TOOLBAR_GROUP_BG)
         .stroke(Stroke::new(1.0, colors::DIVIDER))
-        .rounding(Rounding::same(radii::PILL))
+        .rounding(rounding)
         .inner_margin(Margin::symmetric(4.0, 2.0))
         .show(ui, |ui| {
             ui.spacing_mut().item_spacing.x = 3.0;
@@ -363,6 +362,6 @@ pub fn toolbar_group(ui: &mut Ui, add_contents: impl FnOnce(&mut Ui)) {
 
     let rect = inner.response.rect;
     if ui.is_rect_visible(rect) {
-        paint_top_highlight(ui.painter(), rect, rect.height() * 0.45);
+        paint_top_highlight(ui.painter(), rect, rounding.nw.min(rect.height() * 0.45));
     }
 }

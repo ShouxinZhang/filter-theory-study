@@ -3,7 +3,7 @@ use eframe::egui::{self, Align, Frame, Layout, Margin, RichText, Rounding, Strok
 use crate::ui::atoms::primary_pill_button;
 use crate::ui::i18n::{strings, Locale};
 use crate::ui::icons::{icon_view, Icon};
-use crate::ui::tokens::{colors, radii, spacing};
+use crate::ui::tokens::{self, colors, radii, spacing};
 use crate::ui::views::{
     detail_drawer::render_detail_drawer,
     file_viewer_drawer::render_file_viewer_drawer,
@@ -63,7 +63,7 @@ impl PromptGraphApp {
         }
 
         egui::CentralPanel::default()
-            .frame(Frame::none().fill(colors::BG_CANVAS))
+            .frame(Frame::none().fill(tokens::canvas_bg()))
             .show(ctx, |ui| {
                 render_graph_canvas(
                     ui,
@@ -145,7 +145,7 @@ impl PromptGraphApp {
         }
 
         egui::CentralPanel::default()
-            .frame(Frame::none().fill(colors::BG_CANVAS))
+            .frame(Frame::none().fill(tokens::canvas_bg()))
             .show(ctx, |ui| render_graph_hidden_empty_state(ui, locale, actions));
     }
 }
@@ -158,7 +158,7 @@ fn render_graph_hidden_empty_state(
     let s = strings(locale);
     ui.with_layout(Layout::centered_and_justified(egui::Direction::TopDown), |ui| {
         Frame::none()
-            .fill(colors::BG_SURFACE)
+            .fill(tokens::surface_bg())
             .stroke(Stroke::new(1.0, colors::DIVIDER))
             .rounding(Rounding::same(radii::LG))
             .inner_margin(Margin::symmetric(28.0, 24.0))

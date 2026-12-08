@@ -1,4 +1,10 @@
-use egui::{FontData, FontDefinitions, FontFamily, FontId, Rounding, Stroke, TextStyle, Vec2};
+use std::sync::{OnceLock, RwLock};
+
+use egui::{
+    Color32, FontData, FontDefinitions, FontFamily, FontId, Rounding, Stroke, TextStyle, Vec2,
+};
+
+use crate::store::{ButtonShape, ThemeConfig};
 
 /// 全工程唯一允许出现 `Color32::from_*` 的色彩令牌模块。
 /// 严格遵循 X Dark 纯黑高对比极简美学与思维导图语义分层。
@@ -247,4 +253,112 @@ fn configure_widget_visuals(widgets: &mut egui::style::Widgets) {
     widgets.open.bg_stroke = Stroke::new(1.0, colors::NODE_TOPIC_BORDER);
     widgets.open.fg_stroke = Stroke::new(1.0, colors::TEXT_PRIMARY);
     widgets.open.rounding = Rounding::same(radii::MD);
+}
+
+#[derive(Debug, Clone, Copy)]
+struct RuntimeTheme {
+    button_shape: ButtonShape,
+    title_bar_bg: Color32,
+    activity_bar_bg: Color32,
+    surface_bg: Color32,
+    canvas_bg: Color32,
+    accent_color: Color32,
+}
+
+impl Default for RuntimeTheme {
+    fn default() -> Self {
+        Self::from_config(&ThemeConfig::default())
+    }
+}
+
+impl RuntimeTheme {
+    fn from_config(cfg: &ThemeConfig) -> Self {
+        let to_c32 = |rgb: [u8; 3]| Color32::from_rgb(rgb[0], rgb[1], rgb[2]);
+        Self {
+            button_shape: cfg.button_shape,
+            title_bar_bg: to_c32(cfg.title_bar_bg),
+            activity_bar_bg: to_c32(cfg.activity_bar_bg),
+            surface_bg: to_c32(cfg.surface_bg),
+            canvas_bg: to_c32(cfg.canvas_bg),
+            accent_color: to_c32(cfg.accent_color),
+        }
+    }
+}
+
+static RUNTIME_THEME: OnceLock<RwLock<RuntimeTheme>> = OnceLock::new();
+
+#[inline]
+fn runtime_theme_lock() -> &'static RwLock<RuntimeTheme> {
+    RUNTIME_THEME.get_or_init(|| RwLock::new(RuntimeTheme::default()))
+}
+
+#[inline]
+fn read_runtime_theme() -> RuntimeTheme {
+    runtime_theme_lock()
+        .read()
+        .map(|guard| *guard)
+        .unwrap_or_default()
+}
+
+#[inline]
+fn derive_accent_bg(accent: Color32) -> Color32 {
+    colors::with_alpha(accent, 36)
+}
+
+/// 将 `ThemeConfig` 同步到进程级运行时主题令牌，并即时刷新 egui 上下文视觉样式。
+pub fn sync_runtime_theme(ctx: &egui::Context, cfg: &ThemeConfig) {
+    let next = RuntimeTheme::from_config(cfg);
+    if let Ok(mut guard) = runtime_theme_lock().write() {
+        *guard = next;
+    }
+
+    let mut style = (*ctx.style()).clone();
+    style.visuals.panel_fill = next.surface_bg;
+    style.visuals.faint_bg_color = next.canvas_bg;
+    style.visuals.selection.bg_fill = derive_accent_bg(next.accent_color);
+    style.visuals.selection.stroke = Stroke::new(1.0, next.accent_color);
+    style.visuals.hyperlink_color = next.accent_color;
+    style.visuals.widgets.noninteractive.bg_fill = next.surface_bg;
+    style.visuals.widgets.noninteractive.weak_bg_fill = next.surface_bg;
+    ctx.set_style(style);
+}
+
+/// 按当前运行时按钮形状计算圆角半径。
+#[inline]
+pub fn button_rounding(height: f32) -> Rounding {
+    match read_runtime_theme().button_shape {
+        ButtonShape::Pill => Rounding::same((height * 0.5).max(1.0)),
+        ButtonShape::Rounded => Rounding::same(radii::MD),
+        ButtonShape::Sharp => Rounding::same(3.0),
+    }
+}
+
+#[inline]
+pub fn title_bar_bg() -> Color32 {
+    read_runtime_theme().title_bar_bg
+}
+
+#[inline]
+pub fn activity_bar_bg() -> Color32 {
+    read_runtime_theme().activity_bar_bg
+}
+
+#[inline]
+pub fn surface_bg() -> Color32 {
+    read_runtime_theme().surface_bg
+}
+
+#[inline]
+pub fn canvas_bg() -> Color32 {
+    read_runtime_theme().canvas_bg
+}
+
+#[inline]
+pub fn accent_color() -> Color32 {
+    read_runtime_theme().accent_color
+}
+
+#[inline]
+pub fn accent_bg() -> Color32 {
+    derive_accent_bg(read_runtime_theme().accent_color)
 }
