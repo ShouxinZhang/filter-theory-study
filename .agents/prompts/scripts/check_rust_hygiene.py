@@ -2,7 +2,7 @@
 """Zero-dependency Rust code hygiene mechanical scanner.
 
 Checks:
-  1. Max brace `{}` nesting depth inside functions (default <= 6)
+  1. Max brace `{}` nesting depth inside functions (default <= 5)
   2. Max lines per function (default <= 80)
   3. Max lines per file (default <= 600)
   4. Zero `Color32::from_*` outside `tokens.rs`
@@ -264,7 +264,7 @@ def scan_file(
 def main() -> int:
     ap = argparse.ArgumentParser(description="Rust 代码卫生机械扫描器（嵌套深度/函数行数/文件行数/裸色）")
     ap.add_argument("target", type=Path, help="要扫描的 Rust crate 目录或 src/ 目录")
-    ap.add_argument("--max-depth", type=int, default=6, help="单函数最大 {} 嵌套深度 (默认 6)")
+    ap.add_argument("--max-depth", type=int, default=5, help="单函数最大 {} 嵌套深度 (默认 5)")
     ap.add_argument("--max-fn-lines", type=int, default=80, help="单函数最大行数 (默认 80)")
     ap.add_argument("--max-file-lines", type=int, default=600, help="单文件最大生产代码行数 (默认 600)")
     ap.add_argument("--no-color-check", action="store_true", help="跳过 tokens.rs 外裸色检查")
