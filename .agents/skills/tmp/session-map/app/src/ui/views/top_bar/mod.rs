@@ -1,18 +1,38 @@
+mod window_chrome;
+
 use egui::{
-    pos2, Align, Align2, Color32, ComboBox, CursorIcon, FontId, Layout, Painter,
-    Rect, Response, Rounding, Sense, Stroke, Ui, Vec2,
+    pos2, Align, Align2, Color32, ComboBox, CursorIcon, FontId, Layout, Painter, Rect, Response,
+    Rounding, Sense, Stroke, Ui, Vec2,
 };
 
 use crate::layout::LayoutMode;
 use crate::model::{GraphDoc, HarnessKind, SessionInfo};
 use crate::ui::atoms::{
-    ghost_pill_button, icon_button, icon_label_button, live_dot_badge, toolbar_divider,
-    toolbar_group,
+    icon_button, icon_label_button, live_dot_badge, toolbar_divider, toolbar_group,
 };
 use crate::ui::i18n::{fmt_proposal_btn, strings, Locale};
 use crate::ui::icons::{paint_icon, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::AppAction;
+
+use self::window_chrome::{handle_title_bar_drag, render_file_menu, render_window_controls};
+
+/// 顶栏渲染所需的只读视图状态快照。
+pub struct TopBarProps<'a> {
+    pub sessions: &'a [SessionInfo],
+    pub active_session_idx: usize,
+    pub doc: &'a GraphDoc,
+    pub selected_node: Option<&'a str>,
+    pub layout_mode: LayoutMode,
+    pub can_undo: bool,
+    pub can_redo: bool,
+    pub link_mode_active: bool,
+    pub show_outline: bool,
+    pub show_graph: bool,
+    pub proposal_count: usize,
+    pub live_status: &'a str,
+    pub locale: Locale,
+}
 
 fn harness_short_tag(harness: HarnessKind) -> &'static str {
     match harness {
@@ -45,90 +65,53 @@ fn is_live_status(status: &str) -> bool {
         || lower.contains("error"))
 }
 
-/// 顶部状态与视图控制条。
-#[allow(clippy::too_many_arguments)]
-pub fn render_top_bar(
-    ui: &mut Ui,
-    sessions: &[SessionInfo],
-    active_session_idx: usize,
-    doc: &GraphDoc,
-    selected_node: Option<&str>,
-    layout_mode: LayoutMode,
-    can_undo: bool,
-    can_redo: bool,
-    link_mode_active: bool,
-    settings_open: bool,
-    proposal_count: usize,
-    live_status: &str,
-    locale: Locale,
-    actions: &mut Vec<AppAction>,
-) {
+/// VS Code 风格无边框合并标题栏与视图控制条。
+pub fn render_top_bar(ui: &mut Ui, props: &TopBarProps<'_>, actions: &mut Vec<AppAction>) {
+    handle_title_bar_drag(ui);
+
     ui.horizontal_centered(|ui| {
         ui.spacing_mut().item_spacing.x = spacing::XS;
-        render_left_controls(
-            ui,
-            sessions,
-            active_session_idx,
-            settings_open,
-            live_status,
-            locale,
-            actions,
-        );
-        render_right_controls(
-            ui,
-            doc,
-            selected_node,
-            layout_mode,
-            can_undo,
-            can_redo,
-            link_mode_active,
-            proposal_count,
-            locale,
-            actions,
-        );
+        render_left_controls(ui, props, actions);
+        render_right_controls(ui, props, actions);
     });
 }
 
-fn render_left_controls(
-    ui: &mut Ui,
-    sessions: &[SessionInfo],
-    active_session_idx: usize,
-    settings_open: bool,
-    live_status: &str,
-    locale: Locale,
-    actions: &mut Vec<AppAction>,
-) {
-    let s = strings(locale);
+fn render_left_controls(ui: &mut Ui, props: &TopBarProps<'_>, actions: &mut Vec<AppAction>) {
+    let s = strings(props.locale);
+
+    render_file_menu(ui, props.locale, actions);
+    toolbar_divider(ui);
+
     toolbar_group(ui, |ui| {
-        if icon_button(ui, Icon::Settings, s.top_bar_settings_tip, settings_open).clicked() {
-            actions.push(AppAction::ToggleSettings);
-        }
-        if icon_button(ui, Icon::Tree, s.top_bar_toggle_outline_tip, false).clicked() {
+        if icon_button(ui, Icon::Tree, s.top_bar_toggle_outline_tip, props.show_outline).clicked() {
             actions.push(AppAction::ToggleOutline);
+        }
+        if icon_button(ui, Icon::Logo, s.top_bar_toggle_graph_tip, props.show_graph).clicked() {
+            actions.push(AppAction::ToggleGraph);
         }
     });
 
     toolbar_divider(ui);
 
     toolbar_group(ui, |ui| {
-        render_session_selector(ui, sessions, active_session_idx, locale, actions);
+        render_session_selector(
+            ui,
+            props.sessions,
+            props.active_session_idx,
+            props.locale,
+            actions,
+        );
         if icon_button(ui, Icon::Refresh, s.top_bar_refresh_tip, false).clicked() {
             actions.push(AppAction::RefreshSessions);
         }
-        if ghost_pill_button(ui, s.top_bar_open_jsonl, false)
-            .on_hover_text(s.top_bar_open_jsonl_tip)
-            .clicked()
-        {
-            actions.push(AppAction::OpenExternalTranscript);
-        }
     });
 
     toolbar_divider(ui);
 
-    let status_text = if live_status.trim().is_empty() {
+    let status_text = if props.live_status.trim().is_empty() {
         s.top_bar_not_watching
     } else {
-        live_status.trim()
+        props.live_status.trim()
     };
     live_dot_badge(ui, status_text, is_live_status(status_text));
 }
@@ -164,35 +147,26 @@ fn render_session_selector(
         });
 }
 
-#[allow(clippy::too_many_arguments)]
-fn render_right_controls(
-    ui: &mut Ui,
-    doc: &GraphDoc,
-    selected_node: Option<&str>,
-    layout_mode: LayoutMode,
-    can_undo: bool,
-    can_redo: bool,
-    link_mode_active: bool,
-    proposal_count: usize,
-    locale: Locale,
-    actions: &mut Vec<AppAction>,
-) {
-    let s = strings(locale);
+fn render_right_controls(ui: &mut Ui, props: &TopBarProps<'_>, actions: &mut Vec<AppAction>) {
+    let s = strings(props.locale);
     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
         ui.spacing_mut().item_spacing.x = spacing::XS;
 
-        if proposal_pill_button(ui, proposal_count, locale).clicked() {
+        render_window_controls(ui, props.locale);
+        toolbar_divider(ui);
+
+        if proposal_pill_button(ui, props.proposal_count, props.locale).clicked() {
             actions.push(AppAction::ToggleProposalDrawer);
         }
         toolbar_divider(ui);
 
         toolbar_group(ui, |ui| {
-            ui.add_enabled_ui(can_redo, |ui| {
+            ui.add_enabled_ui(props.can_redo, |ui| {
                 if icon_button(ui, Icon::Redo, s.top_bar_redo_tip, false).clicked() {
                     actions.push(AppAction::Redo);
                 }
             });
-            ui.add_enabled_ui(can_undo, |ui| {
+            ui.add_enabled_ui(props.can_undo, |ui| {
                 if icon_button(ui, Icon::Undo, s.top_bar_undo_tip, false).clicked() {
                     actions.push(AppAction::Undo);
                 }
@@ -201,12 +175,19 @@ fn render_right_controls(
         toolbar_divider(ui);
 
         toolbar_group(ui, |ui| {
-            render_link_controls(ui, doc, selected_node, link_mode_active, locale, actions);
+            render_link_controls(
+                ui,
+                props.doc,
+                props.selected_node,
+                props.link_mode_active,
+                props.locale,
+                actions,
+            );
         });
         toolbar_divider(ui);
 
         toolbar_group(ui, |ui| {
-            render_layout_controls(ui, layout_mode, locale, actions);
+            render_layout_controls(ui, props.layout_mode, props.locale, actions);
         });
     });
 }
@@ -248,7 +229,15 @@ fn render_link_controls(
     } else {
         s.top_bar_show_cross_links_tip
     };
-    if icon_label_button(ui, cross_icon, s.top_bar_cross_links, cross_tooltip, doc.show_cross_links).clicked() {
+    if icon_label_button(
+        ui,
+        cross_icon,
+        s.top_bar_cross_links,
+        cross_tooltip,
+        doc.show_cross_links,
+    )
+    .clicked()
+    {
         actions.push(AppAction::ToggleShowCrossLinks);
     }
 }
@@ -390,7 +379,8 @@ fn proposal_pill_button(ui: &mut Ui, proposal_count: usize, locale: Locale) -> R
     if ui.is_rect_visible(rect) {
         let hovered = response.hovered();
         let pressed = response.is_pointer_button_down_on();
-        let (bg, fg, border, draw_highlight) = resolve_proposal_pill_visual(has_proposals, hovered, pressed);
+        let (bg, fg, border, draw_highlight) =
+            resolve_proposal_pill_visual(has_proposals, hovered, pressed);
         let painter = ui.painter();
 
         if has_proposals {
@@ -409,7 +399,12 @@ fn proposal_pill_button(ui: &mut Ui, proposal_count: usize, locale: Locale) -> R
         painter.rect_stroke(rect, Rounding::same(radii::PILL), border);
 
         let icon_center = pos2(rect.left() + pad_x + icon_size * 0.5, rect.center().y);
-        paint_icon(painter, Rect::from_center_size(icon_center, Vec2::splat(icon_size)), Icon::Sparkles, fg);
+        paint_icon(
+            painter,
+            Rect::from_center_size(icon_center, Vec2::splat(icon_size)),
+            Icon::Sparkles,
+            fg,
+        );
 
         let text_pos = pos2(rect.left() + pad_x + icon_size + gap, rect.center().y);
         painter.text(text_pos, Align2::LEFT_CENTER, &label, font, fg);

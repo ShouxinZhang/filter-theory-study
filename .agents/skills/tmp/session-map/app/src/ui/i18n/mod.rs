@@ -24,7 +24,13 @@ pub struct Strings {
     pub app_window_title: &'static str,
 
     // ── Top Bar ──
+    pub menu_file: &'static str,
+    pub menu_file_open_jsonl: &'static str,
+    pub menu_file_refresh_sessions: &'static str,
+    pub menu_file_settings: &'static str,
+    pub menu_file_exit: &'static str,
     pub top_bar_toggle_outline_tip: &'static str,
+    pub top_bar_toggle_graph_tip: &'static str,
     pub top_bar_no_sessions: &'static str,
     pub top_bar_no_sessions_hint: &'static str,
     pub top_bar_refresh_tip: &'static str,
@@ -46,6 +52,15 @@ pub struct Strings {
     pub top_bar_redo_tip: &'static str,
     pub top_bar_proposals_tip: &'static str,
     pub top_bar_settings_tip: &'static str,
+    pub window_minimize_tip: &'static str,
+    pub window_maximize_tip: &'static str,
+    pub window_restore_tip: &'static str,
+    pub window_close_tip: &'static str,
+
+    // ── Graph Hidden Empty State ──
+    pub graph_hidden_title: &'static str,
+    pub graph_hidden_desc: &'static str,
+    pub graph_hidden_expand_btn: &'static str,
 
     // ── Tree Outline ──
     pub outline_title: &'static str,
@@ -378,8 +393,19 @@ mod tests {
         let zh = strings(Locale::ZhCn);
         let en = strings(Locale::EnUs);
 
-        let pairs: [(&str, &str); 25] = [
+        let pairs: [(&str, &str); 35] = [
             (zh.app_window_title, en.app_window_title),
+            (zh.menu_file, en.menu_file),
+            (zh.menu_file_open_jsonl, en.menu_file_open_jsonl),
+            (zh.menu_file_refresh_sessions, en.menu_file_refresh_sessions),
+            (zh.menu_file_settings, en.menu_file_settings),
+            (zh.menu_file_exit, en.menu_file_exit),
+            (zh.top_bar_toggle_graph_tip, en.top_bar_toggle_graph_tip),
+            (zh.window_minimize_tip, en.window_minimize_tip),
+            (zh.window_maximize_tip, en.window_maximize_tip),
+            (zh.window_close_tip, en.window_close_tip),
+            (zh.graph_hidden_title, en.graph_hidden_title),
+            (zh.graph_hidden_expand_btn, en.graph_hidden_expand_btn),
             (zh.top_bar_open_jsonl, en.top_bar_open_jsonl),
             (zh.top_bar_layout_horizontal, en.top_bar_layout_horizontal),
             (zh.top_bar_layout_vertical, en.top_bar_layout_vertical),
@@ -402,7 +428,6 @@ mod tests {
             (zh.proposal_accept, en.proposal_accept),
             (zh.proposal_reject, en.proposal_reject),
             (zh.settings_title, en.settings_title),
-            (zh.settings_nav_general, en.settings_nav_general),
             (zh.settings_language_label, en.settings_language_label),
         ];
 

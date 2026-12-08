@@ -6,9 +6,15 @@ pub const EN_US: Strings = Strings {
     app_window_title: "PromptGraph · Session Tree & Graph",
 
     // ── Top Bar ──
+    menu_file: "File",
+    menu_file_open_jsonl: "Open .jsonl...",
+    menu_file_refresh_sessions: "Refresh Sessions",
+    menu_file_settings: "Settings...",
+    menu_file_exit: "Exit",
     top_bar_toggle_outline_tip: "Toggle left outline tree",
+    top_bar_toggle_graph_tip: "Toggle Graph canvas",
     top_bar_no_sessions: "No sessions available",
-    top_bar_no_sessions_hint: "No sessions found. Click Open .jsonl on the right.",
+    top_bar_no_sessions_hint: "No sessions found. Use File menu to open a .jsonl.",
     top_bar_refresh_tip: "Refresh session list",
     top_bar_open_jsonl: "Open .jsonl",
     top_bar_open_jsonl_tip: "Open an external session .jsonl file from disk",
@@ -28,6 +34,15 @@ pub const EN_US: Strings = Strings {
     top_bar_redo_tip: "Redo (Ctrl+Y)",
     top_bar_proposals_tip: "Toggle Agent proposal review drawer",
     top_bar_settings_tip: "Settings",
+    window_minimize_tip: "Minimize",
+    window_maximize_tip: "Maximize",
+    window_restore_tip: "Restore",
+    window_close_tip: "Close",
+
+    // ── Graph Hidden Empty State ──
+    graph_hidden_title: "Graph Canvas Hidden",
+    graph_hidden_desc: "Click a node in the left outline to inspect its reply, or expand the Graph canvas above.",
+    graph_hidden_expand_btn: "Expand Graph Canvas",
 
     // ── Tree Outline ──
     outline_title: "Outline",

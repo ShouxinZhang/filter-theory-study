@@ -82,6 +82,8 @@ pub struct UiState {
     pub layout_mode: String,
     #[serde(default = "default_true")]
     pub show_outline: bool,
+    #[serde(default = "default_true")]
+    pub show_graph: bool,
     #[serde(default)]
     pub show_proposals: bool,
     #[serde(default)]
@@ -111,6 +113,7 @@ impl Default for UiState {
             last_session_id: None,
             layout_mode: default_layout_mode(),
             show_outline: true,
+            show_graph: true,
             show_proposals: false,
             inspected_node_id: None,
             open_file_path: None,
@@ -338,6 +341,29 @@ mod tests {
         UiStateStore::save_atomic(Some(&ws), &state).expect("保存 locale=en-us");
         let loaded = UiStateStore::load(Some(&ws));
         assert_eq!(loaded.locale, Locale::EnUs);
+
+        let _ = fs::remove_dir_all(&ws);
+    }
+
+    #[test]
+    fn test_show_graph_persistence_and_legacy_default() {
+        let ws = make_temp_workspace("show_graph");
+        let path = resolve_state_path(Some(&ws)).unwrap();
+
+        // 1. 旧版 JSON 缺省 show_graph 字段时应回退至 true
+        fs::write(&path, r#"{"show_outline": false}"#).expect("写入旧版 JSON");
+        let legacy_loaded = UiStateStore::load(Some(&ws));
+        assert!(legacy_loaded.show_graph);
+        assert!(!legacy_loaded.show_outline);
+
+        // 2. 折叠 Graph 并原子落盘，重新加载应保持 false
+        let state = UiState {
+            show_graph: false,
+            ..UiState::default()
+        };
+        UiStateStore::save_atomic(Some(&ws), &state).expect("保存 show_graph=false");
+        let loaded = UiStateStore::load(Some(&ws));
+        assert!(!loaded.show_graph);
 
         let _ = fs::remove_dir_all(&ws);
     }

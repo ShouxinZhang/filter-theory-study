@@ -16,35 +16,32 @@ use crate::store::{
 use crate::ui::i18n::{fmt_live_hot_sync, fmt_live_offline, strings, Locale};
 use crate::ui::tokens::{apply_theme, colors, configure_fonts, spacing};
 use crate::ui::views::{
-    detail_drawer::render_detail_drawer,
     file_viewer_drawer::{
-        ensure_link_note_file, load_local_file, parse_local_link, render_file_viewer_drawer,
-        FileViewerState,
+        ensure_link_note_file, load_local_file, parse_local_link, FileViewerState,
     },
-    proposal_drawer::render_proposal_drawer,
     settings_modal::render_settings_modal,
-    top_bar::render_top_bar,
+    top_bar::{render_top_bar, TopBarProps},
     AppAction,
 };
-use crate::ui::widgets::{
-    render_graph_canvas, render_tree_outline, CanvasState, MarkdownCache, OutlineState,
-};
+use crate::ui::widgets::{render_tree_outline, CanvasState, MarkdownCache, OutlineState};
+use crate::ui::window_resize::handle_window_resize;
 
 pub struct PromptGraphApp {
     pub(super) workspace_root: Option<PathBuf>,
     pub(super) sessions: Vec<SessionInfo>,
     pub(super) active_session_idx: usize,
-    doc: GraphDoc,
-    layout: GraphLayout,
+    pub(super) doc: GraphDoc,
+    pub(super) layout: GraphLayout,
     layout_mode: LayoutMode,
     undo_stack: UndoStack,
-    proposals: ProposalQueue,
+    pub(super) proposals: ProposalQueue,
     watcher: Option<SessionWatcher>,
-    selected_node: Option<String>,
-    link_source: Option<String>,
+    pub(super) selected_node: Option<String>,
+    pub(super) link_source: Option<String>,
     pub(super) inspected_detail: Option<(String, Result<TurnDetail, String>)>,
     pub(super) file_viewer: Option<FileViewerState>,
     show_outline: bool,
+    pub(super) show_graph: bool,
     pub(super) show_proposals: bool,
     show_settings: bool,
     outline_state: OutlineState,
@@ -72,6 +69,7 @@ impl PromptGraphApp {
         let ui_state = UiStateStore::load(workspace_root.as_deref());
         let layout_mode = ui_state.to_layout_mode();
         let show_outline = ui_state.show_outline;
+        let show_graph = ui_state.show_graph;
         let mut md_cache = MarkdownCache::default();
         md_cache.raw_mode = ui_state.md_raw_mode;
 
@@ -83,8 +81,8 @@ impl PromptGraphApp {
             workspace_root, sessions, active_session_idx: 0, doc, layout,
             layout_mode, undo_stack: UndoStack::default(),
             proposals, watcher: None, selected_node: None, link_source: None,
-            inspected_detail: None, file_viewer: None, show_outline, show_proposals: false,
-            show_settings: false,
+            inspected_detail: None, file_viewer: None, show_outline, show_graph,
+            show_proposals: false, show_settings: false,
             outline_state: OutlineState::default(), canvas_state: CanvasState::default(),
             md_cache, ui_state, ui_state_dirty: false, last_state_save: Instant::now(),
             live_status: initial_live_status, is_demo: true,
@@ -290,6 +288,7 @@ impl PromptGraphApp {
             AppAction::ResetPositions => { self.mutate_with_undo(|d| { d.nodes.values_mut().for_each(|n| n.pos_override = None); true }); self.canvas_state.needs_fit = true; }
             AppAction::SetNodePositionOverride { node_id, pos } => self.set_node_position_override(&node_id, pos),
             AppAction::ToggleOutline => { self.show_outline = !self.show_outline; self.ui_state.show_outline = self.show_outline; self.ui_state_dirty = true; }
+            AppAction::ToggleGraph => self.toggle_graph(),
             AppAction::ToggleProposalDrawer => { self.show_proposals = !self.show_proposals; if self.show_proposals { self.inspected_detail = None; } }
             AppAction::ToggleSettings => self.show_settings = !self.show_settings,
             AppAction::SetLocale(loc) => self.set_locale(ctx, loc),
@@ -393,6 +392,21 @@ impl PromptGraphApp {
         let _ = UiStateStore::save_atomic(self.workspace_root.as_deref(), &self.ui_state);
     }
 
+    fn toggle_graph(&mut self) {
+        self.show_graph = !self.show_graph;
+        self.ui_state.show_graph = self.show_graph;
+        self.ui_state_dirty = true;
+        if self.show_graph {
+            let has_cached_view = self
+                .sessions
+                .get(self.active_session_idx)
+                .is_some_and(|s| self.ui_state.canvas_views.contains_key(&s.session_id));
+            if !has_cached_view {
+                self.canvas_state.needs_fit = true;
+            }
+        }
+    }
+
     fn accept_proposal(&mut self, id: &str) {
         let Some(pos) = self.proposals.proposals.iter().position(|p| p.id == id) else { return };
         let prop = self.proposals.proposals[pos].clone();
@@ -430,29 +444,49 @@ impl PromptGraphApp {
 impl eframe::App for PromptGraphApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         ctx.request_repaint_after(Duration::from_millis(500));
+        handle_window_resize(ctx);
         self.poll_watcher();
         let mut actions = Vec::new();
         self.handle_shortcuts(ctx, &mut actions);
 
         let locale = self.ui_state.locale;
+        let top_bar_props = TopBarProps {
+            sessions: &self.sessions,
+            active_session_idx: self.active_session_idx,
+            doc: &self.doc,
+            selected_node: self.selected_node.as_deref(),
+            layout_mode: self.layout_mode,
+            can_undo: self.undo_stack.can_undo(),
+            can_redo: self.undo_stack.can_redo(),
+            link_mode_active: self.link_source.is_some(),
+            show_outline: self.show_outline,
+            show_graph: self.show_graph,
+            proposal_count: self.proposals.proposals.len(),
+            live_status: &self.live_status,
+            locale,
+        };
 
-        egui::TopBottomPanel::top("pg_top").exact_height(spacing::TOP_BAR_HEIGHT)
+        egui::TopBottomPanel::top("pg_top")
+            .exact_height(spacing::TOP_BAR_HEIGHT)
             .frame(panel_frame(Margin::symmetric(spacing::MD, 0.0)))
-            .show(ctx, |ui| render_top_bar(
-                ui, &self.sessions, self.active_session_idx, &self.doc,
-                self.selected_node.as_deref(), self.layout_mode,
-                self.undo_stack.can_undo(), self.undo_stack.can_redo(),
-                self.link_source.is_some(), self.show_settings, self.proposals.proposals.len(),
-                &self.live_status, locale, &mut actions,
-            ));
+            .show(ctx, |ui| render_top_bar(ui, &top_bar_props, &mut actions));
 
         if self.show_outline {
-            egui::SidePanel::left("pg_outline").default_width(spacing::OUTLINE_WIDTH).min_width(220.0)
+            egui::SidePanel::left("pg_outline")
+                .default_width(spacing::OUTLINE_WIDTH)
+                .min_width(220.0)
                 .frame(panel_frame(Margin::same(spacing::MD)))
-                .show(ctx, |ui| render_tree_outline(
-                    ui, &self.doc, self.selected_node.as_deref(), self.link_source.as_deref(),
-                    &mut self.outline_state, locale, &mut actions,
-                ));
+                .show(ctx, |ui| {
+                    render_tree_outline(
+                        ui,
+                        &self.doc,
+                        self.selected_node.as_deref(),
+                        self.link_source.as_deref(),
+                        &mut self.outline_state,
+                        locale,
+                        &mut actions,
+                    );
+                });
         }
         if self
             .inspected_detail
@@ -461,45 +495,15 @@ impl eframe::App for PromptGraphApp {
         {
             self.inspected_detail = None;
         }
-        if let Some(viewer) = &mut self.file_viewer {
-            let workspace_root = self.workspace_root.as_deref();
-            egui::SidePanel::right("pg_file_viewer")
-                .default_width(540.0)
-                .min_width(360.0)
-                .frame(panel_frame(Margin::same(spacing::MD)))
-                .show(ctx, |ui| {
-                    render_file_viewer_drawer(
-                        ui,
-                        viewer,
-                        &mut self.md_cache,
-                        workspace_root,
-                        locale,
-                        &mut actions,
-                    );
-                });
-        }
-        if let Some((nid, detail)) = &self.inspected_detail {
-            if let Some(node) = self.doc.nodes.get(nid) {
-                egui::SidePanel::right("pg_detail").default_width(spacing::DRAWER_WIDTH).min_width(340.0)
-                    .frame(panel_frame(Margin::same(spacing::MD)))
-                    .show(ctx, |ui| render_detail_drawer(ui, node, detail, &mut self.md_cache, locale, &mut actions));
-            }
-        } else if self.show_proposals {
-            egui::SidePanel::right("pg_proposals").default_width(spacing::DRAWER_WIDTH).min_width(340.0)
-                .frame(panel_frame(Margin::same(spacing::MD)))
-                .show(ctx, |ui| render_proposal_drawer(ui, &self.proposals, locale, &mut actions));
-        }
 
-        egui::CentralPanel::default().frame(Frame::none().fill(colors::BG_CANVAS)).show(ctx, |ui| {
-            render_graph_canvas(
-                ui, &self.doc, &self.layout, self.selected_node.as_deref(),
-                self.link_source.as_deref(), &mut self.canvas_state, locale, &mut actions,
-            );
-        });
+        self.render_main_workspace(ctx, locale, &mut actions);
+
         if self.show_settings {
             render_settings_modal(ctx, locale, &mut actions);
         }
-        for action in actions { self.dispatch_action(ctx, action); }
+        for action in actions {
+            self.dispatch_action(ctx, action);
+        }
         self.sample_and_persist_ui_state(ctx);
     }
 
@@ -509,6 +513,9 @@ impl eframe::App for PromptGraphApp {
     }
 }
 
-fn panel_frame(margin: Margin) -> Frame {
-    Frame::none().fill(colors::BG_SURFACE).stroke(Stroke::new(1.0, colors::DIVIDER)).inner_margin(margin)
+pub(super) fn panel_frame(margin: Margin) -> Frame {
+    Frame::none()
+        .fill(colors::BG_SURFACE)
+        .stroke(Stroke::new(1.0, colors::DIVIDER))
+        .inner_margin(margin)
 }

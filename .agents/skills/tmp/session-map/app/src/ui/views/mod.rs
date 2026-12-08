@@ -42,6 +42,7 @@ pub enum AppAction {
     ResetPositions,
     SetNodePositionOverride { node_id: String, pos: [f32; 2] },
     ToggleOutline,
+    ToggleGraph,
     ToggleProposalDrawer,
     ToggleSettings,
     SetLocale(Locale),

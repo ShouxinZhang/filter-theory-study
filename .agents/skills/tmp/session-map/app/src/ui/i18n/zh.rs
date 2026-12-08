@@ -6,9 +6,15 @@ pub const ZH_CN: Strings = Strings {
     app_window_title: "PromptGraph · 会话思维树与图谱",
 
     // ── Top Bar ──
+    menu_file: "文件",
+    menu_file_open_jsonl: "打开 .jsonl...",
+    menu_file_refresh_sessions: "刷新会话列表",
+    menu_file_settings: "设置...",
+    menu_file_exit: "退出",
     top_bar_toggle_outline_tip: "折叠 / 展开左侧大纲树",
+    top_bar_toggle_graph_tip: "折叠 / 展开 Graph 画布",
     top_bar_no_sessions: "暂无可用会话",
-    top_bar_no_sessions_hint: "未发现会话，可点击右侧打开 .jsonl",
+    top_bar_no_sessions_hint: "未发现会话，可通过「文件」菜单打开 .jsonl",
     top_bar_refresh_tip: "刷新会话列表",
     top_bar_open_jsonl: "打开 .jsonl",
     top_bar_open_jsonl_tip: "从本机选择任意外部会话 .jsonl 文件",
@@ -28,6 +34,15 @@ pub const ZH_CN: Strings = Strings {
     top_bar_redo_tip: "重做 (Ctrl+Y)",
     top_bar_proposals_tip: "打开 / 关闭 Agent 归纳提案审批抽屉",
     top_bar_settings_tip: "设置",
+    window_minimize_tip: "最小化",
+    window_maximize_tip: "最大化",
+    window_restore_tip: "还原窗口",
+    window_close_tip: "关闭窗口",
+
+    // ── Graph Hidden Empty State ──
+    graph_hidden_title: "Graph 画布已折叠",
+    graph_hidden_desc: "在左侧大纲点击节点查看回答，或点击上方按钮展开 Graph 画布",
+    graph_hidden_expand_btn: "展开 Graph 画布",
 
     // ── Tree Outline ──
     outline_title: "思维树大纲",

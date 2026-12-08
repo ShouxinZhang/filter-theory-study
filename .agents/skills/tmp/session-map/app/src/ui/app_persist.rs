@@ -81,6 +81,10 @@ impl PromptGraphApp {
     }
 
     fn sample_right_panels_state(&mut self) {
+        if self.ui_state.show_graph != self.show_graph {
+            self.ui_state.show_graph = self.show_graph;
+            self.ui_state_dirty = true;
+        }
         if self.ui_state.show_proposals != self.show_proposals {
             self.ui_state.show_proposals = self.show_proposals;
             self.ui_state_dirty = true;

@@ -39,6 +39,7 @@ fn main() -> eframe::Result<()> {
 
     let mut viewport = egui::ViewportBuilder::default()
         .with_title(strings(ui_state.locale).app_window_title)
+        .with_decorations(false)
         .with_inner_size([win_w, win_h])
         .with_min_inner_size([960.0, 620.0]);
 
