@@ -231,3 +231,61 @@ pub fn extract_work_steps(val: &Value) -> Vec<WorkStep> {
     };
     arr.iter().filter_map(build_tool_step).collect()
 }
+
+fn unwrap_system_message(raw: &str) -> &str {
+    if let Some(start_idx) = raw.find("<SYSTEM_MESSAGE>") {
+        let after = &raw[start_idx + "<SYSTEM_MESSAGE>".len()..];
+        let body = after
+            .find("</SYSTEM_MESSAGE>")
+            .map_or(after, |end_idx| &after[..end_idx]);
+        return body.trim();
+    }
+    raw.trim()
+}
+
+/// Parses an Antigravity `SYSTEM_MESSAGE` record from a subagent/task into a `WorkStep`.
+/// Pure system notifications (`sender=system` or missing sender/content) return `None`.
+pub fn parse_system_message_step(val: &Value) -> Option<WorkStep> {
+    if val.get("type").and_then(Value::as_str) != Some("SYSTEM_MESSAGE") {
+        return None;
+    }
+    let raw = val
+        .get("content")
+        .and_then(extract_text_from_value)
+        .or_else(|| val.get("text").and_then(extract_text_from_value))?;
+    let inner = unwrap_system_message(&raw);
+    if inner.is_empty() {
+        return None;
+    }
+
+    let sender_idx = inner.find("sender=")?;
+    let after_sender = &inner[sender_idx + "sender=".len()..];
+    let sender_id = after_sender.split_whitespace().next()?.trim();
+    if sender_id.is_empty() || sender_id.eq_ignore_ascii_case("system") {
+        return None;
+    }
+
+    let body = after_sender
+        .find(" content=")
+        .map(|i| &after_sender[i + " content=".len()..])
+        .or_else(|| {
+            after_sender
+                .find("content=")
+                .map(|i| &after_sender[i + "content=".len()..])
+        })?
+        .trim();
+    if body.is_empty() {
+        return None;
+    }
+
+    let sender_label: String = sender_id.chars().take(8).collect();
+    Some(WorkStep {
+        kind: WorkStepKind::SubagentMessage,
+        verb: "Message from".to_string(),
+        target: sender_label,
+        line_hint: None,
+        diff_stats: None,
+        link_url: None,
+        detail: Some(body.to_string()),
+    })
+}

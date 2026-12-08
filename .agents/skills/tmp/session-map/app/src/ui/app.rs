@@ -356,6 +356,7 @@ impl PromptGraphApp {
                 timestamp_bj: node.timestamp_bj.clone(),
                 work_steps: Vec::new(),
                 duration_secs: None,
+                segments: Vec::new(),
             })
         } else {
             load_turn_detail(Path::new(&self.doc.source_path), self.doc.harness, node.byte_offset, node.byte_len, idx)

@@ -341,6 +341,7 @@ impl GalleryApp {
                             },
                         ],
                         duration_secs: Some(78),
+                        segments: Vec::new(),
                     });
                     Frame::none()
                         .fill(colors::BG_SURFACE)

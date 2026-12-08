@@ -223,6 +223,50 @@ fn check_raw_copied_state(ui: &Ui, md_cache: &mut MarkdownCache, now: f64) -> bo
     }
 }
 
+fn build_raw_response_text(turn_detail: &TurnDetail) -> String {
+    if !turn_detail.segments.is_empty() {
+        let joined: Vec<&str> = turn_detail
+            .segments
+            .iter()
+            .map(|seg| seg.response.trim())
+            .filter(|s| !s.is_empty())
+            .collect();
+        if !joined.is_empty() {
+            return joined.join("\n\n");
+        }
+    }
+    turn_detail.agent_response.clone()
+}
+
+fn render_response_segments(
+    ui: &mut Ui,
+    turn_detail: &TurnDetail,
+    md_cache: &mut MarkdownCache,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    for (seg_idx, seg) in turn_detail.segments.iter().enumerate() {
+        if seg_idx > 0 {
+            ui.add_space(spacing::MD);
+        }
+        if !seg.work_steps.is_empty() {
+            render_worked_section(
+                ui,
+                turn_detail.turn_index,
+                seg_idx,
+                &seg.work_steps,
+                seg.duration_secs,
+                md_cache,
+                locale,
+                actions,
+            );
+        }
+        if !seg.response.trim().is_empty() {
+            render_markdown_or_raw(ui, &seg.response, md_cache, actions);
+        }
+    }
+}
+
 fn render_agent_response_card(
     ui: &mut Ui,
     turn_detail: &TurnDetail,
@@ -233,7 +277,8 @@ fn render_agent_response_card(
     let s = strings(locale);
     let now = ui.input(|i| i.time);
     let is_raw_copied = check_raw_copied_state(ui, md_cache, now);
-    let has_response = !turn_detail.agent_response.trim().is_empty();
+    let raw_text = build_raw_response_text(turn_detail);
+    let has_response = !raw_text.trim().is_empty();
     let mut copy_raw_clicked = false;
 
     let response_card = Frame::none()
@@ -254,28 +299,47 @@ fn render_agent_response_card(
             paint_subtle_divider(ui);
             ui.add_space(spacing::MD);
 
-            render_worked_section(ui, turn_detail, locale, actions);
-
-            if !has_response {
-                ui.add(
-                    egui::Label::new(
-                        RichText::new(s.detail_empty_reply).size(12.5).color(colors::TEXT_MUTED),
-                    )
-                    .wrap(),
-                );
+            if md_cache.raw_mode {
+                if has_response {
+                    render_raw_markdown(ui, &raw_text);
+                } else {
+                    render_empty_reply_hint(ui, s.detail_empty_reply);
+                }
+            } else if !turn_detail.segments.is_empty() {
+                render_response_segments(ui, turn_detail, md_cache, locale, actions);
             } else {
-                render_markdown_or_raw(ui, &turn_detail.agent_response, md_cache, actions);
+                render_worked_section(
+                    ui,
+                    turn_detail.turn_index,
+                    0,
+                    &turn_detail.work_steps,
+                    turn_detail.duration_secs,
+                    md_cache,
+                    locale,
+                    actions,
+                );
+                if has_response {
+                    render_markdown_or_raw(ui, &turn_detail.agent_response, md_cache, actions);
+                } else if turn_detail.work_steps.is_empty() {
+                    render_empty_reply_hint(ui, s.detail_empty_reply);
+                }
             }
         });
 
     if copy_raw_clicked {
-        ui.ctx().copy_text(turn_detail.agent_response.clone());
+        ui.ctx().copy_text(raw_text);
         md_cache.copied_raw_at = Some(now);
         ui.ctx().request_repaint_after(Duration::from_secs_f64(COPY_RAW_FEEDBACK_SECS));
     }
     if ui.is_rect_visible(response_card.response.rect) {
         paint_top_highlight(ui.painter(), response_card.response.rect, radii::LG);
     }
+}
+
+fn render_empty_reply_hint(ui: &mut Ui, hint: &str) {
+    ui.add(
+        egui::Label::new(RichText::new(hint).size(12.5).color(colors::TEXT_MUTED)).wrap(),
+    );
 }
 
 fn render_response_header(

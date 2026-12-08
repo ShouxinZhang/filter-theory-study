@@ -227,10 +227,18 @@ pub(crate) fn count_tool_calls_for_harness(harness: HarnessKind, val: &Value) ->
 
 pub(crate) fn extract_work_steps_for_harness(harness: HarnessKind, val: &Value) -> Vec<WorkStep> {
     match harness {
-        HarnessKind::Antigravity => antigravity::extract_work_steps(val),
+        HarnessKind::Antigravity => {
+            if let Some(step) = antigravity::parse_system_message_step(val) {
+                return vec![step];
+            }
+            antigravity::extract_work_steps(val)
+        }
         HarnessKind::Codex => codex::extract_work_steps(val),
         HarnessKind::ClaudeCode => claude::extract_work_steps(val),
         HarnessKind::Unknown => {
+            if let Some(step) = antigravity::parse_system_message_step(val) {
+                return vec![step];
+            }
             let ag = antigravity::extract_work_steps(val);
             if !ag.is_empty() {
                 return ag;
@@ -1011,6 +1019,68 @@ mod tests {
         assert_eq!(detail.work_steps[0].target, "b.rs");
         assert_eq!(detail.work_steps[1].target, "cargo clippy");
         assert_eq!(detail.work_steps[1].detail.as_deref(), Some("cargo clippy"));
+
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn test_parse_system_message_step() {
+        use crate::model::WorkStepKind;
+
+        let subagent_msg = serde_json::json!({
+            "type": "SYSTEM_MESSAGE",
+            "created_at": "2026-12-08T13:30:59Z",
+            "content": "<SYSTEM_MESSAGE>\n[Message] timestamp=2026-12-08T13:30:59Z sender=408b68f1-3f05-4700-84c5-5f8db2e2b997 priority=MESSAGE_PRIORITY_HIGH content=## 交付报告\n- 全部门禁已通过\n</SYSTEM_MESSAGE>"
+        });
+        let step = antigravity::parse_system_message_step(&subagent_msg).expect("should parse");
+        assert_eq!(step.kind, WorkStepKind::SubagentMessage);
+        assert_eq!(step.verb, "Message from");
+        assert_eq!(step.target, "408b68f1");
+        assert_eq!(step.detail.as_deref(), Some("## 交付报告\n- 全部门禁已通过"));
+
+        let system_notice = serde_json::json!({
+            "type": "SYSTEM_MESSAGE",
+            "created_at": "2026-12-08T13:31:00Z",
+            "content": "<SYSTEM_MESSAGE>\n[Message] timestamp=2026-12-08T13:31:00Z sender=system priority=MESSAGE_PRIORITY_LOW content=Subagent went idle\n</SYSTEM_MESSAGE>"
+        });
+        assert!(antigravity::parse_system_message_step(&system_notice).is_none());
+    }
+
+    #[test]
+    fn test_lazy_loader_segments_with_subagent_message() {
+        use crate::model::WorkStepKind;
+
+        let jsonl = concat!(
+            "{\"type\":\"USER_INPUT\",\"created_at\":\"2026-12-08T10:00:00Z\",\"content\":\"请复刻分段时间轴\"}\n",
+            "{\"type\":\"PLANNER_RESPONSE\",\"created_at\":\"2026-12-08T10:00:12Z\",\"tool_calls\":[{\"name\":\"invoke_subagent\",\"args\":{\"Role\":\"AGY-Style Collapsible Worked Timeline Builder\"}}],\"response\":\"已委派子代理执行，等待回报。\"}\n",
+            "{\"type\":\"SYSTEM_MESSAGE\",\"created_at\":\"2026-12-08T10:05:00Z\",\"content\":\"<SYSTEM_MESSAGE>\\n[Message] timestamp=2026-12-08T10:05:00Z sender=9f8e7d6c-1111-2222-3333-444455556666 priority=MESSAGE_PRIORITY_HIGH content=### 子代理完成\\n全部通过\\n</SYSTEM_MESSAGE>\"}\n",
+            "{\"type\":\"PLANNER_RESPONSE\",\"created_at\":\"2026-12-08T10:05:18Z\",\"response\":\"全部 4 道门禁已绿，交付完成！\"}\n"
+        );
+        let path = make_temp_file("ag_segments.jsonl", jsonl);
+
+        let detail = load_turn_detail(&path, HarnessKind::Antigravity, 0, 0, 0).unwrap();
+        assert_eq!(detail.segments.len(), 2);
+
+        let seg0 = &detail.segments[0];
+        assert_eq!(seg0.duration_secs, Some(12));
+        assert_eq!(seg0.work_steps.len(), 1);
+        assert_eq!(seg0.work_steps[0].kind, WorkStepKind::Subagent);
+        assert_eq!(seg0.response, "已委派子代理执行，等待回报。");
+
+        let seg1 = &detail.segments[1];
+        assert_eq!(seg1.duration_secs, Some(18));
+        assert_eq!(seg1.work_steps.len(), 1);
+        assert_eq!(seg1.work_steps[0].kind, WorkStepKind::SubagentMessage);
+        assert_eq!(seg1.work_steps[0].verb, "Message from");
+        assert_eq!(
+            seg1.work_steps[0].target,
+            "AGY-Style Collapsible Worked Timeline Builder"
+        );
+        assert_eq!(
+            seg1.work_steps[0].detail.as_deref(),
+            Some("### 子代理完成\n全部通过")
+        );
+        assert_eq!(seg1.response, "全部 4 道门禁已绿，交付完成！");
 
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }

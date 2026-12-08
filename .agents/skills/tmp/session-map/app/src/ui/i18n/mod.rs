@@ -438,6 +438,7 @@ pub fn fmt_work_verb(
             WorkStepKind::Write => "写入",
             WorkStepKind::Command => "执行",
             WorkStepKind::Subagent => "委派",
+            WorkStepKind::SubagentMessage => "来自",
             WorkStepKind::Other => "调用",
         },
     }
@@ -459,7 +460,8 @@ fn push_zh_part(parts: &mut Vec<String>, count: usize, verb: &str, unit: &str) {
 /// 轮次详情抽屉「Worked 过程折叠栏」展开后的二级分组汇总文案。
 pub fn fmt_worked_summary(locale: Locale, steps: &[crate::model::WorkStep]) -> String {
     use crate::model::WorkStepKind;
-    let (mut reads, mut edits, mut writes, mut cmds, mut subs, mut others) = (0, 0, 0, 0, 0, 0);
+    let (mut reads, mut edits, mut writes, mut cmds, mut subs, mut msgs, mut others) =
+        (0, 0, 0, 0, 0, 0, 0);
     for step in steps {
         match step.kind {
             WorkStepKind::Read => reads += 1,
@@ -467,6 +469,7 @@ pub fn fmt_worked_summary(locale: Locale, steps: &[crate::model::WorkStep]) -> S
             WorkStepKind::Write => writes += 1,
             WorkStepKind::Command => cmds += 1,
             WorkStepKind::Subagent => subs += 1,
+            WorkStepKind::SubagentMessage => msgs += 1,
             WorkStepKind::Other => others += 1,
         }
     }
@@ -478,6 +481,7 @@ pub fn fmt_worked_summary(locale: Locale, steps: &[crate::model::WorkStep]) -> S
             push_en_part(&mut parts, writes, "wrote", "file", "files");
             push_en_part(&mut parts, cmds, "ran", "command", "commands");
             push_en_part(&mut parts, subs, "delegated", "task", "tasks");
+            push_en_part(&mut parts, msgs, "received", "message", "messages");
             push_en_part(&mut parts, others, "called", "tool", "tools");
             let joined = parts.join(", ");
             let mut chars = joined.chars();
@@ -492,6 +496,7 @@ pub fn fmt_worked_summary(locale: Locale, steps: &[crate::model::WorkStep]) -> S
             push_zh_part(&mut parts, writes, "写入", "个文件");
             push_zh_part(&mut parts, cmds, "执行", "条命令");
             push_zh_part(&mut parts, subs, "委派", "个子代理");
+            push_zh_part(&mut parts, msgs, "收到", "条子代理回报");
             push_zh_part(&mut parts, others, "调用", "次工具");
             parts.join("，")
         }

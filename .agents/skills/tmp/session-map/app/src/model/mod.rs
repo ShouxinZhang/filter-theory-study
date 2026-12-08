@@ -59,6 +59,7 @@ pub enum WorkStepKind {
     Write,
     Command,
     Subagent,
+    SubagentMessage,
     Other,
 }
 
@@ -73,6 +74,13 @@ pub struct WorkStep {
     pub detail: Option<String>,
 }
 
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ReplySegment {
+    pub work_steps: Vec<WorkStep>,
+    pub duration_secs: Option<u64>,
+    pub response: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TurnDetail {
     pub turn_index: usize,
@@ -84,6 +92,8 @@ pub struct TurnDetail {
     pub work_steps: Vec<WorkStep>,
     #[serde(default)]
     pub duration_secs: Option<u64>,
+    #[serde(default)]
+    pub segments: Vec<ReplySegment>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
