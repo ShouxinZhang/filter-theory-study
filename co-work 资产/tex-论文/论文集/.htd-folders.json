@@ -13,14 +13,14 @@
       "id": "f_classic",
       "name": "经典文献",
       "parentId": null,
-      "open": false,
+      "open": true,
       "items": []
     },
     {
       "id": "f_classic_pf",
       "name": "经典与粒子滤波",
       "parentId": "f_classic",
-      "open": true,
+      "open": false,
       "items": [
         "线性滤波与预测1960/html",
         "自举粒子滤波1993/html",
@@ -46,7 +46,7 @@
       "id": "f_classic_ot",
       "name": "最优传输与输运滤波",
       "parentId": "f_classic",
-      "open": false,
+      "open": true,
       "items": [
         "最优传输极分解1991/html",
         "最优映射条件推断2012/html",
