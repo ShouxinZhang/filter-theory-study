@@ -1,4 +1,5 @@
 pub mod app;
+mod app_persist;
 pub mod atoms;
 mod demo;
 pub mod i18n;

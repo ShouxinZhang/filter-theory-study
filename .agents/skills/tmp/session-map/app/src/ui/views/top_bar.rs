@@ -52,6 +52,7 @@ pub fn render_top_bar(
     sessions: &[SessionInfo],
     active_session_idx: usize,
     doc: &GraphDoc,
+    selected_node: Option<&str>,
     layout_mode: LayoutMode,
     can_undo: bool,
     can_redo: bool,
@@ -76,6 +77,7 @@ pub fn render_top_bar(
         render_right_controls(
             ui,
             doc,
+            selected_node,
             layout_mode,
             can_undo,
             can_redo,
@@ -166,6 +168,7 @@ fn render_session_selector(
 fn render_right_controls(
     ui: &mut Ui,
     doc: &GraphDoc,
+    selected_node: Option<&str>,
     layout_mode: LayoutMode,
     can_undo: bool,
     can_redo: bool,
@@ -198,7 +201,7 @@ fn render_right_controls(
         toolbar_divider(ui);
 
         toolbar_group(ui, |ui| {
-            render_link_controls(ui, doc, link_mode_active, locale, actions);
+            render_link_controls(ui, doc, selected_node, link_mode_active, locale, actions);
         });
         toolbar_divider(ui);
 
@@ -211,6 +214,7 @@ fn render_right_controls(
 fn render_link_controls(
     ui: &mut Ui,
     doc: &GraphDoc,
+    selected_node: Option<&str>,
     link_mode_active: bool,
     locale: Locale,
     actions: &mut Vec<AppAction>,
@@ -225,11 +229,15 @@ fn render_link_controls(
         if link_mode_active {
             actions.push(AppAction::CancelLinkMode);
         } else {
-            let source_id = if !doc.active_topic_id.is_empty() {
-                doc.active_topic_id.clone()
-            } else {
-                doc.root_id.clone()
-            };
+            let source_id = selected_node
+                .filter(|id| doc.nodes.contains_key(*id))
+                .map(str::to_string)
+                .or_else(|| {
+                    (!doc.active_topic_id.is_empty()
+                        && doc.nodes.contains_key(&doc.active_topic_id))
+                        .then(|| doc.active_topic_id.clone())
+                })
+                .unwrap_or_else(|| doc.root_id.clone());
             actions.push(AppAction::StartLinkFrom(source_id));
         }
     }

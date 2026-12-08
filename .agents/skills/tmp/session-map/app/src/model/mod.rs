@@ -89,6 +89,8 @@ pub struct CrossLink {
     pub to: String,
     pub label: String,
     pub visible: bool,
+    #[serde(default)]
+    pub note_path: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

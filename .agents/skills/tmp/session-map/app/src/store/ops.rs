@@ -341,6 +341,7 @@ pub fn add_cross_link(
         to: to.to_string(),
         label: label.trim().to_string(),
         visible: true,
+        note_path: None,
     });
 
     Ok(link_id)
@@ -350,6 +351,21 @@ pub fn remove_cross_link(doc: &mut GraphDoc, link_id: &str) -> bool {
     let before = doc.links.len();
     doc.links.retain(|l| l.id != link_id);
     doc.links.len() < before
+}
+
+pub fn set_link_note_path(
+    doc: &mut GraphDoc,
+    link_id: &str,
+    note_path: Option<String>,
+) -> bool {
+    let Some(link) = doc.links.iter_mut().find(|l| l.id == link_id) else {
+        return false;
+    };
+    if link.note_path == note_path {
+        return false;
+    }
+    link.note_path = note_path;
+    true
 }
 
 pub fn apply_proposal(doc: &mut GraphDoc, proposal: &AgentProposal) -> Result<(), String> {
@@ -757,5 +773,59 @@ mod tests {
 
         // 再次调用应幂等返回 false
         assert!(!collapse_to_top_level(&mut doc));
+    }
+
+    #[test]
+    fn test_cross_link_legacy_json_compat_without_note_path() {
+        let legacy_json = r#"{
+            "id": "e_1",
+            "from": "p_1",
+            "to": "p_2",
+            "label": "引理依赖",
+            "visible": true
+        }"#;
+        let link: CrossLink =
+            serde_json::from_str(legacy_json).expect("旧版无 note_path 的 CrossLink 应能反序列化");
+        assert_eq!(link.id, "e_1");
+        assert_eq!(link.from, "p_1");
+        assert_eq!(link.to, "p_2");
+        assert_eq!(link.label, "引理依赖");
+        assert!(link.visible);
+        assert_eq!(link.note_path, None);
+    }
+
+    #[test]
+    fn test_set_link_note_path() {
+        let mut doc = sample_doc();
+        let t1 = create_topic(&mut doc, "t_root", "支线A").unwrap();
+        let t2 = create_topic(&mut doc, "t_root", "支线B").unwrap();
+        let link_id = add_cross_link(&mut doc, &t1, &t2, "联系").unwrap();
+        assert_eq!(doc.links[0].note_path, None);
+
+        // 设置路径返回 true
+        assert!(set_link_note_path(
+            &mut doc,
+            &link_id,
+            Some("links/e_1.md".to_string())
+        ));
+        assert_eq!(doc.links[0].note_path.as_deref(), Some("links/e_1.md"));
+
+        // 幂等重复设置返回 false
+        assert!(!set_link_note_path(
+            &mut doc,
+            &link_id,
+            Some("links/e_1.md".to_string())
+        ));
+
+        // 清空路径返回 true
+        assert!(set_link_note_path(&mut doc, &link_id, None));
+        assert_eq!(doc.links[0].note_path, None);
+
+        // 不存在的 link_id 返回 false
+        assert!(!set_link_note_path(
+            &mut doc,
+            "e_nonexistent",
+            Some("links/x.md".to_string())
+        ));
     }
 }

@@ -13,7 +13,7 @@ use crate::model::{GraphDoc, GraphNode, NodeKind, ProposalQueue, SessionInfo};
 pub use ops::{
     add_cross_link, apply_proposal, collapse_to_top_level, create_topic,
     delete_topic_promote_children, ingest_new_turns, move_node, remove_cross_link, rename_node,
-    set_active_topic, toggle_collapse, UndoStack,
+    set_active_topic, set_link_note_path, toggle_collapse, UndoStack,
 };
 pub use ui_state::{
     find_workspace_root, resolve_state_path, CanvasViewState, UiState, UiStateStore,

@@ -30,6 +30,7 @@ python3 $S gui --rebuild
 | 文件 | 主权方 | 说明 |
 | --- | --- | --- |
 | `map/graph.json` | **人类主权** | 保存主题节点 (`t_*`)、轮次节点 (`p_*`)、折叠态、手动坐标与跨枝连线 (`e_*`)。**AI 仅只读参考，禁止直接覆写。** |
+| `map/links/<id>.md` | **人机共写** | 跨枝连线 `e_*` 的独立 Markdown/LaTeX 注释文件（由 `CrossLink.note_path` 索引），可在右侧面板直接预览与编辑。 |
 | `map/agent-proposals.json` | **Agent 提案队列** | AI 将归纳/重排/跨枝连线建议原子写入此文件；GUI 每 500ms 热检测并在右上角弹出 **「AI 提案 (N)」**，由人类逐条审核或「全部采纳」（支持 `Ctrl+Z` 撤销）。 |
 
 ## `agent-proposals.json` 协议

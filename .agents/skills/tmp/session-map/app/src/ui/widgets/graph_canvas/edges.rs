@@ -248,15 +248,16 @@ fn paint_cross_edge_pill(
         truncate_chars(edge.label.trim(), 18)
     };
     let font_size = (11.0 * zoom).clamp(9.0, 15.0);
-    let font_id = FontId::proportional(font_size);
-    let galley = painter.layout_no_wrap(label_raw, font_id, colors::CROSS_LINK);
+    let galley = painter.layout_no_wrap(label_raw, FontId::proportional(font_size), colors::CROSS_LINK);
 
     let pad_x = (8.0 * zoom).clamp(5.0, 11.0);
     let pad_y = (3.5 * zoom).clamp(2.5, 5.5);
     let close_size = (12.0 * zoom).clamp(9.0, 15.0);
     let gap = (5.0 * zoom).clamp(3.0, 7.0);
+    let dot_r = (3.0 * zoom).clamp(2.2, 4.2);
+    let dot_slot = if edge.has_note { dot_r * 2.0 + gap } else { 0.0 };
 
-    let pill_w = pad_x + galley.size().x + gap + close_size + pad_x * 0.8;
+    let pill_w = pad_x + dot_slot + galley.size().x + gap + close_size + pad_x * 0.8;
     let pill_h = (galley.size().y.max(close_size) + pad_y * 2.0).max(18.0);
     let pill_rect = Rect::from_center_size(mid, vec2(pill_w, pill_h));
 
@@ -279,7 +280,12 @@ fn paint_cross_edge_pill(
     };
     painter.rect_stroke(pill_rect, pill_rounding, Stroke::new(1.0, border_color));
 
-    let text_pos = pos2(pill_rect.left() + pad_x, mid.y - galley.size().y * 0.5);
+    if edge.has_note {
+        let dot_center = pos2(pill_rect.left() + pad_x + dot_r, mid.y);
+        painter.circle_filled(dot_center, dot_r, colors::CROSS_LINK);
+    }
+
+    let text_pos = pos2(pill_rect.left() + pad_x + dot_slot, mid.y - galley.size().y * 0.5);
     painter.galley(text_pos, galley, colors::CROSS_LINK);
 
     let icon_rect = Rect::from_center_size(close_rect.center(), Vec2::splat(close_size * 0.85));
@@ -290,7 +296,7 @@ fn paint_cross_edge_pill(
     };
     paint_icon(painter, icon_rect, Icon::Close, close_color);
 
-    if close_resp.hovered() {
+    if close_resp.hovered() || pill_resp.hovered() {
         ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
     }
 
@@ -298,6 +304,8 @@ fn paint_cross_edge_pill(
         || pill_resp.clicked_by(PointerButton::Secondary);
     if delete_clicked {
         actions.push(AppAction::RemoveCrossLink(edge.link_id.clone()));
+    } else if pill_resp.clicked_by(PointerButton::Primary) && !close_resp.hovered() {
+        actions.push(AppAction::OpenLinkNote(edge.link_id.clone()));
     }
     close_resp.on_hover_text(s.canvas_delete_link_tip);
     pill_resp.on_hover_text(s.canvas_delete_link_pill_tip);

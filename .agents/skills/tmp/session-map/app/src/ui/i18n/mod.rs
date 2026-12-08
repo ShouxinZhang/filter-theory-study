@@ -117,6 +117,7 @@ pub struct Strings {
     pub file_viewer_mode_preview: &'static str,
     pub file_viewer_mode_raw: &'static str,
     pub file_viewer_raw_tip: &'static str,
+    pub file_viewer_md_raw_tip: &'static str,
     pub file_viewer_md_preview_tip: &'static str,
     pub file_viewer_code_preview_tip: &'static str,
     pub file_viewer_truncated_badge: &'static str,
@@ -124,6 +125,9 @@ pub struct Strings {
     pub file_viewer_copied: &'static str,
     pub file_viewer_copy: &'static str,
     pub file_viewer_copy_tip: &'static str,
+    pub file_viewer_save: &'static str,
+    pub file_viewer_saved: &'static str,
+    pub file_viewer_save_tip: &'static str,
 
     // ── Proposal Drawer & Card ──
     pub proposal_drawer_title: &'static str,

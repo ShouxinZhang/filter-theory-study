@@ -1,12 +1,13 @@
 mod code_view;
 mod link_parser;
+mod md_editor;
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use egui::{
-    pos2, Align, Align2, Color32, CursorIcon, FontId, Frame, Layout, Margin, Painter, Rect,
-    Response, RichText, Rounding, ScrollArea, Sense, Stroke, Ui, Vec2,
+    pos2, Align, Align2, Color32, CursorIcon, FontId, Frame, Key, Layout, Margin, Modifiers,
+    Painter, Rect, Response, RichText, Rounding, ScrollArea, Sense, Stroke, Ui, Vec2,
 };
 
 use crate::ui::atoms::{icon_button, pill_badge, toolbar_group};
@@ -17,9 +18,11 @@ use crate::ui::views::AppAction;
 use crate::ui::widgets::{render_markdown_with_links, MarkdownCache};
 
 pub use link_parser::{load_local_file, parse_local_link};
+pub use md_editor::ensure_link_note_file;
 
 use code_view::render_code_lines_view;
 use link_parser::{file_extension_lower, format_breadcrumb_path};
+use md_editor::{render_markdown_editor, render_save_file_button, save_file_atomic};
 
 /// 浏览历史栈最大保留条数。
 pub const MAX_HISTORY_LEN: usize = 16;
@@ -41,6 +44,8 @@ pub struct FileViewerState {
     pub history: Vec<FileViewerEntry>,
     pub raw_mode: bool,
     pub copied_at: Option<f64>,
+    pub dirty: bool,
+    pub saved_at: Option<f64>,
     pub scroll_to_line_pending: bool,
 }
 
@@ -52,6 +57,8 @@ impl FileViewerState {
             history: Vec::new(),
             raw_mode: false,
             copied_at: None,
+            dirty: false,
+            saved_at: None,
             scroll_to_line_pending,
         }
     }
@@ -65,6 +72,8 @@ impl FileViewerState {
             self.history.drain(0..excess);
         }
         self.copied_at = None;
+        self.dirty = false;
+        self.saved_at = None;
         self.scroll_to_line_pending = self.current.line_range.is_some();
     }
 
@@ -73,7 +82,26 @@ impl FileViewerState {
         if let Some(prev) = self.history.pop() {
             self.current = prev;
             self.copied_at = None;
+            self.dirty = false;
+            self.saved_at = None;
             self.scroll_to_line_pending = self.current.line_range.is_some();
+            true
+        } else {
+            false
+        }
+    }
+
+    /// 将当前文件内容原子写回磁盘，成功时清空 `dirty` 并记录保存时间戳。
+    pub fn save_current(&mut self, now: f64) -> bool {
+        if self.current.truncated {
+            return false;
+        }
+        let Ok(text) = &self.current.content else {
+            return false;
+        };
+        if save_file_atomic(&self.current.path, text).is_ok() {
+            self.dirty = false;
+            self.saved_at = Some(now);
             true
         } else {
             false
@@ -95,10 +123,33 @@ pub fn render_file_viewer_drawer(
     let truncated = state.current.truncated;
     let ext = file_extension_lower(&path);
     let is_markdown = matches!(ext.as_str(), "md" | "markdown");
+    let editable_md = is_markdown && !truncated && state.current.content.is_ok();
     let now = ui.input(|i| i.time);
-    let is_copied = check_copied_state(ui, &mut state.copied_at, now);
+    let is_copied = check_feedback_state(ui, &mut state.copied_at, now);
+    let is_saved = check_feedback_state(ui, &mut state.saved_at, now);
 
-    let copy_clicked = render_viewer_header(ui, state, &path, is_markdown, is_copied, locale, actions);
+    let ctrl_s = editable_md
+        && state.raw_mode
+        && ui.input(|i| i.modifiers.matches_logically(Modifiers::COMMAND) && i.key_pressed(Key::S));
+
+    let (copy_clicked, save_clicked, preview_clicked) = render_viewer_header(
+        ui,
+        state,
+        &path,
+        is_markdown,
+        editable_md,
+        is_copied,
+        is_saved,
+        locale,
+        actions,
+    );
+    if (save_clicked || ctrl_s || (preview_clicked && state.dirty)) && state.save_current(now) {
+        ui.ctx().request_repaint_after(Duration::from_secs_f64(COPY_FEEDBACK_SECS));
+    }
+    if preview_clicked {
+        state.raw_mode = false;
+        state.scroll_to_line_pending = line_range.is_some();
+    }
     if copy_clicked {
         if let Ok(text) = &state.current.content {
             ui.ctx().copy_text(text.clone());
@@ -113,10 +164,13 @@ pub fn render_file_viewer_drawer(
     ui.separator();
     ui.add_space(spacing::SM);
 
-    match &state.current.content {
+    match &mut state.current.content {
         Err(err_msg) => render_error_card(ui, &path, err_msg, locale),
         Ok(text) if is_markdown && !state.raw_mode => {
             render_markdown_preview(ui, &path, text, md_cache, actions);
+        }
+        Ok(text) if is_markdown && state.raw_mode && !truncated => {
+            render_markdown_editor(ui, &path, text, &mut state.dirty);
         }
         Ok(text) => {
             let text_owned = text.clone();
@@ -134,30 +188,33 @@ pub fn render_file_viewer_drawer(
     }
 }
 
-fn check_copied_state(ui: &Ui, copied_at: &mut Option<f64>, now: f64) -> bool {
-    match *copied_at {
+fn check_feedback_state(ui: &Ui, ts_slot: &mut Option<f64>, now: f64) -> bool {
+    match *ts_slot {
         Some(ts) if (now - ts) < COPY_FEEDBACK_SECS => {
             let remaining = (COPY_FEEDBACK_SECS - (now - ts)).max(0.05);
             ui.ctx().request_repaint_after(Duration::from_secs_f64(remaining));
             true
         }
         Some(_) => {
-            *copied_at = None;
+            *ts_slot = None;
             false
         }
         None => false,
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn render_viewer_header(
     ui: &mut Ui,
     state: &mut FileViewerState,
     path: &Path,
     is_markdown: bool,
+    editable_md: bool,
     is_copied: bool,
+    is_saved: bool,
     locale: Locale,
     actions: &mut Vec<AppAction>,
-) -> bool {
+) -> (bool, bool, bool) {
     let s = strings(locale);
     let line_range = state.current.line_range;
     let has_content = state.current.content.is_ok();
@@ -166,7 +223,7 @@ fn render_viewer_header(
         .and_then(|n| n.to_str())
         .map(str::to_owned)
         .unwrap_or_else(|| path.display().to_string());
-    let mut copy_clicked = false;
+    let (mut copy_clicked, mut save_clicked, mut preview_clicked) = (false, false, false);
 
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = spacing::SM;
@@ -206,11 +263,14 @@ fn render_viewer_header(
             if has_content && render_copy_file_button(ui, is_copied, locale) {
                 copy_clicked = true;
             }
-            render_mode_toggle(ui, state, is_markdown, line_range.is_some(), locale);
+            if editable_md && render_save_file_button(ui, state.dirty, is_saved, locale) {
+                save_clicked = true;
+            }
+            preview_clicked = render_mode_toggle(ui, state, is_markdown, line_range.is_some(), locale);
         });
     });
 
-    copy_clicked
+    (copy_clicked, save_clicked, preview_clicked)
 }
 
 fn render_mode_toggle(
@@ -219,12 +279,18 @@ fn render_mode_toggle(
     is_markdown: bool,
     has_line_range: bool,
     locale: Locale,
-) {
+) -> bool {
     let s = strings(locale);
+    let mut preview_clicked = false;
     toolbar_group(ui, |ui| {
         let is_raw = state.raw_mode;
+        let raw_tip = if is_markdown {
+            s.file_viewer_md_raw_tip
+        } else {
+            s.file_viewer_raw_tip
+        };
         if viewer_segment_button(ui, s.file_viewer_mode_raw, is_raw)
-            .on_hover_text(s.file_viewer_raw_tip)
+            .on_hover_text(raw_tip)
             .clicked()
         {
             state.raw_mode = true;
@@ -239,10 +305,10 @@ fn render_mode_toggle(
             .on_hover_text(preview_tip)
             .clicked()
         {
-            state.raw_mode = false;
-            state.scroll_to_line_pending = has_line_range;
+            preview_clicked = true;
         }
     });
+    preview_clicked
 }
 
 fn render_viewer_breadcrumb(

@@ -62,6 +62,7 @@ pub struct CrossEdgeCurve {
     pub from: String,
     pub to: String,
     pub label: String,
+    pub has_note: bool,
     pub p0: [f32; 2],
     pub c1: [f32; 2],
     pub c2: [f32; 2],
@@ -517,6 +518,7 @@ fn build_cross_edges(
             from: link.from.clone(),
             to: link.to.clone(),
             label: link.label.clone(),
+            has_note: link.note_path.is_some(),
             p0,
             c1,
             c2,
@@ -657,6 +659,7 @@ mod tests {
             to: "p22".to_string(),
             label: "引理依赖".to_string(),
             visible: true,
+            note_path: None,
         });
         doc.links.push(CrossLink {
             id: "e2".to_string(),
@@ -664,6 +667,7 @@ mod tests {
             to: "p21".to_string(),
             label: "隐藏边".to_string(),
             visible: false,
+            note_path: None,
         });
         doc
     }

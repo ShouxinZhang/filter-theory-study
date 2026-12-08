@@ -35,6 +35,7 @@ pub enum AppAction {
     CancelLinkMode,
     CompleteLink { from: String, to: String, label: String },
     RemoveCrossLink(String),
+    OpenLinkNote(String),
     ToggleShowCrossLinks,
     SetLayoutMode(LayoutMode),
     FitCanvas,
