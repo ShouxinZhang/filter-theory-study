@@ -107,6 +107,8 @@ pub const ZH_CN: Strings = Strings {
     detail_copy_raw: "复制原文",
     detail_copy_raw_tip: "复制完整原始 Markdown 回答",
     detail_demo_reply: "演示模式懒加载预览。打开本机 .jsonl 后将按字节偏移直读真实回答。",
+    detail_worked_open_file_tip: "点击在右侧文件预览抽屉打开",
+    detail_worked_toggle_cmd_tip: "点击展开 / 收起完整命令行",
 
     // ── File Viewer Drawer ──
     file_viewer_no_history_tip: "暂无上一条文件历史",

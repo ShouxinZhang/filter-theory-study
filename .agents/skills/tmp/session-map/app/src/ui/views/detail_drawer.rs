@@ -10,6 +10,7 @@ use crate::ui::atoms::{icon_button, pill_badge, toolbar_group};
 use crate::ui::i18n::{fmt_tool_calls, strings, Locale};
 use crate::ui::icons::{icon_view, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
+use crate::ui::views::detail_drawer_worked::render_worked_section;
 use crate::ui::views::AppAction;
 use crate::ui::widgets::{render_markdown_with_links, MarkdownCache};
 
@@ -252,6 +253,8 @@ fn render_agent_response_card(
             ui.add_space(spacing::SM);
             paint_subtle_divider(ui);
             ui.add_space(spacing::MD);
+
+            render_worked_section(ui, turn_detail, locale, actions);
 
             if !has_response {
                 ui.add(

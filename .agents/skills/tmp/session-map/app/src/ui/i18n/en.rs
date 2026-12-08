@@ -107,6 +107,8 @@ pub const EN_US: Strings = Strings {
     detail_copy_raw: "Copy Raw",
     detail_copy_raw_tip: "Copy full raw Markdown reply",
     detail_demo_reply: "Demo mode preview. Open a local .jsonl file to lazy-load real replies by byte offset.",
+    detail_worked_open_file_tip: "Click to open in the right file preview drawer",
+    detail_worked_toggle_cmd_tip: "Click to expand / collapse full command line",
 
     // ── File Viewer Drawer ──
     file_viewer_no_history_tip: "No previous file in history",

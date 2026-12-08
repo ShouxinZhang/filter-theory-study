@@ -1,5 +1,6 @@
 pub mod activity_bar;
 pub mod detail_drawer;
+mod detail_drawer_worked;
 pub mod file_viewer_drawer;
 pub mod proposal_drawer;
 pub mod settings_modal;

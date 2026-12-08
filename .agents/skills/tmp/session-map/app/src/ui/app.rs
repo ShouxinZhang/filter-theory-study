@@ -348,7 +348,15 @@ impl PromptGraphApp {
         let Some(node) = self.doc.nodes.get(&id) else { return };
         let idx = node.turn_index.unwrap_or(0);
         let detail = if self.is_demo {
-            Ok(TurnDetail { turn_index: idx, user_prompt: node.title.clone(), agent_response: strings(self.ui_state.locale).detail_demo_reply.into(), tool_call_count: 2, timestamp_bj: node.timestamp_bj.clone() })
+            Ok(TurnDetail {
+                turn_index: idx,
+                user_prompt: node.title.clone(),
+                agent_response: strings(self.ui_state.locale).detail_demo_reply.into(),
+                tool_call_count: 2,
+                timestamp_bj: node.timestamp_bj.clone(),
+                work_steps: Vec::new(),
+                duration_secs: None,
+            })
         } else {
             load_turn_detail(Path::new(&self.doc.source_path), self.doc.harness, node.byte_offset, node.byte_len, idx)
         };

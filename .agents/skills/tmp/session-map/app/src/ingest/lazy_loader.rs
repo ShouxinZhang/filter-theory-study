@@ -4,11 +4,12 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::model::{HarnessKind, TurnDetail};
+use crate::model::{HarnessKind, TurnDetail, WorkStep};
 
 use super::{
-    count_tool_calls_for_harness, extract_timestamp_for_harness, format_timestamp_bj,
-    parse_agent_response_for_harness, parse_user_prompt_for_harness,
+    count_tool_calls_for_harness, extract_timestamp_for_harness, extract_work_steps_for_harness,
+    format_timestamp_bj, parse_agent_response_for_harness, parse_timestamp_unix_secs,
+    parse_user_prompt_for_harness,
 };
 
 #[derive(Default)]
@@ -17,6 +18,9 @@ struct TurnScanState {
     timestamp_bj: String,
     agent_response: String,
     tool_call_count: usize,
+    work_steps: Vec<WorkStep>,
+    first_ts_secs: Option<i64>,
+    last_ts_secs: Option<i64>,
     seen_first_user: bool,
 }
 
@@ -55,10 +59,24 @@ fn process_turn_line(harness: HarnessKind, trimmed: &str, state: &mut TurnScanSt
         state.user_prompt = prompt;
         let ts = extract_timestamp_for_harness(harness, &val);
         state.timestamp_bj = format_timestamp_bj(ts.as_deref());
+        let secs = parse_timestamp_unix_secs(ts.as_deref());
+        state.first_ts_secs = secs;
+        state.last_ts_secs = secs;
         return true;
     }
 
+    let ts = extract_timestamp_for_harness(harness, &val);
+    if let Some(secs) = parse_timestamp_unix_secs(ts.as_deref()) {
+        if state.first_ts_secs.is_none() {
+            state.first_ts_secs = Some(secs);
+        }
+        state.last_ts_secs = Some(secs);
+    }
+
     state.tool_call_count += count_tool_calls_for_harness(harness, &val);
+    state
+        .work_steps
+        .extend(extract_work_steps_for_harness(harness, &val));
     if let Some(resp) = parse_agent_response_for_harness(harness, &val) {
         if !resp.trim().is_empty() {
             state.agent_response = resp;
@@ -105,11 +123,18 @@ pub fn load_turn_detail(
         }
     }
 
+    let duration_secs = match (state.first_ts_secs, state.last_ts_secs) {
+        (Some(start), Some(end)) if end >= start => Some((end - start) as u64),
+        _ => None,
+    };
+
     Ok(TurnDetail {
         turn_index,
         user_prompt: state.user_prompt,
         agent_response: state.agent_response,
         tool_call_count: state.tool_call_count,
         timestamp_bj: state.timestamp_bj,
+        work_steps: state.work_steps,
+        duration_secs,
     })
 }

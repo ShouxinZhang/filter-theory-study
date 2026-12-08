@@ -4,6 +4,7 @@ use eframe::egui::{self, Frame, Margin, RichText, Rounding, ScrollArea, Stroke, 
 use prompt_graph::layout::{compute_layout, GraphLayout, LayoutMode};
 use prompt_graph::model::{
     AgentProposal, GraphDoc, HarnessKind, ProposalOp, SessionInfo, TurnDetail, TurnSummary,
+    WorkStep, WorkStepKind,
 };
 use prompt_graph::store::{
     add_cross_link, create_topic, ingest_new_turns, set_active_topic, toggle_collapse, GraphStore,
@@ -310,6 +311,36 @@ impl GalleryApp {
                         agent_response: "在熵正则化参数 ε > 0 时，Sinkhorn 核矩阵具有严格正性，因而梯度满足 Lipschitz 连续条件。\n\n通过隐函数定理可直接推出雅可比矩阵的谱范数上界。".to_string(),
                         tool_call_count: 3,
                         timestamp_bj: node.timestamp_bj.clone(),
+                        work_steps: vec![
+                            WorkStep {
+                                kind: WorkStepKind::Read,
+                                verb: "Analyzed".into(),
+                                target: "sinkhorn.rs".into(),
+                                line_hint: Some("#L35-175".into()),
+                                diff_stats: None,
+                                link_url: Some("file:///tmp/sinkhorn.rs#L35-L175".into()),
+                                detail: None,
+                            },
+                            WorkStep {
+                                kind: WorkStepKind::Edit,
+                                verb: "Edited".into(),
+                                target: "sinkhorn.rs".into(),
+                                line_hint: None,
+                                diff_stats: Some((33, 15)),
+                                link_url: Some("file:///tmp/sinkhorn.rs".into()),
+                                detail: None,
+                            },
+                            WorkStep {
+                                kind: WorkStepKind::Command,
+                                verb: "Ran".into(),
+                                target: "cargo test sinkhorn".into(),
+                                line_hint: None,
+                                diff_stats: None,
+                                link_url: None,
+                                detail: Some("cargo test --lib sinkhorn_lipschitz".into()),
+                            },
+                        ],
+                        duration_secs: Some(78),
                     });
                     Frame::none()
                         .fill(colors::BG_SURFACE)

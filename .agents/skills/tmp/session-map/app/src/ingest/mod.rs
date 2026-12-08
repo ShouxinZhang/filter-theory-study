@@ -13,7 +13,7 @@ use std::time::SystemTime;
 use chrono::{DateTime, FixedOffset, TimeZone};
 use serde_json::Value;
 
-use crate::model::{HarnessKind, SessionInfo, TurnSummary};
+use crate::model::{HarnessKind, SessionInfo, TurnSummary, WorkStep};
 
 pub use lazy_loader::load_turn_detail;
 
@@ -78,6 +78,78 @@ pub(crate) fn format_timestamp_bj(raw: Option<&str>) -> String {
     }
 
     s.to_string()
+}
+
+/// Parses an RFC3339 or Unix timestamp string into Unix epoch seconds.
+pub(crate) fn parse_timestamp_unix_secs(raw: Option<&str>) -> Option<i64> {
+    let s = raw.map(str::trim).filter(|s| !s.is_empty())?;
+    if let Ok(dt) = DateTime::parse_from_rfc3339(s) {
+        return Some(dt.timestamp());
+    }
+    if let Ok(num) = s.parse::<i64>() {
+        return Some(if num.abs() > 1_000_000_000_000 {
+            num / 1000
+        } else {
+            num
+        });
+    }
+    None
+}
+
+/// Extracts the file basename from a path string.
+pub(crate) fn path_basename(path: &str) -> String {
+    let trimmed = path.trim().trim_end_matches(['/', '\\']);
+    Path::new(trimmed)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .filter(|s| !s.is_empty())
+        .unwrap_or(trimmed)
+        .to_string()
+}
+
+/// Builds a `file://` URL with optional `#L{start}-L{end}` anchor.
+pub(crate) fn make_file_url(path: &str, start_line: Option<u64>, end_line: Option<u64>) -> String {
+    let p = path.trim();
+    match (start_line, end_line) {
+        (Some(s), Some(e)) if e >= s => format!("file://{p}#L{s}-L{e}"),
+        (Some(s), _) => format!("file://{p}#L{s}"),
+        _ => format!("file://{p}"),
+    }
+}
+
+/// Computes `(+added, -removed)` line counts between `target` and `replacement`
+/// after stripping identical leading and trailing context lines.
+pub(crate) fn compute_diff_stats(target: &str, replacement: &str) -> (usize, usize) {
+    let old_lines: Vec<&str> = if target.is_empty() {
+        Vec::new()
+    } else {
+        target.lines().collect()
+    };
+    let new_lines: Vec<&str> = if replacement.is_empty() {
+        Vec::new()
+    } else {
+        replacement.lines().collect()
+    };
+
+    let prefix = old_lines
+        .iter()
+        .zip(new_lines.iter())
+        .take_while(|(a, b)| a == b)
+        .count();
+
+    let old_rem = &old_lines[prefix..];
+    let new_rem = &new_lines[prefix..];
+
+    let suffix = old_rem
+        .iter()
+        .rev()
+        .zip(new_rem.iter().rev())
+        .take_while(|(a, b)| a == b)
+        .count();
+
+    let removed = old_rem.len().saturating_sub(suffix);
+    let added = new_rem.len().saturating_sub(suffix);
+    (added, removed)
 }
 
 /// Extracts the first non-empty line and truncates safely on UTF-8 char boundaries to `max_chars`.
@@ -149,6 +221,25 @@ pub(crate) fn count_tool_calls_for_harness(harness: HarnessKind, val: &Value) ->
             antigravity::count_tool_calls(val)
                 + claude::count_tool_calls(val)
                 + codex::count_tool_calls(val)
+        }
+    }
+}
+
+pub(crate) fn extract_work_steps_for_harness(harness: HarnessKind, val: &Value) -> Vec<WorkStep> {
+    match harness {
+        HarnessKind::Antigravity => antigravity::extract_work_steps(val),
+        HarnessKind::Codex => codex::extract_work_steps(val),
+        HarnessKind::ClaudeCode => claude::extract_work_steps(val),
+        HarnessKind::Unknown => {
+            let ag = antigravity::extract_work_steps(val);
+            if !ag.is_empty() {
+                return ag;
+            }
+            let cl = claude::extract_work_steps(val);
+            if !cl.is_empty() {
+                return cl;
+            }
+            codex::extract_work_steps(val)
         }
     }
 }
@@ -810,5 +901,117 @@ mod tests {
         let decoded: ProposalQueue = serde_json::from_str(&json).unwrap();
         assert_eq!(decoded.proposals.len(), 1);
         assert_eq!(HarnessKind::ClaudeCode.label(), "Claude Code");
+    }
+
+    #[test]
+    fn test_antigravity_extract_work_steps_and_diff_stats() {
+        use crate::model::WorkStepKind;
+
+        let val = serde_json::json!({
+            "type": "PLANNER_RESPONSE",
+            "tool_calls": [
+                {
+                    "name": "update_focus",
+                    "args": { "focus": "Inspecting code" }
+                },
+                {
+                    "name": "read_file",
+                    "args": {
+                        "Path": "/repo/src/model/mod.rs",
+                        "StartLine": 35,
+                        "EndLine": 175
+                    }
+                },
+                {
+                    "name": "edit_file",
+                    "args": {
+                        "Path": "/repo/src/ui/detail.rs",
+                        "Target": "line1\nold_a\nold_b\nline4",
+                        "Replacement": "line1\nnew_a\nnew_b\nnew_c\nline4"
+                    }
+                },
+                {
+                    "name": "write_file",
+                    "args": {
+                        "Path": "/repo/src/ui/worked.rs"
+                    }
+                },
+                {
+                    "name": "run_command",
+                    "args": {
+                        "toolSummary": "Run cargo test",
+                        "CommandLine": "cargo test --all-targets"
+                    }
+                },
+                {
+                    "name": "invoke_subagent",
+                    "args": {
+                        "Role": "Codebase Researcher"
+                    }
+                },
+                {
+                    "name": "update_steps",
+                    "args": {}
+                }
+            ]
+        });
+
+        let steps = antigravity::extract_work_steps(&val);
+        assert_eq!(steps.len(), 5);
+
+        assert_eq!(steps[0].kind, WorkStepKind::Read);
+        assert_eq!(steps[0].verb, "Analyzed");
+        assert_eq!(steps[0].target, "mod.rs");
+        assert_eq!(steps[0].line_hint.as_deref(), Some("#L35-175"));
+        assert_eq!(
+            steps[0].link_url.as_deref(),
+            Some("file:///repo/src/model/mod.rs#L35-L175")
+        );
+
+        assert_eq!(steps[1].kind, WorkStepKind::Edit);
+        assert_eq!(steps[1].verb, "Edited");
+        assert_eq!(steps[1].target, "detail.rs");
+        assert_eq!(steps[1].diff_stats, Some((3, 2)));
+        assert_eq!(
+            steps[1].link_url.as_deref(),
+            Some("file:///repo/src/ui/detail.rs")
+        );
+
+        assert_eq!(steps[2].kind, WorkStepKind::Write);
+        assert_eq!(steps[2].verb, "Wrote");
+        assert_eq!(steps[2].target, "worked.rs");
+        assert_eq!(
+            steps[2].link_url.as_deref(),
+            Some("file:///repo/src/ui/worked.rs")
+        );
+
+        assert_eq!(steps[3].kind, WorkStepKind::Command);
+        assert_eq!(steps[3].verb, "Ran");
+        assert_eq!(steps[3].target, "Run cargo test");
+        assert_eq!(steps[3].detail.as_deref(), Some("cargo test --all-targets"));
+
+        assert_eq!(steps[4].kind, WorkStepKind::Subagent);
+        assert_eq!(steps[4].verb, "Delegated");
+        assert_eq!(steps[4].target, "Codebase Researcher");
+    }
+
+    #[test]
+    fn test_lazy_loader_duration_and_work_steps() {
+        let jsonl = concat!(
+            "{\"type\":\"USER_INPUT\",\"created_at\":\"2026-12-08T10:00:00Z\",\"content\":\"优化抽屉\"}\n",
+            "{\"type\":\"PLANNER_RESPONSE\",\"created_at\":\"2026-12-08T10:00:45Z\",\"tool_calls\":[{\"name\":\"read_file\",\"args\":{\"Path\":\"/a/b.rs\",\"StartLine\":1,\"EndLine\":20}},{\"name\":\"run_command\",\"args\":{\"CommandLine\":\"cargo clippy\"}}]}\n",
+            "{\"type\":\"PLANNER_RESPONSE\",\"created_at\":\"2026-12-08T10:01:18Z\",\"content\":\"已完成优化\"}\n"
+        );
+        let path = make_temp_file("ag_worked.jsonl", jsonl);
+
+        let detail = load_turn_detail(&path, HarnessKind::Antigravity, 0, 0, 0).unwrap();
+        assert_eq!(detail.duration_secs, Some(78));
+        assert_eq!(detail.tool_call_count, 2);
+        assert_eq!(detail.work_steps.len(), 2);
+        assert_eq!(detail.work_steps[0].target, "b.rs");
+        assert_eq!(detail.work_steps[1].target, "cargo clippy");
+        assert_eq!(detail.work_steps[1].detail.as_deref(), Some("cargo clippy"));
+
+        let _ = fs::remove_dir_all(path.parent().unwrap());
     }
 }

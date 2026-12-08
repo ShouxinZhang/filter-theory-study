@@ -1,6 +1,8 @@
 use serde_json::Value;
 
-use super::extract_text_from_value;
+use crate::model::{WorkStep, WorkStepKind};
+
+use super::{extract_first_line, extract_text_from_value};
 
 fn is_injected_instruction(text: &str) -> bool {
     let t = text.trim_start();
@@ -155,4 +157,88 @@ pub fn count_tool_calls(val: &Value) -> usize {
         return arr.len();
     }
     0
+}
+
+fn codex_step_from_name(name: &str, detail: Option<String>) -> WorkStep {
+    let lower = name.to_ascii_lowercase();
+    let is_cmd = matches!(
+        lower.as_str(),
+        "shell" | "exec_command" | "local_shell_call" | "exec_command_begin" | "bash"
+    );
+    if is_cmd {
+        let target = detail
+            .as_deref()
+            .map(|c| extract_first_line(c, 56))
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| name.to_string());
+        return WorkStep {
+            kind: WorkStepKind::Command,
+            verb: "Ran".to_string(),
+            target,
+            line_hint: None,
+            diff_stats: None,
+            link_url: None,
+            detail,
+        };
+    }
+    let (kind, verb) = if lower.contains("patch") || lower.contains("edit") {
+        (WorkStepKind::Edit, "Edited")
+    } else if lower.contains("read") {
+        (WorkStepKind::Read, "Analyzed")
+    } else if lower.contains("write") {
+        (WorkStepKind::Write, "Wrote")
+    } else {
+        (WorkStepKind::Other, "Called")
+    };
+    WorkStep {
+        kind,
+        verb: verb.to_string(),
+        target: name.to_string(),
+        line_hint: None,
+        diff_stats: None,
+        link_url: None,
+        detail,
+    }
+}
+
+fn extract_codex_detail(payload: &Value) -> Option<String> {
+    if let Some(cmd) = payload.get("command").and_then(Value::as_str) {
+        return Some(cmd.to_string());
+    }
+    if let Some(arr) = payload.get("command").and_then(Value::as_array) {
+        let joined: Vec<&str> = arr.iter().filter_map(Value::as_str).collect();
+        if !joined.is_empty() {
+            return Some(joined.join(" "));
+        }
+    }
+    payload
+        .get("arguments")
+        .and_then(Value::as_str)
+        .filter(|s| !s.trim().is_empty())
+        .map(str::to_string)
+}
+
+/// Extracts structured `WorkStep` entries from a Codex transcript record.
+pub fn extract_work_steps(val: &Value) -> Vec<WorkStep> {
+    let ty = val.get("type").and_then(Value::as_str).unwrap_or("");
+    let Some(payload) = val.get("payload") else {
+        return Vec::new();
+    };
+    let pt = payload.get("type").and_then(Value::as_str).unwrap_or("");
+    let is_resp = ty == "response_item"
+        && matches!(
+            pt,
+            "function_call" | "custom_tool_call" | "local_shell_call" | "web_search_call"
+        );
+    let is_evt = ty == "event_msg"
+        && matches!(pt, "exec_command_begin" | "mcp_tool_call_begin" | "tool_call");
+    if !is_resp && !is_evt {
+        return Vec::new();
+    }
+    let name = payload
+        .get("name")
+        .or_else(|| payload.get("tool_name"))
+        .and_then(Value::as_str)
+        .unwrap_or(pt);
+    vec![codex_step_from_name(name, extract_codex_detail(payload))]
 }

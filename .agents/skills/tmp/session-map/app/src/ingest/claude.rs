@@ -1,6 +1,10 @@
-use serde_json::Value;
+use serde_json::{Map, Value};
 
-use super::extract_text_from_value;
+use crate::model::{WorkStep, WorkStepKind};
+
+use super::{
+    compute_diff_stats, extract_first_line, extract_text_from_value, make_file_url, path_basename,
+};
 
 fn trim_non_empty(s: &str) -> Option<&str> {
     let trimmed = s.trim();
@@ -127,4 +131,107 @@ pub fn count_tool_calls(val: &Value) -> usize {
     } else {
         0
     }
+}
+
+fn input_str<'a>(input: Option<&'a Map<String, Value>>, key: &str) -> Option<&'a str> {
+    input?
+        .get(key)
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+}
+
+fn build_claude_file_step(
+    kind: WorkStepKind,
+    verb: &str,
+    input: Option<&Map<String, Value>>,
+    with_diff: bool,
+) -> WorkStep {
+    let path = input_str(input, "file_path");
+    let diff_stats = if with_diff {
+        let old_s = input.and_then(|m| m.get("old_string")).and_then(Value::as_str);
+        let new_s = input.and_then(|m| m.get("new_string")).and_then(Value::as_str);
+        (old_s.is_some() || new_s.is_some())
+            .then(|| compute_diff_stats(old_s.unwrap_or(""), new_s.unwrap_or("")))
+    } else {
+        None
+    };
+    WorkStep {
+        kind,
+        verb: verb.to_string(),
+        target: path.map(path_basename).unwrap_or_else(|| "file".to_string()),
+        line_hint: None,
+        diff_stats,
+        link_url: path.map(|p| make_file_url(p, None, None)),
+        detail: None,
+    }
+}
+
+fn build_claude_tool_step(item: &Value) -> Option<WorkStep> {
+    if item.get("type").and_then(Value::as_str) != Some("tool_use") {
+        return None;
+    }
+    let name = item.get("name").and_then(Value::as_str).unwrap_or("tool");
+    let input = item.get("input").and_then(Value::as_object);
+    let step = match name {
+        "Read" => build_claude_file_step(WorkStepKind::Read, "Analyzed", input, false),
+        "Edit" | "MultiEdit" => build_claude_file_step(WorkStepKind::Edit, "Edited", input, true),
+        "Write" => build_claude_file_step(WorkStepKind::Write, "Wrote", input, false),
+        "Bash" => {
+            let cmd = input_str(input, "command");
+            let target = input_str(input, "description")
+                .map(str::to_string)
+                .or_else(|| cmd.map(|c| extract_first_line(c, 56)))
+                .unwrap_or_else(|| "Bash".to_string());
+            WorkStep {
+                kind: WorkStepKind::Command,
+                verb: "Ran".to_string(),
+                target,
+                line_hint: None,
+                diff_stats: None,
+                link_url: None,
+                detail: cmd.map(str::to_string),
+            }
+        }
+        "Task" | "Agent" => WorkStep {
+            kind: WorkStepKind::Subagent,
+            verb: "Delegated".to_string(),
+            target: input_str(input, "description")
+                .or_else(|| input_str(input, "subagent_type"))
+                .unwrap_or(name)
+                .to_string(),
+            line_hint: None,
+            diff_stats: None,
+            link_url: None,
+            detail: None,
+        },
+        other => WorkStep {
+            kind: WorkStepKind::Other,
+            verb: "Called".to_string(),
+            target: other.to_string(),
+            line_hint: None,
+            diff_stats: None,
+            link_url: None,
+            detail: None,
+        },
+    };
+    Some(step)
+}
+
+/// Extracts structured `WorkStep` entries from a Claude Code assistant record.
+pub fn extract_work_steps(val: &Value) -> Vec<WorkStep> {
+    let ty = val.get("type").and_then(Value::as_str).unwrap_or("");
+    let role = val.get("role").and_then(Value::as_str).unwrap_or("");
+    if ty != "assistant" && role != "assistant" {
+        return Vec::new();
+    }
+    let Some(items) = val
+        .get("message")
+        .and_then(|m| m.get("content"))
+        .or_else(|| val.get("content"))
+        .and_then(Value::as_array)
+    else {
+        return Vec::new();
+    };
+    items.iter().filter_map(build_claude_tool_step).collect()
 }

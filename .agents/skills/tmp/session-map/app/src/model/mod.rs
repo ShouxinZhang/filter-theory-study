@@ -51,6 +51,28 @@ pub struct TurnSummary {
     pub byte_len: u64,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WorkStepKind {
+    Read,
+    Edit,
+    Write,
+    Command,
+    Subagent,
+    Other,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WorkStep {
+    pub kind: WorkStepKind,
+    pub verb: String,
+    pub target: String,
+    pub line_hint: Option<String>,
+    pub diff_stats: Option<(usize, usize)>,
+    pub link_url: Option<String>,
+    pub detail: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TurnDetail {
     pub turn_index: usize,
@@ -58,6 +80,10 @@ pub struct TurnDetail {
     pub agent_response: String,
     pub tool_call_count: usize,
     pub timestamp_bj: String,
+    #[serde(default)]
+    pub work_steps: Vec<WorkStep>,
+    #[serde(default)]
+    pub duration_secs: Option<u64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

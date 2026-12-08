@@ -125,6 +125,8 @@ pub struct Strings {
     pub detail_copy_raw: &'static str,
     pub detail_copy_raw_tip: &'static str,
     pub detail_demo_reply: &'static str,
+    pub detail_worked_open_file_tip: &'static str,
+    pub detail_worked_toggle_cmd_tip: &'static str,
 
     // ── File Viewer Drawer ──
     pub file_viewer_no_history_tip: &'static str,
@@ -392,6 +394,110 @@ pub fn fmt_live_offline(locale: Locale, err: &str) -> String {
     }
 }
 
+/// 轮次详情抽屉「Worked 过程折叠栏」一级标题文案。
+pub fn fmt_worked_header(locale: Locale, duration_secs: Option<u64>, step_count: usize) -> String {
+    match (locale, duration_secs.filter(|&s| s > 0)) {
+        (Locale::EnUs, Some(s)) if s >= 60 => {
+            let (m, rem) = (s / 60, s % 60);
+            if rem == 0 {
+                format!("Worked for {m}m")
+            } else {
+                format!("Worked for {m}m {rem}s")
+            }
+        }
+        (Locale::EnUs, Some(s)) => format!("Worked for {s}s"),
+        (Locale::EnUs, None) => {
+            let unit = if step_count == 1 { "step" } else { "steps" };
+            format!("Worked · {step_count} {unit}")
+        }
+        (Locale::ZhCn, Some(s)) if s >= 60 => {
+            let (m, rem) = (s / 60, s % 60);
+            if rem == 0 {
+                format!("已工作 {m} 分钟 · {step_count} 步")
+            } else {
+                format!("已工作 {m} 分 {rem} 秒 · {step_count} 步")
+            }
+        }
+        (Locale::ZhCn, Some(s)) => format!("已工作 {s} 秒 · {step_count} 步"),
+        (Locale::ZhCn, None) => format!("工作过程 · {step_count} 步"),
+    }
+}
+
+/// 轮次详情抽屉「Worked 过程折叠栏」动词本地化标签。
+pub fn fmt_work_verb(
+    locale: Locale,
+    kind: crate::model::WorkStepKind,
+    fallback: &str,
+) -> &str {
+    use crate::model::WorkStepKind;
+    match locale {
+        Locale::EnUs => fallback,
+        Locale::ZhCn => match kind {
+            WorkStepKind::Read => "查阅",
+            WorkStepKind::Edit => "编辑",
+            WorkStepKind::Write => "写入",
+            WorkStepKind::Command => "执行",
+            WorkStepKind::Subagent => "委派",
+            WorkStepKind::Other => "调用",
+        },
+    }
+}
+
+fn push_en_part(parts: &mut Vec<String>, count: usize, verb: &str, singular: &str, plural: &str) {
+    if count > 0 {
+        let unit = if count == 1 { singular } else { plural };
+        parts.push(format!("{verb} {count} {unit}"));
+    }
+}
+
+fn push_zh_part(parts: &mut Vec<String>, count: usize, verb: &str, unit: &str) {
+    if count > 0 {
+        parts.push(format!("{verb} {count} {unit}"));
+    }
+}
+
+/// 轮次详情抽屉「Worked 过程折叠栏」展开后的二级分组汇总文案。
+pub fn fmt_worked_summary(locale: Locale, steps: &[crate::model::WorkStep]) -> String {
+    use crate::model::WorkStepKind;
+    let (mut reads, mut edits, mut writes, mut cmds, mut subs, mut others) = (0, 0, 0, 0, 0, 0);
+    for step in steps {
+        match step.kind {
+            WorkStepKind::Read => reads += 1,
+            WorkStepKind::Edit => edits += 1,
+            WorkStepKind::Write => writes += 1,
+            WorkStepKind::Command => cmds += 1,
+            WorkStepKind::Subagent => subs += 1,
+            WorkStepKind::Other => others += 1,
+        }
+    }
+    let mut parts = Vec::new();
+    match locale {
+        Locale::EnUs => {
+            push_en_part(&mut parts, reads, "explored", "file", "files");
+            push_en_part(&mut parts, edits, "edited", "file", "files");
+            push_en_part(&mut parts, writes, "wrote", "file", "files");
+            push_en_part(&mut parts, cmds, "ran", "command", "commands");
+            push_en_part(&mut parts, subs, "delegated", "task", "tasks");
+            push_en_part(&mut parts, others, "called", "tool", "tools");
+            let joined = parts.join(", ");
+            let mut chars = joined.chars();
+            match chars.next() {
+                Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+                None => String::new(),
+            }
+        }
+        Locale::ZhCn => {
+            push_zh_part(&mut parts, reads, "查阅", "个文件");
+            push_zh_part(&mut parts, edits, "编辑", "个文件");
+            push_zh_part(&mut parts, writes, "写入", "个文件");
+            push_zh_part(&mut parts, cmds, "执行", "条命令");
+            push_zh_part(&mut parts, subs, "委派", "个子代理");
+            push_zh_part(&mut parts, others, "调用", "次工具");
+            parts.join("，")
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -484,5 +590,8 @@ mod tests {
         assert_eq!(fmt_node_count(Locale::EnUs, 1), "1 node");
         assert_eq!(fmt_proposal_node_count(Locale::ZhCn, 3), "· 3 节点");
         assert_eq!(fmt_proposal_node_count(Locale::EnUs, 2), "· 2 nodes");
+        assert_eq!(fmt_worked_header(Locale::EnUs, Some(60), 4), "Worked for 1m");
+        assert_eq!(fmt_worked_header(Locale::EnUs, Some(18), 2), "Worked for 18s");
+        assert_eq!(fmt_worked_header(Locale::ZhCn, None, 5), "工作过程 · 5 步");
     }
 }
