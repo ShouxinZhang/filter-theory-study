@@ -179,15 +179,24 @@ fn file_mtime(path: &Path) -> SystemTime {
         .unwrap_or(SystemTime::UNIX_EPOCH)
 }
 
-/// Discovers sessions from `<workspace>/.agents/.tmp/session/*/.source.json` and
-/// `~/.gemini/antigravity/brain/*/.system_generated/logs/transcript_full.jsonl`,
-/// sorted by source file modification time descending (newest first).
-pub fn discover_sessions(workspace_root: Option<&Path>) -> Vec<SessionInfo> {
-    let mut results: Vec<(SystemTime, SessionInfo)> = Vec::new();
-    let mut seen_ids: HashSet<String> = HashSet::new();
-    let mut seen_paths: HashSet<PathBuf> = HashSet::new();
+fn format_short_bj(mtime: SystemTime) -> String {
+    let Some(bj_offset) = FixedOffset::east_opt(8 * 3600) else {
+        return String::new();
+    };
+    let dt: DateTime<chrono::Utc> = mtime.into();
+    dt.with_timezone(&bj_offset).format("%m-%d %H:%M").to_string()
+}
 
-    // 1. Scan <workspace>/.agents/.tmp/session/*/.source.json
+/// Discovers sessions tracked in `<workspace>/.agents/.tmp/session/*/.source.json`.
+///
+/// Only sessions with an AI/user synced graph (`map/graph.json` or `map/agent-proposals.json`)
+/// are shown by default (falling back to all `.source.json` sessions if none have a graph yet),
+/// sorted by latest activity timestamp descending (newest first).
+pub fn discover_sessions(workspace_root: Option<&Path>) -> Vec<SessionInfo> {
+    let mut graph_synced: Vec<(SystemTime, SessionInfo)> = Vec::new();
+    let mut all_subscribed: Vec<(SystemTime, SessionInfo)> = Vec::new();
+    let mut seen_ids: HashSet<String> = HashSet::new();
+
     if let Some(ws) = workspace_root {
         let sessions_dir = ws.join(".agents").join(".tmp").join("session");
         if let Ok(entries) = fs::read_dir(&sessions_dir) {
@@ -222,6 +231,10 @@ pub fn discover_sessions(workspace_root: Option<&Path>) -> Vec<SessionInfo> {
                     .map(str::to_string)
                     .unwrap_or(fallback_id);
 
+                if !seen_ids.insert(session_id.clone()) {
+                    continue;
+                }
+
                 let Some(source_path_str) = val
                     .get("source_path")
                     .or_else(|| val.get("path"))
@@ -240,94 +253,52 @@ pub fn discover_sessions(workspace_root: Option<&Path>) -> Vec<SessionInfo> {
                     .filter(|h| *h != HarnessKind::Unknown)
                     .unwrap_or_else(|| infer_harness_from_path(&source_path));
 
+                let map_dir = dir_path.join("map");
+                let graph_file = map_dir.join("graph.json");
+                let proposals_file = map_dir.join("agent-proposals.json");
+                let has_graph = graph_file.is_file() || proposals_file.is_file();
+
+                let latest_mtime = file_mtime(&source_path)
+                    .max(file_mtime(&graph_file))
+                    .max(file_mtime(&proposals_file));
+
                 let title = val
                     .get("title")
                     .and_then(Value::as_str)
                     .map(str::trim)
                     .filter(|s| !s.is_empty())
                     .map(str::to_string)
-                    .unwrap_or_else(|| format!("{} {}", harness.label(), short_id(&session_id)));
+                    .unwrap_or_else(|| {
+                        let ts = format_short_bj(latest_mtime);
+                        if ts.is_empty() {
+                            short_id(&session_id)
+                        } else {
+                            format!("{ts} · {}", short_id(&session_id))
+                        }
+                    });
 
-                let map_dir = dir_path.join("map");
-                let mtime = file_mtime(&source_path);
-
-                seen_ids.insert(session_id.clone());
-                seen_paths.insert(source_path.clone());
-                results.push((
-                    mtime,
-                    SessionInfo {
-                        session_id,
-                        harness,
-                        title,
-                        source_path,
-                        map_dir,
-                    },
-                ));
-            }
-        }
-    }
-
-    // 2. Scan ~/.gemini/antigravity/brain/*/.system_generated/logs/transcript_full.jsonl
-    if let Some(home_os) = std::env::var_os("HOME") {
-        let home = PathBuf::from(home_os);
-        let brain_dir = home.join(".gemini").join("antigravity").join("brain");
-        if let Ok(entries) = fs::read_dir(&brain_dir) {
-            for entry in entries.flatten() {
-                let dir_path = entry.path();
-                if !dir_path.is_dir() {
-                    continue;
-                }
-                let Some(id) = dir_path
-                    .file_name()
-                    .and_then(|n| n.to_str())
-                    .map(str::to_string)
-                else {
-                    continue;
+                let info = SessionInfo {
+                    session_id,
+                    harness,
+                    title,
+                    source_path,
+                    map_dir,
                 };
-                if seen_ids.contains(&id) {
-                    continue;
-                }
-                let transcript = dir_path
-                    .join(".system_generated")
-                    .join("logs")
-                    .join("transcript_full.jsonl");
-                if !transcript.is_file() || seen_paths.contains(&transcript) {
-                    continue;
-                }
 
-                let map_dir = if let Some(ws) = workspace_root {
-                    ws.join(".agents")
-                        .join(".tmp")
-                        .join("session")
-                        .join(&id)
-                        .join("map")
+                if has_graph {
+                    graph_synced.push((latest_mtime, info));
                 } else {
-                    home.join(".local")
-                        .join("share")
-                        .join("prompt-graph")
-                        .join("sessions")
-                        .join(&id)
-                        .join("map")
-                };
-
-                let mtime = file_mtime(&transcript);
-                let title = format!("Antigravity {}", short_id(&id));
-
-                seen_ids.insert(id.clone());
-                seen_paths.insert(transcript.clone());
-                results.push((
-                    mtime,
-                    SessionInfo {
-                        session_id: id,
-                        harness: HarnessKind::Antigravity,
-                        title,
-                        source_path: transcript,
-                        map_dir,
-                    },
-                ));
+                    all_subscribed.push((latest_mtime, info));
+                }
             }
         }
     }
+
+    let mut results = if !graph_synced.is_empty() {
+        graph_synced
+    } else {
+        all_subscribed
+    };
 
     results.sort_by(|(mtime_a, info_a), (mtime_b, info_b)| {
         Reverse(mtime_a)
@@ -744,6 +715,65 @@ mod tests {
         assert_eq!(found.title, "自定义会话标题");
         assert_eq!(found.source_path, log_file);
         assert_eq!(found.map_dir, sess_dir.join("map"));
+
+        let _ = fs::remove_dir_all(&ws);
+    }
+
+    #[test]
+    fn test_discover_sessions_filters_graph_synced_and_sorts_by_time() {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let ws = std::env::temp_dir().join(format!("prompt_graph_filter_test_{nanos}"));
+        let root = ws.join(".agents").join(".tmp").join("session");
+
+        // 1. Subscribed session WITHOUT graph/proposals (should be excluded once graph sessions exist)
+        let plain_dir = root.join("sess-plain");
+        fs::create_dir_all(&plain_dir).unwrap();
+        let plain_log = ws.join("plain.jsonl");
+        fs::write(&plain_log, "{}\n").unwrap();
+        fs::write(
+            plain_dir.join(".source.json"),
+            serde_json::json!({ "sid": "sess-plain", "harness": "codex", "path": plain_log }).to_string(),
+        )
+        .unwrap();
+
+        // 2. Older graph-synced session
+        let older_dir = root.join("sess-older");
+        fs::create_dir_all(older_dir.join("map")).unwrap();
+        let older_log = ws.join("older.jsonl");
+        fs::write(&older_log, "{}\n").unwrap();
+        fs::write(
+            older_dir.join(".source.json"),
+            serde_json::json!({ "sid": "sess-older", "harness": "antigravity", "path": older_log }).to_string(),
+        )
+        .unwrap();
+        fs::write(older_dir.join("map").join("graph.json"), "{}").unwrap();
+
+        std::thread::sleep(std::time::Duration::from_millis(20));
+
+        // 3. Newer proposal-synced session
+        let newer_dir = root.join("sess-newer");
+        fs::create_dir_all(newer_dir.join("map")).unwrap();
+        let newer_log = ws.join("newer.jsonl");
+        fs::write(&newer_log, "{}\n").unwrap();
+        fs::write(
+            newer_dir.join(".source.json"),
+            serde_json::json!({ "sid": "sess-newer", "harness": "antigravity", "path": newer_log }).to_string(),
+        )
+        .unwrap();
+        fs::write(newer_dir.join("map").join("agent-proposals.json"), "{\"proposals\":[]}").unwrap();
+
+        // 4. Orphan subagent directory WITHOUT .source.json (must be ignored)
+        let orphan_dir = root.join("sess-orphan");
+        fs::create_dir_all(orphan_dir.join("map")).unwrap();
+        fs::write(orphan_dir.join("map").join("graph.json"), "{}").unwrap();
+
+        let sessions = discover_sessions(Some(&ws));
+        let ids: Vec<&str> = sessions.iter().map(|s| s.session_id.as_str()).collect();
+        assert_eq!(ids, vec!["sess-newer", "sess-older"]);
+        assert!(sessions[0].title.contains(" · sess-new"));
 
         let _ = fs::remove_dir_all(&ws);
     }
