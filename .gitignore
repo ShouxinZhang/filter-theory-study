@@ -1,4 +1,5 @@
 /.agents/.tmp/
 /.agents/assets/
+/.agents/skills/tmp/session-map/app/target/
 __pycache__/
 *.py[cod]

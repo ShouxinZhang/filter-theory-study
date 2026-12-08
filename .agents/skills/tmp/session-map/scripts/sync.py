@@ -73,9 +73,12 @@ def manage(argv):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == 'gui':
+        import graph
+        return graph.run_gui(argv[1:])
     if argv and argv[0] in {'list', 'show', 'subscribe', 'unsubscribe'}:
         return manage(argv)
-    ap = argparse.ArgumentParser(description='session-map 同步与监听工具；支持 list/show/subscribe/unsubscribe 子命令')
+    ap = argparse.ArgumentParser(description='session-map 同步与监听工具；支持 list/show/subscribe/unsubscribe/gui 子命令')
     ap.add_argument('sid', nargs='?', help='会话 ID 或前缀 (支持前 8 位)')
     ap.add_argument('--harness', choices=('auto', 'antigravity', 'codex', 'claude-code'), default='auto')
     ap.add_argument('--current', action='store_true', help='从当前 harness 的会话环境变量取得 ID')

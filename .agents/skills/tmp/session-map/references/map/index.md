@@ -12,6 +12,7 @@
 | 本次整理对象 | 输出位置（相对 session 目录） | 细则 |
 | --- | --- | --- |
 | 会话时序 | `map/map.md` | [map.md](map.md) |
+| 交互图谱 | `map/graph.json` / `map/agent-proposals.json` | [graph.md](graph.md) |
 | 数学讨论 | `map/math/<主题>.md` | [math.md](math.md) |
 | 开发任务 | `map/dev/<任务>.md` | [dev.md](dev.md) |
 

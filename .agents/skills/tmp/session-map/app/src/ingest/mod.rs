@@ -1,0 +1,773 @@
+pub mod antigravity;
+pub mod claude;
+pub mod codex;
+pub mod lazy_loader;
+
+use std::cmp::Reverse;
+use std::collections::HashSet;
+use std::fs::{self, File};
+use std::io::{BufRead, BufReader, Seek, SeekFrom};
+use std::path::{Path, PathBuf};
+use std::time::SystemTime;
+
+use chrono::{DateTime, FixedOffset, TimeZone};
+use serde_json::Value;
+
+use crate::model::{HarnessKind, SessionInfo, TurnSummary};
+
+pub use lazy_loader::load_turn_detail;
+
+const FIRST_LINE_MAX_CHARS: usize = 72;
+
+/// Extracts human-readable text from common JSON shapes (string, `{text}`, `{content}`, or array).
+pub(crate) fn extract_text_from_value(v: &Value) -> Option<String> {
+    match v {
+        Value::String(s) => Some(s.clone()),
+        Value::Object(map) => {
+            if let Some(t) = map.get("text").and_then(Value::as_str) {
+                return Some(t.to_string());
+            }
+            if let Some(c) = map.get("content") {
+                return extract_text_from_value(c);
+            }
+            if let Some(m) = map.get("message") {
+                return extract_text_from_value(m);
+            }
+            None
+        }
+        Value::Array(items) => {
+            let mut parts = Vec::new();
+            for item in items {
+                if let Some(text) = extract_text_from_value(item) {
+                    let trimmed = text.trim();
+                    if !trimmed.is_empty() {
+                        parts.push(trimmed.to_string());
+                    }
+                }
+            }
+            if parts.is_empty() {
+                None
+            } else {
+                Some(parts.join("\n"))
+            }
+        }
+        _ => None,
+    }
+}
+
+/// Formats an RFC3339/ISO8601 or Unix timestamp into Beijing Time (UTC+8) `YYYY-MM-DD HH:MM:SS`.
+pub(crate) fn format_timestamp_bj(raw: Option<&str>) -> String {
+    let Some(s) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
+        return String::new();
+    };
+    let Some(bj_offset) = FixedOffset::east_opt(8 * 3600) else {
+        return s.to_string();
+    };
+
+    if let Ok(dt) = DateTime::parse_from_rfc3339(s) {
+        return dt.with_timezone(&bj_offset).format("%Y-%m-%d %H:%M:%S").to_string();
+    }
+
+    if let Ok(num) = s.parse::<i64>() {
+        // Heuristic: > 10^12 is milliseconds, otherwise seconds.
+        let dt_utc = if num.abs() > 1_000_000_000_000 {
+            chrono::Utc.timestamp_millis_opt(num).single()
+        } else {
+            chrono::Utc.timestamp_opt(num, 0).single()
+        };
+        if let Some(dt) = dt_utc {
+            return dt.with_timezone(&bj_offset).format("%Y-%m-%d %H:%M:%S").to_string();
+        }
+    }
+
+    s.to_string()
+}
+
+/// Extracts the first non-empty line and truncates safely on UTF-8 char boundaries to `max_chars`.
+pub(crate) fn extract_first_line(text: &str, max_chars: usize) -> String {
+    let first = text
+        .lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty())
+        .unwrap_or("");
+
+    if max_chars == 0 {
+        return String::new();
+    }
+
+    let char_count = first.chars().count();
+    if char_count <= max_chars {
+        first.to_string()
+    } else if max_chars > 1 {
+        let mut out: String = first.chars().take(max_chars - 1).collect();
+        out.push('…');
+        out
+    } else {
+        first.chars().take(1).collect()
+    }
+}
+
+pub(crate) fn parse_user_prompt_for_harness(harness: HarnessKind, val: &Value) -> Option<String> {
+    match harness {
+        HarnessKind::Antigravity => antigravity::parse_user_prompt(val),
+        HarnessKind::Codex => codex::parse_user_prompt(val),
+        HarnessKind::ClaudeCode => claude::parse_user_prompt(val),
+        HarnessKind::Unknown => antigravity::parse_user_prompt(val)
+            .or_else(|| claude::parse_user_prompt(val))
+            .or_else(|| codex::parse_user_prompt(val)),
+    }
+}
+
+pub(crate) fn extract_timestamp_for_harness(harness: HarnessKind, val: &Value) -> Option<String> {
+    match harness {
+        HarnessKind::Antigravity => antigravity::extract_timestamp(val),
+        HarnessKind::Codex => codex::extract_timestamp(val),
+        HarnessKind::ClaudeCode => claude::extract_timestamp(val),
+        HarnessKind::Unknown => antigravity::extract_timestamp(val)
+            .or_else(|| claude::extract_timestamp(val))
+            .or_else(|| codex::extract_timestamp(val)),
+    }
+}
+
+pub(crate) fn parse_agent_response_for_harness(
+    harness: HarnessKind,
+    val: &Value,
+) -> Option<String> {
+    match harness {
+        HarnessKind::Antigravity => antigravity::parse_agent_response(val),
+        HarnessKind::Codex => codex::parse_agent_response(val),
+        HarnessKind::ClaudeCode => claude::parse_agent_response(val),
+        HarnessKind::Unknown => antigravity::parse_agent_response(val)
+            .or_else(|| claude::parse_agent_response(val))
+            .or_else(|| codex::parse_agent_response(val)),
+    }
+}
+
+pub(crate) fn count_tool_calls_for_harness(harness: HarnessKind, val: &Value) -> usize {
+    match harness {
+        HarnessKind::Antigravity => antigravity::count_tool_calls(val),
+        HarnessKind::Codex => codex::count_tool_calls(val),
+        HarnessKind::ClaudeCode => claude::count_tool_calls(val),
+        HarnessKind::Unknown => {
+            antigravity::count_tool_calls(val)
+                + claude::count_tool_calls(val)
+                + codex::count_tool_calls(val)
+        }
+    }
+}
+
+fn infer_harness_from_path(path: &Path) -> HarnessKind {
+    let s = path.to_string_lossy();
+    if s.contains("antigravity") || s.contains("transcript_full.jsonl") {
+        HarnessKind::Antigravity
+    } else if s.contains(".codex") || s.contains("rollout-") {
+        HarnessKind::Codex
+    } else if s.contains(".claude") {
+        HarnessKind::ClaudeCode
+    } else {
+        HarnessKind::Unknown
+    }
+}
+
+fn short_id(id: &str) -> String {
+    id.chars().take(8).collect()
+}
+
+fn file_mtime(path: &Path) -> SystemTime {
+    fs::metadata(path)
+        .and_then(|m| m.modified())
+        .unwrap_or(SystemTime::UNIX_EPOCH)
+}
+
+/// Discovers sessions from `<workspace>/.agents/.tmp/session/*/.source.json` and
+/// `~/.gemini/antigravity/brain/*/.system_generated/logs/transcript_full.jsonl`,
+/// sorted by source file modification time descending (newest first).
+pub fn discover_sessions(workspace_root: Option<&Path>) -> Vec<SessionInfo> {
+    let mut results: Vec<(SystemTime, SessionInfo)> = Vec::new();
+    let mut seen_ids: HashSet<String> = HashSet::new();
+    let mut seen_paths: HashSet<PathBuf> = HashSet::new();
+
+    // 1. Scan <workspace>/.agents/.tmp/session/*/.source.json
+    if let Some(ws) = workspace_root {
+        let sessions_dir = ws.join(".agents").join(".tmp").join("session");
+        if let Ok(entries) = fs::read_dir(&sessions_dir) {
+            for entry in entries.flatten() {
+                let dir_path = entry.path();
+                if !dir_path.is_dir() {
+                    continue;
+                }
+                let source_json = dir_path.join(".source.json");
+                if !source_json.is_file() {
+                    continue;
+                }
+                let Ok(raw) = fs::read_to_string(&source_json) else {
+                    continue;
+                };
+                let Ok(val) = serde_json::from_str::<Value>(&raw) else {
+                    continue;
+                };
+
+                let fallback_id = dir_path
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or("unknown")
+                    .to_string();
+
+                let session_id = val
+                    .get("session_id")
+                    .or_else(|| val.get("sid"))
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_string)
+                    .unwrap_or(fallback_id);
+
+                let Some(source_path_str) = val
+                    .get("source_path")
+                    .or_else(|| val.get("path"))
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                else {
+                    continue;
+                };
+                let source_path = PathBuf::from(source_path_str);
+
+                let harness = val
+                    .get("harness")
+                    .and_then(Value::as_str)
+                    .map(HarnessKind::from_str_loose)
+                    .filter(|h| *h != HarnessKind::Unknown)
+                    .unwrap_or_else(|| infer_harness_from_path(&source_path));
+
+                let title = val
+                    .get("title")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_string)
+                    .unwrap_or_else(|| format!("{} {}", harness.label(), short_id(&session_id)));
+
+                let map_dir = dir_path.join("map");
+                let mtime = file_mtime(&source_path);
+
+                seen_ids.insert(session_id.clone());
+                seen_paths.insert(source_path.clone());
+                results.push((
+                    mtime,
+                    SessionInfo {
+                        session_id,
+                        harness,
+                        title,
+                        source_path,
+                        map_dir,
+                    },
+                ));
+            }
+        }
+    }
+
+    // 2. Scan ~/.gemini/antigravity/brain/*/.system_generated/logs/transcript_full.jsonl
+    if let Some(home_os) = std::env::var_os("HOME") {
+        let home = PathBuf::from(home_os);
+        let brain_dir = home.join(".gemini").join("antigravity").join("brain");
+        if let Ok(entries) = fs::read_dir(&brain_dir) {
+            for entry in entries.flatten() {
+                let dir_path = entry.path();
+                if !dir_path.is_dir() {
+                    continue;
+                }
+                let Some(id) = dir_path
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .map(str::to_string)
+                else {
+                    continue;
+                };
+                if seen_ids.contains(&id) {
+                    continue;
+                }
+                let transcript = dir_path
+                    .join(".system_generated")
+                    .join("logs")
+                    .join("transcript_full.jsonl");
+                if !transcript.is_file() || seen_paths.contains(&transcript) {
+                    continue;
+                }
+
+                let map_dir = if let Some(ws) = workspace_root {
+                    ws.join(".agents")
+                        .join(".tmp")
+                        .join("session")
+                        .join(&id)
+                        .join("map")
+                } else {
+                    home.join(".local")
+                        .join("share")
+                        .join("prompt-graph")
+                        .join("sessions")
+                        .join(&id)
+                        .join("map")
+                };
+
+                let mtime = file_mtime(&transcript);
+                let title = format!("Antigravity {}", short_id(&id));
+
+                seen_ids.insert(id.clone());
+                seen_paths.insert(transcript.clone());
+                results.push((
+                    mtime,
+                    SessionInfo {
+                        session_id: id,
+                        harness: HarnessKind::Antigravity,
+                        title,
+                        source_path: transcript,
+                        map_dir,
+                    },
+                ));
+            }
+        }
+    }
+
+    results.sort_by(|(mtime_a, info_a), (mtime_b, info_b)| {
+        Reverse(mtime_a)
+            .cmp(&Reverse(mtime_b))
+            .then_with(|| info_a.session_id.cmp(&info_b.session_id))
+    });
+
+    results.into_iter().map(|(_, info)| info).collect()
+}
+
+/// Incrementally parses newly appended JSONL lines starting at `from_offset`,
+/// returning newly discovered `TurnSummary` entries and the new file offset.
+pub fn parse_turns_incremental(
+    path: &Path,
+    harness: HarnessKind,
+    from_offset: u64,
+    existing_turns: usize,
+) -> Result<(Vec<TurnSummary>, u64), String> {
+    let mut file = File::open(path)
+        .map_err(|e| format!("failed to open transcript {}: {e}", path.display()))?;
+    let file_len = file
+        .metadata()
+        .map_err(|e| format!("failed to stat transcript {}: {e}", path.display()))?
+        .len();
+
+    if file_len == 0 || from_offset >= file_len {
+        return Ok((Vec::new(), file_len));
+    }
+
+    file.seek(SeekFrom::Start(from_offset))
+        .map_err(|e| format!("failed to seek to {from_offset} in {}: {e}", path.display()))?;
+
+    let mut reader = BufReader::new(file);
+    let mut buf = Vec::with_capacity(4096);
+    let mut cursor = from_offset;
+    let mut new_turns: Vec<TurnSummary> = Vec::new();
+
+    loop {
+        buf.clear();
+        let line_start = cursor;
+        let n = reader
+            .read_until(b'\n', &mut buf)
+            .map_err(|e| format!("failed to read line in {}: {e}", path.display()))?;
+        if n == 0 {
+            break;
+        }
+
+        let ended_with_newline = buf.ends_with(b"\n");
+        let line = String::from_utf8_lossy(&buf);
+        let trimmed = line.trim();
+
+        if trimmed.is_empty() {
+            cursor += n as u64;
+            continue;
+        }
+
+        match serde_json::from_str::<Value>(trimmed) {
+            Ok(val) => {
+                if let Some(prompt_text) = parse_user_prompt_for_harness(harness, &val) {
+                    if let Some(prev) = new_turns.last_mut() {
+                        prev.byte_len = line_start.saturating_sub(prev.byte_offset);
+                    }
+                    let ts = extract_timestamp_for_harness(harness, &val);
+                    new_turns.push(TurnSummary {
+                        turn_index: existing_turns + new_turns.len(),
+                        first_line: extract_first_line(&prompt_text, FIRST_LINE_MAX_CHARS),
+                        timestamp_bj: format_timestamp_bj(ts.as_deref()),
+                        byte_offset: line_start,
+                        byte_len: 0,
+                    });
+                }
+                cursor += n as u64;
+            }
+            Err(_) => {
+                // If an incomplete trailing line without '\n' is being written right now,
+                // stop before advancing cursor so the next poll can parse it cleanly.
+                if !ended_with_newline {
+                    break;
+                }
+                cursor += n as u64;
+            }
+        }
+    }
+
+    // Keep the trailing turn's `byte_len == 0` because it is still open at EOF and
+    // subsequent agent responses may continue appending to it; `lazy_loader` safely
+    // scans until the next USER_INPUT or EOF when `byte_len == 0`.
+
+    Ok((new_turns, cursor))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn make_temp_file(name: &str, content: &str) -> PathBuf {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!("prompt_graph_ingest_test_{nanos}"));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(name);
+        fs::write(&path, content).unwrap();
+        path
+    }
+
+    #[test]
+    fn test_antigravity_multi_turn_and_lazy_load() {
+        let jsonl = concat!(
+            "{\"type\":\"USER_INPUT\",\"created_at\":\"2026-11-15T07:57:54Z\",\"content\":\"<USER_REQUEST>\\n第一轮问题：请分析系统黑屏\\n补充细节\\n</USER_REQUEST>\"}\n",
+            "{\"type\":\"PLANNER_RESPONSE\",\"created_at\":\"2026-11-15T07:57:55Z\",\"tool_calls\":[{\"name\":\"run_command\"},{\"name\":\"read_file\"}]}\n",
+            "{\"type\":\"PLANNER_RESPONSE\",\"created_at\":\"2026-11-15T07:58:00Z\",\"content\":\"已定位：GPU 驱动死锁\"}\n",
+            "{\"type\":\"USER_INPUT\",\"timestamp\":\"2026-11-15T08:00:00Z\",\"content\":[{\"text\":\"第二轮问题：如何修复？\"}]}\n",
+            "{\"type\":\"PLANNER_RESPONSE\",\"timestamp\":\"2026-11-15T08:00:05Z\",\"tool_calls\":[{\"name\":\"edit_file\"}],\"response\":\"重启并升级驱动\"}\n"
+        );
+        let path = make_temp_file("ag_multi.jsonl", jsonl);
+
+        let (turns, end_offset) =
+            parse_turns_incremental(&path, HarnessKind::Antigravity, 0, 0).unwrap();
+        assert_eq!(turns.len(), 2);
+        assert_eq!(end_offset, jsonl.len() as u64);
+
+        assert_eq!(turns[0].turn_index, 0);
+        assert_eq!(turns[0].first_line, "第一轮问题：请分析系统黑屏");
+        assert_eq!(turns[0].timestamp_bj, "2026-11-15 15:57:54");
+        assert_eq!(turns[0].byte_offset, 0);
+        assert_eq!(turns[0].byte_offset + turns[0].byte_len, turns[1].byte_offset);
+
+        assert_eq!(turns[1].turn_index, 1);
+        assert_eq!(turns[1].first_line, "第二轮问题：如何修复？");
+        assert_eq!(turns[1].timestamp_bj, "2026-11-15 16:00:00");
+        assert_eq!(turns[1].byte_len, 0);
+
+        let d0 = load_turn_detail(
+            &path,
+            HarnessKind::Antigravity,
+            turns[0].byte_offset,
+            turns[0].byte_len,
+            0,
+        )
+        .unwrap();
+        assert_eq!(d0.user_prompt, "第一轮问题：请分析系统黑屏\n补充细节");
+        assert_eq!(d0.agent_response, "已定位：GPU 驱动死锁");
+        assert_eq!(d0.tool_call_count, 2);
+        assert_eq!(d0.timestamp_bj, "2026-11-15 15:57:54");
+
+        // Also test byte_len == 0 mode (stops cleanly at next USER_INPUT)
+        let d0_unbounded = load_turn_detail(
+            &path,
+            HarnessKind::Antigravity,
+            turns[0].byte_offset,
+            0,
+            0,
+        )
+        .unwrap();
+        assert_eq!(d0_unbounded.agent_response, "已定位：GPU 驱动死锁");
+        assert_eq!(d0_unbounded.tool_call_count, 2);
+
+        let d1 = load_turn_detail(
+            &path,
+            HarnessKind::Antigravity,
+            turns[1].byte_offset,
+            turns[1].byte_len,
+            1,
+        )
+        .unwrap();
+        assert_eq!(d1.user_prompt, "第二轮问题：如何修复？");
+        assert_eq!(d1.agent_response, "重启并升级驱动");
+        assert_eq!(d1.tool_call_count, 1);
+
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn test_incremental_append_does_not_reread_history() {
+        let initial = concat!(
+            "{\"type\":\"USER_INPUT\",\"created_at\":\"2026-12-01T00:00:00Z\",\"content\":\"Turn A\"}\n",
+            "{\"type\":\"PLANNER_RESPONSE\",\"created_at\":\"2026-12-01T00:00:02Z\",\"content\":\"Resp A\"}\n"
+        );
+        let path = make_temp_file("ag_inc.jsonl", initial);
+
+        let (turns1, off1) =
+            parse_turns_incremental(&path, HarnessKind::Antigravity, 0, 0).unwrap();
+        assert_eq!(turns1.len(), 1);
+        assert_eq!(turns1[0].turn_index, 0);
+        assert_eq!(off1, initial.len() as u64);
+
+        // No new data yet
+        let (turns_empty, off_same) =
+            parse_turns_incremental(&path, HarnessKind::Antigravity, off1, turns1.len()).unwrap();
+        assert!(turns_empty.is_empty());
+        assert_eq!(off_same, off1);
+
+        // Append a second turn
+        let appended = concat!(
+            "{\"type\":\"USER_INPUT\",\"created_at\":\"2026-12-01T01:00:00Z\",\"content\":\"Turn B\"}\n",
+            "{\"type\":\"PLANNER_RESPONSE\",\"created_at\":\"2026-12-01T01:00:05Z\",\"content\":\"Resp B\"}\n"
+        );
+        {
+            let mut f = fs::OpenOptions::new().append(true).open(&path).unwrap();
+            f.write_all(appended.as_bytes()).unwrap();
+        }
+
+        let (turns2, off2) =
+            parse_turns_incremental(&path, HarnessKind::Antigravity, off1, turns1.len()).unwrap();
+        assert_eq!(turns2.len(), 1);
+        assert_eq!(turns2[0].turn_index, 1);
+        assert_eq!(turns2[0].first_line, "Turn B");
+        assert_eq!(turns2[0].byte_offset, off1);
+        assert_eq!(off2, (initial.len() + appended.len()) as u64);
+
+        let d1 = load_turn_detail(
+            &path,
+            HarnessKind::Antigravity,
+            turns2[0].byte_offset,
+            turns2[0].byte_len,
+            1,
+        )
+        .unwrap();
+        assert_eq!(d1.user_prompt, "Turn B");
+        assert_eq!(d1.agent_response, "Resp B");
+
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn test_hot_append_last_turn_lazy_load_sees_new_reply() {
+        let initial_user_only = "{\"type\":\"USER_INPUT\",\"created_at\":\"2026-12-07T10:00:00Z\",\"content\":\"热更新测试：请给出修复方案\"}\n";
+        let path = make_temp_file("ag_hot_reply.jsonl", initial_user_only);
+
+        let (turns1, off1) =
+            parse_turns_incremental(&path, HarnessKind::Antigravity, 0, 0).unwrap();
+        assert_eq!(turns1.len(), 1);
+        assert_eq!(turns1[0].turn_index, 0);
+        assert_eq!(turns1[0].byte_offset, 0);
+        assert_eq!(turns1[0].byte_len, 0);
+        assert_eq!(off1, initial_user_only.len() as u64);
+
+        let before = load_turn_detail(
+            &path,
+            HarnessKind::Antigravity,
+            turns1[0].byte_offset,
+            turns1[0].byte_len,
+            0,
+        )
+        .unwrap();
+        assert_eq!(before.user_prompt, "热更新测试：请给出修复方案");
+        assert!(before.agent_response.is_empty());
+
+        // Simulate agent appending PLANNER_RESPONSE after initial ingest
+        let reply = concat!(
+            "{\"type\":\"PLANNER_RESPONSE\",\"created_at\":\"2026-12-07T10:00:02Z\",\"tool_calls\":[{\"name\":\"read_file\"}]}\n",
+            "{\"type\":\"PLANNER_RESPONSE\",\"created_at\":\"2026-12-07T10:00:05Z\",\"content\":\"已追加完整 Agent 回复内容\"}\n"
+        );
+        {
+            let mut f = fs::OpenOptions::new().append(true).open(&path).unwrap();
+            f.write_all(reply.as_bytes()).unwrap();
+        }
+
+        let (turns2, off2) =
+            parse_turns_incremental(&path, HarnessKind::Antigravity, off1, turns1.len()).unwrap();
+        assert!(turns2.is_empty());
+        assert_eq!(off2, (initial_user_only.len() + reply.len()) as u64);
+
+        // Using the originally ingested TurnSummary (byte_len == 0) must read the appended reply
+        let after = load_turn_detail(
+            &path,
+            HarnessKind::Antigravity,
+            turns1[0].byte_offset,
+            turns1[0].byte_len,
+            0,
+        )
+        .unwrap();
+        assert_eq!(after.user_prompt, "热更新测试：请给出修复方案");
+        assert_eq!(after.agent_response, "已追加完整 Agent 回复内容");
+        assert_eq!(after.tool_call_count, 1);
+
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn test_codex_parse_and_lazy_load() {
+        let jsonl = concat!(
+            "{\"type\":\"event_msg\",\"timestamp\":\"2026-11-04T07:44:06Z\",\"payload\":{\"type\":\"user_message\",\"message\":\"实现增量解析器\"}}\n",
+            "{\"type\":\"response_item\",\"timestamp\":\"2026-11-04T07:44:07Z\",\"payload\":{\"type\":\"function_call\",\"name\":\"shell\"}}\n",
+            "{\"type\":\"event_msg\",\"timestamp\":\"2026-11-04T07:44:10Z\",\"payload\":{\"type\":\"agent_message\",\"message\":\"已完成 Codex 增量解析\"}}\n",
+            "{\"type\":\"response_item\",\"timestamp\":\"2026-11-04T07:45:00Z\",\"payload\":{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"补充单元测试\"}]}}\n",
+            "{\"type\":\"response_item\",\"timestamp\":\"2026-11-04T07:45:10Z\",\"payload\":{\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"测试全部通过\"}]}}\n"
+        );
+        let path = make_temp_file("codex.jsonl", jsonl);
+
+        let (turns, _) = parse_turns_incremental(&path, HarnessKind::Codex, 0, 0).unwrap();
+        assert_eq!(turns.len(), 2);
+        assert_eq!(turns[0].first_line, "实现增量解析器");
+        assert_eq!(turns[0].timestamp_bj, "2026-11-04 15:44:06");
+        assert_eq!(turns[1].first_line, "补充单元测试");
+
+        let d0 = load_turn_detail(
+            &path,
+            HarnessKind::Codex,
+            turns[0].byte_offset,
+            turns[0].byte_len,
+            0,
+        )
+        .unwrap();
+        assert_eq!(d0.user_prompt, "实现增量解析器");
+        assert_eq!(d0.agent_response, "已完成 Codex 增量解析");
+        assert_eq!(d0.tool_call_count, 1);
+
+        let d1 = load_turn_detail(
+            &path,
+            HarnessKind::Codex,
+            turns[1].byte_offset,
+            turns[1].byte_len,
+            1,
+        )
+        .unwrap();
+        assert_eq!(d1.agent_response, "测试全部通过");
+
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn test_claude_code_parse_skips_tool_results() {
+        let jsonl = concat!(
+            "{\"type\":\"user\",\"timestamp\":\"2026-11-14T22:59:06.246Z\",\"message\":{\"role\":\"user\",\"content\":\"研究仓库结构\"}}\n",
+            "{\"type\":\"assistant\",\"timestamp\":\"2026-11-14T22:59:10Z\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"name\":\"Bash\"},{\"type\":\"text\",\"text\":\"正在查看目录\"}]}}\n",
+            "{\"type\":\"user\",\"timestamp\":\"2026-11-14T22:59:12Z\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"content\":\"src/ Cargo.toml\"}]}}\n",
+            "{\"type\":\"assistant\",\"timestamp\":\"2026-11-14T22:59:15Z\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"仓库包含 Rust 模块\"}]}}\n"
+        );
+        let path = make_temp_file("claude.jsonl", jsonl);
+
+        let (turns, _) = parse_turns_incremental(&path, HarnessKind::ClaudeCode, 0, 0).unwrap();
+        // Pure tool_result user record must NOT create a new turn
+        assert_eq!(turns.len(), 1);
+        assert_eq!(turns[0].first_line, "研究仓库结构");
+        assert_eq!(turns[0].timestamp_bj, "2026-11-15 06:59:06");
+
+        let d0 = load_turn_detail(
+            &path,
+            HarnessKind::ClaudeCode,
+            turns[0].byte_offset,
+            turns[0].byte_len,
+            0,
+        )
+        .unwrap();
+        assert_eq!(d0.user_prompt, "研究仓库结构");
+        assert_eq!(d0.agent_response, "仓库包含 Rust 模块");
+        assert_eq!(d0.tool_call_count, 1);
+
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn test_utf8_chinese_first_line_truncation() {
+        let long_cn = "\n   \n这是一段非常长的中文提示词用于验证按字符边界安全截断而不是按字节截断导致panic的问题，这里继续补充更多汉字确保总长度远远超过七十二个字符限制！\n第二行内容";
+        let truncated = extract_first_line(long_cn, 72);
+        assert_eq!(truncated.chars().count(), 72);
+        assert!(truncated.ends_with('…'));
+        assert!(truncated.starts_with("这是一段非常长的中文提示词"));
+    }
+
+    #[test]
+    fn test_empty_and_missing_file_resilience() {
+        let empty_path = make_temp_file("empty.jsonl", "");
+        let (turns, off) =
+            parse_turns_incremental(&empty_path, HarnessKind::Antigravity, 0, 0).unwrap();
+        assert!(turns.is_empty());
+        assert_eq!(off, 0);
+
+        let detail_err = load_turn_detail(&empty_path, HarnessKind::Antigravity, 0, 0, 0);
+        assert!(detail_err.is_err());
+
+        let missing_path = empty_path.parent().unwrap().join("does_not_exist.jsonl");
+        assert!(parse_turns_incremental(&missing_path, HarnessKind::Antigravity, 0, 0).is_err());
+        assert!(load_turn_detail(&missing_path, HarnessKind::Antigravity, 0, 0, 0).is_err());
+
+        let _ = fs::remove_dir_all(empty_path.parent().unwrap());
+    }
+
+    #[test]
+    fn test_discover_sessions_from_workspace_source_json() {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let ws = std::env::temp_dir().join(format!("prompt_graph_ws_test_{nanos}"));
+        let sess_dir = ws.join(".agents").join(".tmp").join("session").join("test-sid-001");
+        fs::create_dir_all(&sess_dir).unwrap();
+
+        let log_file = ws.join("sample_transcript.jsonl");
+        fs::write(&log_file, "{\"type\":\"USER_INPUT\",\"content\":\"hi\"}\n").unwrap();
+
+        let source_json = serde_json::json!({
+            "sid": "test-sid-001",
+            "harness": "antigravity",
+            "path": log_file.to_string_lossy(),
+            "title": "自定义会话标题"
+        });
+        fs::write(
+            sess_dir.join(".source.json"),
+            serde_json::to_string_pretty(&source_json).unwrap(),
+        )
+        .unwrap();
+
+        let sessions = discover_sessions(Some(&ws));
+        let found = sessions.iter().find(|s| s.session_id == "test-sid-001");
+        assert!(found.is_some());
+        let found = found.unwrap();
+        assert_eq!(found.harness, HarnessKind::Antigravity);
+        assert_eq!(found.title, "自定义会话标题");
+        assert_eq!(found.source_path, log_file);
+        assert_eq!(found.map_dir, sess_dir.join("map"));
+
+        let _ = fs::remove_dir_all(&ws);
+    }
+
+    #[test]
+    fn test_model_serde_roundtrip() {
+        use crate::model::{AgentProposal, ProposalOp, ProposalQueue};
+
+        let q = ProposalQueue {
+            proposals: vec![AgentProposal {
+                id: "p1".into(),
+                summary: "归组两个节点".into(),
+                created_at: "2026-12-07 18:00:00".into(),
+                op: ProposalOp::CreateTopicAndGroup {
+                    parent_id: "root".into(),
+                    title: "主题 A".into(),
+                    node_ids: vec!["n1".into(), "n2".into()],
+                },
+            }],
+        };
+        let json = serde_json::to_string(&q).unwrap();
+        assert!(json.contains("\"op\":\"create_topic_and_group\""));
+        let decoded: ProposalQueue = serde_json::from_str(&json).unwrap();
+        assert_eq!(decoded.proposals.len(), 1);
+        assert_eq!(HarnessKind::ClaudeCode.label(), "Claude Code");
+    }
+}

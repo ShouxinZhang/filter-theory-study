@@ -42,6 +42,9 @@ python3 $S --all
 # Linux 上安装并启动后台监听服务，启用后每秒检查一次
 python3 $S --install-service
 python3 $S --status-service
+
+# 启动内置 Rust 会话图谱桌面应用 PromptGraph（按需增量编译，支持指定会话 ID）
+python3 $S gui [session-id或前8位]
 ```
 
 ## 工作流模块
@@ -67,12 +70,13 @@ python3 $S --status-service
 
 ### 代码维护
 
-- 运行代码和测试统一放在 `scripts/`，测试位于 `scripts/tests/`。
+- 运行代码和测试统一放在 `scripts/`，测试位于 `scripts/tests/`；Rust 桌面端 `PromptGraph` 源码位于 `app/`（`app/target/` 已 gitignore）。
 - 修改解析、渲染或同步逻辑前，按 [模块职责与调用流程](references/architecture.md) 找到负责模块。
 - 保留 `sync.py` 命令入口、已有状态文件及 `map/map.md`；运行回归测试，脚本升级后再重启监听服务。
 
 ## 参考
 
+- [references/map/graph.md](references/map/graph.md) 说明 PromptGraph 启动命令、`map/graph.json` 人类主权与 `map/agent-proposals.json` 提案协议。
 - [references/codex.md](references/codex.md) 说明 Codex 日志字段、导出范围和验证方法。
 - [references/claude.md](references/claude.md) 说明 Claude Code 日志字段、导出范围和验证方法。
 - [references/subscriptions.md](references/subscriptions.md) 说明查询字段、状态判断和退订语义。
