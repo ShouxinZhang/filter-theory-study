@@ -7,11 +7,10 @@ use std::hash::{Hash, Hasher};
 
 use egui::load::SizedTexture;
 use egui::{
-    pos2, vec2, Align, ColorImage, FontId, Frame, Image, Layout, Margin, Rect, Response, RichText,
-    Rounding, ScrollArea, Sense, Stroke, TextureHandle, TextureOptions, Ui, Vec2,
+    vec2, Align, ColorImage, Frame, Image, Layout, Margin, RichText, Rounding, ScrollArea, Sense,
+    Stroke, TextureHandle, TextureOptions, Ui,
 };
 
-use crate::ui::icons::{paint_icon, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 
 /// 纹理缓存容量上限，兼顾详情抽屉与右侧长公式文档共享复用且防止显存无限增长。
@@ -168,11 +167,16 @@ pub fn normalize_latex(tex: &str) -> String {
         }
 
         let ch = trimmed[i..].chars().next().unwrap();
-        out.push(ch);
+        match ch {
+            '☆' | '★' | '⋆' => out.push_str(r"\star "),
+            _ => out.push(ch),
+        }
         i += ch.len_utf8();
     }
 
-    out.trim().to_string()
+    out.replace(r"\text{\star }", r"\star ")
+        .trim()
+        .to_string()
 }
 
 /// 纯 Rust 渲染管线：TeX → `leaf-math` SVG → 暗黑前景适配 → `resvg` 抗锯齿 RGBA（premultiplied）。
@@ -460,12 +464,11 @@ pub fn latex_to_unicode_fallback(tex: &str) -> String {
     collapse_spaces(&out)
 }
 
-/// 渲染独立块级数学公式卡片（`$$ ... $$`）。
+/// 渲染块级数学公式（`$$ ... $$` / `\[ ... \]`）：无多余卡片边框与工具栏，纯粹居中排版（对齐标准 Markdown 预览），点击可复制 LaTeX 源码。
 pub fn render_math_block(ui: &mut Ui, tex: &str, cache: &mut MathCache) {
     let ctx = ui.ctx().clone();
     let now = ctx.input(|i| i.time);
     let hash = hash_tex(tex);
-    let is_raw = cache.raw_toggles.contains(&hash);
     let is_copied = cache
         .copied_hash
         .map(|(h, t)| h == hash && (now - t) < COPY_FEEDBACK_SECS)
@@ -476,183 +479,70 @@ pub fn render_math_block(ui: &mut Ui, tex: &str, cache: &mut MathCache) {
     }
 
     let (_, cached) = cache.get_or_render(&ctx, tex, true);
-    let is_fallback = matches!(cached, CachedMath::Fallback(_));
+    let hover_tip = if is_copied {
+        "✓ 已复制 LaTeX 源码".to_string()
+    } else {
+        format!("{}\n（点击复制 LaTeX）", tex.trim())
+    };
 
-    let mut toggle_raw_clicked = false;
     let mut copy_clicked = false;
+    let avail_w = ui.available_width().max(1.0);
 
-    let card_resp = Frame::none()
-        .fill(colors::MATH_BLOCK_BG)
-        .stroke(Stroke::new(1.0, colors::MATH_BLOCK_BORDER))
-        .rounding(Rounding::same(radii::MD))
-        .inner_margin(Margin {
-            left: spacing::MD,
-            right: spacing::MD,
-            top: spacing::SM,
-            bottom: spacing::MD,
-        })
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
+    ui.add_space(spacing::SM);
+    match cached {
+        CachedMath::Texture {
+            handle,
+            logical_size,
+        } => {
+            let tex_w = logical_size[0].max(1.0);
+            let tex_h = logical_size[1].max(1.0);
+            let display_size = vec2(tex_w, tex_h);
 
-            // ── 顶部紧凑工具条 ──
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
-
-                let badge_text = if is_fallback { "EQ · 文本" } else { "EQ" };
-                let badge_fg = if is_fallback {
-                    colors::CROSS_LINK
-                } else {
-                    colors::SYNTAX_TYPE
-                };
-                let badge_bg = if is_fallback {
-                    colors::CROSS_LINK_BG
-                } else {
-                    colors::with_alpha(colors::SYNTAX_TYPE, 28)
-                };
-
-                Frame::none()
-                    .fill(badge_bg)
-                    .rounding(Rounding::same(radii::SM))
-                    .inner_margin(Margin::symmetric(6.0, 2.0))
-                    .show(ui, |ui| {
-                        ui.label(
-                            RichText::new(badge_text)
-                                .size(10.5)
-                                .strong()
-                                .color(badge_fg),
-                        );
+            ScrollArea::horizontal()
+                .id_salt(("math_tex_scroll", hash))
+                .auto_shrink([false, true])
+                .show(ui, |ui| {
+                    ui.set_min_width(avail_w);
+                    ui.with_layout(Layout::top_down(Align::Center), |ui| {
+                        let sized = SizedTexture::new(handle.id(), display_size);
+                        let resp = ui
+                            .add(Image::from_texture(sized).sense(Sense::click()))
+                            .on_hover_text(hover_tip);
+                        if resp.hovered() {
+                            ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
+                        }
+                        if resp.clicked() {
+                            copy_clicked = true;
+                        }
                     });
-
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
-
-                    let (copy_icon, copy_label, copy_color) = if is_copied {
-                        (Icon::Check, "已复制", colors::LIVE_GREEN)
-                    } else {
-                        (Icon::Copy, "复制 TeX", colors::TEXT_MUTED)
-                    };
-                    if compact_icon_action_button(ui, copy_icon, copy_label, copy_color)
-                        .on_hover_text("复制原始 LaTeX 公式")
-                        .clicked()
-                    {
-                        copy_clicked = true;
-                    }
-
-                    let (toggle_icon, toggle_label, toggle_color) = if is_raw {
-                        (Icon::Eye, "渲染", colors::TEXT_PRIMARY)
-                    } else {
-                        (Icon::Code, "原文", colors::TEXT_MUTED)
-                    };
-                    if compact_icon_action_button(ui, toggle_icon, toggle_label, toggle_color)
-                        .on_hover_text(if is_raw {
-                            "切换回公式渲染视图"
-                        } else {
-                            "查看原始 LaTeX 源码"
-                        })
-                        .clicked()
-                    {
-                        toggle_raw_clicked = true;
-                    }
                 });
-            });
-
-            ui.add_space(spacing::XS + 2.0);
-
-            // 细分隔线
-            let sep_rect = ui.allocate_space(vec2(ui.available_width(), 1.0)).1;
-            if ui.is_rect_visible(sep_rect) {
-                ui.painter().line_segment(
-                    [sep_rect.left_center(), sep_rect.right_center()],
-                    Stroke::new(1.0, colors::with_alpha(colors::MATH_BLOCK_BORDER, 160)),
-                );
-            }
-
-            ui.add_space(spacing::SM);
-
-            // ── 正文区 ──
-            let avail_w = ui.available_width().max(1.0);
-            if is_raw {
-                ScrollArea::horizontal()
-                    .id_salt(("math_raw_scroll", hash))
-                    .show(ui, |ui| {
-                        ui.add(
-                            egui::Label::new(
-                                RichText::new(tex.trim())
-                                    .font(FontId::monospace(12.0))
-                                    .color(colors::TEXT_SECONDARY),
+        }
+        CachedMath::Fallback(unicode) => {
+            ScrollArea::horizontal()
+                .id_salt(("math_fb_scroll", hash))
+                .auto_shrink([false, true])
+                .show(ui, |ui| {
+                    ui.set_min_width(avail_w);
+                    ui.with_layout(Layout::top_down(Align::Center), |ui| {
+                        let resp = ui
+                            .add(
+                                egui::Label::new(
+                                    RichText::new(unicode)
+                                        .size(15.0)
+                                        .color(colors::TEXT_PRIMARY),
+                                )
+                                .sense(Sense::click()),
                             )
-                            .selectable(true),
-                        );
+                            .on_hover_text(hover_tip);
+                        if resp.clicked() {
+                            copy_clicked = true;
+                        }
                     });
-            } else {
-                match cached {
-                    CachedMath::Texture {
-                        handle,
-                        logical_size,
-                    } => {
-                        let tex_w = logical_size[0].max(1.0);
-                        let tex_h = logical_size[1].max(1.0);
-                        let display_size = vec2(tex_w, tex_h);
-
-                        ScrollArea::horizontal()
-                            .id_salt(("math_tex_scroll", hash))
-                            .show(ui, |ui| {
-                                ui.set_min_width(avail_w);
-                                ui.with_layout(
-                                    Layout::top_down(Align::Center),
-                                    |ui| {
-                                        let sized = SizedTexture::new(handle.id(), display_size);
-                                        ui.add(Image::from_texture(sized))
-                                            .on_hover_text(tex.trim());
-                                    },
-                                );
-                            });
-                    }
-                    CachedMath::Fallback(unicode) => {
-                        ScrollArea::horizontal()
-                            .id_salt(("math_fb_scroll", hash))
-                            .show(ui, |ui| {
-                                ui.set_min_width(avail_w);
-                                ui.with_layout(
-                                    Layout::top_down(Align::Center),
-                                    |ui| {
-                                        ui.add(
-                                            egui::Label::new(
-                                                RichText::new(unicode)
-                                                    .size(15.0)
-                                                    .color(colors::TEXT_PRIMARY),
-                                            )
-                                            .selectable(true),
-                                        )
-                                        .on_hover_text(format!("LaTeX: {}", tex.trim()));
-                                    },
-                                );
-                            });
-                    }
-                }
-            }
-        });
-
-    // 1px 顶部微高光
-    let rect = card_resp.response.rect;
-    if ui.is_rect_visible(rect) {
-        let hl_x0 = rect.left() + radii::MD;
-        let hl_x1 = rect.right() - radii::MD;
-        if hl_x1 > hl_x0 {
-            ui.painter().line_segment(
-                [pos2(hl_x0, rect.top() + 1.0), pos2(hl_x1, rect.top() + 1.0)],
-                Stroke::new(1.0, colors::TOP_HIGHLIGHT),
-            );
+                });
         }
     }
+    ui.add_space(spacing::SM);
 
-    if toggle_raw_clicked {
-        if is_raw {
-            cache.raw_toggles.remove(&hash);
-        } else {
-            cache.raw_toggles.insert(hash);
-        }
-    }
     if copy_clicked {
         ctx.copy_text(tex.to_string());
         cache.copied_hash = Some((hash, now));
@@ -709,75 +599,6 @@ pub fn render_inline_math(ui: &mut Ui, tex: &str, cache: &mut MathCache) {
             resp.response.on_hover_text(hover_tip);
         }
     }
-}
-
-/// 紧凑型工具条图标+文本按钮（无裸色构造）。
-fn compact_icon_action_button(
-    ui: &mut Ui,
-    icon: Icon,
-    label: &str,
-    fg_color: egui::Color32,
-) -> Response {
-    let font_id = FontId::proportional(11.0);
-    let galley = ui
-        .painter()
-        .layout_no_wrap(label.to_string(), font_id, fg_color);
-    let icon_size = 12.0;
-    let gap = 4.0;
-    let pad_x = 7.0;
-    let pad_y = 3.0;
-    let desired = vec2(
-        pad_x * 2.0 + icon_size + gap + galley.size().x,
-        (galley.size().y.max(icon_size) + pad_y * 2.0).max(20.0),
-    );
-
-    let (rect, resp) = ui.allocate_exact_size(desired, Sense::click());
-    if ui.is_rect_visible(rect) {
-        let bg = if resp.is_pointer_button_down_on() {
-            colors::BG_PRESS
-        } else if resp.hovered() {
-            colors::BG_HOVER
-        } else {
-            colors::BG_ELEVATED
-        };
-        let border = if resp.hovered() {
-            colors::NODE_TOPIC_BORDER
-        } else {
-            colors::MATH_BLOCK_BORDER
-        };
-        let active_fg = if resp.hovered() && fg_color == colors::TEXT_MUTED {
-            colors::TEXT_PRIMARY
-        } else {
-            fg_color
-        };
-
-        let painter = ui.painter();
-        painter.rect(
-            rect,
-            Rounding::same(radii::SM),
-            bg,
-            Stroke::new(1.0, border),
-        );
-
-        let icon_rect = Rect::from_center_size(
-            pos2(rect.left() + pad_x + icon_size * 0.5, rect.center().y),
-            Vec2::splat(icon_size),
-        );
-        paint_icon(painter, icon_rect, icon, active_fg);
-
-        let text_pos = pos2(
-            rect.left() + pad_x + icon_size + gap,
-            rect.center().y - galley.size().y * 0.5,
-        );
-        let text_galley = if active_fg == fg_color {
-            galley
-        } else {
-            painter.layout_no_wrap(label.to_string(), FontId::proportional(11.0), active_fg)
-        };
-        painter.galley(text_pos, text_galley, active_fg);
-    }
-
-    resp
 }
 
 /// 稳定哈希函数（FNV-1a 64-bit，跨运行一致）。

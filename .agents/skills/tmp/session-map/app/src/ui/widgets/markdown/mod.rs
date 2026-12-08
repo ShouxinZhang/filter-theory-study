@@ -311,7 +311,7 @@ fn render_block(
                 .fill(colors::BG_CANVAS)
                 .stroke(Stroke::new(1.0, colors::DIVIDER))
                 .rounding(Rounding::same(radii::MD))
-                .inner_margin(Margin::same(spacing::SM))
+                .inner_margin(Margin::symmetric(spacing::MD, spacing::SM))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ScrollArea::horizontal()
@@ -320,16 +320,17 @@ fn render_block(
                         .show(ui, |ui| {
                             egui::Grid::new(("md_table_grid", table_id))
                                 .striped(true)
-                                .spacing(vec2(spacing::LG, spacing::SM))
+                                .min_col_width(64.0)
+                                .spacing(vec2(24.0, 10.0))
                                 .show(ui, |ui| {
                                     if !headers.is_empty() {
                                         for cell in headers {
                                             Frame::none()
                                                 .fill(colors::BG_ELEVATED)
                                                 .rounding(Rounding::same(radii::SM))
-                                                .inner_margin(Margin::symmetric(6.0, 3.0))
+                                                .inner_margin(Margin::symmetric(8.0, 4.0))
                                                 .show(ui, |ui| {
-                                                    render_inlines(
+                                                    render_table_cell_inlines(
                                                         ui,
                                                         cell,
                                                         InlineStyle::table_header(),
@@ -343,7 +344,7 @@ fn render_block(
 
                                     for row in rows {
                                         for cell in row {
-                                            render_inlines(
+                                            render_table_cell_inlines(
                                                 ui,
                                                 cell,
                                                 InlineStyle::table_cell(),
@@ -363,6 +364,90 @@ fn render_block(
             ui.add_space(spacing::XS);
         }
     }
+}
+
+/// 表格单元格单行自然宽渲染：防止 `egui::Grid` 在 `ScrollArea::horizontal` 内将列宽压窄成竖排折行。
+fn render_table_cell_inlines(
+    ui: &mut Ui,
+    inlines: &[MdInline],
+    base_style: InlineStyle,
+    cache: &mut MarkdownCache,
+    clicked_links: &mut Vec<String>,
+) {
+    if inlines.is_empty() {
+        return;
+    }
+
+    if !contains_interactive_or_math(inlines) {
+        let mut job = LayoutJob::default();
+        job.wrap.max_width = f32::INFINITY;
+        append_inlines_to_job(&mut job, inlines, base_style);
+        ui.add(egui::Label::new(job).extend().selectable(true));
+        return;
+    }
+
+    let mut flat = Vec::new();
+    flatten_inlines(inlines, base_style, &mut flat);
+
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+        let mut pending_job = LayoutJob::default();
+        pending_job.wrap.max_width = f32::INFINITY;
+        let flush_job = |ui: &mut Ui, job: &mut LayoutJob| {
+            if !job.is_empty() {
+                let mut finished = std::mem::take(job);
+                finished.wrap.max_width = f32::INFINITY;
+                ui.add(egui::Label::new(finished).extend().selectable(true));
+            }
+        };
+
+        for token in &flat {
+            match token {
+                FlatInline::Text(text, style) => {
+                    pending_job.append(text, 0.0, style.to_text_format());
+                }
+                FlatInline::Code(code, style) => {
+                    pending_job.append(&format!(" {code} "), 0.0, style.to_code_format());
+                }
+                FlatInline::SoftBreak(style) => {
+                    pending_job.append(" ", 0.0, style.to_text_format());
+                }
+                FlatInline::HardBreak => {
+                    pending_job.append(" ", 0.0, base_style.to_text_format());
+                }
+                FlatInline::InlineMath(tex) => {
+                    flush_job(ui, &mut pending_job);
+                    ui.add_space(2.0);
+                    math_block::render_inline_math(ui, tex, &mut cache.math);
+                    ui.add_space(2.0);
+                }
+                FlatInline::Link { text, url, style } => {
+                    flush_job(ui, &mut pending_job);
+                    let mut rt = RichText::new(*text)
+                        .size(style.font_size)
+                        .color(colors::NODE_ACTIVE_TOPIC)
+                        .underline();
+                    if style.strong {
+                        rt = rt.strong();
+                    }
+                    let resp = ui
+                        .add(egui::Label::new(rt).extend().sense(Sense::click()))
+                        .on_hover_text(*url);
+                    if resp.hovered() {
+                        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+                    }
+                    if resp.clicked() {
+                        if is_external_url(url) {
+                            ui.ctx().open_url(OpenUrl::new_tab((*url).to_string()));
+                        } else {
+                            clicked_links.push((*url).to_string());
+                        }
+                    }
+                }
+            }
+        }
+        flush_job(ui, &mut pending_job);
+    });
 }
 
 /// 渲染一行或一段行内元素：
