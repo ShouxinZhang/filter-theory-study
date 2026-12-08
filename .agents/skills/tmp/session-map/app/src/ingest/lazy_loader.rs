@@ -252,14 +252,42 @@ fn process_turn_line(harness: HarnessKind, trimmed: &str, state: &mut TurnScanSt
     true
 }
 
+/// AGY 计时提供者：给定 (会话 ID, idx 闭区间) 返回步骤计时；失败返回 `None`。
+pub trait TimingProvider {
+    fn step_timings(&mut self, session_id: &str, idx_range: (u64, u64)) -> Option<StepTimings>;
+}
+
+/// 无缓存提供者：每次新开只读连接查询（原始行为）。
+pub struct DirectDb;
+
+impl TimingProvider for DirectDb {
+    fn step_timings(&mut self, session_id: &str, idx_range: (u64, u64)) -> Option<StepTimings> {
+        agy_db::load_step_timings(session_id, idx_range)
+    }
+}
+
+/// 不读 db 的提供者：恒用公开日志计时（基准中用于单测 transcript 解析耗时）。
+pub struct NoDb;
+
+impl TimingProvider for NoDb {
+    fn step_timings(&mut self, _: &str, _: (u64, u64)) -> Option<StepTimings> {
+        None
+    }
+}
+
 /// 默认读取 AGY 本地会话库毫秒计时；任何失败静默保留公开日志计时。
-fn load_db_timings(path: &Path, harness: HarnessKind, state: &mut TurnScanState) -> TimingSource {
+fn load_db_timings(
+    path: &Path,
+    harness: HarnessKind,
+    state: &mut TurnScanState,
+    provider: &mut dyn TimingProvider,
+) -> TimingSource {
     if harness != HarnessKind::Antigravity {
         return TimingSource::PublicLog;
     }
     let map = state.idx_range.and_then(|range| {
         let sid = agy_db::session_id_from_transcript_path(path)?;
-        agy_db::load_step_timings(&sid, range)
+        provider.step_timings(&sid, range)
     });
     match map {
         Some(map) => state.apply_db_timings(&map),
@@ -275,6 +303,17 @@ pub fn load_turn_detail(
     byte_offset: u64,
     byte_len: u64,
     turn_index: usize,
+) -> Result<TurnDetail, String> {
+    load_turn_detail_with(path, harness, (byte_offset, byte_len), turn_index, &mut DirectDb)
+}
+
+/// 同 [`load_turn_detail`]，但 db 计时经由 `provider`（可为增量缓存）获取。
+pub fn load_turn_detail_with(
+    path: &Path,
+    harness: HarnessKind,
+    (byte_offset, byte_len): (u64, u64),
+    turn_index: usize,
+    provider: &mut dyn TimingProvider,
 ) -> Result<TurnDetail, String> {
     let mut reader = open_reader_at_offset(path, byte_offset)?;
     let mut buf = Vec::with_capacity(4096);
@@ -306,7 +345,7 @@ pub fn load_turn_detail(
     }
 
     state.flush_trailing_steps();
-    let timing_source = load_db_timings(path, harness, &mut state);
+    let timing_source = load_db_timings(path, harness, &mut state, provider);
     let public_end = max_opt(state.last_ts_secs, state.turn_generic_end);
     let duration_secs = state
         .turn_db_secs

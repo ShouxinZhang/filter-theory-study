@@ -2,7 +2,9 @@ pub mod agy_db;
 pub mod antigravity;
 pub mod claude;
 pub mod codex;
+pub mod detail_cache;
 pub mod lazy_loader;
+pub mod timing_cache;
 
 use std::cmp::Reverse;
 use std::collections::HashSet;
@@ -16,7 +18,8 @@ use serde_json::Value;
 
 use crate::model::{HarnessKind, SessionInfo, TurnSummary, WorkStep};
 
-pub use lazy_loader::load_turn_detail;
+pub use detail_cache::TurnDetailCache;
+pub use lazy_loader::{load_turn_detail, load_turn_detail_with};
 
 const FIRST_LINE_MAX_CHARS: usize = 72;
 

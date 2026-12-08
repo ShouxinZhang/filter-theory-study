@@ -95,10 +95,10 @@ fn decode_timestamp_ms(buf: &[u8]) -> Option<i64> {
     (MIN_VALID_MS..=MAX_VALID_MS).contains(&ms).then_some(ms)
 }
 
-/// 从 `steps.metadata` 中解析 (start_ms, end_ms)：字段 1 为创建时间、字段 8 为完成时间。
+/// 从 `steps.metadata` 中解析 (start_ms, end_ms, 是否含完成时间)：字段 1 为创建、字段 8 为完成。
 ///
-/// 缺少完成时间时视为瞬时步骤（end = start）；end < start 或任何解码异常返回 `None`。
-pub fn decode_metadata_timing(buf: &[u8]) -> Option<(i64, i64)> {
+/// 缺少完成时间时视为瞬时步骤（end = start，第三项为 `false`）；end < start 或解码异常返回 `None`。
+pub fn decode_metadata_timing_ex(buf: &[u8]) -> Option<(i64, i64, bool)> {
     let (mut start, mut end, mut pos) = (None, None, 0usize);
     while pos < buf.len() {
         let (field, value, next) = read_field(buf, pos)?;
@@ -112,12 +112,18 @@ pub fn decode_metadata_timing(buf: &[u8]) -> Option<(i64, i64)> {
         }
     }
     let start = start?;
+    let completed = end.is_some();
     let end = end.unwrap_or(start);
-    (end >= start).then_some((start, end))
+    (end >= start).then_some((start, end, completed))
+}
+
+/// 从 `steps.metadata` 中解析 (start_ms, end_ms)；语义同 [`decode_metadata_timing_ex`]。
+pub fn decode_metadata_timing(buf: &[u8]) -> Option<(i64, i64)> {
+    decode_metadata_timing_ex(buf).map(|(s, e, _)| (s, e))
 }
 
 /// 定位 Antigravity 会话库路径：`$HOME/.gemini/antigravity/conversations/<cid>.db`。
-fn conversation_db_path(session_id: &str) -> Option<PathBuf> {
+pub fn conversation_db_path(session_id: &str) -> Option<PathBuf> {
     let valid_id = !session_id.is_empty()
         && session_id.chars().all(|c| c.is_ascii_hexdigit() || c == '-');
     if !valid_id {
@@ -138,33 +144,58 @@ pub fn session_id_from_transcript_path(path: &Path) -> Option<String> {
     parts.get(pos + 1).map(|s| s.to_string())
 }
 
-/// 以只读方式打开指定会话库文件并查询 idx 区间内的计时。
-pub fn load_step_timings_from_file(db_path: &Path, idx_range: (u64, u64)) -> Option<StepTimings> {
-    if !db_path.is_file() || idx_range.0 > idx_range.1 {
+/// 以 `SQLITE_OPEN_READ_ONLY` 打开会话库；文件缺失或打开失败返回 `None`。
+pub fn open_readonly(db_path: &Path) -> Option<Connection> {
+    if !db_path.is_file() {
         return None;
     }
     let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
     let conn = Connection::open_with_flags(db_path, flags).ok()?;
     conn.busy_timeout(BUSY_TIMEOUT).ok()?;
-    let lo = i64::try_from(idx_range.0).ok()?;
-    let hi = i64::try_from(idx_range.1).ok()?;
-    let mut stmt = conn
-        .prepare("SELECT idx, metadata FROM steps WHERE idx BETWEEN ?1 AND ?2")
-        .ok()?;
+    Some(conn)
+}
+
+/// 一行原始计时：(idx, 解码结果 (start, end, 是否已完成))；metadata 缺失或损坏时为 `None`。
+pub type RawTimingRow = (u64, Option<(i64, i64, bool)>);
+
+/// 在已打开连接上执行 `sql`（两个 i64 参数）并解码每行 metadata。
+pub fn query_raw_rows(conn: &Connection, sql: &str, a: i64, b: i64) -> Option<Vec<RawTimingRow>> {
+    let mut stmt = conn.prepare_cached(sql).ok()?;
     let rows = stmt
-        .query_map([lo, hi], |row| {
+        .query_map([a, b], |row| {
             Ok((row.get::<_, i64>(0)?, row.get::<_, Option<Vec<u8>>>(1)?))
         })
         .ok()?;
-    let mut out = StepTimings::new();
+    let mut out = Vec::new();
     for row in rows {
         let (idx, meta) = row.ok()?;
-        let timing = meta.as_deref().and_then(decode_metadata_timing);
-        if let (Ok(idx), Some(t)) = (u64::try_from(idx), timing) {
-            out.insert(idx, t);
-        }
+        let Ok(idx) = u64::try_from(idx) else { continue };
+        out.push((idx, meta.as_deref().and_then(decode_metadata_timing_ex)));
     }
+    Some(out)
+}
+
+/// 在已打开连接上查询 idx 闭区间内的计时（无缓存路径）。
+pub fn query_step_timings(conn: &Connection, idx_range: (u64, u64)) -> Option<StepTimings> {
+    if idx_range.0 > idx_range.1 {
+        return None;
+    }
+    let lo = i64::try_from(idx_range.0).ok()?;
+    let hi = i64::try_from(idx_range.1).ok()?;
+    let sql = "SELECT idx, metadata FROM steps WHERE idx BETWEEN ?1 AND ?2";
+    let out: StepTimings = query_raw_rows(conn, sql, lo, hi)?
+        .into_iter()
+        .filter_map(|(idx, t)| t.map(|(s, e, _)| (idx, (s, e))))
+        .collect();
     (!out.is_empty()).then_some(out)
+}
+
+/// 以只读方式打开指定会话库文件并查询 idx 区间内的计时。
+pub fn load_step_timings_from_file(db_path: &Path, idx_range: (u64, u64)) -> Option<StepTimings> {
+    if idx_range.0 > idx_range.1 {
+        return None;
+    }
+    query_step_timings(&open_readonly(db_path)?, idx_range)
 }
 
 /// 读取 Antigravity 会话 `session_id` 在 `idx_range`（闭区间）内每个步骤的毫秒级起止时间。

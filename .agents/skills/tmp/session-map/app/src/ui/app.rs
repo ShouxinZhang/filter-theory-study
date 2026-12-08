@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Frame, Key, Margin, Modifiers, Stroke};
 
-use crate::ingest::{discover_sessions, load_turn_detail, parse_turns_incremental};
+use crate::ingest::{discover_sessions, parse_turns_incremental, TurnDetailCache};
 use crate::layout::{compute_layout, GraphLayout, LayoutMode};
 use crate::model::{GraphDoc, ProposalQueue, SessionInfo, TurnDetail};
 use crate::ui::demo::{empty_initial_state, session_from_external_path};
@@ -50,6 +50,7 @@ pub struct PromptGraphApp {
     outline_state: OutlineState,
     pub(super) canvas_state: CanvasState,
     pub(super) md_cache: MarkdownCache,
+    turn_cache: TurnDetailCache,
     pub(super) ui_state: UiState,
     pub(super) ui_state_dirty: bool,
     pub(super) last_state_save: Instant,
@@ -88,7 +89,7 @@ impl PromptGraphApp {
             inspected_detail: None, file_viewer: None, show_outline, show_graph,
             show_proposals: false, show_settings: false, settings_tab: SettingsTab::default(),
             outline_state: OutlineState::default(), canvas_state: CanvasState::default(),
-            md_cache, ui_state, ui_state_dirty: false, last_state_save: Instant::now(),
+            md_cache, turn_cache: TurnDetailCache::default(), ui_state, ui_state_dirty: false, last_state_save: Instant::now(),
             live_status: initial_live_status, is_demo: true,
         };
         if !app.sessions.is_empty() {
@@ -354,13 +355,12 @@ impl PromptGraphApp {
                 agent_response: strings(self.ui_state.locale).detail_demo_reply.into(),
                 tool_call_count: 2,
                 timestamp_bj: node.timestamp_bj.clone(),
-                work_steps: Vec::new(),
-                duration_secs: None,
-                segments: Vec::new(),
-                timing_source: Default::default(),
+                work_steps: Vec::new(), duration_secs: None,
+                segments: Vec::new(), timing_source: Default::default(),
             })
         } else {
-            load_turn_detail(Path::new(&self.doc.source_path), self.doc.harness, node.byte_offset, node.byte_len, idx)
+            let (path, span) = (Path::new(&self.doc.source_path), (node.byte_offset, node.byte_len));
+            self.turn_cache.load(path, self.doc.harness, span, idx)
         };
         self.inspected_detail = Some((id, detail));
     }
