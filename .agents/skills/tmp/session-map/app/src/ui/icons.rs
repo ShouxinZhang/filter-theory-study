@@ -1,10 +1,11 @@
 use egui::{Align2, Color32, FontId, Painter, Rect, Response, Sense, Ui, Vec2};
 use egui_phosphor::regular;
 
-/// L1 图标枚举（共 26 枚，全部由开源 Phosphor Icons 矢量字体渲染，高分抗锯齿、零手绘锯齿）。
+/// L1 图标枚举（共 27 枚，全部由开源 Phosphor Icons 矢量字体渲染，高分抗锯齿、零手绘锯齿）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Icon {
     Logo,
+    Menu,
     Tree,
     Branch,
     Prompt,
@@ -33,9 +34,10 @@ pub enum Icon {
 }
 
 impl Icon {
-    pub fn all() -> [Icon; 26] {
+    pub fn all() -> [Icon; 27] {
         [
             Icon::Logo,
+            Icon::Menu,
             Icon::Tree,
             Icon::Branch,
             Icon::Prompt,
@@ -67,6 +69,7 @@ impl Icon {
     pub fn name(self) -> &'static str {
         match self {
             Icon::Logo => "Logo",
+            Icon::Menu => "Menu",
             Icon::Tree => "Tree",
             Icon::Branch => "Branch",
             Icon::Prompt => "Prompt",
@@ -99,6 +102,7 @@ impl Icon {
     pub fn glyph(self) -> &'static str {
         match self {
             Icon::Logo => regular::GRAPH,
+            Icon::Menu => regular::TEXT_ALIGN_LEFT,
             Icon::Tree => regular::TREE_STRUCTURE,
             Icon::Branch => regular::GIT_BRANCH,
             Icon::Prompt => regular::CHAT_TEXT,

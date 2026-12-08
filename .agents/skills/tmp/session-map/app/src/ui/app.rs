@@ -16,6 +16,7 @@ use crate::store::{
 use crate::ui::i18n::{fmt_live_hot_sync, fmt_live_offline, strings, Locale};
 use crate::ui::tokens::{apply_theme, colors, configure_fonts, spacing};
 use crate::ui::views::{
+    activity_bar::render_activity_bar,
     file_viewer_drawer::{
         ensure_link_note_file, load_local_file, parse_local_link, FileViewerState,
     },
@@ -439,6 +440,75 @@ impl PromptGraphApp {
             self.canvas_state.needs_fit = true;
         }
     }
+    fn render_chrome_and_outline(
+        &mut self,
+        ctx: &egui::Context,
+        locale: Locale,
+        actions: &mut Vec<AppAction>,
+    ) {
+        let top_bar_props = TopBarProps {
+            doc: &self.doc,
+            selected_node: self.selected_node.as_deref(),
+            layout_mode: self.layout_mode,
+            can_undo: self.undo_stack.can_undo(),
+            can_redo: self.undo_stack.can_redo(),
+            link_mode_active: self.link_source.is_some(),
+            show_graph: self.show_graph,
+            proposal_count: self.proposals.proposals.len(),
+            live_status: &self.live_status,
+            locale,
+        };
+
+        egui::TopBottomPanel::top("pg_top")
+            .exact_height(spacing::TOP_BAR_HEIGHT)
+            .frame(
+                Frame::none()
+                    .fill(colors::TITLE_BAR_BG)
+                    .stroke(Stroke::new(1.0, colors::DIVIDER))
+                    .inner_margin(Margin::symmetric(spacing::MD, 0.0)),
+            )
+            .show(ctx, |ui| render_top_bar(ui, &top_bar_props, actions));
+
+        egui::SidePanel::left("pg_activity_bar")
+            .exact_width(spacing::ACTIVITY_BAR_WIDTH)
+            .resizable(false)
+            .frame(
+                Frame::none()
+                    .fill(colors::ACTIVITY_BAR_BG)
+                    .stroke(Stroke::new(1.0, colors::DIVIDER))
+                    .inner_margin(Margin::symmetric(0.0, spacing::SM)),
+            )
+            .show(ctx, |ui| {
+                render_activity_bar(
+                    ui,
+                    self.show_outline,
+                    self.show_graph,
+                    self.show_settings,
+                    locale,
+                    actions,
+                );
+            });
+
+        if self.show_outline {
+            egui::SidePanel::left("pg_outline")
+                .default_width(spacing::OUTLINE_WIDTH)
+                .min_width(220.0)
+                .frame(panel_frame(Margin::same(spacing::MD)))
+                .show(ctx, |ui| {
+                    render_tree_outline(
+                        ui,
+                        &self.sessions,
+                        self.active_session_idx,
+                        &self.doc,
+                        self.selected_node.as_deref(),
+                        self.link_source.as_deref(),
+                        &mut self.outline_state,
+                        locale,
+                        actions,
+                    );
+                });
+        }
+    }
 }
 
 impl eframe::App for PromptGraphApp {
@@ -450,44 +520,8 @@ impl eframe::App for PromptGraphApp {
         self.handle_shortcuts(ctx, &mut actions);
 
         let locale = self.ui_state.locale;
-        let top_bar_props = TopBarProps {
-            sessions: &self.sessions,
-            active_session_idx: self.active_session_idx,
-            doc: &self.doc,
-            selected_node: self.selected_node.as_deref(),
-            layout_mode: self.layout_mode,
-            can_undo: self.undo_stack.can_undo(),
-            can_redo: self.undo_stack.can_redo(),
-            link_mode_active: self.link_source.is_some(),
-            show_outline: self.show_outline,
-            show_graph: self.show_graph,
-            proposal_count: self.proposals.proposals.len(),
-            live_status: &self.live_status,
-            locale,
-        };
+        self.render_chrome_and_outline(ctx, locale, &mut actions);
 
-        egui::TopBottomPanel::top("pg_top")
-            .exact_height(spacing::TOP_BAR_HEIGHT)
-            .frame(panel_frame(Margin::symmetric(spacing::MD, 0.0)))
-            .show(ctx, |ui| render_top_bar(ui, &top_bar_props, &mut actions));
-
-        if self.show_outline {
-            egui::SidePanel::left("pg_outline")
-                .default_width(spacing::OUTLINE_WIDTH)
-                .min_width(220.0)
-                .frame(panel_frame(Margin::same(spacing::MD)))
-                .show(ctx, |ui| {
-                    render_tree_outline(
-                        ui,
-                        &self.doc,
-                        self.selected_node.as_deref(),
-                        self.link_source.as_deref(),
-                        &mut self.outline_state,
-                        locale,
-                        &mut actions,
-                    );
-                });
-        }
         if self
             .inspected_detail
             .as_ref()

@@ -256,6 +256,8 @@ impl GalleryApp {
                     ui.set_max_width(spacing::OUTLINE_WIDTH);
                     render_tree_outline(
                         ui,
+                        &[],
+                        0,
                         &self.doc,
                         self.selected_node.as_deref(),
                         self.link_source.as_deref(),

@@ -8,6 +8,8 @@ pub mod colors {
     // ── 背景层级（纯黑到深炭灰） ──
     pub const BG_VOID: Color32 = Color32::from_rgb(0x00, 0x00, 0x00);
     pub const BG_SURFACE: Color32 = Color32::from_rgb(0x12, 0x12, 0x12);
+    pub const TITLE_BAR_BG: Color32 = Color32::from_rgb(0x1A, 0x1B, 0x20);
+    pub const ACTIVITY_BAR_BG: Color32 = Color32::from_rgb(0x0E, 0x0F, 0x13);
     pub const BG_CANVAS: Color32 = Color32::from_rgb(0x0B, 0x0B, 0x0D);
     pub const BG_ELEVATED: Color32 = Color32::from_rgb(0x1C, 0x1C, 0x20);
     pub const BG_HOVER: Color32 = Color32::from_rgb(0x24, 0x24, 0x29);
@@ -104,6 +106,7 @@ pub mod radii {
 
 /// 布局尺寸与间距规范。
 pub mod spacing {
+    pub const ACTIVITY_BAR_WIDTH: f32 = 44.0;
     pub const OUTLINE_WIDTH: f32 = 286.0;
     pub const DRAWER_WIDTH: f32 = 440.0;
     pub const TOP_BAR_HEIGHT: f32 = 46.0;

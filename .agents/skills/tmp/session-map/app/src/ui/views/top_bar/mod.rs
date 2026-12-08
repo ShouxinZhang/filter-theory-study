@@ -1,12 +1,12 @@
 mod window_chrome;
 
 use egui::{
-    pos2, Align, Align2, Color32, ComboBox, CursorIcon, FontId, Layout, Painter, Rect, Response,
-    Rounding, Sense, Stroke, Ui, Vec2,
+    pos2, Align, Align2, Color32, CursorIcon, FontId, Layout, Painter, Rect, Response, Rounding,
+    Sense, Stroke, Ui, Vec2,
 };
 
 use crate::layout::LayoutMode;
-use crate::model::{GraphDoc, HarnessKind, SessionInfo};
+use crate::model::GraphDoc;
 use crate::ui::atoms::{
     icon_button, icon_label_button, live_dot_badge, toolbar_divider, toolbar_group,
 };
@@ -19,32 +19,16 @@ use self::window_chrome::{handle_title_bar_drag, render_file_menu, render_window
 
 /// 顶栏渲染所需的只读视图状态快照。
 pub struct TopBarProps<'a> {
-    pub sessions: &'a [SessionInfo],
-    pub active_session_idx: usize,
     pub doc: &'a GraphDoc,
     pub selected_node: Option<&'a str>,
     pub layout_mode: LayoutMode,
     pub can_undo: bool,
     pub can_redo: bool,
     pub link_mode_active: bool,
-    pub show_outline: bool,
     pub show_graph: bool,
     pub proposal_count: usize,
     pub live_status: &'a str,
     pub locale: Locale,
-}
-
-fn harness_short_tag(harness: HarnessKind) -> &'static str {
-    match harness {
-        HarnessKind::Antigravity => "AGY",
-        HarnessKind::Codex => "Codex",
-        HarnessKind::ClaudeCode => "Claude",
-        HarnessKind::Unknown => "Other",
-    }
-}
-
-fn format_session_label(session: &SessionInfo) -> String {
-    format!("[{}] {}", harness_short_tag(session.harness), session.title)
 }
 
 fn is_live_status(status: &str) -> bool {
@@ -82,69 +66,12 @@ fn render_left_controls(ui: &mut Ui, props: &TopBarProps<'_>, actions: &mut Vec<
     render_file_menu(ui, props.locale, actions);
     toolbar_divider(ui);
 
-    toolbar_group(ui, |ui| {
-        if icon_button(ui, Icon::Tree, s.top_bar_toggle_outline_tip, props.show_outline).clicked() {
-            actions.push(AppAction::ToggleOutline);
-        }
-        if icon_button(ui, Icon::Logo, s.top_bar_toggle_graph_tip, props.show_graph).clicked() {
-            actions.push(AppAction::ToggleGraph);
-        }
-    });
-
-    toolbar_divider(ui);
-
-    toolbar_group(ui, |ui| {
-        render_session_selector(
-            ui,
-            props.sessions,
-            props.active_session_idx,
-            props.locale,
-            actions,
-        );
-        if icon_button(ui, Icon::Refresh, s.top_bar_refresh_tip, false).clicked() {
-            actions.push(AppAction::RefreshSessions);
-        }
-    });
-
-    toolbar_divider(ui);
-
     let status_text = if props.live_status.trim().is_empty() {
         s.top_bar_not_watching
     } else {
         props.live_status.trim()
     };
     live_dot_badge(ui, status_text, is_live_status(status_text));
-}
-
-fn render_session_selector(
-    ui: &mut Ui,
-    sessions: &[SessionInfo],
-    active_session_idx: usize,
-    locale: Locale,
-    actions: &mut Vec<AppAction>,
-) {
-    let s = strings(locale);
-    let current_label = sessions
-        .get(active_session_idx)
-        .map(format_session_label)
-        .unwrap_or_else(|| s.top_bar_no_sessions.to_string());
-
-    ComboBox::from_id_salt("top_bar_session_selector")
-        .width(224.0)
-        .selected_text(current_label)
-        .show_ui(ui, |ui| {
-            if sessions.is_empty() {
-                ui.weak(s.top_bar_no_sessions_hint);
-                return;
-            }
-            for (idx, session) in sessions.iter().enumerate() {
-                let label = format_session_label(session);
-                let selected = idx == active_session_idx;
-                if ui.selectable_label(selected, label).clicked() && !selected {
-                    actions.push(AppAction::SwitchSession(idx));
-                }
-            }
-        });
 }
 
 fn render_right_controls(ui: &mut Ui, props: &TopBarProps<'_>, actions: &mut Vec<AppAction>) {
@@ -172,23 +99,24 @@ fn render_right_controls(ui: &mut Ui, props: &TopBarProps<'_>, actions: &mut Vec
                 }
             });
         });
-        toolbar_divider(ui);
 
-        toolbar_group(ui, |ui| {
-            render_link_controls(
-                ui,
-                props.doc,
-                props.selected_node,
-                props.link_mode_active,
-                props.locale,
-                actions,
-            );
-        });
-        toolbar_divider(ui);
-
-        toolbar_group(ui, |ui| {
-            render_layout_controls(ui, props.layout_mode, props.locale, actions);
-        });
+        if props.show_graph {
+            toolbar_divider(ui);
+            toolbar_group(ui, |ui| {
+                render_link_controls(
+                    ui,
+                    props.doc,
+                    props.selected_node,
+                    props.link_mode_active,
+                    props.locale,
+                    actions,
+                );
+            });
+            toolbar_divider(ui);
+            toolbar_group(ui, |ui| {
+                render_layout_controls(ui, props.layout_mode, props.locale, actions);
+            });
+        }
     });
 }
 

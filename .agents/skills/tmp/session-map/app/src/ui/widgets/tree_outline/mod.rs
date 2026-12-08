@@ -5,9 +5,12 @@ mod row_actions;
 
 use std::collections::HashSet;
 
-use egui::{Align, Frame, Layout, Margin, RichText, Rounding, ScrollArea, Sense, Stroke, Ui, Vec2};
+use egui::{
+    Align, ComboBox, Frame, Layout, Margin, RichText, Rounding, ScrollArea, Sense, Stroke, Ui,
+    Vec2,
+};
 
-use crate::model::GraphDoc;
+use crate::model::{GraphDoc, HarnessKind, SessionInfo};
 use crate::ui::atoms::{icon_button, icon_label_button, search_input, section_header};
 use crate::ui::i18n::{fmt_outline_counts, fmt_outline_link_source, strings, Locale};
 use crate::ui::icons::{paint_icon, Icon};
@@ -36,8 +39,11 @@ pub struct OutlineState {
 }
 
 /// 渲染 L3 左侧可无限折叠时序思维树大纲微件。
+#[allow(clippy::too_many_arguments)]
 pub fn render_tree_outline(
     ui: &mut Ui,
+    sessions: &[SessionInfo],
+    active_session_idx: usize,
     doc: &GraphDoc,
     selected_node: Option<&str>,
     link_source: Option<&str>,
@@ -47,6 +53,9 @@ pub fn render_tree_outline(
 ) {
     let s = strings(locale);
     prune_stale_state(doc, state);
+
+    render_session_selector_row(ui, sessions, active_session_idx, locale, actions);
+    ui.add_space(spacing::SM);
 
     let (topic_count, prompt_count) = count_nodes(doc);
     render_outline_header(ui, topic_count, prompt_count, locale, actions);
@@ -106,6 +115,58 @@ fn prune_stale_state(doc: &GraphDoc, state: &mut OutlineState) {
     {
         state.moving_node = None;
     }
+}
+
+fn harness_short_tag(harness: HarnessKind) -> &'static str {
+    match harness {
+        HarnessKind::Antigravity => "AGY",
+        HarnessKind::Codex => "Codex",
+        HarnessKind::ClaudeCode => "Claude",
+        HarnessKind::Unknown => "Other",
+    }
+}
+
+fn format_session_label(session: &SessionInfo) -> String {
+    format!("[{}] {}", harness_short_tag(session.harness), session.title)
+}
+
+fn render_session_selector_row(
+    ui: &mut Ui,
+    sessions: &[SessionInfo],
+    active_session_idx: usize,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let s = strings(locale);
+    let current_label = sessions
+        .get(active_session_idx)
+        .map(format_session_label)
+        .unwrap_or_else(|| s.top_bar_no_sessions.to_string());
+
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        let combo_width = (ui.available_width() - 34.0).max(120.0);
+        ComboBox::from_id_salt("outline_session_selector")
+            .width(combo_width)
+            .selected_text(current_label)
+            .show_ui(ui, |ui| {
+                if sessions.is_empty() {
+                    ui.weak(s.top_bar_no_sessions_hint);
+                    return;
+                }
+                for (idx, session) in sessions.iter().enumerate() {
+                    let label = format_session_label(session);
+                    let selected = idx == active_session_idx;
+                    if ui.selectable_label(selected, label).clicked() && !selected {
+                        actions.push(AppAction::SwitchSession(idx));
+                    }
+                }
+            });
+
+        if icon_button(ui, Icon::Refresh, s.top_bar_refresh_tip, false).clicked() {
+            actions.push(AppAction::RefreshSessions);
+        }
+    });
 }
 
 fn render_outline_header(

@@ -1,3 +1,4 @@
+pub mod activity_bar;
 pub mod detail_drawer;
 pub mod file_viewer_drawer;
 pub mod proposal_drawer;

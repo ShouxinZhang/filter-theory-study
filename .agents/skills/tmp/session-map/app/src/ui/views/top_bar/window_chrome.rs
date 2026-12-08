@@ -1,5 +1,5 @@
 use egui::{
-    pos2, Align2, Color32, CursorIcon, FontId, Id, PointerButton, PopupCloseBehavior, Rect,
+    pos2, Align2, Color32, CursorIcon, FontId, Id, PointerButton, PopupCloseBehavior, Pos2, Rect,
     Response, Rounding, Sense, Stroke, Ui, Vec2, ViewportCommand,
 };
 
@@ -7,10 +7,19 @@ use crate::ui::i18n::{strings, Locale};
 use crate::ui::icons::{paint_icon, Icon};
 use crate::ui::tokens::{colors, radii};
 use crate::ui::views::AppAction;
-use crate::ui::window_resize::RESIZE_BORDER;
+use crate::ui::window_resize::{detect_resize_direction, RESIZE_BORDER};
 
-/// 在顶栏背景捕获空白区域交互：左键拖拽移动窗口，左键双击切换最大化/还原。
-/// 须在子控件渲染前调用，确保交互优先级低于子控件按钮。
+const DOUBLE_CLICK_MAX_SECS: f64 = 0.35;
+const DOUBLE_CLICK_MAX_DIST: f32 = 6.0;
+
+#[derive(Clone, Copy)]
+struct TitleBarPressState {
+    time: f64,
+    pos: Pos2,
+}
+
+/// 在顶栏背景捕获空白区域交互：左键双击切换最大化/还原；左键按下即刻触发系统窗口拖拽。
+/// 使用无状态 `button_pressed` 替代 `drag_started_by`，彻底规避 OS 吞掉 `PointerUp` 导致的连续拖拽卡滞。
 pub fn handle_title_bar_drag(ui: &mut Ui) {
     let is_maximized = ui.input(|i| i.viewport().maximized.unwrap_or(false));
     let mut drag_rect = ui.max_rect();
@@ -23,16 +32,51 @@ pub fn handle_title_bar_drag(ui: &mut Ui) {
         return;
     }
 
-    let response = ui.interact(drag_rect, Id::new("pg_title_bar_drag"), Sense::click_and_drag());
+    let press_id = Id::new("pg_title_bar_last_press");
+    let response = ui.interact(drag_rect, Id::new("pg_title_bar_drag"), Sense::click());
     if response.double_clicked_by(PointerButton::Primary) {
+        ui.memory_mut(|m| m.data.remove::<TitleBarPressState>(press_id));
         ui.ctx()
             .send_viewport_cmd(ViewportCommand::Maximized(!is_maximized));
-    } else if response.drag_started_by(PointerButton::Primary) {
-        ui.ctx().send_viewport_cmd(ViewportCommand::StartDrag);
+        return;
     }
+
+    let (primary_pressed, now, hover_pos, screen_rect) = ui.input(|i| {
+        (
+            i.pointer.button_pressed(PointerButton::Primary),
+            i.time,
+            i.pointer.hover_pos(),
+            i.screen_rect(),
+        )
+    });
+    if !response.hovered() || !primary_pressed {
+        return;
+    }
+    let Some(pos) = hover_pos else {
+        return;
+    };
+    if !is_maximized && detect_resize_direction(pos, screen_rect, RESIZE_BORDER).is_some() {
+        return;
+    }
+
+    let is_second_click = ui.memory(|m| {
+        m.data.get_temp::<TitleBarPressState>(press_id).is_some_and(|prev| {
+            (now - prev.time) <= DOUBLE_CLICK_MAX_SECS
+                && pos.distance(prev.pos) <= DOUBLE_CLICK_MAX_DIST
+        })
+    });
+    if is_second_click {
+        return;
+    }
+
+    ui.memory_mut(|m| {
+        m.data
+            .insert_temp(press_id, TitleBarPressState { time: now, pos });
+    });
+    ui.ctx().send_viewport_cmd(ViewportCommand::StartDrag);
 }
 
-/// 顶栏最左侧 VS Code 风格 `File / 文件` 下拉菜单。
+/// 顶栏最左侧 Claude 风格极简菜单图标按钮及下拉菜单。
 pub fn render_file_menu(ui: &mut Ui, locale: Locale, actions: &mut Vec<AppAction>) {
     let s = strings(locale);
     let popup_id = Id::new("pg_file_menu_popup");
@@ -58,11 +102,6 @@ pub fn render_file_menu(ui: &mut Ui, locale: Locale, actions: &mut Vec<AppAction
             }
             if menu_item_button(ui, s.menu_file_refresh_sessions).clicked() {
                 actions.push(AppAction::RefreshSessions);
-                ui.memory_mut(|m| m.close_popup());
-            }
-            menu_separator(ui);
-            if menu_item_button(ui, s.menu_file_settings).clicked() {
-                actions.push(AppAction::ToggleSettings);
                 ui.memory_mut(|m| m.close_popup());
             }
             menu_separator(ui);
@@ -99,13 +138,8 @@ pub fn render_window_controls(ui: &mut Ui, locale: Locale) {
     }
 }
 
-fn file_menu_trigger(ui: &mut Ui, label: &str, open: bool) -> Response {
-    let font = FontId::proportional(13.0);
-    let galley = ui
-        .painter()
-        .layout_no_wrap(label.to_owned(), font.clone(), colors::TEXT_PRIMARY);
-    let desired = Vec2::new((galley.size().x + 20.0).max(46.0), 28.0);
-    let (rect, response) = ui.allocate_exact_size(desired, Sense::click());
+fn file_menu_trigger(ui: &mut Ui, tooltip: &str, open: bool) -> Response {
+    let (rect, response) = ui.allocate_exact_size(Vec2::splat(28.0), Sense::click());
 
     if response.hovered() {
         ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
@@ -129,10 +163,11 @@ fn file_menu_trigger(ui: &mut Ui, label: &str, open: bool) -> Response {
         if stroke != Stroke::NONE {
             painter.rect_stroke(rect, Rounding::same(radii::MD), stroke);
         }
-        painter.text(rect.center(), Align2::CENTER_CENTER, label, font, fg);
+        let icon_rect = Rect::from_center_size(rect.center(), Vec2::splat(16.0));
+        paint_icon(painter, icon_rect, Icon::Menu, fg);
     }
 
-    response
+    response.on_hover_text(tooltip)
 }
 
 fn menu_item_button(ui: &mut Ui, label: &str) -> Response {
