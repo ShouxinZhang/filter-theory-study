@@ -61,6 +61,9 @@ pub fn render_tree_outline(
     ui.horizontal(|ui| {
         section_header(ui, "思维树大纲");
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            if icon_button(ui, Icon::ChevronRight, "折叠至一级主题", false).clicked() {
+                actions.push(AppAction::CollapseToTopLevel);
+            }
             ui.label(
                 RichText::new(format!("{topic_count} 分支 · {prompt_count} 轮"))
                     .size(11.0)

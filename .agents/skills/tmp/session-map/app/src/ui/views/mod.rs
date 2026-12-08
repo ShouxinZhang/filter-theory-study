@@ -15,6 +15,7 @@ pub enum AppAction {
     OpenExternalTranscript,
     SelectNode(String),
     ToggleCollapse(String),
+    CollapseToTopLevel,
     SetActiveTopic(String),
     CreateChildTopic { parent_id: String, title: String },
     RenameNode { node_id: String, new_title: String },

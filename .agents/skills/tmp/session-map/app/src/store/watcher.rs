@@ -38,11 +38,12 @@ impl SessionWatcher {
         let stop = Arc::new(AtomicBool::new(false));
         let stop_flag = Arc::clone(&stop);
 
+        let proposals_path = session.map_dir.join(PROPOSALS_FILE_NAME);
+        let mut last_proposals_sig = file_signature(&proposals_path);
+
         let handle = thread::spawn(move || {
             let mut offset = initial_offset;
             let mut turns_count = initial_turns;
-            let proposals_path = session.map_dir.join(PROPOSALS_FILE_NAME);
-            let mut last_proposals_sig = file_signature(&proposals_path);
 
             let slices = (POLL_INTERVAL_MS / SLEEP_SLICE_MS).max(1);
 

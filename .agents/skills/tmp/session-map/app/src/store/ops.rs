@@ -226,6 +226,32 @@ pub fn toggle_collapse(doc: &mut GraphDoc, node_id: &str) -> Result<bool, String
     Ok(node.collapsed)
 }
 
+/// 保持根节点展开，并将根节点下的所有直接一级 `Topic` 子节点折叠。
+/// 返回是否有任意节点的 `collapsed` 状态发生变化。
+pub fn collapse_to_top_level(doc: &mut GraphDoc) -> bool {
+    let mut changed = false;
+    let top_children = if let Some(root) = doc.nodes.get_mut(&doc.root_id) {
+        if root.collapsed {
+            root.collapsed = false;
+            changed = true;
+        }
+        root.children.clone()
+    } else {
+        return false;
+    };
+
+    for child_id in top_children {
+        if let Some(child) = doc.nodes.get_mut(&child_id) {
+            if child.kind == NodeKind::Topic && !child.collapsed {
+                child.collapsed = true;
+                changed = true;
+            }
+        }
+    }
+
+    changed
+}
+
 pub fn set_active_topic(doc: &mut GraphDoc, node_id: &str) -> Result<(), String> {
     if !doc.nodes.contains_key(node_id) {
         return Err(format!("节点不存在: {node_id}"));
@@ -338,6 +364,11 @@ pub fn apply_proposal(doc: &mut GraphDoc, proposal: &AgentProposal) -> Result<()
             let new_topic_id = create_topic(&mut draft, parent_id, title)?;
             for nid in node_ids {
                 move_node(&mut draft, nid, &new_topic_id)?;
+            }
+            if parent_id == &draft.root_id {
+                if let Some(topic) = draft.nodes.get_mut(&new_topic_id) {
+                    topic.collapsed = true;
+                }
             }
         }
         ProposalOp::MoveNodes {
@@ -701,5 +732,30 @@ mod tests {
         assert!(!remove_cross_link(&mut doc, &e1));
         assert_eq!(doc.links.len(), 1);
         assert_eq!(doc.links[0].id, e2);
+    }
+
+    #[test]
+    fn test_collapse_to_top_level() {
+        let mut doc = sample_doc();
+        let t1 = create_topic(&mut doc, "t_root", "一级主题A").unwrap();
+        let t2 = create_topic(&mut doc, "t_root", "一级主题B").unwrap();
+        let t1_sub = create_topic(&mut doc, &t1, "二级子主题").unwrap();
+        ingest_new_turns(&mut doc, &[turn(1, "挂在根下的轮次", 100)]);
+
+        // 折叠根节点，保持一级主题展开
+        doc.nodes.get_mut("t_root").unwrap().collapsed = true;
+        assert!(!doc.nodes[&t1].collapsed);
+        assert!(!doc.nodes[&t2].collapsed);
+
+        let changed = collapse_to_top_level(&mut doc);
+        assert!(changed);
+        assert!(!doc.nodes["t_root"].collapsed, "根节点必须保持展开");
+        assert!(doc.nodes[&t1].collapsed, "一级主题A应被折叠");
+        assert!(doc.nodes[&t2].collapsed, "一级主题B应被折叠");
+        assert!(!doc.nodes[&t1_sub].collapsed, "非一级子主题不应被改动");
+        assert!(!doc.nodes["p_1"].collapsed, "根下 Prompt 节点不应被折叠");
+
+        // 再次调用应幂等返回 false
+        assert!(!collapse_to_top_level(&mut doc));
     }
 }

@@ -1,4 +1,5 @@
 pub mod ops;
+pub mod ui_state;
 pub mod watcher;
 
 use std::collections::BTreeMap;
@@ -10,8 +11,12 @@ use chrono::{Duration, Utc};
 use crate::model::{GraphDoc, GraphNode, NodeKind, ProposalQueue, SessionInfo};
 
 pub use ops::{
-    add_cross_link, apply_proposal, create_topic, delete_topic_promote_children, ingest_new_turns,
-    move_node, remove_cross_link, rename_node, set_active_topic, toggle_collapse, UndoStack,
+    add_cross_link, apply_proposal, collapse_to_top_level, create_topic,
+    delete_topic_promote_children, ingest_new_turns, move_node, remove_cross_link, rename_node,
+    set_active_topic, toggle_collapse, UndoStack,
+};
+pub use ui_state::{
+    find_workspace_root, resolve_state_path, CanvasViewState, UiState, UiStateStore,
 };
 pub use watcher::{SessionWatcher, WatchEvent};
 

@@ -1,5 +1,5 @@
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Frame, Key, Margin, Modifiers, Stroke};
 
@@ -10,9 +10,10 @@ use crate::model::{
     TurnDetail, TurnSummary,
 };
 use crate::store::{
-    add_cross_link, apply_proposal, create_topic, delete_topic_promote_children, ingest_new_turns,
-    move_node, remove_cross_link, rename_node, set_active_topic, toggle_collapse, GraphStore,
-    SessionWatcher, UndoStack, WatchEvent,
+    add_cross_link, apply_proposal, collapse_to_top_level, create_topic,
+    delete_topic_promote_children, find_workspace_root, ingest_new_turns, move_node,
+    remove_cross_link, rename_node, set_active_topic, toggle_collapse, CanvasViewState, GraphStore,
+    SessionWatcher, UiState, UiStateStore, UndoStack, WatchEvent,
 };
 use crate::ui::tokens::{apply_theme, colors, configure_fonts, spacing};
 use crate::ui::views::{
@@ -47,6 +48,9 @@ pub struct PromptGraphApp {
     outline_state: OutlineState,
     canvas_state: CanvasState,
     md_cache: MarkdownCache,
+    ui_state: UiState,
+    ui_state_dirty: bool,
+    last_state_save: Instant,
     live_status: String,
     is_demo: bool,
 }
@@ -63,26 +67,42 @@ impl PromptGraphApp {
         configure_fonts(&cc.egui_ctx);
         apply_theme(&cc.egui_ctx);
         let workspace_root = find_workspace_root();
+        let ui_state = UiStateStore::load(workspace_root.as_deref());
+        let layout_mode = ui_state.to_layout_mode();
+        let show_outline = ui_state.show_outline;
+        let md_cache = MarkdownCache {
+            raw_mode: ui_state.md_raw_mode,
+            ..Default::default()
+        };
+
         let sessions = discover_sessions(workspace_root.as_deref());
         let (doc, proposals) = build_demo_state();
-        let layout = compute_layout(&doc, LayoutMode::HorizontalMindMap);
+        let layout = compute_layout(&doc, layout_mode);
         let mut app = Self {
             workspace_root, sessions, active_session_idx: 0, doc, layout,
-            layout_mode: LayoutMode::HorizontalMindMap, undo_stack: UndoStack::default(),
+            layout_mode, undo_stack: UndoStack::default(),
             proposals, watcher: None, selected_node: None, link_source: None,
-            inspected_detail: None, file_viewer: None, show_outline: true, show_proposals: false,
+            inspected_detail: None, file_viewer: None, show_outline, show_proposals: false,
             outline_state: OutlineState::default(), canvas_state: CanvasState::default(),
-            md_cache: MarkdownCache::default(),
+            md_cache, ui_state, ui_state_dirty: false, last_state_save: Instant::now(),
             live_status: "演示模式 · 可打开 .jsonl".into(), is_demo: true,
         };
         if !app.sessions.is_empty() {
-            let target_idx = initial_session
-                .map(str::trim)
-                .filter(|q| !q.is_empty())
+            let cli_session = initial_session.map(str::trim).filter(|q| !q.is_empty());
+            let target_idx = cli_session
                 .and_then(|q| {
                     app.sessions
                         .iter()
                         .position(|s| s.session_id == q || s.session_id.starts_with(q))
+                })
+                .or_else(|| {
+                    if cli_session.is_none() {
+                        app.ui_state.last_session_id.as_deref().and_then(|last_id| {
+                            app.sessions.iter().position(|s| s.session_id == last_id)
+                        })
+                    } else {
+                        None
+                    }
                 })
                 .unwrap_or(0);
             app.open_session(target_idx);
@@ -109,12 +129,43 @@ impl PromptGraphApp {
                 self.live_status = format!("离线 · {err}");
             }
         }
+        if !self
+            .ui_state
+            .initialized_collapse_sessions
+            .contains(&session.session_id)
+        {
+            if collapse_to_top_level(&mut self.doc) {
+                let _ = GraphStore::save_atomic(&session.map_dir, &self.doc);
+            }
+            self.ui_state
+                .initialized_collapse_sessions
+                .insert(session.session_id.clone());
+            self.ui_state_dirty = true;
+        }
+        if self.ui_state.last_session_id.as_deref() != Some(session.session_id.as_str()) {
+            self.ui_state.last_session_id = Some(session.session_id.clone());
+            self.ui_state_dirty = true;
+        }
         self.proposals = GraphStore::load_proposals(&session.map_dir);
         self.undo_stack = UndoStack::default();
         self.selected_node = Some(self.doc.root_id.clone());
         self.link_source = None;
         self.inspected_detail = None;
-        self.canvas_state.needs_fit = true;
+        if let Some(view) = self.ui_state.canvas_views.get(&session.session_id) {
+            if view.pan[0].is_finite()
+                && view.pan[1].is_finite()
+                && view.zoom.is_finite()
+                && view.zoom > 0.0
+            {
+                self.canvas_state.pan = view.pan;
+                self.canvas_state.zoom = view.zoom.clamp(0.35, 2.20);
+                self.canvas_state.needs_fit = false;
+            } else {
+                self.canvas_state.needs_fit = true;
+            }
+        } else {
+            self.canvas_state.needs_fit = true;
+        }
         self.recompute_layout();
     }
 
@@ -201,6 +252,10 @@ impl PromptGraphApp {
             },
             AppAction::SelectNode(id) => self.selected_node = Some(id),
             AppAction::ToggleCollapse(id) => if toggle_collapse(&mut self.doc, &id).is_ok() { self.save_doc(); self.recompute_layout(); },
+            AppAction::CollapseToTopLevel => {
+                self.mutate_with_undo(collapse_to_top_level);
+                self.canvas_state.needs_fit = true;
+            }
             AppAction::SetActiveTopic(id) => if set_active_topic(&mut self.doc, &id).is_ok() { self.save_doc(); },
             AppAction::CreateChildTopic { parent_id, title } => self.mutate_with_undo(|d| create_topic(d, &parent_id, &title).is_ok()),
             AppAction::RenameNode { node_id, new_title } => self.mutate_with_undo(|d| rename_node(d, &node_id, &new_title).is_ok()),
@@ -225,7 +280,9 @@ impl PromptGraphApp {
                     if let Some(viewer) = &mut self.file_viewer {
                         viewer.push_entry(entry);
                     } else {
-                        self.file_viewer = Some(FileViewerState::new(entry));
+                        let mut viewer = FileViewerState::new(entry);
+                        viewer.raw_mode = self.ui_state.file_viewer_raw_mode;
+                        self.file_viewer = Some(viewer);
                     }
                 }
             }
@@ -240,7 +297,13 @@ impl PromptGraphApp {
             AppAction::CompleteLink { from, to, label } => { self.link_source = None; self.mutate_with_undo(|d| add_cross_link(d, &from, &to, &label).is_ok()); }
             AppAction::RemoveCrossLink(id) => self.mutate_with_undo(|d| remove_cross_link(d, &id)),
             AppAction::ToggleShowCrossLinks => { self.doc.show_cross_links = !self.doc.show_cross_links; self.save_doc(); self.recompute_layout(); }
-            AppAction::SetLayoutMode(m) => { self.layout_mode = m; self.recompute_layout(); self.canvas_state.needs_fit = true; }
+            AppAction::SetLayoutMode(m) => {
+                self.layout_mode = m;
+                self.ui_state.set_layout_mode(m);
+                self.ui_state_dirty = true;
+                self.recompute_layout();
+                self.canvas_state.needs_fit = true;
+            }
             AppAction::FitCanvas => self.canvas_state.needs_fit = true,
             AppAction::ResetPositions => { self.mutate_with_undo(|d| { d.nodes.values_mut().for_each(|n| n.pos_override = None); true }); self.canvas_state.needs_fit = true; }
             AppAction::SetNodePositionOverride { node_id, pos } => {
@@ -256,7 +319,11 @@ impl PromptGraphApp {
                     });
                 }
             }
-            AppAction::ToggleOutline => self.show_outline = !self.show_outline,
+            AppAction::ToggleOutline => {
+                self.show_outline = !self.show_outline;
+                self.ui_state.show_outline = self.show_outline;
+                self.ui_state_dirty = true;
+            }
             AppAction::ToggleProposalDrawer => { self.show_proposals = !self.show_proposals; if self.show_proposals { self.inspected_detail = None; } }
             AppAction::AcceptProposal(id) => if let Some(pos) = self.proposals.proposals.iter().position(|p| p.id == id) {
                 let prop = self.proposals.proposals[pos].clone();
@@ -352,16 +419,91 @@ impl eframe::App for PromptGraphApp {
             );
         });
         for action in actions { self.dispatch_action(action); }
+        self.sample_and_persist_ui_state(ctx);
+    }
+
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        let _ = UiStateStore::save_atomic(self.workspace_root.as_deref(), &self.ui_state);
+        self.ui_state_dirty = false;
+    }
+}
+
+impl PromptGraphApp {
+    fn sample_and_persist_ui_state(&mut self, ctx: &egui::Context) {
+        let (maximized, inner_rect, outer_rect) = ctx.input(|i| {
+            let vp = i.viewport();
+            (vp.maximized.unwrap_or(false), vp.inner_rect, vp.outer_rect)
+        });
+
+        if self.ui_state.maximized != maximized {
+            self.ui_state.maximized = maximized;
+            self.ui_state_dirty = true;
+        }
+        if !maximized {
+            if let Some(rect) = inner_rect {
+                let w = rect.width();
+                let h = rect.height();
+                if w.is_finite() && h.is_finite() && w >= 100.0 && h >= 100.0 {
+                    let next = [w.clamp(960.0, 3840.0), h.clamp(620.0, 2160.0)];
+                    if (self.ui_state.window_size[0] - next[0]).abs() > 0.5
+                        || (self.ui_state.window_size[1] - next[1]).abs() > 0.5
+                    {
+                        self.ui_state.window_size = next;
+                        self.ui_state_dirty = true;
+                    }
+                }
+            }
+            if let Some(rect) = outer_rect {
+                let x = rect.min.x;
+                let y = rect.min.y;
+                if x.is_finite() && y.is_finite() {
+                    let changed = match self.ui_state.window_pos {
+                        Some([px, py]) => (px - x).abs() > 0.5 || (py - y).abs() > 0.5,
+                        None => true,
+                    };
+                    if changed {
+                        self.ui_state.window_pos = Some([x, y]);
+                        self.ui_state_dirty = true;
+                    }
+                }
+            }
+        }
+
+        if self.ui_state.md_raw_mode != self.md_cache.raw_mode {
+            self.ui_state.md_raw_mode = self.md_cache.raw_mode;
+            self.ui_state_dirty = true;
+        }
+        if let Some(viewer) = &self.file_viewer {
+            if self.ui_state.file_viewer_raw_mode != viewer.raw_mode {
+                self.ui_state.file_viewer_raw_mode = viewer.raw_mode;
+                self.ui_state_dirty = true;
+            }
+        }
+
+        if !self.is_demo && !self.canvas_state.needs_fit {
+            if let Some(session) = self.sessions.get(self.active_session_idx) {
+                let view = CanvasViewState {
+                    pan: self.canvas_state.pan,
+                    zoom: self.canvas_state.zoom,
+                };
+                if self.ui_state.upsert_canvas_view(&session.session_id, view) {
+                    self.ui_state_dirty = true;
+                }
+            }
+        }
+
+        if self.ui_state_dirty
+            && self.last_state_save.elapsed() >= Duration::from_millis(1500)
+            && UiStateStore::save_atomic(self.workspace_root.as_deref(), &self.ui_state).is_ok()
+        {
+            self.ui_state_dirty = false;
+            self.last_state_save = Instant::now();
+        }
     }
 }
 
 fn panel_frame(margin: Margin) -> Frame {
     Frame::none().fill(colors::BG_SURFACE).stroke(Stroke::new(1.0, colors::DIVIDER)).inner_margin(margin)
-}
-
-fn find_workspace_root() -> Option<PathBuf> {
-    let cwd = std::env::current_dir().ok()?;
-    cwd.ancestors().find(|d| d.join(".agents").join(".tmp").join("session").is_dir()).map(Path::to_path_buf).or(Some(cwd))
 }
 
 fn session_from_external_path(path: &Path) -> SessionInfo {
