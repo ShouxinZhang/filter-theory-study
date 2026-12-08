@@ -15,7 +15,7 @@ use crate::store::{
     remove_cross_link, rename_node, set_active_topic, toggle_collapse, CanvasViewState, GraphStore,
     SessionWatcher, UiState, UiStateStore, UndoStack, WatchEvent,
 };
-use crate::ui::i18n::{fmt_live_hot_sync, fmt_live_offline, strings};
+use crate::ui::i18n::{fmt_live_hot_sync, fmt_live_offline, strings, Locale};
 use crate::ui::tokens::{apply_theme, colors, configure_fonts, spacing};
 use crate::ui::views::{
     detail_drawer::render_detail_drawer,
@@ -239,64 +239,23 @@ impl PromptGraphApp {
         });
     }
 
-    fn dispatch_action(&mut self, action: AppAction) {
+    fn dispatch_action(&mut self, ctx: &egui::Context, action: AppAction) {
         match action {
             AppAction::SwitchSession(idx) => self.open_session(idx),
-            AppAction::RefreshSessions => {
-                let cur = self.sessions.get(self.active_session_idx).map(|s| s.session_id.clone());
-                self.sessions = discover_sessions(self.workspace_root.as_deref());
-                if !self.sessions.is_empty() {
-                    let idx = cur.and_then(|id| self.sessions.iter().position(|s| s.session_id == id)).unwrap_or(0);
-                    self.open_session(idx);
-                }
-            }
-            AppAction::OpenExternalTranscript => if let Some(path) = rfd::FileDialog::new().add_filter("JSONL", &["jsonl"]).pick_file() {
-                let idx = self.sessions.iter().position(|s| s.source_path == path).unwrap_or_else(|| {
-                    self.sessions.insert(0, session_from_external_path(&path)); 0
-                });
-                self.open_session(idx);
-            },
+            AppAction::RefreshSessions => self.refresh_sessions(),
+            AppAction::OpenExternalTranscript => self.open_external_transcript(),
             AppAction::SelectNode(id) => self.selected_node = Some(id),
             AppAction::ToggleCollapse(id) => if toggle_collapse(&mut self.doc, &id).is_ok() { self.save_doc(); self.recompute_layout(); },
-            AppAction::CollapseToTopLevel => {
-                self.mutate_with_undo(collapse_to_top_level);
-                self.canvas_state.needs_fit = true;
-            }
+            AppAction::CollapseToTopLevel => { self.mutate_with_undo(collapse_to_top_level); self.canvas_state.needs_fit = true; }
             AppAction::SetActiveTopic(id) => if set_active_topic(&mut self.doc, &id).is_ok() { self.save_doc(); },
             AppAction::CreateChildTopic { parent_id, title } => self.mutate_with_undo(|d| create_topic(d, &parent_id, &title).is_ok()),
             AppAction::RenameNode { node_id, new_title } => self.mutate_with_undo(|d| rename_node(d, &node_id, &new_title).is_ok()),
             AppAction::MoveNode { node_id, new_parent_id } => self.mutate_with_undo(|d| move_node(d, &node_id, &new_parent_id).is_ok()),
             AppAction::DeleteTopic(id) => self.mutate_with_undo(|d| delete_topic_promote_children(d, &id).is_ok()),
-            AppAction::InspectPromptReply(id) => if let Some(node) = self.doc.nodes.get(&id) {
-                let idx = node.turn_index.unwrap_or(0);
-                let detail = if self.is_demo {
-                    Ok(TurnDetail { turn_index: idx, user_prompt: node.title.clone(), agent_response: strings(self.ui_state.locale).detail_demo_reply.into(), tool_call_count: 2, timestamp_bj: node.timestamp_bj.clone() })
-                } else {
-                    load_turn_detail(Path::new(&self.doc.source_path), self.doc.harness, node.byte_offset, node.byte_len, idx)
-                };
-                self.show_proposals = false;
-                self.inspected_detail = Some((id, detail));
-            },
+            AppAction::InspectPromptReply(id) => self.inspect_prompt_reply(id),
             AppAction::CloseDetailDrawer => self.inspected_detail = None,
-            AppAction::OpenLocalLink { url, base_dir } => {
-                if let Some((path, line_range)) =
-                    parse_local_link(&url, base_dir.as_deref(), self.workspace_root.as_deref())
-                {
-                    let entry = load_local_file(&path, line_range);
-                    if let Some(viewer) = &mut self.file_viewer {
-                        viewer.push_entry(entry);
-                    } else {
-                        let mut viewer = FileViewerState::new(entry);
-                        viewer.raw_mode = self.ui_state.file_viewer_raw_mode;
-                        self.file_viewer = Some(viewer);
-                    }
-                }
-            }
-            AppAction::FileViewerBack => {
-                if let Some(viewer) = &mut self.file_viewer {
-                    viewer.go_back();
-                }
-            }
+            AppAction::OpenLocalLink { url, base_dir } => self.open_local_link(&url, base_dir.as_deref()),
+            AppAction::FileViewerBack => if let Some(viewer) = &mut self.file_viewer { viewer.go_back(); },
             AppAction::CloseFileViewer => self.file_viewer = None,
             AppAction::StartLinkFrom(id) => self.link_source = Some(id),
             AppAction::CancelLinkMode => self.link_source = None,
@@ -304,75 +263,122 @@ impl PromptGraphApp {
             AppAction::RemoveCrossLink(id) => self.mutate_with_undo(|d| remove_cross_link(d, &id)),
             AppAction::ToggleShowCrossLinks => { self.doc.show_cross_links = !self.doc.show_cross_links; self.save_doc(); self.recompute_layout(); }
             AppAction::SetLayoutMode(m) => {
-                self.layout_mode = m;
-                self.ui_state.set_layout_mode(m);
-                self.ui_state_dirty = true;
-                self.recompute_layout();
-                self.canvas_state.needs_fit = true;
+                self.layout_mode = m; self.ui_state.set_layout_mode(m); self.ui_state_dirty = true;
+                self.recompute_layout(); self.canvas_state.needs_fit = true;
             }
             AppAction::FitCanvas => self.canvas_state.needs_fit = true,
             AppAction::ResetPositions => { self.mutate_with_undo(|d| { d.nodes.values_mut().for_each(|n| n.pos_override = None); true }); self.canvas_state.needs_fit = true; }
-            AppAction::SetNodePositionOverride { node_id, pos } => {
-                let changed = self.doc.nodes.get(&node_id).is_some_and(|n| n.pos_override != Some(pos));
-                if changed {
-                    self.mutate_with_undo(|d| {
-                        if let Some(n) = d.nodes.get_mut(&node_id) {
-                            n.pos_override = Some(pos);
-                            true
-                        } else {
-                            false
-                        }
-                    });
-                }
-            }
-            AppAction::ToggleOutline => {
-                self.show_outline = !self.show_outline;
-                self.ui_state.show_outline = self.show_outline;
-                self.ui_state_dirty = true;
-            }
+            AppAction::SetNodePositionOverride { node_id, pos } => self.set_node_position_override(&node_id, pos),
+            AppAction::ToggleOutline => { self.show_outline = !self.show_outline; self.ui_state.show_outline = self.show_outline; self.ui_state_dirty = true; }
             AppAction::ToggleProposalDrawer => { self.show_proposals = !self.show_proposals; if self.show_proposals { self.inspected_detail = None; } }
             AppAction::ToggleSettings => self.show_settings = !self.show_settings,
-            AppAction::SetLocale(loc) => {
-                if self.ui_state.locale != loc {
-                    self.ui_state.locale = loc;
-                    if self.is_demo {
-                        self.live_status = strings(loc).top_bar_demo_status.to_string();
-                    }
-                    self.ui_state_dirty = true;
-                    let _ = UiStateStore::save_atomic(self.workspace_root.as_deref(), &self.ui_state);
-                }
-            }
-            AppAction::AcceptProposal(id) => if let Some(pos) = self.proposals.proposals.iter().position(|p| p.id == id) {
-                let prop = self.proposals.proposals[pos].clone();
-                let snap = self.doc.clone();
-                if apply_proposal(&mut self.doc, &prop).is_ok() {
-                    self.undo_stack.push(snap); self.proposals.proposals.remove(pos);
-                    self.save_doc(); self.save_proposals(); self.recompute_layout();
-                }
-            },
-            AppAction::AcceptAllProposals => if !self.proposals.proposals.is_empty() {
-                let snap = self.doc.clone();
-                let mut remaining = Vec::new();
-                let mut applied = 0usize;
-                for prop in self.proposals.proposals.drain(..) {
-                    if apply_proposal(&mut self.doc, &prop).is_ok() {
-                        applied += 1;
-                    } else {
-                        remaining.push(prop);
-                    }
-                }
-                self.proposals.proposals = remaining;
-                if applied > 0 {
-                    self.undo_stack.push(snap);
-                    self.save_doc();
-                    self.save_proposals();
-                    self.recompute_layout();
-                    self.canvas_state.needs_fit = true;
-                }
-            },
+            AppAction::SetLocale(loc) => self.set_locale(ctx, loc),
+            AppAction::AcceptProposal(id) => self.accept_proposal(&id),
+            AppAction::AcceptAllProposals => self.accept_all_proposals(),
             AppAction::RejectProposal(id) => { self.proposals.proposals.retain(|p| p.id != id); self.save_proposals(); }
             AppAction::Undo => if let Some(prev) = self.undo_stack.undo(self.doc.clone()) { self.doc = prev; self.save_doc(); self.recompute_layout(); },
             AppAction::Redo => if let Some(next) = self.undo_stack.redo(self.doc.clone()) { self.doc = next; self.save_doc(); self.recompute_layout(); },
+        }
+    }
+
+    fn refresh_sessions(&mut self) {
+        let cur = self.sessions.get(self.active_session_idx).map(|s| s.session_id.clone());
+        self.sessions = discover_sessions(self.workspace_root.as_deref());
+        if !self.sessions.is_empty() {
+            let idx = cur.and_then(|id| self.sessions.iter().position(|s| s.session_id == id)).unwrap_or(0);
+            self.open_session(idx);
+        }
+    }
+
+    fn open_external_transcript(&mut self) {
+        let Some(path) = rfd::FileDialog::new().add_filter("JSONL", &["jsonl"]).pick_file() else { return };
+        let idx = self.sessions.iter().position(|s| s.source_path == path).unwrap_or_else(|| {
+            self.sessions.insert(0, session_from_external_path(&path));
+            0
+        });
+        self.open_session(idx);
+    }
+
+    fn inspect_prompt_reply(&mut self, id: String) {
+        let Some(node) = self.doc.nodes.get(&id) else { return };
+        let idx = node.turn_index.unwrap_or(0);
+        let detail = if self.is_demo {
+            Ok(TurnDetail { turn_index: idx, user_prompt: node.title.clone(), agent_response: strings(self.ui_state.locale).detail_demo_reply.into(), tool_call_count: 2, timestamp_bj: node.timestamp_bj.clone() })
+        } else {
+            load_turn_detail(Path::new(&self.doc.source_path), self.doc.harness, node.byte_offset, node.byte_len, idx)
+        };
+        self.show_proposals = false;
+        self.inspected_detail = Some((id, detail));
+    }
+
+    fn open_local_link(&mut self, url: &str, base_dir: Option<&Path>) {
+        let Some((path, line_range)) = parse_local_link(url, base_dir, self.workspace_root.as_deref()) else { return };
+        let entry = load_local_file(&path, line_range);
+        if let Some(viewer) = &mut self.file_viewer {
+            viewer.push_entry(entry);
+        } else {
+            let mut viewer = FileViewerState::new(entry);
+            viewer.raw_mode = self.ui_state.file_viewer_raw_mode;
+            self.file_viewer = Some(viewer);
+        }
+    }
+
+    fn set_node_position_override(&mut self, node_id: &str, pos: [f32; 2]) {
+        if !self.doc.nodes.get(node_id).is_some_and(|n| n.pos_override != Some(pos)) {
+            return;
+        }
+        self.mutate_with_undo(|d| {
+            let Some(n) = d.nodes.get_mut(node_id) else { return false };
+            n.pos_override = Some(pos);
+            true
+        });
+    }
+
+    fn set_locale(&mut self, ctx: &egui::Context, loc: Locale) {
+        if self.ui_state.locale == loc {
+            return;
+        }
+        self.ui_state.locale = loc;
+        ctx.send_viewport_cmd(egui::ViewportCommand::Title(
+            strings(loc).app_window_title.to_string(),
+        ));
+        if self.is_demo {
+            self.live_status = strings(loc).top_bar_demo_status.to_string();
+        }
+        self.ui_state_dirty = true;
+        let _ = UiStateStore::save_atomic(self.workspace_root.as_deref(), &self.ui_state);
+    }
+
+    fn accept_proposal(&mut self, id: &str) {
+        let Some(pos) = self.proposals.proposals.iter().position(|p| p.id == id) else { return };
+        let prop = self.proposals.proposals[pos].clone();
+        let snap = self.doc.clone();
+        if apply_proposal(&mut self.doc, &prop).is_ok() {
+            self.undo_stack.push(snap);
+            self.proposals.proposals.remove(pos);
+            self.save_doc();
+            self.save_proposals();
+            self.recompute_layout();
+        }
+    }
+
+    fn accept_all_proposals(&mut self) {
+        if self.proposals.proposals.is_empty() {
+            return;
+        }
+        let snap = self.doc.clone();
+        let mut remaining = Vec::new();
+        let mut applied = 0usize;
+        for prop in self.proposals.proposals.drain(..) {
+            if apply_proposal(&mut self.doc, &prop).is_ok() { applied += 1; } else { remaining.push(prop); }
+        }
+        self.proposals.proposals = remaining;
+        if applied > 0 {
+            self.undo_stack.push(snap);
+            self.save_doc();
+            self.save_proposals();
+            self.recompute_layout();
+            self.canvas_state.needs_fit = true;
         }
     }
 }
@@ -448,7 +454,7 @@ impl eframe::App for PromptGraphApp {
         if self.show_settings {
             render_settings_modal(ctx, locale, &mut actions);
         }
-        for action in actions { self.dispatch_action(action); }
+        for action in actions { self.dispatch_action(ctx, action); }
         self.sample_and_persist_ui_state(ctx);
     }
 

@@ -20,6 +20,9 @@ pub enum Locale {
 /// 全应用静态 UI 文案字典。
 #[derive(Debug, Clone, Copy)]
 pub struct Strings {
+    // ── App Window ──
+    pub app_window_title: &'static str,
+
     // ── Top Bar ──
     pub top_bar_toggle_outline_tip: &'static str,
     pub top_bar_no_sessions: &'static str,
@@ -371,7 +374,8 @@ mod tests {
         let zh = strings(Locale::ZhCn);
         let en = strings(Locale::EnUs);
 
-        let pairs: [(&str, &str); 24] = [
+        let pairs: [(&str, &str); 25] = [
+            (zh.app_window_title, en.app_window_title),
             (zh.top_bar_open_jsonl, en.top_bar_open_jsonl),
             (zh.top_bar_layout_horizontal, en.top_bar_layout_horizontal),
             (zh.top_bar_layout_vertical, en.top_bar_layout_vertical),

@@ -62,166 +62,216 @@ pub fn render_top_bar(
     locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
-    let s = strings(locale);
-
     ui.horizontal_centered(|ui| {
         ui.spacing_mut().item_spacing.x = spacing::XS;
+        render_left_controls(
+            ui,
+            sessions,
+            active_session_idx,
+            settings_open,
+            live_status,
+            locale,
+            actions,
+        );
+        render_right_controls(
+            ui,
+            doc,
+            layout_mode,
+            can_undo,
+            can_redo,
+            link_mode_active,
+            proposal_count,
+            locale,
+            actions,
+        );
+    });
+}
 
-        // ── 左侧功能区：[Settings][Tree] | 会话选择器 + [Refresh] + [打开 .jsonl] | live_dot_badge ──
-        toolbar_group(ui, |ui| {
-            if icon_button(ui, Icon::Settings, s.top_bar_settings_tip, settings_open).clicked() {
-                actions.push(AppAction::ToggleSettings);
+fn render_left_controls(
+    ui: &mut Ui,
+    sessions: &[SessionInfo],
+    active_session_idx: usize,
+    settings_open: bool,
+    live_status: &str,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let s = strings(locale);
+    toolbar_group(ui, |ui| {
+        if icon_button(ui, Icon::Settings, s.top_bar_settings_tip, settings_open).clicked() {
+            actions.push(AppAction::ToggleSettings);
+        }
+        if icon_button(ui, Icon::Tree, s.top_bar_toggle_outline_tip, false).clicked() {
+            actions.push(AppAction::ToggleOutline);
+        }
+    });
+
+    toolbar_divider(ui);
+
+    toolbar_group(ui, |ui| {
+        render_session_selector(ui, sessions, active_session_idx, locale, actions);
+        if icon_button(ui, Icon::Refresh, s.top_bar_refresh_tip, false).clicked() {
+            actions.push(AppAction::RefreshSessions);
+        }
+        if ghost_pill_button(ui, s.top_bar_open_jsonl, false)
+            .on_hover_text(s.top_bar_open_jsonl_tip)
+            .clicked()
+        {
+            actions.push(AppAction::OpenExternalTranscript);
+        }
+    });
+
+    toolbar_divider(ui);
+
+    let status_text = if live_status.trim().is_empty() {
+        s.top_bar_not_watching
+    } else {
+        live_status.trim()
+    };
+    live_dot_badge(ui, status_text, is_live_status(status_text));
+}
+
+fn render_session_selector(
+    ui: &mut Ui,
+    sessions: &[SessionInfo],
+    active_session_idx: usize,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let s = strings(locale);
+    let current_label = sessions
+        .get(active_session_idx)
+        .map(format_session_label)
+        .unwrap_or_else(|| s.top_bar_no_sessions.to_string());
+
+    ComboBox::from_id_salt("top_bar_session_selector")
+        .width(224.0)
+        .selected_text(current_label)
+        .show_ui(ui, |ui| {
+            if sessions.is_empty() {
+                ui.weak(s.top_bar_no_sessions_hint);
+                return;
             }
-            if icon_button(ui, Icon::Tree, s.top_bar_toggle_outline_tip, false).clicked() {
-                actions.push(AppAction::ToggleOutline);
+            for (idx, session) in sessions.iter().enumerate() {
+                let label = format_session_label(session);
+                let selected = idx == active_session_idx;
+                if ui.selectable_label(selected, label).clicked() && !selected {
+                    actions.push(AppAction::SwitchSession(idx));
+                }
             }
         });
+}
 
+#[allow(clippy::too_many_arguments)]
+fn render_right_controls(
+    ui: &mut Ui,
+    doc: &GraphDoc,
+    layout_mode: LayoutMode,
+    can_undo: bool,
+    can_redo: bool,
+    link_mode_active: bool,
+    proposal_count: usize,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let s = strings(locale);
+    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        ui.spacing_mut().item_spacing.x = spacing::XS;
+
+        if proposal_pill_button(ui, proposal_count, locale).clicked() {
+            actions.push(AppAction::ToggleProposalDrawer);
+        }
         toolbar_divider(ui);
 
         toolbar_group(ui, |ui| {
-            let current_label = sessions
-                .get(active_session_idx)
-                .map(format_session_label)
-                .unwrap_or_else(|| s.top_bar_no_sessions.to_string());
-
-            ComboBox::from_id_salt("top_bar_session_selector")
-                .width(224.0)
-                .selected_text(current_label)
-                .show_ui(ui, |ui| {
-                    if sessions.is_empty() {
-                        ui.weak(s.top_bar_no_sessions_hint);
-                    } else {
-                        for (idx, session) in sessions.iter().enumerate() {
-                            let label = format_session_label(session);
-                            let selected = idx == active_session_idx;
-                            if ui.selectable_label(selected, label).clicked() && !selected {
-                                actions.push(AppAction::SwitchSession(idx));
-                            }
-                        }
-                    }
-                });
-
-            if icon_button(ui, Icon::Refresh, s.top_bar_refresh_tip, false).clicked() {
-                actions.push(AppAction::RefreshSessions);
-            }
-
-            if ghost_pill_button(ui, s.top_bar_open_jsonl, false)
-                .on_hover_text(s.top_bar_open_jsonl_tip)
-                .clicked()
-            {
-                actions.push(AppAction::OpenExternalTranscript);
-            }
+            ui.add_enabled_ui(can_redo, |ui| {
+                if icon_button(ui, Icon::Redo, s.top_bar_redo_tip, false).clicked() {
+                    actions.push(AppAction::Redo);
+                }
+            });
+            ui.add_enabled_ui(can_undo, |ui| {
+                if icon_button(ui, Icon::Undo, s.top_bar_undo_tip, false).clicked() {
+                    actions.push(AppAction::Undo);
+                }
+            });
         });
-
         toolbar_divider(ui);
 
-        let status_text = if live_status.trim().is_empty() {
-            s.top_bar_not_watching
-        } else {
-            live_status.trim()
-        };
-        live_dot_badge(ui, status_text, is_live_status(status_text));
+        toolbar_group(ui, |ui| {
+            render_link_controls(ui, doc, link_mode_active, locale, actions);
+        });
+        toolbar_divider(ui);
 
-        // ── 右侧功能区（right_to_left 逆序放置，视觉从左到右）：
-        //    [横向|纵向] + [Center] | [连线显隐] + [连线模式] | [Undo][Redo] | [AI 提案 (N)] ──
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            ui.spacing_mut().item_spacing.x = spacing::XS;
-
-            // 4. AI 提案 (N)
-            if proposal_pill_button(ui, proposal_count, locale).clicked() {
-                actions.push(AppAction::ToggleProposalDrawer);
-            }
-
-            toolbar_divider(ui);
-
-            // 3. [Undo][Redo]（right_to_left 下先放 Redo 再放 Undo）
-            toolbar_group(ui, |ui| {
-                ui.add_enabled_ui(can_redo, |ui| {
-                    if icon_button(ui, Icon::Redo, s.top_bar_redo_tip, false).clicked() {
-                        actions.push(AppAction::Redo);
-                    }
-                });
-                ui.add_enabled_ui(can_undo, |ui| {
-                    if icon_button(ui, Icon::Undo, s.top_bar_undo_tip, false).clicked() {
-                        actions.push(AppAction::Undo);
-                    }
-                });
-            });
-
-            toolbar_divider(ui);
-
-            // 2. [连线显隐] + [连线模式]（right_to_left 下先放连线模式再放显隐）
-            toolbar_group(ui, |ui| {
-                let link_tooltip = if link_mode_active {
-                    s.top_bar_exit_link_mode_tip
-                } else {
-                    s.top_bar_enter_link_mode_tip
-                };
-                if icon_button(ui, Icon::Link, link_tooltip, link_mode_active).clicked() {
-                    if link_mode_active {
-                        actions.push(AppAction::CancelLinkMode);
-                    } else {
-                        let source_id = if !doc.active_topic_id.is_empty() {
-                            doc.active_topic_id.clone()
-                        } else {
-                            doc.root_id.clone()
-                        };
-                        actions.push(AppAction::StartLinkFrom(source_id));
-                    }
-                }
-
-                let cross_icon = if doc.show_cross_links {
-                    Icon::Eye
-                } else {
-                    Icon::EyeOff
-                };
-                let cross_tooltip = if doc.show_cross_links {
-                    s.top_bar_hide_cross_links_tip
-                } else {
-                    s.top_bar_show_cross_links_tip
-                };
-                if icon_label_button(
-                    ui,
-                    cross_icon,
-                    s.top_bar_cross_links,
-                    cross_tooltip,
-                    doc.show_cross_links,
-                )
-                .clicked()
-                {
-                    actions.push(AppAction::ToggleShowCrossLinks);
-                }
-            });
-
-            toolbar_divider(ui);
-
-            // 1. [横向|纵向] + [Center]（单层胶囊内 right_to_left 逆序排布，彻底消除嵌套错位）
-            toolbar_group(ui, |ui| {
-                if icon_button(ui, Icon::Center, s.top_bar_fit_canvas_tip, false).clicked() {
-                    actions.push(AppAction::FitCanvas);
-                }
-
-                let is_h = layout_mode == LayoutMode::HorizontalMindMap;
-                let is_v = layout_mode == LayoutMode::VerticalTree;
-
-                if compact_segment_button(ui, s.top_bar_layout_vertical, is_v)
-                    .on_hover_text(s.top_bar_layout_vertical_tip)
-                    .clicked()
-                    && !is_v
-                {
-                    actions.push(AppAction::SetLayoutMode(LayoutMode::VerticalTree));
-                }
-                if compact_segment_button(ui, s.top_bar_layout_horizontal, is_h)
-                    .on_hover_text(s.top_bar_layout_horizontal_tip)
-                    .clicked()
-                    && !is_h
-                {
-                    actions.push(AppAction::SetLayoutMode(LayoutMode::HorizontalMindMap));
-                }
-            });
+        toolbar_group(ui, |ui| {
+            render_layout_controls(ui, layout_mode, locale, actions);
         });
     });
+}
+
+fn render_link_controls(
+    ui: &mut Ui,
+    doc: &GraphDoc,
+    link_mode_active: bool,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let s = strings(locale);
+    let link_tooltip = if link_mode_active {
+        s.top_bar_exit_link_mode_tip
+    } else {
+        s.top_bar_enter_link_mode_tip
+    };
+    if icon_button(ui, Icon::Link, link_tooltip, link_mode_active).clicked() {
+        if link_mode_active {
+            actions.push(AppAction::CancelLinkMode);
+        } else {
+            let source_id = if !doc.active_topic_id.is_empty() {
+                doc.active_topic_id.clone()
+            } else {
+                doc.root_id.clone()
+            };
+            actions.push(AppAction::StartLinkFrom(source_id));
+        }
+    }
+
+    let cross_icon = if doc.show_cross_links { Icon::Eye } else { Icon::EyeOff };
+    let cross_tooltip = if doc.show_cross_links {
+        s.top_bar_hide_cross_links_tip
+    } else {
+        s.top_bar_show_cross_links_tip
+    };
+    if icon_label_button(ui, cross_icon, s.top_bar_cross_links, cross_tooltip, doc.show_cross_links).clicked() {
+        actions.push(AppAction::ToggleShowCrossLinks);
+    }
+}
+
+fn render_layout_controls(
+    ui: &mut Ui,
+    layout_mode: LayoutMode,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let s = strings(locale);
+    if icon_button(ui, Icon::Center, s.top_bar_fit_canvas_tip, false).clicked() {
+        actions.push(AppAction::FitCanvas);
+    }
+    let is_h = layout_mode == LayoutMode::HorizontalMindMap;
+    let is_v = layout_mode == LayoutMode::VerticalTree;
+
+    if compact_segment_button(ui, s.top_bar_layout_vertical, is_v)
+        .on_hover_text(s.top_bar_layout_vertical_tip)
+        .clicked()
+        && !is_v
+    {
+        actions.push(AppAction::SetLayoutMode(LayoutMode::VerticalTree));
+    }
+    if compact_segment_button(ui, s.top_bar_layout_horizontal, is_h)
+        .on_hover_text(s.top_bar_layout_horizontal_tip)
+        .clicked()
+        && !is_h
+    {
+        actions.push(AppAction::SetLayoutMode(LayoutMode::HorizontalMindMap));
+    }
 }
 
 #[inline]
@@ -282,6 +332,36 @@ fn compact_segment_button(ui: &mut Ui, label: &str, active: bool) -> Response {
     response
 }
 
+fn resolve_proposal_pill_visual(
+    has_proposals: bool,
+    hovered: bool,
+    pressed: bool,
+) -> (Color32, Color32, Stroke, bool) {
+    if has_proposals {
+        let bg = if pressed {
+            colors::with_alpha(colors::PROPOSAL_ACCENT, 76)
+        } else if hovered {
+            colors::with_alpha(colors::PROPOSAL_ACCENT, 58)
+        } else {
+            colors::PROPOSAL_BG
+        };
+        let border_alpha = if pressed { 235 } else if hovered { 220 } else { 180 };
+        return (
+            bg,
+            colors::PROPOSAL_ACCENT,
+            Stroke::new(1.0, colors::with_alpha(colors::PROPOSAL_ACCENT, border_alpha)),
+            !pressed,
+        );
+    }
+    if pressed {
+        (colors::BG_PRESS, colors::TEXT_PRIMARY, Stroke::new(1.0, colors::DIVIDER), false)
+    } else if hovered {
+        (colors::BG_HOVER, colors::TEXT_PRIMARY, Stroke::new(1.0, colors::NODE_TOPIC_BORDER), true)
+    } else {
+        (colors::BG_PILL, colors::PILL_INACTIVE_FG, Stroke::new(1.0, colors::DIVIDER), true)
+    }
+}
+
 fn proposal_pill_button(ui: &mut Ui, proposal_count: usize, locale: Locale) -> Response {
     let s = strings(locale);
     let has_proposals = proposal_count > 0;
@@ -291,9 +371,7 @@ fn proposal_pill_button(ui: &mut Ui, proposal_count: usize, locale: Locale) -> R
         .painter()
         .layout_no_wrap(label.clone(), font.clone(), colors::TEXT_PRIMARY);
 
-    let icon_size = 14.0;
-    let gap = 6.0;
-    let pad_x = 12.0;
+    let (icon_size, gap, pad_x) = (14.0, 6.0, 12.0);
     let desired = Vec2::new(pad_x * 2.0 + icon_size + gap + galley.size().x, 28.0);
     let (rect, response) = ui.allocate_exact_size(desired, Sense::click());
 
@@ -304,61 +382,11 @@ fn proposal_pill_button(ui: &mut Ui, proposal_count: usize, locale: Locale) -> R
     if ui.is_rect_visible(rect) {
         let hovered = response.hovered();
         let pressed = response.is_pointer_button_down_on();
-        let (bg, fg, border, draw_highlight) = if has_proposals {
-            let bg = if pressed {
-                colors::with_alpha(colors::PROPOSAL_ACCENT, 76)
-            } else if hovered {
-                colors::with_alpha(colors::PROPOSAL_ACCENT, 58)
-            } else {
-                colors::PROPOSAL_BG
-            };
-            let border_alpha = if pressed {
-                235
-            } else if hovered {
-                220
-            } else {
-                180
-            };
-            (
-                bg,
-                colors::PROPOSAL_ACCENT,
-                Stroke::new(1.0, colors::with_alpha(colors::PROPOSAL_ACCENT, border_alpha)),
-                !pressed,
-            )
-        } else if pressed {
-            (
-                colors::BG_PRESS,
-                colors::TEXT_PRIMARY,
-                Stroke::new(1.0, colors::DIVIDER),
-                false,
-            )
-        } else if hovered {
-            (
-                colors::BG_HOVER,
-                colors::TEXT_PRIMARY,
-                Stroke::new(1.0, colors::NODE_TOPIC_BORDER),
-                true,
-            )
-        } else {
-            (
-                colors::BG_PILL,
-                colors::PILL_INACTIVE_FG,
-                Stroke::new(1.0, colors::DIVIDER),
-                true,
-            )
-        };
-
+        let (bg, fg, border, draw_highlight) = resolve_proposal_pill_visual(has_proposals, hovered, pressed);
         let painter = ui.painter();
 
-        // 有提案时绘制柔和微光外框
         if has_proposals {
-            let glow_alpha = if pressed {
-                22
-            } else if hovered {
-                56
-            } else {
-                34
-            };
+            let glow_alpha = if pressed { 22 } else if hovered { 56 } else { 34 };
             painter.rect_stroke(
                 rect.expand(1.5),
                 Rounding::same(radii::PILL),
@@ -373,8 +401,7 @@ fn proposal_pill_button(ui: &mut Ui, proposal_count: usize, locale: Locale) -> R
         painter.rect_stroke(rect, Rounding::same(radii::PILL), border);
 
         let icon_center = pos2(rect.left() + pad_x + icon_size * 0.5, rect.center().y);
-        let icon_rect = Rect::from_center_size(icon_center, Vec2::splat(icon_size));
-        paint_icon(painter, icon_rect, Icon::Sparkles, fg);
+        paint_icon(painter, Rect::from_center_size(icon_center, Vec2::splat(icon_size)), Icon::Sparkles, fg);
 
         let text_pos = pos2(rect.left() + pad_x + icon_size + gap, rect.center().y);
         painter.text(text_pos, Align2::LEFT_CENTER, &label, font, fg);

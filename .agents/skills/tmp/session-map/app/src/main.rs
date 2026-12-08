@@ -1,5 +1,6 @@
 use eframe::egui;
 use prompt_graph::store::{find_workspace_root, UiStateStore};
+use prompt_graph::ui::i18n::strings;
 use prompt_graph::ui::PromptGraphApp;
 
 fn parse_initial_session() -> Option<String> {
@@ -37,7 +38,7 @@ fn main() -> eframe::Result<()> {
     };
 
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("PromptGraph · 会话思维树与图谱")
+        .with_title(strings(ui_state.locale).app_window_title)
         .with_inner_size([win_w, win_h])
         .with_min_inner_size([960.0, 620.0]);
 

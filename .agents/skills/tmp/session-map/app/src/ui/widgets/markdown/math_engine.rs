@@ -32,45 +32,41 @@ pub fn normalize_latex(tex: &str) -> String {
 
     while i < bytes.len() {
         if bytes[i] == b'\\' {
-            if let Some((cmd_end, cmd)) = read_macro_name(trimmed, i) {
-                match cmd {
-                    "coloneqq" => {
-                        out.push_str(":=");
-                        i = cmd_end;
-                        continue;
-                    }
-                    "eqqcolon" => {
-                        out.push_str("=:");
-                        i = cmd_end;
-                        continue;
-                    }
-                    "dd" => {
-                        out.push_str(r"\mathrm{d}");
-                        i = cmd_end;
-                        continue;
-                    }
-                    _ => {
-                        out.push_str(&trimmed[i..cmd_end]);
-                        i = cmd_end;
-                        continue;
-                    }
-                }
+            if let Some(next_i) = try_append_macro(trimmed, i, &mut out) {
+                i = next_i;
+                continue;
             }
         }
 
         let ch = trimmed[i..].chars().next().unwrap();
-        match ch {
-            '☆' | '★' | '⋆' | '✫' | '✬' | '✭' | '✮' | '✯' | '✰' => {
-                out.push_str(r"\star ");
-            }
-            _ => out.push(ch),
-        }
+        append_normalized_char(ch, &mut out);
         i += ch.len_utf8();
     }
 
     out.replace(r"\text{\star }", r"\star ")
         .trim()
         .to_string()
+}
+
+fn try_append_macro(trimmed: &str, backslash_idx: usize, out: &mut String) -> Option<usize> {
+    let (cmd_end, cmd) = read_macro_name(trimmed, backslash_idx)?;
+    let replacement = match cmd {
+        "coloneqq" => ":=",
+        "eqqcolon" => "=:",
+        "dd" => r"\mathrm{d}",
+        _ => &trimmed[backslash_idx..cmd_end],
+    };
+    out.push_str(replacement);
+    Some(cmd_end)
+}
+
+fn append_normalized_char(ch: char, out: &mut String) {
+    match ch {
+        '☆' | '★' | '⋆' | '✫' | '✬' | '✭' | '✮' | '✯' | '✰' => {
+            out.push_str(r"\star ");
+        }
+        _ => out.push(ch),
+    }
 }
 
 /// 纯 Rust 渲染管线：TeX → `leaf-math` SVG → 暗黑前景适配 → `resvg` 抗锯齿 RGBA（premultiplied）。

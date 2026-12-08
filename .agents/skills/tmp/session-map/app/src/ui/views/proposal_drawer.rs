@@ -28,9 +28,40 @@ pub fn render_proposal_drawer(
     locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
-    let s = strings(locale);
+    render_proposal_header(ui, queue.proposals.len(), locale, actions);
+    ui.add_space(spacing::XS);
+    ui.separator();
+    ui.add_space(spacing::SM);
 
-    // ── 顶部标题栏 ──
+    if queue.proposals.is_empty() {
+        render_proposal_empty_state(ui, locale);
+        return;
+    }
+
+    render_proposal_batch_banner(ui, queue.proposals.len(), locale, actions);
+    ui.add_space(spacing::MD);
+
+    ScrollArea::vertical()
+        .id_salt("proposal_drawer_scroll")
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            for (idx, proposal) in queue.proposals.iter().enumerate() {
+                if idx > 0 {
+                    ui.add_space(spacing::SM + 2.0);
+                }
+                render_proposal_card(ui, proposal, locale, actions);
+            }
+            ui.add_space(spacing::LG);
+        });
+}
+
+fn render_proposal_header(
+    ui: &mut Ui,
+    count: usize,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let s = strings(locale);
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = spacing::SM;
 
@@ -42,10 +73,10 @@ pub fn render_proposal_drawer(
                 .color(colors::TEXT_PRIMARY),
         );
 
-        if !queue.proposals.is_empty() {
+        if count > 0 {
             pill_badge(
                 ui,
-                &fmt_pending_proposals(locale, queue.proposals.len()),
+                &fmt_pending_proposals(locale, count),
                 colors::PROPOSAL_ACCENT,
                 colors::PROPOSAL_BG,
             );
@@ -57,47 +88,49 @@ pub fn render_proposal_drawer(
             }
         });
     });
+}
 
-    ui.add_space(spacing::XS);
-    ui.separator();
-    ui.add_space(spacing::SM);
-
-    // ── 空状态 / 提案列表 ──
-    if queue.proposals.is_empty() {
-        let empty_resp = Frame::none()
-            .fill(colors::BG_ELEVATED)
-            .stroke(Stroke::new(1.0, colors::DIVIDER))
-            .rounding(Rounding::same(radii::LG))
-            .inner_margin(Margin::same(spacing::LG))
-            .show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.vertical_centered(|ui| {
-                    icon_view(ui, Icon::Sparkles, 28.0, colors::PROPOSAL_ACCENT);
-                    ui.add_space(spacing::SM);
-                    ui.label(
-                        RichText::new(s.proposal_empty_title)
-                            .size(14.0)
-                            .strong()
-                            .color(colors::TEXT_PRIMARY),
-                    );
-                    ui.add_space(spacing::XS);
-                    ui.add(
-                        egui::Label::new(
-                            RichText::new(s.proposal_empty_desc)
-                                .size(12.5)
-                                .color(colors::TEXT_SECONDARY),
-                        )
-                        .wrap(),
-                    );
-                });
+fn render_proposal_empty_state(ui: &mut Ui, locale: Locale) {
+    let s = strings(locale);
+    let empty_resp = Frame::none()
+        .fill(colors::BG_ELEVATED)
+        .stroke(Stroke::new(1.0, colors::DIVIDER))
+        .rounding(Rounding::same(radii::LG))
+        .inner_margin(Margin::same(spacing::LG))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.vertical_centered(|ui| {
+                icon_view(ui, Icon::Sparkles, 28.0, colors::PROPOSAL_ACCENT);
+                ui.add_space(spacing::SM);
+                ui.label(
+                    RichText::new(s.proposal_empty_title)
+                        .size(14.0)
+                        .strong()
+                        .color(colors::TEXT_PRIMARY),
+                );
+                ui.add_space(spacing::XS);
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(s.proposal_empty_desc)
+                            .size(12.5)
+                            .color(colors::TEXT_SECONDARY),
+                    )
+                    .wrap(),
+                );
             });
-        if ui.is_rect_visible(empty_resp.response.rect) {
-            paint_top_highlight(ui.painter(), empty_resp.response.rect, radii::LG);
-        }
-        return;
+        });
+    if ui.is_rect_visible(empty_resp.response.rect) {
+        paint_top_highlight(ui.painter(), empty_resp.response.rect, radii::LG);
     }
+}
 
-    // ── 批量审批容器（TOOLBAR_GROUP_BG 圆角底板 + 1px 顶部高光与边框） ──
+fn render_proposal_batch_banner(
+    ui: &mut Ui,
+    count: usize,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let s = strings(locale);
     let batch_resp = Frame::none()
         .fill(colors::TOOLBAR_GROUP_BG)
         .stroke(Stroke::new(1.0, colors::DIVIDER))
@@ -122,13 +155,9 @@ pub fn render_proposal_drawer(
                 });
 
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if primary_pill_button(
-                        ui,
-                        &fmt_accept_all(locale, queue.proposals.len()),
-                        true,
-                    )
-                    .on_hover_text(s.proposal_accept_all_tip)
-                    .clicked()
+                    if primary_pill_button(ui, &fmt_accept_all(locale, count), true)
+                        .on_hover_text(s.proposal_accept_all_tip)
+                        .clicked()
                     {
                         actions.push(AppAction::AcceptAllProposals);
                     }
@@ -139,19 +168,4 @@ pub fn render_proposal_drawer(
     if ui.is_rect_visible(batch_resp.response.rect) {
         paint_top_highlight(ui.painter(), batch_resp.response.rect, radii::LG);
     }
-
-    ui.add_space(spacing::MD);
-
-    ScrollArea::vertical()
-        .id_salt("proposal_drawer_scroll")
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
-            for (idx, proposal) in queue.proposals.iter().enumerate() {
-                if idx > 0 {
-                    ui.add_space(spacing::SM + 2.0);
-                }
-                render_proposal_card(ui, proposal, locale, actions);
-            }
-            ui.add_space(spacing::LG);
-        });
 }

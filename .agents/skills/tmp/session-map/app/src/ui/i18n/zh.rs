@@ -2,6 +2,9 @@ use super::Strings;
 
 /// 简体中文 (`zh-cn`) 静态文案表。
 pub const ZH_CN: Strings = Strings {
+    // ── App Window ──
+    app_window_title: "PromptGraph · 会话思维树与图谱",
+
     // ── Top Bar ──
     top_bar_toggle_outline_tip: "折叠 / 展开左侧大纲树",
     top_bar_no_sessions: "暂无可用会话",

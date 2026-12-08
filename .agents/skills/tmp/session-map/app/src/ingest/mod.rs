@@ -19,6 +19,18 @@ pub use lazy_loader::load_turn_detail;
 
 const FIRST_LINE_MAX_CHARS: usize = 72;
 
+fn extract_text_from_array(items: &[Value]) -> Option<String> {
+    let parts: Vec<String> = items
+        .iter()
+        .filter_map(extract_text_from_value)
+        .filter_map(|text| {
+            let trimmed = text.trim();
+            (!trimmed.is_empty()).then(|| trimmed.to_string())
+        })
+        .collect();
+    (!parts.is_empty()).then(|| parts.join("\n"))
+}
+
 /// Extracts human-readable text from common JSON shapes (string, `{text}`, `{content}`, or array).
 pub(crate) fn extract_text_from_value(v: &Value) -> Option<String> {
     match v {
@@ -35,22 +47,7 @@ pub(crate) fn extract_text_from_value(v: &Value) -> Option<String> {
             }
             None
         }
-        Value::Array(items) => {
-            let mut parts = Vec::new();
-            for item in items {
-                if let Some(text) = extract_text_from_value(item) {
-                    let trimmed = text.trim();
-                    if !trimmed.is_empty() {
-                        parts.push(trimmed.to_string());
-                    }
-                }
-            }
-            if parts.is_empty() {
-                None
-            } else {
-                Some(parts.join("\n"))
-            }
-        }
+        Value::Array(items) => extract_text_from_array(items),
         _ => None,
     }
 }
@@ -187,6 +184,90 @@ fn format_short_bj(mtime: SystemTime) -> String {
     dt.with_timezone(&bj_offset).format("%m-%d %H:%M").to_string()
 }
 
+fn default_session_title(session_id: &str, latest_mtime: SystemTime) -> String {
+    let ts = format_short_bj(latest_mtime);
+    if ts.is_empty() {
+        short_id(session_id)
+    } else {
+        format!("{ts} · {}", short_id(session_id))
+    }
+}
+
+fn load_session_entry(
+    dir_path: &Path,
+    seen_ids: &mut HashSet<String>,
+) -> Option<(bool, SystemTime, SessionInfo)> {
+    if !dir_path.is_dir() {
+        return None;
+    }
+    let source_json = dir_path.join(".source.json");
+    if !source_json.is_file() {
+        return None;
+    }
+    let raw = fs::read_to_string(&source_json).ok()?;
+    let val = serde_json::from_str::<Value>(&raw).ok()?;
+
+    let fallback_id = dir_path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("unknown")
+        .to_string();
+
+    let session_id = val
+        .get("session_id")
+        .or_else(|| val.get("sid"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .unwrap_or(fallback_id);
+
+    if !seen_ids.insert(session_id.clone()) {
+        return None;
+    }
+
+    let source_path_str = val
+        .get("source_path")
+        .or_else(|| val.get("path"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())?;
+    let source_path = PathBuf::from(source_path_str);
+
+    let harness = val
+        .get("harness")
+        .and_then(Value::as_str)
+        .map(HarnessKind::from_str_loose)
+        .filter(|h| *h != HarnessKind::Unknown)
+        .unwrap_or_else(|| infer_harness_from_path(&source_path));
+
+    let map_dir = dir_path.join("map");
+    let graph_file = map_dir.join("graph.json");
+    let proposals_file = map_dir.join("agent-proposals.json");
+    let has_graph = graph_file.is_file() || proposals_file.is_file();
+
+    let latest_mtime = file_mtime(&source_path)
+        .max(file_mtime(&graph_file))
+        .max(file_mtime(&proposals_file));
+
+    let title = val
+        .get("title")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .unwrap_or_else(|| default_session_title(&session_id, latest_mtime));
+
+    let info = SessionInfo {
+        session_id,
+        harness,
+        title,
+        source_path,
+        map_dir,
+    };
+    Some((has_graph, latest_mtime, info))
+}
+
 /// Discovers sessions tracked in `<workspace>/.agents/.tmp/session/*/.source.json`.
 ///
 /// Only sessions with an AI/user synced graph (`map/graph.json` or `map/agent-proposals.json`)
@@ -201,90 +282,11 @@ pub fn discover_sessions(workspace_root: Option<&Path>) -> Vec<SessionInfo> {
         let sessions_dir = ws.join(".agents").join(".tmp").join("session");
         if let Ok(entries) = fs::read_dir(&sessions_dir) {
             for entry in entries.flatten() {
-                let dir_path = entry.path();
-                if !dir_path.is_dir() {
-                    continue;
-                }
-                let source_json = dir_path.join(".source.json");
-                if !source_json.is_file() {
-                    continue;
-                }
-                let Ok(raw) = fs::read_to_string(&source_json) else {
-                    continue;
-                };
-                let Ok(val) = serde_json::from_str::<Value>(&raw) else {
-                    continue;
-                };
-
-                let fallback_id = dir_path
-                    .file_name()
-                    .and_then(|n| n.to_str())
-                    .unwrap_or("unknown")
-                    .to_string();
-
-                let session_id = val
-                    .get("session_id")
-                    .or_else(|| val.get("sid"))
-                    .and_then(Value::as_str)
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .map(str::to_string)
-                    .unwrap_or(fallback_id);
-
-                if !seen_ids.insert(session_id.clone()) {
-                    continue;
-                }
-
-                let Some(source_path_str) = val
-                    .get("source_path")
-                    .or_else(|| val.get("path"))
-                    .and_then(Value::as_str)
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
+                let Some((has_graph, latest_mtime, info)) =
+                    load_session_entry(&entry.path(), &mut seen_ids)
                 else {
                     continue;
                 };
-                let source_path = PathBuf::from(source_path_str);
-
-                let harness = val
-                    .get("harness")
-                    .and_then(Value::as_str)
-                    .map(HarnessKind::from_str_loose)
-                    .filter(|h| *h != HarnessKind::Unknown)
-                    .unwrap_or_else(|| infer_harness_from_path(&source_path));
-
-                let map_dir = dir_path.join("map");
-                let graph_file = map_dir.join("graph.json");
-                let proposals_file = map_dir.join("agent-proposals.json");
-                let has_graph = graph_file.is_file() || proposals_file.is_file();
-
-                let latest_mtime = file_mtime(&source_path)
-                    .max(file_mtime(&graph_file))
-                    .max(file_mtime(&proposals_file));
-
-                let title = val
-                    .get("title")
-                    .and_then(Value::as_str)
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .map(str::to_string)
-                    .unwrap_or_else(|| {
-                        let ts = format_short_bj(latest_mtime);
-                        if ts.is_empty() {
-                            short_id(&session_id)
-                        } else {
-                            format!("{ts} · {}", short_id(&session_id))
-                        }
-                    });
-
-                let info = SessionInfo {
-                    session_id,
-                    harness,
-                    title,
-                    source_path,
-                    map_dir,
-                };
-
                 if has_graph {
                     graph_synced.push((latest_mtime, info));
                 } else {
@@ -307,6 +309,29 @@ pub fn discover_sessions(workspace_root: Option<&Path>) -> Vec<SessionInfo> {
     });
 
     results.into_iter().map(|(_, info)| info).collect()
+}
+
+fn record_turn_if_prompt(
+    harness: HarnessKind,
+    val: &Value,
+    line_start: u64,
+    existing_turns: usize,
+    new_turns: &mut Vec<TurnSummary>,
+) {
+    let Some(prompt_text) = parse_user_prompt_for_harness(harness, val) else {
+        return;
+    };
+    if let Some(prev) = new_turns.last_mut() {
+        prev.byte_len = line_start.saturating_sub(prev.byte_offset);
+    }
+    let ts = extract_timestamp_for_harness(harness, val);
+    new_turns.push(TurnSummary {
+        turn_index: existing_turns + new_turns.len(),
+        first_line: extract_first_line(&prompt_text, FIRST_LINE_MAX_CHARS),
+        timestamp_bj: format_timestamp_bj(ts.as_deref()),
+        byte_offset: line_start,
+        byte_len: 0,
+    });
 }
 
 /// Incrementally parses newly appended JSONL lines starting at `from_offset`,
@@ -355,32 +380,18 @@ pub fn parse_turns_incremental(
             continue;
         }
 
-        match serde_json::from_str::<Value>(trimmed) {
-            Ok(val) => {
-                if let Some(prompt_text) = parse_user_prompt_for_harness(harness, &val) {
-                    if let Some(prev) = new_turns.last_mut() {
-                        prev.byte_len = line_start.saturating_sub(prev.byte_offset);
-                    }
-                    let ts = extract_timestamp_for_harness(harness, &val);
-                    new_turns.push(TurnSummary {
-                        turn_index: existing_turns + new_turns.len(),
-                        first_line: extract_first_line(&prompt_text, FIRST_LINE_MAX_CHARS),
-                        timestamp_bj: format_timestamp_bj(ts.as_deref()),
-                        byte_offset: line_start,
-                        byte_len: 0,
-                    });
-                }
-                cursor += n as u64;
+        let Ok(val) = serde_json::from_str::<Value>(trimmed) else {
+            // If an incomplete trailing line without '\n' is being written right now,
+            // stop before advancing cursor so the next poll can parse it cleanly.
+            if !ended_with_newline {
+                break;
             }
-            Err(_) => {
-                // If an incomplete trailing line without '\n' is being written right now,
-                // stop before advancing cursor so the next poll can parse it cleanly.
-                if !ended_with_newline {
-                    break;
-                }
-                cursor += n as u64;
-            }
-        }
+            cursor += n as u64;
+            continue;
+        };
+
+        record_turn_if_prompt(harness, &val, line_start, existing_turns, &mut new_turns);
+        cursor += n as u64;
     }
 
     // Keep the trailing turn's `byte_len == 0` because it is still open at EOF and

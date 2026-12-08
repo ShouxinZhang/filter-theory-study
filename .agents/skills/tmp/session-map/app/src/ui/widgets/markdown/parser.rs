@@ -1,5 +1,7 @@
 use pulldown_cmark::{CodeBlockKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 
+pub use super::preprocess::preprocess_math_delimiters;
+
 /// Markdown 块级抽象语法树节点。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MdBlock {
@@ -42,182 +44,6 @@ pub enum MdInline {
     },
     SoftBreak,
     HardBreak,
-}
-
-/// 预处理 LaTeX 数学分隔符：仅在非 fenced code block（```` ``` ```` / `~~~`）
-/// 与非 inline code（`` `...` ``）区域内，将 `\[...\]` 转为 `$$...$$`、
-/// 将 `\(...\)` 转为 `$...$`。绝不破坏代码块内的 `$HOME` 或 `\[`。
-pub fn preprocess_math_delimiters(input: &str) -> String {
-    let mut out = String::with_capacity(input.len() + 16);
-    let mut fence: Option<(char, usize)> = None;
-    let mut in_display_math = false;
-    let mut in_inline_math = false;
-
-    for segment in input.split_inclusive('\n') {
-        let (line_body, line_ending) = match segment.strip_suffix("\r\n") {
-            Some(body) => (body, "\r\n"),
-            None => match segment.strip_suffix('\n') {
-                Some(body) => (body, "\n"),
-                None => (segment, ""),
-            },
-        };
-
-        if let Some((f_char, f_len)) = fence {
-            out.push_str(segment);
-            if is_closing_fence(line_body, f_char, f_len) {
-                fence = None;
-            }
-            continue;
-        }
-
-        if !in_display_math && !in_inline_math {
-            if let Some((f_char, f_len)) = detect_opening_fence(line_body) {
-                fence = Some((f_char, f_len));
-                out.push_str(segment);
-                continue;
-            }
-        }
-
-        process_line_math(
-            line_body,
-            &mut out,
-            &mut in_display_math,
-            &mut in_inline_math,
-        );
-        out.push_str(line_ending);
-    }
-
-    out
-}
-
-/// 检测行首（允许缩进与引用前缀 `>`）是否开启 fenced code block。
-fn detect_opening_fence(line: &str) -> Option<(char, usize)> {
-    let trimmed = strip_quote_and_indent(line);
-    let first = trimmed.chars().next()?;
-    if first != '`' && first != '~' {
-        return None;
-    }
-    let count = trimmed.chars().take_while(|&c| c == first).count();
-    if count < 3 {
-        return None;
-    }
-    // CommonMark: backtick fence 的 info string 中不能包含反引号
-    if first == '`' && trimmed[count..].contains('`') {
-        return None;
-    }
-    Some((first, count))
-}
-
-/// 检测行首是否关闭当前 fenced code block。
-fn is_closing_fence(line: &str, fence_char: char, min_len: usize) -> bool {
-    let trimmed = strip_quote_and_indent(line);
-    let count = trimmed.chars().take_while(|&c| c == fence_char).count();
-    count >= min_len && trimmed[count..].trim().is_empty()
-}
-
-/// 剥离前导空白与块引用标记 `>`，用于识别嵌套在列表或引用中的围栏代码块。
-fn strip_quote_and_indent(mut s: &str) -> &str {
-    loop {
-        s = s.trim_start_matches([' ', '\t']);
-        if let Some(rest) = s.strip_prefix('>') {
-            s = rest;
-        } else {
-            return s;
-        }
-    }
-}
-
-/// 逐字节扫描单行非代码块文本，跳过 inline code span 并转换 `\[...\]` / `\(...\)`。
-fn process_line_math(
-    line: &str,
-    out: &mut String,
-    in_display_math: &mut bool,
-    in_inline_math: &mut bool,
-) {
-    let bytes = line.as_bytes();
-    let len = bytes.len();
-    let mut i = 0;
-
-    while i < len {
-        // 在非数学环境中优先跳过 inline code span（`...` / ``...``）
-        if !*in_display_math && !*in_inline_math && bytes[i] == b'`' {
-            let tick_start = i;
-            while i < len && bytes[i] == b'`' {
-                i += 1;
-            }
-            let tick_count = i - tick_start;
-
-            if let Some(close_end) = find_closing_backticks(bytes, i, tick_count) {
-                out.push_str(&line[tick_start..close_end]);
-                i = close_end;
-            } else {
-                out.push_str(&line[tick_start..i]);
-            }
-            continue;
-        }
-
-        if bytes[i] == b'\\' && i + 1 < len {
-            let next = bytes[i + 1];
-            match next {
-                // 双反斜杠原样保留并前进 2 字节，防止 `\\[` 或 `\\]` 误匹配
-                b'\\' => {
-                    out.push_str("\\\\");
-                    i += 2;
-                    continue;
-                }
-                b'[' if !*in_display_math && !*in_inline_math => {
-                    *in_display_math = true;
-                    out.push_str("$$");
-                    i += 2;
-                    continue;
-                }
-                b']' if *in_display_math => {
-                    *in_display_math = false;
-                    out.push_str("$$");
-                    i += 2;
-                    continue;
-                }
-                b'(' if !*in_display_math && !*in_inline_math => {
-                    *in_inline_math = true;
-                    out.push('$');
-                    i += 2;
-                    continue;
-                }
-                b')' if *in_inline_math => {
-                    *in_inline_math = false;
-                    out.push('$');
-                    i += 2;
-                    continue;
-                }
-                _ => {}
-            }
-        }
-
-        // 安全按 UTF-8 字符边界复制
-        let ch = line[i..].chars().next().unwrap();
-        out.push(ch);
-        i += ch.len_utf8();
-    }
-}
-
-/// 在当前行中查找与 `tick_count` 等长的闭合反引号序列，返回闭合后的字节偏移。
-fn find_closing_backticks(bytes: &[u8], start: usize, tick_count: usize) -> Option<usize> {
-    let len = bytes.len();
-    let mut j = start;
-    while j < len {
-        if bytes[j] == b'`' {
-            let run_start = j;
-            while j < len && bytes[j] == b'`' {
-                j += 1;
-            }
-            if j - run_start == tick_count {
-                return Some(j);
-            }
-        } else {
-            j += 1;
-        }
-    }
-    None
 }
 
 /// 内部中间行内节点：在规约段落时区分 `DisplayMath`，便于提升为独立 `MdBlock::MathBlock`。
@@ -263,6 +89,331 @@ enum InlineFrame {
     Link { url: String, text: String },
 }
 
+struct ParserState {
+    block_stack: Vec<BlockFrame>,
+    inline_stack: Vec<InlineFrame>,
+}
+
+impl ParserState {
+    fn new() -> Self {
+        Self {
+            block_stack: vec![BlockFrame::Root(Vec::new())],
+            inline_stack: Vec::new(),
+        }
+    }
+
+    fn into_blocks(self) -> Vec<MdBlock> {
+        match self.block_stack.into_iter().next() {
+            Some(BlockFrame::Root(blocks)) => blocks,
+            _ => Vec::new(),
+        }
+    }
+
+    fn handle_event(&mut self, event: Event<'_>) {
+        match event {
+            Event::Start(tag) => self.handle_start_tag(tag),
+            Event::End(tag_end) => self.handle_end_tag(tag_end),
+            Event::Text(text) => self.handle_text(text.into_string()),
+            Event::Code(code) => self.push_inline(MdInline::Code(code.into_string())),
+            Event::InlineMath(tex) => {
+                self.push_inline(MdInline::InlineMath(tex.trim().to_string()));
+            }
+            Event::DisplayMath(tex) => self.handle_display_math(tex.trim().to_string()),
+            Event::SoftBreak => self.handle_soft_break(),
+            Event::HardBreak => self.push_inline(MdInline::HardBreak),
+            Event::Rule => {
+                flush_list_item_pending(&mut self.block_stack);
+                push_block(&mut self.block_stack, MdBlock::ThematicBreak);
+            }
+            Event::TaskListMarker(checked) => {
+                let marker = if checked { "[x] " } else { "[ ] " };
+                self.push_inline(MdInline::Text(marker.to_string()));
+            }
+            Event::Html(html) | Event::InlineHtml(html) => self.handle_text(html.into_string()),
+            Event::FootnoteReference(name) => {
+                self.push_inline(MdInline::Text(format!("[^{name}]")));
+            }
+        }
+    }
+
+    fn handle_start_tag(&mut self, tag: Tag<'_>) {
+        match tag {
+            Tag::Heading { level, .. } => {
+                self.block_stack.push(BlockFrame::Heading {
+                    level: heading_level_to_u8(level),
+                    inlines: Vec::new(),
+                });
+            }
+            Tag::Paragraph => {
+                flush_list_item_pending(&mut self.block_stack);
+                self.block_stack.push(BlockFrame::Paragraph(Vec::new()));
+            }
+            Tag::CodeBlock(kind) => self.start_code_block(kind),
+            Tag::BlockQuote(_) => {
+                flush_list_item_pending(&mut self.block_stack);
+                self.block_stack.push(BlockFrame::Quote(Vec::new()));
+            }
+            Tag::List(ordered_start) => {
+                flush_list_item_pending(&mut self.block_stack);
+                self.block_stack.push(BlockFrame::List {
+                    ordered_start,
+                    items: Vec::new(),
+                });
+            }
+            Tag::Item => {
+                self.block_stack.push(BlockFrame::ListItem {
+                    blocks: Vec::new(),
+                    pending_inlines: Vec::new(),
+                });
+            }
+            Tag::Table(_) => self.start_table(),
+            Tag::TableHead => self.reset_table_row(true),
+            Tag::TableRow => self.reset_table_row(false),
+            Tag::TableCell => self.block_stack.push(BlockFrame::TableCell(Vec::new())),
+            Tag::Strong => self.inline_stack.push(InlineFrame::Strong(Vec::new())),
+            Tag::Emphasis => self.inline_stack.push(InlineFrame::Emphasis(Vec::new())),
+            Tag::Strikethrough => {
+                self.inline_stack.push(InlineFrame::Strikethrough(Vec::new()));
+            }
+            Tag::Link { dest_url, .. } => {
+                self.inline_stack.push(InlineFrame::Link {
+                    url: dest_url.into_string(),
+                    text: String::new(),
+                });
+            }
+            _ => {}
+        }
+    }
+
+    fn start_code_block(&mut self, kind: CodeBlockKind<'_>) {
+        flush_list_item_pending(&mut self.block_stack);
+        let lang = match kind {
+            CodeBlockKind::Fenced(info) => info.split_whitespace().next().unwrap_or("").to_string(),
+            CodeBlockKind::Indented => String::new(),
+        };
+        self.block_stack.push(BlockFrame::CodeBlock {
+            lang,
+            code: String::new(),
+        });
+    }
+
+    fn start_table(&mut self) {
+        flush_list_item_pending(&mut self.block_stack);
+        self.block_stack.push(BlockFrame::Table {
+            headers: Vec::new(),
+            rows: Vec::new(),
+            in_head: false,
+            current_row: Vec::new(),
+        });
+    }
+
+    fn reset_table_row(&mut self, is_head: bool) {
+        if let Some(BlockFrame::Table {
+            in_head,
+            current_row,
+            ..
+        }) = self.block_stack.last_mut()
+        {
+            *in_head = is_head;
+            current_row.clear();
+        }
+    }
+
+    fn handle_end_tag(&mut self, tag_end: TagEnd) {
+        match tag_end {
+            TagEnd::Heading(_)
+            | TagEnd::Paragraph
+            | TagEnd::CodeBlock
+            | TagEnd::BlockQuote(_)
+            | TagEnd::List(_)
+            | TagEnd::Item => self.handle_end_block_tag(tag_end),
+            TagEnd::TableHead | TagEnd::TableRow | TagEnd::TableCell | TagEnd::Table => {
+                self.handle_end_table_tag(tag_end);
+            }
+            TagEnd::Strong | TagEnd::Emphasis | TagEnd::Strikethrough | TagEnd::Link => {
+                self.handle_end_inline_tag(tag_end);
+            }
+            _ => {}
+        }
+    }
+
+    fn handle_end_block_tag(&mut self, tag_end: TagEnd) {
+        match tag_end {
+            TagEnd::Heading(_) => {
+                if let Some(BlockFrame::Heading { level, inlines }) = self.block_stack.pop() {
+                    let resolved = raw_inlines_to_plain(inlines);
+                    push_block(&mut self.block_stack, MdBlock::Heading {
+                        level,
+                        inlines: resolved,
+                    });
+                }
+            }
+            TagEnd::Paragraph => {
+                if let Some(BlockFrame::Paragraph(inlines)) = self.block_stack.pop() {
+                    for block in split_raw_inlines_to_blocks(inlines) {
+                        push_block(&mut self.block_stack, block);
+                    }
+                }
+            }
+            TagEnd::CodeBlock => self.finish_code_block(),
+            TagEnd::BlockQuote(_) => {
+                if let Some(BlockFrame::Quote(blocks)) = self.block_stack.pop() {
+                    push_block(&mut self.block_stack, MdBlock::Quote(blocks));
+                }
+            }
+            TagEnd::List(_) => {
+                if let Some(BlockFrame::List {
+                    ordered_start,
+                    items,
+                }) = self.block_stack.pop()
+                {
+                    push_block(&mut self.block_stack, MdBlock::List {
+                        ordered_start,
+                        items,
+                    });
+                }
+            }
+            TagEnd::Item => self.finish_list_item(),
+            _ => {}
+        }
+    }
+
+    fn finish_code_block(&mut self) {
+        let Some(BlockFrame::CodeBlock { lang, mut code }) = self.block_stack.pop() else {
+            return;
+        };
+        if code.ends_with('\n') {
+            code.pop();
+            if code.ends_with('\r') {
+                code.pop();
+            }
+        }
+        push_block(&mut self.block_stack, MdBlock::CodeBlock { lang, code });
+    }
+
+    fn finish_list_item(&mut self) {
+        let Some(BlockFrame::ListItem {
+            mut blocks,
+            pending_inlines,
+        }) = self.block_stack.pop()
+        else {
+            return;
+        };
+        blocks.extend(split_raw_inlines_to_blocks(pending_inlines));
+        if let Some(BlockFrame::List { items, .. }) = self.block_stack.last_mut() {
+            items.push(blocks);
+        }
+    }
+
+    fn handle_end_table_tag(&mut self, tag_end: TagEnd) {
+        match tag_end {
+            TagEnd::TableHead => {
+                if let Some(BlockFrame::Table {
+                    headers,
+                    in_head,
+                    current_row,
+                    ..
+                }) = self.block_stack.last_mut()
+                {
+                    *headers = std::mem::take(current_row);
+                    *in_head = false;
+                }
+            }
+            TagEnd::TableRow => {
+                if let Some(BlockFrame::Table {
+                    rows, current_row, ..
+                }) = self.block_stack.last_mut()
+                {
+                    rows.push(std::mem::take(current_row));
+                }
+            }
+            TagEnd::TableCell => self.finish_table_cell(),
+            TagEnd::Table => {
+                if let Some(BlockFrame::Table { headers, rows, .. }) = self.block_stack.pop() {
+                    push_block(&mut self.block_stack, MdBlock::Table { headers, rows });
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn finish_table_cell(&mut self) {
+        let Some(BlockFrame::TableCell(inlines)) = self.block_stack.pop() else {
+            return;
+        };
+        let cell = raw_inlines_to_plain(inlines);
+        if let Some(BlockFrame::Table { current_row, .. }) = self.block_stack.last_mut() {
+            current_row.push(cell);
+        }
+    }
+
+    fn handle_end_inline_tag(&mut self, tag_end: TagEnd) {
+        match tag_end {
+            TagEnd::Strong => {
+                if let Some(InlineFrame::Strong(children)) = self.inline_stack.pop() {
+                    self.push_inline(MdInline::Strong(children));
+                }
+            }
+            TagEnd::Emphasis => {
+                if let Some(InlineFrame::Emphasis(children)) = self.inline_stack.pop() {
+                    self.push_inline(MdInline::Emphasis(children));
+                }
+            }
+            TagEnd::Strikethrough => {
+                if let Some(InlineFrame::Strikethrough(children)) = self.inline_stack.pop() {
+                    self.push_inline(MdInline::Strikethrough(children));
+                }
+            }
+            TagEnd::Link => {
+                if let Some(InlineFrame::Link { url, text }) = self.inline_stack.pop() {
+                    let display_text = if text.is_empty() { url.clone() } else { text };
+                    self.push_inline(MdInline::Link {
+                        text: display_text,
+                        url,
+                    });
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn handle_text(&mut self, text: String) {
+        if let Some(BlockFrame::CodeBlock { code, .. }) = self.block_stack.last_mut() {
+            code.push_str(&text);
+        } else {
+            self.push_inline(MdInline::Text(text));
+        }
+    }
+
+    fn handle_soft_break(&mut self) {
+        if let Some(BlockFrame::CodeBlock { code, .. }) = self.block_stack.last_mut() {
+            code.push('\n');
+        } else {
+            self.push_inline(MdInline::SoftBreak);
+        }
+    }
+
+    fn handle_display_math(&mut self, cleaned: String) {
+        if !self.inline_stack.is_empty() {
+            self.push_inline(MdInline::InlineMath(cleaned));
+            return;
+        }
+        match self.block_stack.last() {
+            Some(BlockFrame::Paragraph(_)) | Some(BlockFrame::ListItem { .. }) => {
+                push_raw_inline(&mut self.block_stack, RawInline::DisplayMath(cleaned));
+            }
+            Some(BlockFrame::Root(_)) | Some(BlockFrame::Quote(_)) => {
+                push_block(&mut self.block_stack, MdBlock::MathBlock { tex: cleaned });
+            }
+            _ => self.push_inline(MdInline::InlineMath(cleaned)),
+        }
+    }
+
+    fn push_inline(&mut self, inline: MdInline) {
+        push_inline(&mut self.block_stack, &mut self.inline_stack, inline);
+    }
+}
+
 /// 解析 Markdown 文本为结构化 `Vec<MdBlock>` AST。
 pub fn parse_markdown(input: &str) -> Vec<MdBlock> {
     let preprocessed = preprocess_math_delimiters(input);
@@ -271,332 +422,11 @@ pub fn parse_markdown(input: &str) -> Vec<MdBlock> {
         | Options::ENABLE_TASKLISTS
         | Options::ENABLE_MATH;
 
-    let parser = Parser::new_ext(&preprocessed, options);
-
-    let mut block_stack: Vec<BlockFrame> = vec![BlockFrame::Root(Vec::new())];
-    let mut inline_stack: Vec<InlineFrame> = Vec::new();
-
-    for event in parser {
-        match event {
-            Event::Start(tag) => match tag {
-                Tag::Heading { level, .. } => {
-                    block_stack.push(BlockFrame::Heading {
-                        level: heading_level_to_u8(level),
-                        inlines: Vec::new(),
-                    });
-                }
-                Tag::Paragraph => {
-                    flush_list_item_pending(&mut block_stack);
-                    block_stack.push(BlockFrame::Paragraph(Vec::new()));
-                }
-                Tag::CodeBlock(kind) => {
-                    flush_list_item_pending(&mut block_stack);
-                    let lang = match kind {
-                        CodeBlockKind::Fenced(info) => {
-                            info.split_whitespace().next().unwrap_or("").to_string()
-                        }
-                        CodeBlockKind::Indented => String::new(),
-                    };
-                    block_stack.push(BlockFrame::CodeBlock {
-                        lang,
-                        code: String::new(),
-                    });
-                }
-                Tag::BlockQuote(_) => {
-                    flush_list_item_pending(&mut block_stack);
-                    block_stack.push(BlockFrame::Quote(Vec::new()));
-                }
-                Tag::List(ordered_start) => {
-                    flush_list_item_pending(&mut block_stack);
-                    block_stack.push(BlockFrame::List {
-                        ordered_start,
-                        items: Vec::new(),
-                    });
-                }
-                Tag::Item => {
-                    block_stack.push(BlockFrame::ListItem {
-                        blocks: Vec::new(),
-                        pending_inlines: Vec::new(),
-                    });
-                }
-                Tag::Table(_) => {
-                    flush_list_item_pending(&mut block_stack);
-                    block_stack.push(BlockFrame::Table {
-                        headers: Vec::new(),
-                        rows: Vec::new(),
-                        in_head: false,
-                        current_row: Vec::new(),
-                    });
-                }
-                Tag::TableHead => {
-                    if let Some(BlockFrame::Table {
-                        in_head,
-                        current_row,
-                        ..
-                    }) = block_stack.last_mut()
-                    {
-                        *in_head = true;
-                        current_row.clear();
-                    }
-                }
-                Tag::TableRow => {
-                    if let Some(BlockFrame::Table {
-                        in_head,
-                        current_row,
-                        ..
-                    }) = block_stack.last_mut()
-                    {
-                        *in_head = false;
-                        current_row.clear();
-                    }
-                }
-                Tag::TableCell => {
-                    block_stack.push(BlockFrame::TableCell(Vec::new()));
-                }
-                Tag::Strong => {
-                    inline_stack.push(InlineFrame::Strong(Vec::new()));
-                }
-                Tag::Emphasis => {
-                    inline_stack.push(InlineFrame::Emphasis(Vec::new()));
-                }
-                Tag::Strikethrough => {
-                    inline_stack.push(InlineFrame::Strikethrough(Vec::new()));
-                }
-                Tag::Link { dest_url, .. } => {
-                    inline_stack.push(InlineFrame::Link {
-                        url: dest_url.into_string(),
-                        text: String::new(),
-                    });
-                }
-                _ => {}
-            },
-            Event::End(tag_end) => match tag_end {
-                TagEnd::Heading(_) => {
-                    if let Some(BlockFrame::Heading { level, inlines }) = block_stack.pop() {
-                        let resolved = raw_inlines_to_plain(inlines);
-                        push_block(&mut block_stack, MdBlock::Heading {
-                            level,
-                            inlines: resolved,
-                        });
-                    }
-                }
-                TagEnd::Paragraph => {
-                    if let Some(BlockFrame::Paragraph(inlines)) = block_stack.pop() {
-                        for block in split_raw_inlines_to_blocks(inlines) {
-                            push_block(&mut block_stack, block);
-                        }
-                    }
-                }
-                TagEnd::CodeBlock => {
-                    if let Some(BlockFrame::CodeBlock { lang, mut code }) = block_stack.pop() {
-                        if code.ends_with('\n') {
-                            code.pop();
-                            if code.ends_with('\r') {
-                                code.pop();
-                            }
-                        }
-                        push_block(&mut block_stack, MdBlock::CodeBlock { lang, code });
-                    }
-                }
-                TagEnd::BlockQuote(_) => {
-                    if let Some(BlockFrame::Quote(blocks)) = block_stack.pop() {
-                        push_block(&mut block_stack, MdBlock::Quote(blocks));
-                    }
-                }
-                TagEnd::List(_) => {
-                    if let Some(BlockFrame::List {
-                        ordered_start,
-                        items,
-                    }) = block_stack.pop()
-                    {
-                        push_block(&mut block_stack, MdBlock::List {
-                            ordered_start,
-                            items,
-                        });
-                    }
-                }
-                TagEnd::Item => {
-                    if let Some(BlockFrame::ListItem {
-                        mut blocks,
-                        pending_inlines,
-                    }) = block_stack.pop()
-                    {
-                        blocks.extend(split_raw_inlines_to_blocks(pending_inlines));
-                        if let Some(BlockFrame::List { items, .. }) = block_stack.last_mut() {
-                            items.push(blocks);
-                        }
-                    }
-                }
-                TagEnd::TableHead => {
-                    if let Some(BlockFrame::Table {
-                        headers,
-                        in_head,
-                        current_row,
-                        ..
-                    }) = block_stack.last_mut()
-                    {
-                        *headers = std::mem::take(current_row);
-                        *in_head = false;
-                    }
-                }
-                TagEnd::TableRow => {
-                    if let Some(BlockFrame::Table {
-                        rows, current_row, ..
-                    }) = block_stack.last_mut()
-                    {
-                        rows.push(std::mem::take(current_row));
-                    }
-                }
-                TagEnd::TableCell => {
-                    if let Some(BlockFrame::TableCell(inlines)) = block_stack.pop() {
-                        let cell = raw_inlines_to_plain(inlines);
-                        if let Some(BlockFrame::Table { current_row, .. }) = block_stack.last_mut()
-                        {
-                            current_row.push(cell);
-                        }
-                    }
-                }
-                TagEnd::Table => {
-                    if let Some(BlockFrame::Table { headers, rows, .. }) = block_stack.pop() {
-                        push_block(&mut block_stack, MdBlock::Table { headers, rows });
-                    }
-                }
-                TagEnd::Strong => {
-                    if let Some(InlineFrame::Strong(children)) = inline_stack.pop() {
-                        push_inline(
-                            &mut block_stack,
-                            &mut inline_stack,
-                            MdInline::Strong(children),
-                        );
-                    }
-                }
-                TagEnd::Emphasis => {
-                    if let Some(InlineFrame::Emphasis(children)) = inline_stack.pop() {
-                        push_inline(
-                            &mut block_stack,
-                            &mut inline_stack,
-                            MdInline::Emphasis(children),
-                        );
-                    }
-                }
-                TagEnd::Strikethrough => {
-                    if let Some(InlineFrame::Strikethrough(children)) = inline_stack.pop() {
-                        push_inline(
-                            &mut block_stack,
-                            &mut inline_stack,
-                            MdInline::Strikethrough(children),
-                        );
-                    }
-                }
-                TagEnd::Link => {
-                    if let Some(InlineFrame::Link { url, text }) = inline_stack.pop() {
-                        let display_text = if text.is_empty() { url.clone() } else { text };
-                        push_inline(
-                            &mut block_stack,
-                            &mut inline_stack,
-                            MdInline::Link {
-                                text: display_text,
-                                url,
-                            },
-                        );
-                    }
-                }
-                _ => {}
-            },
-            Event::Text(text) => {
-                if let Some(BlockFrame::CodeBlock { code, .. }) = block_stack.last_mut() {
-                    code.push_str(&text);
-                } else {
-                    push_inline(
-                        &mut block_stack,
-                        &mut inline_stack,
-                        MdInline::Text(text.into_string()),
-                    );
-                }
-            }
-            Event::Code(code) => {
-                push_inline(
-                    &mut block_stack,
-                    &mut inline_stack,
-                    MdInline::Code(code.into_string()),
-                );
-            }
-            Event::InlineMath(tex) => {
-                push_inline(
-                    &mut block_stack,
-                    &mut inline_stack,
-                    MdInline::InlineMath(tex.trim().to_string()),
-                );
-            }
-            Event::DisplayMath(tex) => {
-                let cleaned = tex.trim().to_string();
-                if matches!(
-                    block_stack.last(),
-                    Some(BlockFrame::Paragraph(_)) | Some(BlockFrame::ListItem { .. })
-                ) && inline_stack.is_empty()
-                {
-                    push_raw_inline(&mut block_stack, RawInline::DisplayMath(cleaned));
-                } else if matches!(
-                    block_stack.last(),
-                    Some(BlockFrame::Root(_)) | Some(BlockFrame::Quote(_))
-                ) && inline_stack.is_empty()
-                {
-                    push_block(&mut block_stack, MdBlock::MathBlock { tex: cleaned });
-                } else {
-                    push_inline(
-                        &mut block_stack,
-                        &mut inline_stack,
-                        MdInline::InlineMath(cleaned),
-                    );
-                }
-            }
-            Event::SoftBreak => {
-                if let Some(BlockFrame::CodeBlock { code, .. }) = block_stack.last_mut() {
-                    code.push('\n');
-                } else {
-                    push_inline(&mut block_stack, &mut inline_stack, MdInline::SoftBreak);
-                }
-            }
-            Event::HardBreak => {
-                push_inline(&mut block_stack, &mut inline_stack, MdInline::HardBreak);
-            }
-            Event::Rule => {
-                flush_list_item_pending(&mut block_stack);
-                push_block(&mut block_stack, MdBlock::ThematicBreak);
-            }
-            Event::TaskListMarker(checked) => {
-                let marker = if checked { "[x] " } else { "[ ] " };
-                push_inline(
-                    &mut block_stack,
-                    &mut inline_stack,
-                    MdInline::Text(marker.to_string()),
-                );
-            }
-            Event::Html(html) | Event::InlineHtml(html) => {
-                if let Some(BlockFrame::CodeBlock { code, .. }) = block_stack.last_mut() {
-                    code.push_str(&html);
-                } else {
-                    push_inline(
-                        &mut block_stack,
-                        &mut inline_stack,
-                        MdInline::Text(html.into_string()),
-                    );
-                }
-            }
-            Event::FootnoteReference(name) => {
-                push_inline(
-                    &mut block_stack,
-                    &mut inline_stack,
-                    MdInline::Text(format!("[^{name}]")),
-                );
-            }
-        }
+    let mut state = ParserState::new();
+    for event in Parser::new_ext(&preprocessed, options) {
+        state.handle_event(event);
     }
-
-    match block_stack.into_iter().next() {
-        Some(BlockFrame::Root(blocks)) => blocks,
-        _ => Vec::new(),
-    }
+    state.into_blocks()
 }
 
 fn heading_level_to_u8(level: HeadingLevel) -> u8 {

@@ -48,8 +48,6 @@ pub fn render_detail_drawer(
     locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
-    let s = strings(locale);
-
     let badge_text = match node.turn_index {
         Some(idx) => format!("p{}", idx + 1),
         None => node.id.clone(),
@@ -63,9 +61,42 @@ pub fn render_detail_drawer(
         .unwrap_or(node.timestamp_bj.as_str())
         .trim();
 
-    let tool_calls = detail.as_ref().ok().map(|d| d.tool_call_count).unwrap_or(0);
+    render_detail_header(ui, &badge_text, md_cache, locale, actions);
+    ui.add_space(spacing::XS);
+    ui.separator();
+    ui.add_space(spacing::MD);
 
-    // ── 抽屉顶部标题栏（右侧：[ 预览 | 原文 ] 双段胶囊 + 关闭按钮） ──
+    ScrollArea::vertical()
+        .id_salt("detail_drawer_scroll")
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            match detail {
+                Ok(turn_detail) => {
+                    let prompt_text = if turn_detail.user_prompt.trim().is_empty() {
+                        node.title.as_str()
+                    } else {
+                        turn_detail.user_prompt.as_str()
+                    };
+                    render_prompt_card(ui, &badge_text, timestamp_text, prompt_text, md_cache, locale, actions);
+                    ui.add_space(spacing::LG);
+                    render_agent_response_card(ui, turn_detail, md_cache, locale, actions);
+                }
+                Err(err_msg) => {
+                    render_detail_error_view(ui, node, &badge_text, timestamp_text, err_msg, locale);
+                }
+            }
+            ui.add_space(spacing::LG);
+        });
+}
+
+fn render_detail_header(
+    ui: &mut Ui,
+    badge_text: &str,
+    md_cache: &mut MarkdownCache,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let s = strings(locale);
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = spacing::SM;
 
@@ -77,21 +108,13 @@ pub fn render_detail_drawer(
                 .color(colors::TEXT_PRIMARY),
         );
 
-        pill_badge(
-            ui,
-            &badge_text,
-            colors::NODE_ACTIVE_TOPIC,
-            colors::NODE_ACTIVE_TOPIC_BG,
-        );
+        pill_badge(ui, badge_text, colors::NODE_ACTIVE_TOPIC, colors::NODE_ACTIVE_TOPIC_BG);
 
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = spacing::SM;
-
             if icon_button(ui, Icon::Close, s.detail_close_tip, false).clicked() {
                 actions.push(AppAction::CloseDetailDrawer);
             }
-
-            // right_to_left 下先放「原文」再放「预览」，视觉从左到右为 [ 预览 | 原文 ]
             toolbar_group(ui, |ui| {
                 let is_raw = md_cache.raw_mode;
                 if drawer_segment_button(ui, s.detail_mode_raw, is_raw)
@@ -109,298 +132,243 @@ pub fn render_detail_drawer(
             });
         });
     });
+}
 
-    ui.add_space(spacing::XS);
-    ui.separator();
-    ui.add_space(spacing::MD);
+fn render_markdown_or_raw(
+    ui: &mut Ui,
+    text: &str,
+    md_cache: &mut MarkdownCache,
+    actions: &mut Vec<AppAction>,
+) {
+    if md_cache.raw_mode {
+        render_raw_markdown(ui, text);
+        return;
+    }
+    let mut clicked_links = Vec::new();
+    render_markdown_with_links(ui, text, md_cache, &mut clicked_links);
+    for url in clicked_links {
+        actions.push(AppAction::OpenLocalLink { url, base_dir: None });
+    }
+}
 
-    // ── 主体滚动区 ──
-    ScrollArea::vertical()
-        .id_salt("detail_drawer_scroll")
-        .auto_shrink([false, false])
+fn render_prompt_card(
+    ui: &mut Ui,
+    badge_text: &str,
+    timestamp_text: &str,
+    prompt_text: &str,
+    md_cache: &mut MarkdownCache,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let s = strings(locale);
+    let prompt_card = Frame::none()
+        .fill(colors::BG_ELEVATED)
+        .stroke(Stroke::new(1.0, colors::NODE_TOPIC_BORDER))
+        .rounding(Rounding::same(radii::LG))
+        .inner_margin(Margin {
+            left: spacing::LG + 4.0,
+            right: spacing::LG,
+            top: spacing::MD,
+            bottom: spacing::MD + 2.0,
+        })
         .show(ui, |ui| {
-            match detail {
-                Ok(turn_detail) => {
-                    // ── 1. 用户提问卡片（p{N} 徽标 + 时间戳 + 柔和顶高光 + 左侧语义色条） ──
-                    let prompt_text = if turn_detail.user_prompt.trim().is_empty() {
-                        node.title.as_str()
-                    } else {
-                        turn_detail.user_prompt.as_str()
-                    };
-
-                    let prompt_card = Frame::none()
-                        .fill(colors::BG_ELEVATED)
-                        .stroke(Stroke::new(1.0, colors::NODE_TOPIC_BORDER))
-                        .rounding(Rounding::same(radii::LG))
-                        .inner_margin(Margin {
-                            left: spacing::LG + 4.0,
-                            right: spacing::LG,
-                            top: spacing::MD,
-                            bottom: spacing::MD + 2.0,
-                        })
-                        .show(ui, |ui| {
-                            ui.set_width(ui.available_width());
-
-                            // 卡片 Header：用户提问 + p{N} 徽标 + 右侧时间戳
-                            ui.horizontal(|ui| {
-                                ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
-                                pill_badge(
-                                    ui,
-                                    &badge_text,
-                                    colors::NODE_ACTIVE_TOPIC,
-                                    colors::NODE_ACTIVE_TOPIC_BG,
-                                );
-                                ui.label(
-                                    RichText::new(s.detail_user_prompt)
-                                        .size(12.0)
-                                        .strong()
-                                        .color(colors::TEXT_SECONDARY),
-                                );
-
-                                if !timestamp_text.is_empty() {
-                                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                        ui.label(
-                                            RichText::new(timestamp_text)
-                                                .size(11.0)
-                                                .color(colors::TEXT_MUTED),
-                                        );
-                                    });
-                                }
-                            });
-
-                            ui.add_space(spacing::SM);
-                            paint_subtle_divider(ui);
-                            ui.add_space(spacing::SM + 2.0);
-
-                            if md_cache.raw_mode {
-                                render_raw_markdown(ui, prompt_text);
-                            } else {
-                                let mut clicked_links = Vec::new();
-                                render_markdown_with_links(
-                                    ui,
-                                    prompt_text,
-                                    md_cache,
-                                    &mut clicked_links,
-                                );
-                                for url in clicked_links {
-                                    actions.push(AppAction::OpenLocalLink {
-                                        url,
-                                        base_dir: None,
-                                    });
-                                }
-                            }
-                        });
-
-                    let p_rect = prompt_card.response.rect;
-                    if ui.is_rect_visible(p_rect) {
-                        let painter = ui.painter();
-                        paint_top_highlight(painter, p_rect, radii::LG);
-                        let bar_rect = Rect::from_min_max(
-                            pos2(p_rect.left() + 4.0, p_rect.top() + 10.0),
-                            pos2(p_rect.left() + 7.0, p_rect.bottom() - 10.0),
-                        );
-                        if bar_rect.height() > 2.0 {
-                            painter.rect_filled(
-                                bar_rect,
-                                Rounding::same(1.5),
-                                colors::NODE_ACTIVE_TOPIC,
-                            );
-                        }
-                    }
-
-                    ui.add_space(spacing::LG);
-
-                    // ── 2. Agent 回答卡片（工具调用次数徽章 + 原文复制按钮 + 富文本/原文切换） ──
-                    let now = ui.input(|i| i.time);
-                    let is_raw_copied = match md_cache.copied_raw_at {
-                        Some(ts) if (now - ts) < COPY_RAW_FEEDBACK_SECS => {
-                            let remaining = (COPY_RAW_FEEDBACK_SECS - (now - ts)).max(0.05);
-                            ui.ctx()
-                                .request_repaint_after(Duration::from_secs_f64(remaining));
-                            true
-                        }
-                        Some(ts) if (now - ts) >= COPY_RAW_FEEDBACK_SECS => {
-                            md_cache.copied_raw_at = None;
-                            false
-                        }
-                        _ => false,
-                    };
-
-                    let has_response = !turn_detail.agent_response.trim().is_empty();
-                    let mut copy_raw_clicked = false;
-
-                    let response_card = Frame::none()
-                        .fill(colors::TOOLBAR_GROUP_BG)
-                        .stroke(Stroke::new(1.0, colors::DIVIDER))
-                        .rounding(Rounding::same(radii::LG))
-                        .inner_margin(Margin::symmetric(spacing::LG, spacing::MD + 2.0))
-                        .show(ui, |ui| {
-                            ui.set_width(ui.available_width());
-
-                            // 卡片 Header：Sparkles + Agent 回答 + 右侧工具调用徽章 / 原文复制按钮
-                            ui.horizontal(|ui| {
-                                ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
-                                icon_view(ui, Icon::Sparkles, 14.0, colors::PROPOSAL_ACCENT);
-                                ui.label(
-                                    RichText::new(s.detail_agent_reply)
-                                        .size(12.5)
-                                        .strong()
-                                        .color(colors::TEXT_PRIMARY),
-                                );
-
-                                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                    ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
-
-                                    if md_cache.raw_mode && has_response
-                                        && render_copy_raw_button(ui, is_raw_copied, locale)
-                                    {
-                                        copy_raw_clicked = true;
-                                    }
-
-                                    if tool_calls > 0 {
-                                        pill_badge(
-                                            ui,
-                                            &fmt_tool_calls(locale, tool_calls),
-                                            colors::PROPOSAL_ACCENT,
-                                            colors::PROPOSAL_BG,
-                                        );
-                                    }
-                                });
-                            });
-
-                            ui.add_space(spacing::SM);
-                            paint_subtle_divider(ui);
-                            ui.add_space(spacing::MD);
-
-                            if !has_response {
-                                ui.add(
-                                    egui::Label::new(
-                                        RichText::new(s.detail_empty_reply)
-                                            .size(12.5)
-                                            .color(colors::TEXT_MUTED),
-                                    )
-                                    .wrap(),
-                                );
-                            } else if md_cache.raw_mode {
-                                render_raw_markdown(ui, &turn_detail.agent_response);
-                            } else {
-                                let mut clicked_links = Vec::new();
-                                render_markdown_with_links(
-                                    ui,
-                                    &turn_detail.agent_response,
-                                    md_cache,
-                                    &mut clicked_links,
-                                );
-                                for url in clicked_links {
-                                    actions.push(AppAction::OpenLocalLink {
-                                        url,
-                                        base_dir: None,
-                                    });
-                                }
-                            }
-                        });
-
-                    if copy_raw_clicked {
-                        ui.ctx().copy_text(turn_detail.agent_response.clone());
-                        md_cache.copied_raw_at = Some(now);
-                        ui.ctx()
-                            .request_repaint_after(Duration::from_secs_f64(COPY_RAW_FEEDBACK_SECS));
-                    }
-
-                    if ui.is_rect_visible(response_card.response.rect) {
-                        paint_top_highlight(ui.painter(), response_card.response.rect, radii::LG);
-                    }
-                }
-                Err(err_msg) => {
-                    if !node.title.trim().is_empty() {
-                        let summary_card = Frame::none()
-                            .fill(colors::BG_ELEVATED)
-                            .stroke(Stroke::new(1.0, colors::DIVIDER))
-                            .rounding(Rounding::same(radii::LG))
-                            .inner_margin(Margin::symmetric(spacing::LG, spacing::MD))
-                            .show(ui, |ui| {
-                                ui.set_width(ui.available_width());
-                                ui.horizontal(|ui| {
-                                    pill_badge(
-                                        ui,
-                                        &badge_text,
-                                        colors::NODE_ACTIVE_TOPIC,
-                                        colors::NODE_ACTIVE_TOPIC_BG,
-                                    );
-                                    ui.label(
-                                        RichText::new(s.detail_node_summary)
-                                            .size(12.0)
-                                            .strong()
-                                            .color(colors::TEXT_SECONDARY),
-                                    );
-                                    if !timestamp_text.is_empty() {
-                                        ui.with_layout(
-                                            Layout::right_to_left(Align::Center),
-                                            |ui| {
-                                                ui.label(
-                                                    RichText::new(timestamp_text)
-                                                        .size(11.0)
-                                                        .color(colors::TEXT_MUTED),
-                                                );
-                                            },
-                                        );
-                                    }
-                                });
-                                ui.add_space(spacing::SM);
-                                paint_subtle_divider(ui);
-                                ui.add_space(spacing::SM);
-                                ui.add(
-                                    egui::Label::new(
-                                        RichText::new(&node.title)
-                                            .size(13.5)
-                                            .color(colors::TEXT_PRIMARY),
-                                    )
-                                    .wrap()
-                                    .selectable(true),
-                                );
-                            });
-                        if ui.is_rect_visible(summary_card.response.rect) {
-                            paint_top_highlight(
-                                ui.painter(),
-                                summary_card.response.rect,
-                                radii::LG,
-                            );
-                        }
-                        ui.add_space(spacing::MD);
-                    }
-
-                    let err_card = Frame::none()
-                        .fill(colors::with_alpha(colors::DANGER, 22))
-                        .stroke(Stroke::new(1.0, colors::with_alpha(colors::DANGER, 180)))
-                        .rounding(Rounding::same(radii::LG))
-                        .inner_margin(Margin::symmetric(spacing::LG, spacing::MD))
-                        .show(ui, |ui| {
-                            ui.set_width(ui.available_width());
-                            ui.label(
-                                RichText::new(s.detail_load_error_title)
-                                    .size(13.0)
-                                    .strong()
-                                    .color(colors::DANGER),
-                            );
-                            ui.add_space(spacing::XS + 2.0);
-                            ui.add(
-                                egui::Label::new(
-                                    RichText::new(err_msg)
-                                        .size(12.0)
-                                        .color(colors::TEXT_SECONDARY),
-                                )
-                                .wrap()
-                                .selectable(true),
-                            );
-                        });
-                    if ui.is_rect_visible(err_card.response.rect) {
-                        paint_top_highlight(ui.painter(), err_card.response.rect, radii::LG);
-                    }
-                }
-            }
-
-            ui.add_space(spacing::LG);
+            ui.set_width(ui.available_width());
+            render_prompt_card_header(ui, badge_text, s.detail_user_prompt, timestamp_text);
+            ui.add_space(spacing::SM);
+            paint_subtle_divider(ui);
+            ui.add_space(spacing::SM + 2.0);
+            render_markdown_or_raw(ui, prompt_text, md_cache, actions);
         });
+
+    let p_rect = prompt_card.response.rect;
+    if ui.is_rect_visible(p_rect) {
+        let painter = ui.painter();
+        paint_top_highlight(painter, p_rect, radii::LG);
+        let bar_rect = Rect::from_min_max(
+            pos2(p_rect.left() + 4.0, p_rect.top() + 10.0),
+            pos2(p_rect.left() + 7.0, p_rect.bottom() - 10.0),
+        );
+        if bar_rect.height() > 2.0 {
+            painter.rect_filled(bar_rect, Rounding::same(1.5), colors::NODE_ACTIVE_TOPIC);
+        }
+    }
+}
+
+fn render_prompt_card_header(ui: &mut Ui, badge_text: &str, title: &str, timestamp_text: &str) {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
+        pill_badge(ui, badge_text, colors::NODE_ACTIVE_TOPIC, colors::NODE_ACTIVE_TOPIC_BG);
+        ui.label(RichText::new(title).size(12.0).strong().color(colors::TEXT_SECONDARY));
+        if !timestamp_text.is_empty() {
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.label(RichText::new(timestamp_text).size(11.0).color(colors::TEXT_MUTED));
+            });
+        }
+    });
+}
+
+fn check_raw_copied_state(ui: &Ui, md_cache: &mut MarkdownCache, now: f64) -> bool {
+    match md_cache.copied_raw_at {
+        Some(ts) if (now - ts) < COPY_RAW_FEEDBACK_SECS => {
+            let remaining = (COPY_RAW_FEEDBACK_SECS - (now - ts)).max(0.05);
+            ui.ctx().request_repaint_after(Duration::from_secs_f64(remaining));
+            true
+        }
+        Some(_) => {
+            md_cache.copied_raw_at = None;
+            false
+        }
+        None => false,
+    }
+}
+
+fn render_agent_response_card(
+    ui: &mut Ui,
+    turn_detail: &TurnDetail,
+    md_cache: &mut MarkdownCache,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let s = strings(locale);
+    let now = ui.input(|i| i.time);
+    let is_raw_copied = check_raw_copied_state(ui, md_cache, now);
+    let has_response = !turn_detail.agent_response.trim().is_empty();
+    let mut copy_raw_clicked = false;
+
+    let response_card = Frame::none()
+        .fill(colors::TOOLBAR_GROUP_BG)
+        .stroke(Stroke::new(1.0, colors::DIVIDER))
+        .rounding(Rounding::same(radii::LG))
+        .inner_margin(Margin::symmetric(spacing::LG, spacing::MD + 2.0))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            copy_raw_clicked = render_response_header(
+                ui,
+                turn_detail.tool_call_count,
+                md_cache.raw_mode && has_response,
+                is_raw_copied,
+                locale,
+            );
+            ui.add_space(spacing::SM);
+            paint_subtle_divider(ui);
+            ui.add_space(spacing::MD);
+
+            if !has_response {
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(s.detail_empty_reply).size(12.5).color(colors::TEXT_MUTED),
+                    )
+                    .wrap(),
+                );
+            } else {
+                render_markdown_or_raw(ui, &turn_detail.agent_response, md_cache, actions);
+            }
+        });
+
+    if copy_raw_clicked {
+        ui.ctx().copy_text(turn_detail.agent_response.clone());
+        md_cache.copied_raw_at = Some(now);
+        ui.ctx().request_repaint_after(Duration::from_secs_f64(COPY_RAW_FEEDBACK_SECS));
+    }
+    if ui.is_rect_visible(response_card.response.rect) {
+        paint_top_highlight(ui.painter(), response_card.response.rect, radii::LG);
+    }
+}
+
+fn render_response_header(
+    ui: &mut Ui,
+    tool_calls: usize,
+    show_copy_raw: bool,
+    is_raw_copied: bool,
+    locale: Locale,
+) -> bool {
+    let s = strings(locale);
+    let mut copy_clicked = false;
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
+        icon_view(ui, Icon::Sparkles, 14.0, colors::PROPOSAL_ACCENT);
+        ui.label(
+            RichText::new(s.detail_agent_reply)
+                .size(12.5)
+                .strong()
+                .color(colors::TEXT_PRIMARY),
+        );
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
+            if show_copy_raw && render_copy_raw_button(ui, is_raw_copied, locale) {
+                copy_clicked = true;
+            }
+            if tool_calls > 0 {
+                pill_badge(
+                    ui,
+                    &fmt_tool_calls(locale, tool_calls),
+                    colors::PROPOSAL_ACCENT,
+                    colors::PROPOSAL_BG,
+                );
+            }
+        });
+    });
+    copy_clicked
+}
+
+fn render_detail_error_view(
+    ui: &mut Ui,
+    node: &GraphNode,
+    badge_text: &str,
+    timestamp_text: &str,
+    err_msg: &str,
+    locale: Locale,
+) {
+    let s = strings(locale);
+    if !node.title.trim().is_empty() {
+        let summary_card = Frame::none()
+            .fill(colors::BG_ELEVATED)
+            .stroke(Stroke::new(1.0, colors::DIVIDER))
+            .rounding(Rounding::same(radii::LG))
+            .inner_margin(Margin::symmetric(spacing::LG, spacing::MD))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                render_prompt_card_header(ui, badge_text, s.detail_node_summary, timestamp_text);
+                ui.add_space(spacing::SM);
+                paint_subtle_divider(ui);
+                ui.add_space(spacing::SM);
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(&node.title).size(13.5).color(colors::TEXT_PRIMARY),
+                    )
+                    .wrap()
+                    .selectable(true),
+                );
+            });
+        if ui.is_rect_visible(summary_card.response.rect) {
+            paint_top_highlight(ui.painter(), summary_card.response.rect, radii::LG);
+        }
+        ui.add_space(spacing::MD);
+    }
+
+    let err_card = Frame::none()
+        .fill(colors::with_alpha(colors::DANGER, 22))
+        .stroke(Stroke::new(1.0, colors::with_alpha(colors::DANGER, 180)))
+        .rounding(Rounding::same(radii::LG))
+        .inner_margin(Margin::symmetric(spacing::LG, spacing::MD))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.label(
+                RichText::new(s.detail_load_error_title)
+                    .size(13.0)
+                    .strong()
+                    .color(colors::DANGER),
+            );
+            ui.add_space(spacing::XS + 2.0);
+            ui.add(
+                egui::Label::new(RichText::new(err_msg).size(12.0).color(colors::TEXT_SECONDARY))
+                    .wrap()
+                    .selectable(true),
+            );
+        });
+    if ui.is_rect_visible(err_card.response.rect) {
+        paint_top_highlight(ui.painter(), err_card.response.rect, radii::LG);
+    }
 }
 
 /// 以清晰等宽字体展示完整原始 Markdown 源码，支持框选核对 LaTeX 与代码块。

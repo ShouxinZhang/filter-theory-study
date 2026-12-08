@@ -57,31 +57,7 @@ impl CodeHighlighter {
         let mut spans: Vec<(String, Color32)> = Vec::new();
 
         for line in LinesWithEndings::from(code) {
-            match parse_state.parse_line(line, syntax_set) {
-                Ok(ops) => {
-                    let mut cursor = 0usize;
-                    for (offset, op) in ops {
-                        let end = offset.min(line.len());
-                        if end > cursor {
-                            if let Some(slice) = line.get(cursor..end) {
-                                let color = scope_stack_to_color(&scope_stack);
-                                push_merged_span(&mut spans, slice, color);
-                            }
-                            cursor = end;
-                        }
-                        let _ = scope_stack.apply(&op);
-                    }
-                    if cursor < line.len() {
-                        if let Some(slice) = line.get(cursor..) {
-                            let color = scope_stack_to_color(&scope_stack);
-                            push_merged_span(&mut spans, slice, color);
-                        }
-                    }
-                }
-                Err(_) => {
-                    push_merged_span(&mut spans, line, colors::TEXT_PRIMARY);
-                }
-            }
+            highlight_line(line, &mut parse_state, syntax_set, &mut scope_stack, &mut spans);
         }
 
         spans
@@ -141,6 +117,44 @@ impl CodeHighlighter {
     }
 }
 
+fn highlight_line(
+    line: &str,
+    parse_state: &mut ParseState,
+    syntax_set: &SyntaxSet,
+    scope_stack: &mut ScopeStack,
+    spans: &mut Vec<(String, Color32)>,
+) {
+    let Ok(ops) = parse_state.parse_line(line, syntax_set) else {
+        push_merged_span(spans, line, colors::TEXT_PRIMARY);
+        return;
+    };
+
+    let mut cursor = 0usize;
+    for (offset, op) in ops {
+        let end = offset.min(line.len());
+        if end > cursor {
+            push_line_slice(line, cursor..end, scope_stack, spans);
+            cursor = end;
+        }
+        let _ = scope_stack.apply(&op);
+    }
+    push_line_slice(line, cursor..line.len(), scope_stack, spans);
+}
+
+fn push_line_slice(
+    line: &str,
+    range: std::ops::Range<usize>,
+    scope_stack: &ScopeStack,
+    spans: &mut Vec<(String, Color32)>,
+) {
+    if range.end <= range.start {
+        return;
+    }
+    if let Some(slice) = line.get(range) {
+        push_merged_span(spans, slice, scope_stack_to_color(scope_stack));
+    }
+}
+
 /// 渲染 X Dark 风格语法高亮代码块卡片。
 pub fn render_code_block(
     ui: &mut Ui,
@@ -150,20 +164,7 @@ pub fn render_code_block(
 ) {
     let hash = compute_code_hash(lang, code);
     let now = ui.input(|i| i.time);
-
-    let is_copied = match highlighter.copied_hash {
-        Some((h, ts)) if h == hash && (now - ts) < COPY_FEEDBACK_SECS => {
-            let remaining = (COPY_FEEDBACK_SECS - (now - ts)).max(0.05);
-            ui.ctx().request_repaint_after(Duration::from_secs_f64(remaining));
-            true
-        }
-        Some((_, ts)) if (now - ts) >= COPY_FEEDBACK_SECS => {
-            highlighter.copied_hash = None;
-            false
-        }
-        _ => false,
-    };
-
+    let is_copied = resolve_copied_state(ui, highlighter, hash, now);
     let display_lang = if lang.trim().is_empty() {
         "code"
     } else {
@@ -177,77 +178,131 @@ pub fn render_code_block(
         .inner_margin(Margin::ZERO)
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-
-            // ── 顶部 Header：Icon::Code + 语言标签 + 右侧复制按钮 ──
-            Frame::none()
-                .fill(colors::BG_SURFACE)
-                .rounding(Rounding {
-                    nw: radii::MD,
-                    ne: radii::MD,
-                    sw: 0.0,
-                    se: 0.0,
-                })
-                .inner_margin(Margin::symmetric(spacing::MD, spacing::XS + 2.0))
-                .show(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    ui.horizontal(|ui| {
-                        ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
-                        icon_view(ui, Icon::Code, 13.0, colors::TEXT_MUTED);
-                        ui.label(
-                            RichText::new(display_lang)
-                                .size(11.5)
-                                .monospace()
-                                .color(colors::TEXT_SECONDARY),
-                        );
-
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            if render_copy_button(ui, is_copied) {
-                                ui.ctx().copy_text(code.to_string());
-                                highlighter.copied_hash = Some((hash, now));
-                                ui.ctx().request_repaint_after(Duration::from_secs_f64(
-                                    COPY_FEEDBACK_SECS,
-                                ));
-                            }
-                        });
-                    });
-                });
-
-            // ── Header 与代码正文之间的 1px 分隔线 ──
-            let (_, sep_rect) = ui.allocate_space(vec2(ui.available_width(), 1.0));
-            if ui.is_rect_visible(sep_rect) {
-                ui.painter().line_segment(
-                    [sep_rect.left_center(), sep_rect.right_center()],
-                    Stroke::new(1.0, colors::DIVIDER),
-                );
-            }
-
-            // ── 代码正文区：横向可滚动，不撑破抽屉 ──
-            Frame::none()
-                .inner_margin(Margin::symmetric(spacing::MD, spacing::SM + 2.0))
-                .show(ui, |ui| {
-                    let font_id = TextStyle::Monospace.resolve(ui.style());
-                    let job = highlighter.get_or_build_layout_job(lang, code, font_id);
-
-                    ScrollArea::horizontal()
-                        .id_salt(("code_block_scroll", hash))
-                        .auto_shrink([false, true])
-                        .show(ui, |ui| {
-                            ui.add(egui::Label::new(job).selectable(true));
-                        });
-                });
+            render_code_header(ui, display_lang, code, hash, now, is_copied, highlighter);
+            paint_code_divider(ui);
+            render_code_body(ui, lang, code, hash, highlighter);
         });
 
-    // ── 卡片顶部 1px 微高光 ──
-    let rect = card_resp.response.rect;
-    if ui.is_rect_visible(rect) {
-        let hl_x0 = rect.left() + radii::MD;
-        let hl_x1 = rect.right() - radii::MD;
-        if hl_x1 > hl_x0 {
-            ui.painter().line_segment(
-                [pos2(hl_x0, rect.top() + 1.0), pos2(hl_x1, rect.top() + 1.0)],
-                Stroke::new(1.0, colors::TOP_HIGHLIGHT),
-            );
+    paint_card_top_highlight(ui, card_resp.response.rect);
+}
+
+fn resolve_copied_state(
+    ui: &Ui,
+    highlighter: &mut CodeHighlighter,
+    hash: u64,
+    now: f64,
+) -> bool {
+    match highlighter.copied_hash {
+        Some((h, ts)) if h == hash && (now - ts) < COPY_FEEDBACK_SECS => {
+            let remaining = (COPY_FEEDBACK_SECS - (now - ts)).max(0.05);
+            ui.ctx()
+                .request_repaint_after(Duration::from_secs_f64(remaining));
+            true
         }
+        Some((_, ts)) if (now - ts) >= COPY_FEEDBACK_SECS => {
+            highlighter.copied_hash = None;
+            false
+        }
+        _ => false,
+    }
+}
+
+fn render_code_header(
+    ui: &mut Ui,
+    display_lang: &str,
+    code: &str,
+    hash: u64,
+    now: f64,
+    is_copied: bool,
+    highlighter: &mut CodeHighlighter,
+) {
+    Frame::none()
+        .fill(colors::BG_SURFACE)
+        .rounding(Rounding {
+            nw: radii::MD,
+            ne: radii::MD,
+            sw: 0.0,
+            se: 0.0,
+        })
+        .inner_margin(Margin::symmetric(spacing::MD, spacing::XS + 2.0))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
+                icon_view(ui, Icon::Code, 13.0, colors::TEXT_MUTED);
+                ui.label(
+                    RichText::new(display_lang)
+                        .size(11.5)
+                        .monospace()
+                        .color(colors::TEXT_SECONDARY),
+                );
+                render_code_copy_slot(ui, code, hash, now, is_copied, highlighter);
+            });
+        });
+}
+
+fn render_code_copy_slot(
+    ui: &mut Ui,
+    code: &str,
+    hash: u64,
+    now: f64,
+    is_copied: bool,
+    highlighter: &mut CodeHighlighter,
+) {
+    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        if !render_copy_button(ui, is_copied) {
+            return;
+        }
+        ui.ctx().copy_text(code.to_string());
+        highlighter.copied_hash = Some((hash, now));
+        ui.ctx()
+            .request_repaint_after(Duration::from_secs_f64(COPY_FEEDBACK_SECS));
+    });
+}
+
+fn paint_code_divider(ui: &mut Ui) {
+    let (_, sep_rect) = ui.allocate_space(vec2(ui.available_width(), 1.0));
+    if ui.is_rect_visible(sep_rect) {
+        ui.painter().line_segment(
+            [sep_rect.left_center(), sep_rect.right_center()],
+            Stroke::new(1.0, colors::DIVIDER),
+        );
+    }
+}
+
+fn render_code_body(
+    ui: &mut Ui,
+    lang: &str,
+    code: &str,
+    hash: u64,
+    highlighter: &mut CodeHighlighter,
+) {
+    Frame::none()
+        .inner_margin(Margin::symmetric(spacing::MD, spacing::SM + 2.0))
+        .show(ui, |ui| {
+            let font_id = TextStyle::Monospace.resolve(ui.style());
+            let job = highlighter.get_or_build_layout_job(lang, code, font_id);
+
+            ScrollArea::horizontal()
+                .id_salt(("code_block_scroll", hash))
+                .auto_shrink([false, true])
+                .show(ui, |ui| {
+                    ui.add(egui::Label::new(job).selectable(true));
+                });
+        });
+}
+
+fn paint_card_top_highlight(ui: &Ui, rect: egui::Rect) {
+    if !ui.is_rect_visible(rect) {
+        return;
+    }
+    let hl_x0 = rect.left() + radii::MD;
+    let hl_x1 = rect.right() - radii::MD;
+    if hl_x1 > hl_x0 {
+        ui.painter().line_segment(
+            [pos2(hl_x0, rect.top() + 1.0), pos2(hl_x1, rect.top() + 1.0)],
+            Stroke::new(1.0, colors::TOP_HIGHLIGHT),
+        );
     }
 }
 

@@ -26,10 +26,87 @@ pub struct SessionWatcher {
     handle: Option<JoinHandle<()>>,
 }
 
-fn file_signature(path: &Path) -> Option<(Option<SystemTime>, u64)> {
+type FileSig = Option<(Option<SystemTime>, u64)>;
+
+fn file_signature(path: &Path) -> FileSig {
     fs::metadata(path)
         .ok()
         .map(|meta| (meta.modified().ok(), meta.len()))
+}
+
+/// Checks transcript growth and sends any new turns; returns `false` if receiver closed.
+fn poll_transcript_growth(
+    session: &SessionInfo,
+    offset: &mut u64,
+    turns_count: &mut usize,
+    tx: &mpsc::Sender<WatchEvent>,
+) -> bool {
+    let Ok(meta) = fs::metadata(&session.source_path) else {
+        return true;
+    };
+    if meta.len() <= *offset {
+        return true;
+    }
+
+    match parse_turns_incremental(&session.source_path, session.harness, *offset, *turns_count) {
+        Ok((new_turns, new_offset)) => {
+            *offset = new_offset;
+            *turns_count += new_turns.len();
+            new_turns.is_empty() || tx.send(WatchEvent::NewTurns(new_turns)).is_ok()
+        }
+        Err(err) => tx
+            .send(WatchEvent::Status(format!("增量解析日志失败: {err}")))
+            .is_ok(),
+    }
+}
+
+/// Checks proposals file mtime/size change; returns `false` if receiver closed.
+fn poll_proposals_update(
+    map_dir: &Path,
+    proposals_path: &Path,
+    last_sig: &mut FileSig,
+    tx: &mpsc::Sender<WatchEvent>,
+) -> bool {
+    let current_sig = file_signature(proposals_path);
+    if current_sig == *last_sig {
+        return true;
+    }
+    *last_sig = current_sig;
+    let queue = GraphStore::load_proposals(map_dir);
+    tx.send(WatchEvent::ProposalsUpdated(queue)).is_ok()
+}
+
+fn sleep_with_stop(stop_flag: &AtomicBool, slices: u64) {
+    for _ in 0..slices {
+        if stop_flag.load(Ordering::Relaxed) {
+            break;
+        }
+        thread::sleep(Duration::from_millis(SLEEP_SLICE_MS));
+    }
+}
+
+fn run_watch_loop(
+    session: SessionInfo,
+    initial_offset: u64,
+    initial_turns: usize,
+    mut last_proposals_sig: FileSig,
+    stop_flag: Arc<AtomicBool>,
+    tx: mpsc::Sender<WatchEvent>,
+) {
+    let proposals_path = session.map_dir.join(PROPOSALS_FILE_NAME);
+    let mut offset = initial_offset;
+    let mut turns_count = initial_turns;
+    let slices = (POLL_INTERVAL_MS / SLEEP_SLICE_MS).max(1);
+
+    while !stop_flag.load(Ordering::Relaxed) {
+        if !poll_transcript_growth(&session, &mut offset, &mut turns_count, &tx) {
+            break;
+        }
+        if !poll_proposals_update(&session.map_dir, &proposals_path, &mut last_proposals_sig, &tx) {
+            break;
+        }
+        sleep_with_stop(&stop_flag, slices);
+    }
 }
 
 impl SessionWatcher {
@@ -39,63 +116,17 @@ impl SessionWatcher {
         let stop_flag = Arc::clone(&stop);
 
         let proposals_path = session.map_dir.join(PROPOSALS_FILE_NAME);
-        let mut last_proposals_sig = file_signature(&proposals_path);
+        let last_proposals_sig = file_signature(&proposals_path);
 
         let handle = thread::spawn(move || {
-            let mut offset = initial_offset;
-            let mut turns_count = initial_turns;
-
-            let slices = (POLL_INTERVAL_MS / SLEEP_SLICE_MS).max(1);
-
-            while !stop_flag.load(Ordering::Relaxed) {
-                // 1. Check transcript growth
-                if let Ok(meta) = fs::metadata(&session.source_path) {
-                    let current_len = meta.len();
-                    if current_len > offset {
-                        match parse_turns_incremental(
-                            &session.source_path,
-                            session.harness,
-                            offset,
-                            turns_count,
-                        ) {
-                            Ok((new_turns, new_offset)) => {
-                                offset = new_offset;
-                                turns_count += new_turns.len();
-                                if !new_turns.is_empty()
-                                    && tx.send(WatchEvent::NewTurns(new_turns)).is_err()
-                                {
-                                    break;
-                                }
-                            }
-                            Err(err) => {
-                                if tx
-                                    .send(WatchEvent::Status(format!("增量解析日志失败: {err}")))
-                                    .is_err()
-                                {
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // 2. Check proposals file mtime / size change
-                let current_sig = file_signature(&proposals_path);
-                if current_sig != last_proposals_sig {
-                    last_proposals_sig = current_sig;
-                    let queue = GraphStore::load_proposals(&session.map_dir);
-                    if tx.send(WatchEvent::ProposalsUpdated(queue)).is_err() {
-                        break;
-                    }
-                }
-
-                for _ in 0..slices {
-                    if stop_flag.load(Ordering::Relaxed) {
-                        break;
-                    }
-                    thread::sleep(Duration::from_millis(SLEEP_SLICE_MS));
-                }
-            }
+            run_watch_loop(
+                session,
+                initial_offset,
+                initial_turns,
+                last_proposals_sig,
+                stop_flag,
+                tx,
+            );
         });
 
         Self {

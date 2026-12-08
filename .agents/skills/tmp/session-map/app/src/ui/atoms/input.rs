@@ -92,26 +92,9 @@ pub fn search_input(ui: &mut Ui, value: &mut String, hint: &str, width: f32) -> 
                         .hint_text(RichText::new(hint).color(colors::TEXT_MUTED)),
                 );
 
-                if has_text {
-                    let (clear_rect, clear_resp) =
-                        ui.allocate_exact_size(Vec2::splat(16.0), Sense::click());
-                    if clear_resp.hovered() {
-                        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
-                    }
-                    if ui.is_rect_visible(clear_rect) {
-                        let c = if clear_resp.hovered() {
-                            colors::TEXT_PRIMARY
-                        } else {
-                            colors::TEXT_MUTED
-                        };
-                        let glyph_rect =
-                            Rect::from_center_size(clear_rect.center(), Vec2::splat(11.0));
-                        paint_icon(ui.painter(), glyph_rect, Icon::Close, c);
-                    }
-                    if clear_resp.clicked() {
-                        value.clear();
-                        resp.mark_changed();
-                    }
+                if has_text && render_clear_button(ui) {
+                    value.clear();
+                    resp.mark_changed();
                 }
 
                 resp
@@ -124,6 +107,23 @@ pub fn search_input(ui: &mut Ui, value: &mut String, hint: &str, width: f32) -> 
     }
 
     inner.inner
+}
+
+fn render_clear_button(ui: &mut Ui) -> bool {
+    let (clear_rect, clear_resp) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::click());
+    if clear_resp.hovered() {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+    if ui.is_rect_visible(clear_rect) {
+        let color = if clear_resp.hovered() {
+            colors::TEXT_PRIMARY
+        } else {
+            colors::TEXT_MUTED
+        };
+        let glyph_rect = Rect::from_center_size(clear_rect.center(), Vec2::splat(11.0));
+        paint_icon(ui.painter(), glyph_rect, Icon::Close, color);
+    }
+    clear_resp.clicked()
 }
 
 /// 紧凑行内文本编辑框（重命名/快速创建主题），聚焦时呈现柔和 accent 光环。

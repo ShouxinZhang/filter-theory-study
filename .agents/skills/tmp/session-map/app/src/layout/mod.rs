@@ -98,6 +98,53 @@ fn node_size(node: &GraphNode) -> [f32; 2] {
     }
 }
 
+/// 计算每一深度层的主轴起点（横向模式为列 X 坐标，纵向模式为行 Y 坐标）。
+fn compute_depth_offsets(depth_max_primary: &[f32], mode: LayoutMode) -> Vec<f32> {
+    let primary_gap = match mode {
+        LayoutMode::HorizontalMindMap => H_COL_GAP,
+        LayoutMode::VerticalTree => V_ROW_GAP,
+    };
+    let mut depth_offsets = Vec::with_capacity(depth_max_primary.len());
+    let mut cursor = 0.0_f32;
+    for max_dim in depth_max_primary {
+        depth_offsets.push(cursor);
+        cursor += *max_dim + primary_gap;
+    }
+    depth_offsets
+}
+
+/// 第二阶段：依据子树跨度自顶向下放置全部可见根节点，返回节点坐标表与可见父子对。
+fn place_visible_roots(
+    doc: &GraphDoc,
+    visible_roots: &[VisibleTree],
+    mode: LayoutMode,
+    depth_offsets: &[f32],
+) -> (BTreeMap<String, NodePlacement>, Vec<(String, String)>) {
+    let mut placements = BTreeMap::new();
+    let mut visible_pairs = Vec::new();
+    let root_gap = match mode {
+        LayoutMode::HorizontalMindMap => H_ROOT_GAP,
+        LayoutMode::VerticalTree => V_ROOT_GAP,
+    };
+    let mut secondary_cursor = 0.0_f32;
+    for (idx, root_tree) in visible_roots.iter().enumerate() {
+        if idx > 0 {
+            secondary_cursor += root_gap;
+        }
+        place_visible_tree(
+            doc,
+            root_tree,
+            mode,
+            secondary_cursor,
+            depth_offsets,
+            &mut placements,
+            &mut visible_pairs,
+        );
+        secondary_cursor += root_tree.span;
+    }
+    (placements, visible_pairs)
+}
+
 /// 计算整张图谱的自动布局、平滑三次贝塞尔树边、跨枝语义连线与包围盒。
 pub fn compute_layout(doc: &GraphDoc, mode: LayoutMode) -> GraphLayout {
     if doc.nodes.is_empty() {
@@ -125,59 +172,25 @@ pub fn compute_layout(doc: &GraphDoc, mode: LayoutMode) -> GraphLayout {
         }
     }
 
-    // 计算每一深度层的主轴起点（横向模式为列 X 坐标，纵向模式为行 Y 坐标）
-    let primary_gap = match mode {
-        LayoutMode::HorizontalMindMap => H_COL_GAP,
-        LayoutMode::VerticalTree => V_ROW_GAP,
-    };
-    let mut depth_offsets = Vec::with_capacity(depth_max_primary.len());
-    let mut cursor = 0.0_f32;
-    for max_dim in &depth_max_primary {
-        depth_offsets.push(cursor);
-        cursor += *max_dim + primary_gap;
-    }
+    let depth_offsets = compute_depth_offsets(&depth_max_primary, mode);
+    let (placements, visible_pairs) =
+        place_visible_roots(doc, &visible_roots, mode, &depth_offsets);
 
-    // 第二阶段：依据子树跨度自顶向下放置所有可见节点，并应用 pos_override
-    let mut placements: BTreeMap<String, NodePlacement> = BTreeMap::new();
-    let mut visible_pairs: Vec<(String, String)> = Vec::new();
+    let tree_edges: Vec<TreeEdge> = visible_pairs
+        .into_iter()
+        .filter_map(|(from_id, to_id)| {
+            let parent = placements.get(&from_id)?;
+            let child = placements.get(&to_id)?;
+            Some(build_tree_edge(parent, child, mode))
+        })
+        .collect();
 
-    let root_gap = match mode {
-        LayoutMode::HorizontalMindMap => H_ROOT_GAP,
-        LayoutMode::VerticalTree => V_ROOT_GAP,
-    };
-    let mut secondary_cursor = 0.0_f32;
-    for (idx, root_tree) in visible_roots.iter().enumerate() {
-        if idx > 0 {
-            secondary_cursor += root_gap;
-        }
-        place_visible_tree(
-            doc,
-            root_tree,
-            mode,
-            secondary_cursor,
-            &depth_offsets,
-            &mut placements,
-            &mut visible_pairs,
-        );
-        secondary_cursor += root_tree.span;
-    }
-
-    // 生成平滑三次贝塞尔树边（自动跟随 pos_override）
-    let mut tree_edges = Vec::with_capacity(visible_pairs.len());
-    for (from_id, to_id) in visible_pairs {
-        if let (Some(parent), Some(child)) = (placements.get(&from_id), placements.get(&to_id)) {
-            tree_edges.push(build_tree_edge(parent, child, mode));
-        }
-    }
-
-    // 生成跨枝语义连线
     let cross_edges = if doc.show_cross_links {
         build_cross_edges(&doc.links, &placements)
     } else {
         Vec::new()
     };
 
-    // 计算最终包围盒
     let (bounds_min, bounds_max) = compute_bounds(&placements, &cross_edges);
 
     GraphLayout {
@@ -189,6 +202,12 @@ pub fn compute_layout(doc: &GraphDoc, mode: LayoutMode) -> GraphLayout {
     }
 }
 
+fn is_root_node(doc: &GraphDoc, node: &GraphNode) -> bool {
+    node.parent_id
+        .as_ref()
+        .is_none_or(|pid| !doc.nodes.contains_key(pid))
+}
+
 /// 确定性地收集所有根节点 ID（优先 `doc.root_id`，其次 `parent_id` 为 `None` 或父节点不存在的节点）。
 /// 若整图存在无根环路，则按字典序选取第一个节点兜底，避免节点丢失。
 fn collect_roots(doc: &GraphDoc) -> Vec<String> {
@@ -198,28 +217,13 @@ fn collect_roots(doc: &GraphDoc) -> Vec<String> {
     let mut roots: Vec<String> = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
 
-    if !doc.root_id.is_empty() {
-        if let Some(root_node) = doc.nodes.get(&doc.root_id) {
-            let is_root = match &root_node.parent_id {
-                None => true,
-                Some(pid) => !doc.nodes.contains_key(pid),
-            };
-            if is_root && seen.insert(doc.root_id.clone()) {
-                roots.push(doc.root_id.clone());
-            }
-        }
-    }
+    let candidates = std::iter::once(&doc.root_id)
+        .filter(|id| !id.is_empty())
+        .chain(all_ids.iter().copied());
 
-    for id in &all_ids {
-        let Some(node) = doc.nodes.get(*id) else {
-            continue;
-        };
-        let is_root = match &node.parent_id {
-            None => true,
-            Some(pid) => !doc.nodes.contains_key(pid),
-        };
-        if is_root && seen.insert((*id).clone()) {
-            roots.push((*id).clone());
+    for id in candidates {
+        if doc.nodes.get(id).is_some_and(|n| is_root_node(doc, n)) && seen.insert(id.clone()) {
+            roots.push(id.clone());
         }
     }
 
@@ -528,31 +532,18 @@ fn build_cross_edges(
 fn pick_cross_anchors(src: &NodePlacement, dst: &NodePlacement) -> ([f32; 2], [f32; 2]) {
     let sc = [src.pos[0] + src.size[0] * 0.5, src.pos[1] + src.size[1] * 0.5];
     let dc = [dst.pos[0] + dst.size[0] * 0.5, dst.pos[1] + dst.size[1] * 0.5];
-    let dx = dc[0] - sc[0];
-    let dy = dc[1] - sc[1];
+    let (dx, dy) = (dc[0] - sc[0], dc[1] - sc[1]);
 
     if dx.abs() >= dy.abs() {
         if dx >= 0.0 {
-            (
-                [src.pos[0] + src.size[0], sc[1]],
-                [dst.pos[0], dc[1]],
-            )
+            ([src.pos[0] + src.size[0], sc[1]], [dst.pos[0], dc[1]])
         } else {
-            (
-                [src.pos[0], sc[1]],
-                [dst.pos[0] + dst.size[0], dc[1]],
-            )
+            ([src.pos[0], sc[1]], [dst.pos[0] + dst.size[0], dc[1]])
         }
     } else if dy >= 0.0 {
-        (
-            [sc[0], src.pos[1] + src.size[1]],
-            [dc[0], dst.pos[1]],
-        )
+        ([sc[0], src.pos[1] + src.size[1]], [dc[0], dst.pos[1]])
     } else {
-        (
-            [sc[0], src.pos[1]],
-            [dc[0], dst.pos[1] + dst.size[1]],
-        )
+        ([sc[0], src.pos[1]], [dc[0], dst.pos[1] + dst.size[1]])
     }
 }
 

@@ -2,6 +2,9 @@ use super::Strings;
 
 /// English (`en-us`) static string table.
 pub const EN_US: Strings = Strings {
+    // ── App Window ──
+    app_window_title: "PromptGraph · Session Tree & Graph",
+
     // ── Top Bar ──
     top_bar_toggle_outline_tip: "Toggle left outline tree",
     top_bar_no_sessions: "No sessions available",

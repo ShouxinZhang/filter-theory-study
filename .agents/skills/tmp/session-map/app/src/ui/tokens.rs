@@ -201,43 +201,47 @@ pub fn apply_theme(ctx: &egui::Context) {
     visuals.warn_fg_color = colors::CROSS_LINK;
     visuals.error_fg_color = colors::DANGER;
 
-    // Non-interactive
-    visuals.widgets.noninteractive.bg_fill = colors::BG_SURFACE;
-    visuals.widgets.noninteractive.weak_bg_fill = colors::BG_SURFACE;
-    visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0, colors::DIVIDER);
-    visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0, colors::TEXT_SECONDARY);
-    visuals.widgets.noninteractive.rounding = Rounding::same(radii::MD);
-
-    // Inactive
-    visuals.widgets.inactive.bg_fill = colors::BG_PILL;
-    visuals.widgets.inactive.weak_bg_fill = colors::BG_ELEVATED;
-    visuals.widgets.inactive.bg_stroke = Stroke::new(1.0, colors::DIVIDER);
-    visuals.widgets.inactive.fg_stroke = Stroke::new(1.0, colors::TEXT_PRIMARY);
-    visuals.widgets.inactive.rounding = Rounding::same(radii::MD);
-
-    // Hovered
-    visuals.widgets.hovered.bg_fill = colors::BG_HOVER;
-    visuals.widgets.hovered.weak_bg_fill = colors::BG_HOVER;
-    visuals.widgets.hovered.bg_stroke = Stroke::new(1.0, colors::NODE_TOPIC_BORDER);
-    visuals.widgets.hovered.fg_stroke = Stroke::new(1.0, colors::TEXT_PRIMARY);
-    visuals.widgets.hovered.rounding = Rounding::same(radii::MD);
-    visuals.widgets.hovered.expansion = 0.0;
-
-    // Active
-    visuals.widgets.active.bg_fill = colors::PILL_ACTIVE_BG;
-    visuals.widgets.active.weak_bg_fill = colors::BG_ACTIVE_ROW;
-    visuals.widgets.active.bg_stroke = Stroke::new(1.0, colors::NODE_SELECTED_BORDER);
-    visuals.widgets.active.fg_stroke = Stroke::new(1.0, colors::PILL_ACTIVE_FG);
-    visuals.widgets.active.rounding = Rounding::same(radii::MD);
-    visuals.widgets.active.expansion = 0.0;
-
-    // Open (dropdowns / menus)
-    visuals.widgets.open.bg_fill = colors::BG_ELEVATED;
-    visuals.widgets.open.weak_bg_fill = colors::BG_ELEVATED;
-    visuals.widgets.open.bg_stroke = Stroke::new(1.0, colors::NODE_TOPIC_BORDER);
-    visuals.widgets.open.fg_stroke = Stroke::new(1.0, colors::TEXT_PRIMARY);
-    visuals.widgets.open.rounding = Rounding::same(radii::MD);
+    configure_widget_visuals(&mut visuals.widgets);
 
     style.visuals = visuals;
     ctx.set_style(style);
+}
+
+fn configure_widget_visuals(widgets: &mut egui::style::Widgets) {
+    // Non-interactive
+    widgets.noninteractive.bg_fill = colors::BG_SURFACE;
+    widgets.noninteractive.weak_bg_fill = colors::BG_SURFACE;
+    widgets.noninteractive.bg_stroke = Stroke::new(1.0, colors::DIVIDER);
+    widgets.noninteractive.fg_stroke = Stroke::new(1.0, colors::TEXT_SECONDARY);
+    widgets.noninteractive.rounding = Rounding::same(radii::MD);
+
+    // Inactive
+    widgets.inactive.bg_fill = colors::BG_PILL;
+    widgets.inactive.weak_bg_fill = colors::BG_ELEVATED;
+    widgets.inactive.bg_stroke = Stroke::new(1.0, colors::DIVIDER);
+    widgets.inactive.fg_stroke = Stroke::new(1.0, colors::TEXT_PRIMARY);
+    widgets.inactive.rounding = Rounding::same(radii::MD);
+
+    // Hovered
+    widgets.hovered.bg_fill = colors::BG_HOVER;
+    widgets.hovered.weak_bg_fill = colors::BG_HOVER;
+    widgets.hovered.bg_stroke = Stroke::new(1.0, colors::NODE_TOPIC_BORDER);
+    widgets.hovered.fg_stroke = Stroke::new(1.0, colors::TEXT_PRIMARY);
+    widgets.hovered.rounding = Rounding::same(radii::MD);
+    widgets.hovered.expansion = 0.0;
+
+    // Active
+    widgets.active.bg_fill = colors::PILL_ACTIVE_BG;
+    widgets.active.weak_bg_fill = colors::BG_ACTIVE_ROW;
+    widgets.active.bg_stroke = Stroke::new(1.0, colors::NODE_SELECTED_BORDER);
+    widgets.active.fg_stroke = Stroke::new(1.0, colors::PILL_ACTIVE_FG);
+    widgets.active.rounding = Rounding::same(radii::MD);
+    widgets.active.expansion = 0.0;
+
+    // Open (dropdowns / menus)
+    widgets.open.bg_fill = colors::BG_ELEVATED;
+    widgets.open.weak_bg_fill = colors::BG_ELEVATED;
+    widgets.open.bg_stroke = Stroke::new(1.0, colors::NODE_TOPIC_BORDER);
+    widgets.open.fg_stroke = Stroke::new(1.0, colors::TEXT_PRIMARY);
+    widgets.open.rounding = Rounding::same(radii::MD);
 }

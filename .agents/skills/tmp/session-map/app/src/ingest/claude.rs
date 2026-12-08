@@ -2,46 +2,47 @@ use serde_json::Value;
 
 use super::extract_text_from_value;
 
+fn trim_non_empty(s: &str) -> Option<&str> {
+    let trimmed = s.trim();
+    (!trimmed.is_empty()).then_some(trimmed)
+}
+
+fn join_non_empty<'a>(parts: impl Iterator<Item = &'a str>) -> Option<String> {
+    let collected: Vec<&str> = parts.collect();
+    (!collected.is_empty()).then(|| collected.join("\n"))
+}
+
+fn extract_claude_user_block(item: &Value) -> Option<&str> {
+    if let Some(s) = item.as_str() {
+        return trim_non_empty(s);
+    }
+    let obj = item.as_object()?;
+    let block_type = obj.get("type").and_then(Value::as_str).unwrap_or("");
+    if block_type == "tool_result" {
+        return None;
+    }
+    if block_type != "text" && !block_type.is_empty() {
+        return None;
+    }
+    obj.get("text").and_then(Value::as_str).and_then(trim_non_empty)
+}
+
+fn extract_claude_assistant_block(item: &Value) -> Option<&str> {
+    if let Some(s) = item.as_str() {
+        return trim_non_empty(s);
+    }
+    let obj = item.as_object()?;
+    if obj.get("type").and_then(Value::as_str) != Some("text") {
+        return None;
+    }
+    obj.get("text").and_then(Value::as_str).and_then(trim_non_empty)
+}
+
 /// Extract only human text from Claude's `message.content`, ignoring `tool_result` blocks.
 fn extract_claude_user_content(content: &Value) -> Option<String> {
     match content {
-        Value::String(s) => {
-            let trimmed = s.trim();
-            if trimmed.is_empty() {
-                None
-            } else {
-                Some(trimmed.to_string())
-            }
-        }
-        Value::Array(items) => {
-            let mut parts = Vec::new();
-            for item in items {
-                if let Some(obj) = item.as_object() {
-                    let block_type = obj.get("type").and_then(Value::as_str).unwrap_or("");
-                    if block_type == "tool_result" {
-                        continue;
-                    }
-                    if block_type == "text" || block_type.is_empty() {
-                        if let Some(t) = obj.get("text").and_then(Value::as_str) {
-                            let trimmed = t.trim();
-                            if !trimmed.is_empty() {
-                                parts.push(trimmed.to_string());
-                            }
-                        }
-                    }
-                } else if let Some(s) = item.as_str() {
-                    let trimmed = s.trim();
-                    if !trimmed.is_empty() {
-                        parts.push(trimmed.to_string());
-                    }
-                }
-            }
-            if parts.is_empty() {
-                None
-            } else {
-                Some(parts.join("\n"))
-            }
-        }
+        Value::String(s) => trim_non_empty(s).map(str::to_string),
+        Value::Array(items) => join_non_empty(items.iter().filter_map(extract_claude_user_block)),
         other => extract_text_from_value(other),
     }
 }
@@ -95,38 +96,9 @@ pub fn parse_agent_response(val: &Value) -> Option<String> {
         .or_else(|| val.get("content"))?;
 
     match content {
-        Value::String(s) => {
-            let trimmed = s.trim();
-            if trimmed.is_empty() {
-                None
-            } else {
-                Some(trimmed.to_string())
-            }
-        }
+        Value::String(s) => trim_non_empty(s).map(str::to_string),
         Value::Array(items) => {
-            let mut parts = Vec::new();
-            for item in items {
-                if let Some(obj) = item.as_object() {
-                    if obj.get("type").and_then(Value::as_str) == Some("text") {
-                        if let Some(t) = obj.get("text").and_then(Value::as_str) {
-                            let trimmed = t.trim();
-                            if !trimmed.is_empty() {
-                                parts.push(trimmed.to_string());
-                            }
-                        }
-                    }
-                } else if let Some(s) = item.as_str() {
-                    let trimmed = s.trim();
-                    if !trimmed.is_empty() {
-                        parts.push(trimmed.to_string());
-                    }
-                }
-            }
-            if parts.is_empty() {
-                None
-            } else {
-                Some(parts.join("\n"))
-            }
+            join_non_empty(items.iter().filter_map(extract_claude_assistant_block))
         }
         other => extract_text_from_value(other),
     }

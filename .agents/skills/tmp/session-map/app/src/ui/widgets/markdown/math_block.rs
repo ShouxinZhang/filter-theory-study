@@ -134,75 +134,81 @@ pub fn render_math_block(ui: &mut Ui, tex: &str, cache: &mut MathCache) {
     } else {
         format!("{}\n（点击复制 LaTeX）", tex.trim())
     };
-
-    let mut copy_clicked = false;
     let avail_w = ui.available_width().max(1.0);
 
     ui.add_space(spacing::SM);
-    match cached {
+    let copy_clicked = match cached {
         CachedMath::Texture {
             handle,
             logical_size,
-        } => {
-            let tex_w = logical_size[0].max(1.0);
-            let tex_h = logical_size[1].max(1.0);
-            let display_size = vec2(tex_w, tex_h);
-            let sized = SizedTexture::new(handle.id(), display_size);
-
-            if tex_w > avail_w {
-                ScrollArea::horizontal()
-                    .id_salt(("math_tex_scroll", hash))
-                    .auto_shrink([false, true])
-                    .show(ui, |ui| {
-                        let resp = ui
-                            .add(Image::from_texture(sized).sense(Sense::click()))
-                            .on_hover_text(&hover_tip);
-                        if resp.hovered() {
-                            ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
-                        }
-                        if resp.clicked() {
-                            copy_clicked = true;
-                        }
-                    });
-            } else {
-                ui.with_layout(Layout::top_down(Align::Center), |ui| {
-                    let resp = ui
-                        .add(Image::from_texture(sized).sense(Sense::click()))
-                        .on_hover_text(&hover_tip);
-                    if resp.hovered() {
-                        ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
-                    }
-                    if resp.clicked() {
-                        copy_clicked = true;
-                    }
-                });
-            }
-        }
-        CachedMath::Fallback(unicode) => {
-            ui.with_layout(Layout::top_down(Align::Center), |ui| {
-                let resp = ui
-                    .add(
-                        egui::Label::new(
-                            RichText::new(unicode)
-                                .size(15.0)
-                                .color(colors::TEXT_PRIMARY),
-                        )
-                        .wrap()
-                        .sense(Sense::click()),
-                    )
-                    .on_hover_text(&hover_tip);
-                if resp.clicked() {
-                    copy_clicked = true;
-                }
-            });
-        }
-    }
+        } => render_math_texture_block(ui, hash, handle, *logical_size, avail_w, &hover_tip),
+        CachedMath::Fallback(unicode) => render_math_fallback_block(ui, unicode, &hover_tip),
+    };
     ui.add_space(spacing::SM);
 
     if copy_clicked {
         ctx.copy_text(tex.to_string());
         cache.copied_hash = Some((hash, now));
     }
+}
+
+fn render_math_texture_block(
+    ui: &mut Ui,
+    hash: u64,
+    handle: &TextureHandle,
+    logical_size: [f32; 2],
+    avail_w: f32,
+    hover_tip: &str,
+) -> bool {
+    let tex_w = logical_size[0].max(1.0);
+    let tex_h = logical_size[1].max(1.0);
+    let sized = SizedTexture::new(handle.id(), vec2(tex_w, tex_h));
+    let mut clicked = false;
+
+    if tex_w > avail_w {
+        ScrollArea::horizontal()
+            .id_salt(("math_tex_scroll", hash))
+            .auto_shrink([false, true])
+            .show(ui, |ui| {
+                clicked = render_clickable_math_image(ui, sized, hover_tip);
+            });
+    } else {
+        ui.with_layout(Layout::top_down(Align::Center), |ui| {
+            clicked = render_clickable_math_image(ui, sized, hover_tip);
+        });
+    }
+    clicked
+}
+
+fn render_clickable_math_image(ui: &mut Ui, sized: SizedTexture, hover_tip: &str) -> bool {
+    let resp = ui
+        .add(Image::from_texture(sized).sense(Sense::click()))
+        .on_hover_text(hover_tip);
+    if resp.hovered() {
+        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+    }
+    resp.clicked()
+}
+
+fn render_math_fallback_block(ui: &mut Ui, unicode: &str, hover_tip: &str) -> bool {
+    let mut clicked = false;
+    ui.with_layout(Layout::top_down(Align::Center), |ui| {
+        let resp = ui
+            .add(
+                egui::Label::new(
+                    RichText::new(unicode)
+                        .size(15.0)
+                        .color(colors::TEXT_PRIMARY),
+                )
+                .wrap()
+                .sense(Sense::click()),
+            )
+            .on_hover_text(hover_tip);
+        if resp.clicked() {
+            clicked = true;
+        }
+    });
+    clicked
 }
 
 /// 渲染行内数学公式（`$ ... $`）：紧凑行内高度纹理或精致 Unicode 胶囊。

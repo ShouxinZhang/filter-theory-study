@@ -20,6 +20,64 @@ fn paint_top_highlight(painter: &Painter, rect: Rect, inset_x: f32) {
     }
 }
 
+struct ButtonVisual {
+    bg: Color32,
+    fg: Color32,
+    stroke: Stroke,
+    draw_highlight: bool,
+}
+
+fn active_pill_bg(hovered: bool, pressed: bool) -> Color32 {
+    if pressed {
+        colors::PILL_ACTIVE_PRESS
+    } else if hovered {
+        colors::PILL_ACTIVE_HOVER
+    } else {
+        colors::PILL_ACTIVE_BG
+    }
+}
+
+fn resolve_ghost_pill_visual(enabled: bool, active: bool, hovered: bool, pressed: bool) -> ButtonVisual {
+    if !enabled {
+        let (bg, stroke) = if active {
+            (colors::BG_PILL, Stroke::new(1.0, colors::DIVIDER))
+        } else {
+            (Color32::TRANSPARENT, Stroke::NONE)
+        };
+        return ButtonVisual { bg, fg: colors::TEXT_MUTED, stroke, draw_highlight: false };
+    }
+    if active {
+        return ButtonVisual {
+            bg: active_pill_bg(hovered, pressed),
+            fg: colors::PILL_ACTIVE_FG,
+            stroke: Stroke::NONE,
+            draw_highlight: false,
+        };
+    }
+    if pressed {
+        return ButtonVisual {
+            bg: colors::BG_PRESS,
+            fg: colors::TEXT_PRIMARY,
+            stroke: Stroke::new(1.0, colors::DIVIDER),
+            draw_highlight: false,
+        };
+    }
+    if hovered {
+        return ButtonVisual {
+            bg: colors::BG_HOVER,
+            fg: colors::TEXT_PRIMARY,
+            stroke: Stroke::new(1.0, colors::NODE_TOPIC_BORDER),
+            draw_highlight: true,
+        };
+    }
+    ButtonVisual {
+        bg: Color32::TRANSPARENT,
+        fg: colors::PILL_INACTIVE_FG,
+        stroke: Stroke::NONE,
+        draw_highlight: false,
+    }
+}
+
 /// 幽灵胶囊按钮：非激活态透明（hover 浮现深灰底），激活态为 X Dark 纯白反色焦点。
 pub fn ghost_pill_button(ui: &mut Ui, label: &str, active: bool) -> Response {
     let enabled = ui.is_enabled();
@@ -28,11 +86,7 @@ pub fn ghost_pill_button(ui: &mut Ui, label: &str, active: bool) -> Response {
         .painter()
         .layout_no_wrap(label.to_owned(), font, colors::TEXT_PRIMARY);
     let desired = Vec2::new((galley.size().x + 22.0).max(52.0), 28.0);
-    let sense = if enabled {
-        Sense::click()
-    } else {
-        Sense::hover()
-    };
+    let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, response) = ui.allocate_exact_size(desired, sense);
 
     if enabled && response.hovered() {
@@ -42,71 +96,19 @@ pub fn ghost_pill_button(ui: &mut Ui, label: &str, active: bool) -> Response {
     if ui.is_rect_visible(rect) {
         let hovered = enabled && response.hovered();
         let pressed = enabled && response.is_pointer_button_down_on();
-        let (bg, fg, border, draw_highlight) = if !enabled {
-            let bg = if active {
-                colors::BG_PILL
-            } else {
-                Color32::TRANSPARENT
-            };
-            (
-                bg,
-                colors::TEXT_MUTED,
-                if active {
-                    Stroke::new(1.0, colors::DIVIDER)
-                } else {
-                    Stroke::NONE
-                },
-                false,
-            )
-        } else if active {
-            let bg = if pressed {
-                colors::PILL_ACTIVE_PRESS
-            } else if hovered {
-                colors::PILL_ACTIVE_HOVER
-            } else {
-                colors::PILL_ACTIVE_BG
-            };
-            (bg, colors::PILL_ACTIVE_FG, Stroke::NONE, false)
-        } else if pressed {
-            (
-                colors::BG_PRESS,
-                colors::TEXT_PRIMARY,
-                Stroke::new(1.0, colors::DIVIDER),
-                false,
-            )
-        } else if hovered {
-            (
-                colors::BG_HOVER,
-                colors::TEXT_PRIMARY,
-                Stroke::new(1.0, colors::NODE_TOPIC_BORDER),
-                true,
-            )
-        } else {
-            (
-                Color32::TRANSPARENT,
-                colors::PILL_INACTIVE_FG,
-                Stroke::NONE,
-                false,
-            )
-        };
+        let v = resolve_ghost_pill_visual(enabled, active, hovered, pressed);
 
         let painter = ui.painter();
-        if bg != Color32::TRANSPARENT {
-            painter.rect_filled(rect, Rounding::same(radii::PILL), bg);
+        if v.bg != Color32::TRANSPARENT {
+            painter.rect_filled(rect, Rounding::same(radii::PILL), v.bg);
         }
-        if draw_highlight {
+        if v.draw_highlight {
             paint_top_highlight(painter, rect, rect.height() * 0.45);
         }
-        if border != Stroke::NONE {
-            painter.rect_stroke(rect, Rounding::same(radii::PILL), border);
+        if v.stroke != Stroke::NONE {
+            painter.rect_stroke(rect, Rounding::same(radii::PILL), v.stroke);
         }
-        painter.text(
-            rect.center(),
-            Align2::CENTER_CENTER,
-            label,
-            FontId::proportional(12.5),
-            fg,
-        );
+        painter.text(rect.center(), Align2::CENTER_CENTER, label, FontId::proportional(12.5), v.fg);
     }
 
     response
@@ -247,6 +249,47 @@ pub fn icon_button(ui: &mut Ui, icon: Icon, tooltip: &str, active: bool) -> Resp
     }
 }
 
+fn resolve_icon_label_visual(enabled: bool, active: bool, hovered: bool, pressed: bool) -> ButtonVisual {
+    if !enabled {
+        return ButtonVisual {
+            bg: colors::BG_PILL,
+            fg: colors::TEXT_MUTED,
+            stroke: Stroke::new(1.0, colors::DIVIDER),
+            draw_highlight: false,
+        };
+    }
+    if active {
+        return ButtonVisual {
+            bg: active_pill_bg(hovered, pressed),
+            fg: colors::PILL_ACTIVE_FG,
+            stroke: Stroke::NONE,
+            draw_highlight: false,
+        };
+    }
+    if pressed {
+        return ButtonVisual {
+            bg: colors::BG_PRESS,
+            fg: colors::TEXT_PRIMARY,
+            stroke: Stroke::new(1.0, colors::DIVIDER),
+            draw_highlight: false,
+        };
+    }
+    if hovered {
+        return ButtonVisual {
+            bg: colors::BG_HOVER,
+            fg: colors::TEXT_PRIMARY,
+            stroke: Stroke::new(1.0, colors::NODE_TOPIC_BORDER),
+            draw_highlight: true,
+        };
+    }
+    ButtonVisual {
+        bg: colors::BG_PILL,
+        fg: colors::PILL_INACTIVE_FG,
+        stroke: Stroke::new(1.0, colors::DIVIDER),
+        draw_highlight: true,
+    }
+}
+
 /// 带矢量图标和文字标签的胶囊按钮，用于工具栏模式切换与快捷动作。
 pub fn icon_label_button(
     ui: &mut Ui,
@@ -260,15 +303,9 @@ pub fn icon_label_button(
     let galley = ui
         .painter()
         .layout_no_wrap(label.to_owned(), font, colors::TEXT_PRIMARY);
-    let icon_size = 14.0;
-    let gap = 6.0;
-    let pad_x = 11.0;
+    let (icon_size, gap, pad_x) = (14.0, 6.0, 11.0);
     let desired = Vec2::new(pad_x * 2.0 + icon_size + gap + galley.size().x, 28.0);
-    let sense = if enabled {
-        Sense::click()
-    } else {
-        Sense::hover()
-    };
+    let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (rect, response) = ui.allocate_exact_size(desired, sense);
 
     if enabled && response.hovered() {
@@ -278,73 +315,25 @@ pub fn icon_label_button(
     if ui.is_rect_visible(rect) {
         let hovered = enabled && response.hovered();
         let pressed = enabled && response.is_pointer_button_down_on();
-        let (bg, fg, stroke, draw_highlight) = if !enabled {
-            (
-                colors::BG_PILL,
-                colors::TEXT_MUTED,
-                Stroke::new(1.0, colors::DIVIDER),
-                false,
-            )
-        } else if active {
-            let bg = if pressed {
-                colors::PILL_ACTIVE_PRESS
-            } else if hovered {
-                colors::PILL_ACTIVE_HOVER
-            } else {
-                colors::PILL_ACTIVE_BG
-            };
-            (bg, colors::PILL_ACTIVE_FG, Stroke::NONE, false)
-        } else if pressed {
-            (
-                colors::BG_PRESS,
-                colors::TEXT_PRIMARY,
-                Stroke::new(1.0, colors::DIVIDER),
-                false,
-            )
-        } else if hovered {
-            (
-                colors::BG_HOVER,
-                colors::TEXT_PRIMARY,
-                Stroke::new(1.0, colors::NODE_TOPIC_BORDER),
-                true,
-            )
-        } else {
-            (
-                colors::BG_PILL,
-                colors::PILL_INACTIVE_FG,
-                Stroke::new(1.0, colors::DIVIDER),
-                true,
-            )
-        };
+        let v = resolve_icon_label_visual(enabled, active, hovered, pressed);
 
         let painter = ui.painter();
-        painter.rect_filled(rect, Rounding::same(radii::PILL), bg);
-        if draw_highlight {
+        painter.rect_filled(rect, Rounding::same(radii::PILL), v.bg);
+        if v.draw_highlight {
             paint_top_highlight(painter, rect, rect.height() * 0.45);
         }
-        if stroke != Stroke::NONE {
-            painter.rect_stroke(rect, Rounding::same(radii::PILL), stroke);
+        if v.stroke != Stroke::NONE {
+            painter.rect_stroke(rect, Rounding::same(radii::PILL), v.stroke);
         }
 
         let icon_center = pos2(rect.left() + pad_x + icon_size * 0.5, rect.center().y);
-        let icon_rect = Rect::from_center_size(icon_center, Vec2::splat(icon_size));
-        paint_icon(painter, icon_rect, icon, fg);
+        paint_icon(painter, Rect::from_center_size(icon_center, Vec2::splat(icon_size)), icon, v.fg);
 
         let text_pos = pos2(rect.left() + pad_x + icon_size + gap, rect.center().y);
-        painter.text(
-            text_pos,
-            Align2::LEFT_CENTER,
-            label,
-            FontId::proportional(12.5),
-            fg,
-        );
+        painter.text(text_pos, Align2::LEFT_CENTER, label, FontId::proportional(12.5), v.fg);
     }
 
-    if tooltip.is_empty() {
-        response
-    } else {
-        response.on_hover_text(tooltip)
-    }
+    if tooltip.is_empty() { response } else { response.on_hover_text(tooltip) }
 }
 
 /// 顶栏 1px 细竖分隔线（高 16px）。
