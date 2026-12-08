@@ -1,11 +1,13 @@
 pub mod detail_drawer;
 pub mod file_viewer_drawer;
 pub mod proposal_drawer;
+pub mod settings_modal;
 pub mod top_bar;
 
 use std::path::PathBuf;
 
 use crate::layout::LayoutMode;
+use crate::ui::i18n::Locale;
 
 /// 全局单向数据流用户意图（由 L3/L4 发出，由 L5 `app.rs` 统一调度）。
 #[derive(Debug, Clone)]
@@ -40,6 +42,8 @@ pub enum AppAction {
     SetNodePositionOverride { node_id: String, pos: [f32; 2] },
     ToggleOutline,
     ToggleProposalDrawer,
+    ToggleSettings,
+    SetLocale(Locale),
     AcceptProposal(String),
     AcceptAllProposals,
     RejectProposal(String),

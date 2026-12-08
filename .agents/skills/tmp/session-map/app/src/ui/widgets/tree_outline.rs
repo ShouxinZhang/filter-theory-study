@@ -10,6 +10,7 @@ use crate::ui::atoms::{
     ghost_pill_button, icon_button, icon_label_button, inline_text_input, pill_badge,
     search_input, section_header,
 };
+use crate::ui::i18n::{fmt_outline_counts, fmt_outline_link_source, strings, Locale};
 use crate::ui::icons::{paint_icon, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::AppAction;
@@ -36,8 +37,11 @@ pub fn render_tree_outline(
     selected_node: Option<&str>,
     link_source: Option<&str>,
     state: &mut OutlineState,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
+
     // 清理已经不存在的瞬态编辑目标
     if let Some(id) = state.creating_under.as_deref() {
         if !doc.nodes.contains_key(id) {
@@ -59,13 +63,13 @@ pub fn render_tree_outline(
 
     // ── 顶部标题与节点统计 ──
     ui.horizontal(|ui| {
-        section_header(ui, "思维树大纲");
+        section_header(ui, s.outline_title);
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if icon_button(ui, Icon::ChevronRight, "折叠至一级主题", false).clicked() {
+            if icon_button(ui, Icon::ChevronRight, s.outline_collapse_top_tip, false).clicked() {
                 actions.push(AppAction::CollapseToTopLevel);
             }
             ui.label(
-                RichText::new(format!("{topic_count} 分支 · {prompt_count} 轮"))
+                RichText::new(fmt_outline_counts(locale, topic_count, prompt_count))
                     .size(11.0)
                     .color(colors::TEXT_MUTED),
             );
@@ -76,7 +80,7 @@ pub fn render_tree_outline(
 
     // ── 搜索过滤框（带左侧放大镜与一键清空） ──
     let search_w = ui.available_width().max(100.0);
-    search_input(ui, &mut state.search, "过滤节点标题或 pN...", search_w);
+    search_input(ui, &mut state.search, s.outline_search_hint, search_w);
 
     ui.add_space(spacing::SM);
 
@@ -86,8 +90,8 @@ pub fn render_tree_outline(
         if icon_label_button(
             ui,
             Icon::Plus,
-            "新建分支",
-            "在当前选中节点（或激活接收节点）下新建子主题",
+            s.outline_new_branch,
+            s.outline_new_branch_tip,
             is_creating,
         )
         .clicked()
@@ -133,15 +137,18 @@ pub fn render_tree_outline(
                         paint_icon(ui.painter(), icon_rect, Icon::Link, colors::CROSS_LINK);
                     }
                     ui.label(
-                        RichText::new(format!("连线起点: {}", truncate_chars(&src_label, 12)))
-                            .size(11.5)
-                            .color(colors::CROSS_LINK),
+                        RichText::new(fmt_outline_link_source(
+                            locale,
+                            &truncate_chars(&src_label, 12),
+                        ))
+                        .size(11.5)
+                        .color(colors::CROSS_LINK),
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
                             .add(
                                 egui::Button::new(
-                                    RichText::new("取消")
+                                    RichText::new(s.outline_cancel)
                                         .size(11.0)
                                         .color(colors::TEXT_PRIMARY),
                                 )
@@ -179,7 +186,7 @@ pub fn render_tree_outline(
             if !doc.nodes.contains_key(&doc.root_id) {
                 ui.add_space(spacing::MD);
                 ui.label(
-                    RichText::new("当前会话尚无思维树节点")
+                    RichText::new(s.outline_empty_tree)
                         .size(12.5)
                         .color(colors::TEXT_MUTED),
                 );
@@ -190,7 +197,7 @@ pub fn render_tree_outline(
                 if visible.is_empty() {
                     ui.add_space(spacing::MD);
                     ui.label(
-                        RichText::new("没有匹配的节点")
+                        RichText::new(s.outline_no_matches)
                             .size(12.5)
                             .color(colors::TEXT_MUTED),
                     );
@@ -209,6 +216,7 @@ pub fn render_tree_outline(
                 link_source,
                 visible_set.as_ref(),
                 state,
+                locale,
                 actions,
                 &mut visited,
             );
@@ -227,6 +235,7 @@ fn render_subtree(
     link_source: Option<&str>,
     visible_set: Option<&HashSet<String>>,
     state: &mut OutlineState,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
     visited: &mut HashSet<String>,
 ) {
@@ -253,17 +262,18 @@ fn render_subtree(
         selected_node,
         link_source,
         state,
+        locale,
         actions,
     );
 
     // 若正在此节点下新建子主题，紧跟展示内联输入框
     if state.creating_under.as_deref() == Some(node_id) {
-        render_inline_create_box(ui, node_id, depth + 1, state, actions);
+        render_inline_create_box(ui, node_id, depth + 1, state, locale, actions);
     }
 
     // 若正在移动此节点，紧跟展示可选目标父节点列表
     if state.moving_node.as_deref() == Some(node_id) {
-        render_inline_move_picker(ui, doc, node_id, depth + 1, state, actions);
+        render_inline_move_picker(ui, doc, node_id, depth + 1, state, locale, actions);
     }
 
     // 搜索过滤时自动展开命中子树；否则遵循节点 collapsed 状态
@@ -286,6 +296,7 @@ fn render_subtree(
                 link_source,
                 visible_set,
                 state,
+                locale,
                 actions,
                 visited,
             );
@@ -303,8 +314,10 @@ fn render_node_row(
     selected_node: Option<&str>,
     link_source: Option<&str>,
     state: &mut OutlineState,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
     let is_selected = selected_node == Some(node.id.as_str());
     let is_active_topic = node.id == doc.active_topic_id;
     let is_link_source = link_source == Some(node.id.as_str());
@@ -448,7 +461,7 @@ fn render_node_row(
                     min_right_for_actions,
                     ("outline_del", &node.id),
                     RowActionIcon::Standard(Icon::Trash),
-                    "删除主题（子节点安全上移）",
+                    s.outline_delete_topic_tip,
                     colors::DANGER,
                     colors::with_alpha(colors::DANGER, 36),
                 ) {
@@ -462,9 +475,9 @@ fn render_node_row(
 
             let is_link_target = link_source.is_some_and(|src| src != node.id);
             let link_tooltip = if is_link_target {
-                "作为终点完成语义连线"
+                s.outline_link_complete_tip
             } else {
-                "从此节点发起语义连线"
+                s.outline_link_start_tip
             };
             let (link_hover_fg, link_hover_bg) = if is_link_target {
                 (colors::CROSS_LINK, colors::CROSS_LINK_BG)
@@ -490,7 +503,7 @@ fn render_node_row(
                             actions.push(AppAction::CompleteLink {
                                 from: src_id.to_string(),
                                 to: node.id.clone(),
-                                label: "关联".to_string(),
+                                label: s.outline_default_link_label.to_string(),
                             });
                         } else {
                             actions.push(AppAction::CancelLinkMode);
@@ -508,7 +521,7 @@ fn render_node_row(
                 min_right_for_actions,
                 ("outline_rename", &node.id),
                 RowActionIcon::Edit,
-                "重命名",
+                s.outline_rename,
                 colors::TEXT_PRIMARY,
                 colors::BG_PILL,
             ) {
@@ -529,7 +542,7 @@ fn render_node_row(
                 min_right_for_actions,
                 ("outline_add", &node.id),
                 RowActionIcon::Standard(Icon::Plus),
-                "在此节点下新建子主题",
+                s.outline_add_child_tip,
                 colors::NODE_ACTIVE_TOPIC,
                 colors::NODE_ACTIVE_TOPIC_BG,
             ) {
@@ -551,7 +564,7 @@ fn render_node_row(
                     min_right_for_actions,
                     ("outline_reply", &node.id),
                     RowActionIcon::Standard(Icon::Reply),
-                    "查看 Agent 回答",
+                    s.outline_inspect_reply,
                     colors::NODE_ACTIVE_TOPIC,
                     colors::NODE_ACTIVE_TOPIC_BG,
                 ) {
@@ -563,7 +576,7 @@ fn render_node_row(
                 }
             }
         } else if node.kind == NodeKind::Topic && is_active_topic {
-            let badge_w = 48.0;
+            let badge_w = 54.0;
             let badge_rect = Rect::from_min_max(
                 pos2(right_edge - badge_w, row_rect.top() + 4.0),
                 pos2(right_edge, row_rect.bottom() - 4.0),
@@ -573,7 +586,7 @@ fn render_node_row(
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         pill_badge(
                             ui,
-                            "接收中",
+                            s.outline_active_badge,
                             colors::NODE_ACTIVE_TOPIC,
                             colors::NODE_ACTIVE_TOPIC_BG,
                         );
@@ -598,7 +611,7 @@ fn render_node_row(
             ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                 let edit_w = (content_rect.width() - 4.0).max(50.0);
                 let resp =
-                    inline_text_input(ui, &mut state.rename_buffer, "输入新名称...", edit_w);
+                    inline_text_input(ui, &mut state.rename_buffer, s.outline_rename_hint, edit_w);
                 if ui.input(|i| i.key_pressed(Key::Enter)) {
                     commit = true;
                 } else if ui.input(|i| i.key_pressed(Key::Escape)) {
@@ -705,7 +718,7 @@ fn render_node_row(
                 let avail_text_w = (content_rect.right() - text_left).max(16.0);
                 let prompt_line = first_line_clean(&node.title);
                 let display_text = if prompt_line.is_empty() {
-                    "(无文本输入)".to_string()
+                    s.outline_empty_prompt.to_string()
                 } else {
                     fit_text_to_width(
                         painter,
@@ -746,7 +759,7 @@ fn render_node_row(
     row_resp.context_menu(|ui| {
         ui.set_min_width(196.0);
 
-        if ui.button("在此节点下新建子主题").clicked() {
+        if ui.button(s.outline_add_child_tip).clicked() {
             state.creating_under = Some(node.id.clone());
             state.new_topic_title.clear();
             state.renaming_node = None;
@@ -755,9 +768,9 @@ fn render_node_row(
         }
 
         let active_label = if is_active_topic {
-            "✓ 当前激活接收节点"
+            s.outline_ctx_is_active
         } else {
-            "设为当前激活接收节点"
+            s.outline_ctx_set_active
         };
         if ui
             .add_enabled(!is_active_topic, egui::Button::new(active_label))
@@ -767,17 +780,17 @@ fn render_node_row(
             ui.close_menu();
         }
 
-        if ui.button("从此节点发起语义连线").clicked() {
+        if ui.button(s.outline_link_start_tip).clicked() {
             actions.push(AppAction::StartLinkFrom(node.id.clone()));
             ui.close_menu();
         }
 
         if let Some(src_id) = link_source {
-            if src_id != node.id && ui.button("作为终点完成语义连线").clicked() {
+            if src_id != node.id && ui.button(s.outline_link_complete_tip).clicked() {
                 actions.push(AppAction::CompleteLink {
                     from: src_id.to_string(),
                     to: node.id.clone(),
-                    label: "关联".to_string(),
+                    label: s.outline_default_link_label.to_string(),
                 });
                 ui.close_menu();
             }
@@ -785,7 +798,7 @@ fn render_node_row(
 
         ui.separator();
 
-        if ui.button("重命名").clicked() {
+        if ui.button(s.outline_rename).clicked() {
             state.renaming_node = Some(node.id.clone());
             state.rename_buffer = node.title.clone();
             state.creating_under = None;
@@ -793,7 +806,7 @@ fn render_node_row(
             ui.close_menu();
         }
 
-        if node.id != doc.root_id && ui.button("移动到其他节点...").clicked() {
+        if node.id != doc.root_id && ui.button(s.outline_ctx_move_to).clicked() {
             state.moving_node = Some(node.id.clone());
             state.creating_under = None;
             state.renaming_node = None;
@@ -802,7 +815,7 @@ fn render_node_row(
 
         if node.kind == NodeKind::Prompt {
             ui.separator();
-            if ui.button("查看 Agent 回答").clicked() {
+            if ui.button(s.outline_inspect_reply).clicked() {
                 actions.push(AppAction::InspectPromptReply(node.id.clone()));
                 ui.close_menu();
             }
@@ -811,7 +824,7 @@ fn render_node_row(
         if node.kind == NodeKind::Topic && node.id != doc.root_id {
             ui.separator();
             if ui
-                .button(RichText::new("删除主题（子节点安全上移）").color(colors::DANGER))
+                .button(RichText::new(s.outline_delete_topic_tip).color(colors::DANGER))
                 .clicked()
             {
                 actions.push(AppAction::DeleteTopic(node.id.clone()));
@@ -905,8 +918,10 @@ fn render_inline_create_box(
     parent_id: &str,
     depth: usize,
     state: &mut OutlineState,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
     let indent = (depth as f32 * INDENT_STEP).min(96.0);
     let mut submit = false;
     let mut cancel = false;
@@ -929,7 +944,7 @@ fn render_inline_create_box(
                     let _resp = inline_text_input(
                         ui,
                         &mut state.new_topic_title,
-                        "输入子主题标题...",
+                        s.outline_new_topic_hint,
                         box_w,
                     );
                     if ui.input(|i| i.key_pressed(Key::Enter)) {
@@ -943,7 +958,7 @@ fn render_inline_create_box(
                             .add_enabled(
                                 can_submit,
                                 egui::Button::new(
-                                    RichText::new("创建").size(11.5).color(if can_submit {
+                                    RichText::new(s.outline_create).size(11.5).color(if can_submit {
                                         colors::PILL_ACTIVE_FG
                                     } else {
                                         colors::TEXT_MUTED
@@ -960,7 +975,7 @@ fn render_inline_create_box(
                         {
                             submit = true;
                         }
-                        if ghost_pill_button(ui, "取消", false).clicked() {
+                        if ghost_pill_button(ui, s.outline_cancel, false).clicked() {
                             cancel = true;
                         }
                     });
@@ -1002,8 +1017,10 @@ fn render_inline_move_picker(
     moving_id: &str,
     depth: usize,
     state: &mut OutlineState,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
     let indent = (depth as f32 * INDENT_STEP).min(72.0);
     let current_parent = doc
         .nodes
@@ -1032,13 +1049,15 @@ fn render_inline_move_picker(
                     ui.spacing_mut().item_spacing.y = 4.0;
                     ui.horizontal(|ui| {
                         ui.label(
-                            RichText::new("选择新的父节点")
+                            RichText::new(s.outline_move_picker_title)
                                 .size(11.5)
                                 .strong()
                                 .color(colors::TEXT_SECONDARY),
                         );
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            if icon_button(ui, Icon::Close, "取消移动", false).clicked() {
+                            if icon_button(ui, Icon::Close, s.outline_move_cancel_tip, false)
+                                .clicked()
+                            {
                                 close_picker = true;
                             }
                         });
@@ -1059,7 +1078,11 @@ fn render_inline_move_picker(
                                 let label = format!(
                                     "{prefix}{}{}",
                                     truncate_chars(&node_short_label(cand_node), 20),
-                                    if is_current { " (当前)" } else { "" }
+                                    if is_current {
+                                        s.outline_move_current_suffix
+                                    } else {
+                                        ""
+                                    }
                                 );
                                 let btn = egui::Button::new(
                                     RichText::new(label).size(12.0).color(if is_current {

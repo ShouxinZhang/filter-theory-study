@@ -2,6 +2,7 @@ use egui::{pos2, Align, Frame, Layout, Margin, Painter, Rect, RichText, Rounding
 
 use crate::model::ProposalQueue;
 use crate::ui::atoms::{icon_button, pill_badge, primary_pill_button};
+use crate::ui::i18n::{fmt_accept_all, fmt_pending_proposals, strings, Locale};
 use crate::ui::icons::{icon_view, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::AppAction;
@@ -24,15 +25,18 @@ fn paint_top_highlight(painter: &Painter, rect: Rect, inset_x: f32) {
 pub fn render_proposal_drawer(
     ui: &mut Ui,
     queue: &ProposalQueue,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
+
     // ── 顶部标题栏 ──
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = spacing::SM;
 
         icon_view(ui, Icon::Sparkles, 16.0, colors::PROPOSAL_ACCENT);
         ui.label(
-            RichText::new("Agent 归纳提案")
+            RichText::new(s.proposal_drawer_title)
                 .size(15.0)
                 .strong()
                 .color(colors::TEXT_PRIMARY),
@@ -41,14 +45,14 @@ pub fn render_proposal_drawer(
         if !queue.proposals.is_empty() {
             pill_badge(
                 ui,
-                &format!("{} 待审批", queue.proposals.len()),
+                &fmt_pending_proposals(locale, queue.proposals.len()),
                 colors::PROPOSAL_ACCENT,
                 colors::PROPOSAL_BG,
             );
         }
 
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if icon_button(ui, Icon::Close, "关闭提案抽屉", false).clicked() {
+            if icon_button(ui, Icon::Close, s.proposal_close_tip, false).clicked() {
                 actions.push(AppAction::ToggleProposalDrawer);
             }
         });
@@ -71,7 +75,7 @@ pub fn render_proposal_drawer(
                     icon_view(ui, Icon::Sparkles, 28.0, colors::PROPOSAL_ACCENT);
                     ui.add_space(spacing::SM);
                     ui.label(
-                        RichText::new("暂无待审批提案")
+                        RichText::new(s.proposal_empty_title)
                             .size(14.0)
                             .strong()
                             .color(colors::TEXT_PRIMARY),
@@ -79,11 +83,9 @@ pub fn render_proposal_drawer(
                     ui.add_space(spacing::XS);
                     ui.add(
                         egui::Label::new(
-                            RichText::new(
-                                "Agent 可将归纳建议写入 map/agent-proposals.json，本界面会自动热同步并交由你审批",
-                            )
-                            .size(12.5)
-                            .color(colors::TEXT_SECONDARY),
+                            RichText::new(s.proposal_empty_desc)
+                                .size(12.5)
+                                .color(colors::TEXT_SECONDARY),
                         )
                         .wrap(),
                     );
@@ -107,13 +109,13 @@ pub fn render_proposal_drawer(
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 2.0;
                     ui.label(
-                        RichText::new("批量审批")
+                        RichText::new(s.proposal_batch_title)
                             .size(12.5)
                             .strong()
                             .color(colors::TEXT_PRIMARY),
                     );
                     ui.label(
-                        RichText::new("应用后支持 Ctrl+Z 单步撤销")
+                        RichText::new(s.proposal_batch_desc)
                             .size(11.0)
                             .color(colors::TEXT_MUTED),
                     );
@@ -122,10 +124,10 @@ pub fn render_proposal_drawer(
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if primary_pill_button(
                         ui,
-                        &format!("全部采纳 ({})", queue.proposals.len()),
+                        &fmt_accept_all(locale, queue.proposals.len()),
                         true,
                     )
-                    .on_hover_text("依次应用全部待审批提案并自动适配画布（单步可撤销）")
+                    .on_hover_text(s.proposal_accept_all_tip)
                     .clicked()
                     {
                         actions.push(AppAction::AcceptAllProposals);
@@ -148,7 +150,7 @@ pub fn render_proposal_drawer(
                 if idx > 0 {
                     ui.add_space(spacing::SM + 2.0);
                 }
-                render_proposal_card(ui, proposal, actions);
+                render_proposal_card(ui, proposal, locale, actions);
             }
             ui.add_space(spacing::LG);
         });

@@ -87,6 +87,8 @@ pub struct UiState {
     #[serde(default)]
     pub file_viewer_raw_mode: bool,
     #[serde(default)]
+    pub locale: crate::ui::i18n::Locale,
+    #[serde(default)]
     pub canvas_views: BTreeMap<String, CanvasViewState>,
     #[serde(default)]
     pub initialized_collapse_sessions: BTreeSet<String>,
@@ -103,6 +105,7 @@ impl Default for UiState {
             show_outline: true,
             md_raw_mode: false,
             file_viewer_raw_mode: false,
+            locale: crate::ui::i18n::Locale::default(),
             canvas_views: BTreeMap::new(),
             initialized_collapse_sessions: BTreeSet::new(),
         }
@@ -301,5 +304,29 @@ mod tests {
         }
         assert_eq!(state.canvas_views.len(), MAX_CANVAS_VIEWS);
         assert!(state.canvas_views.contains_key("sess-39"));
+    }
+
+    #[test]
+    fn test_locale_persistence_and_default_fallback() {
+        use crate::ui::i18n::Locale;
+
+        let ws = make_temp_workspace("locale");
+        let path = resolve_state_path(Some(&ws)).unwrap();
+
+        // 1. 旧版 JSON 缺省 locale 字段时应回退至 ZhCn
+        fs::write(&path, r#"{"show_outline": true}"#).expect("写入旧版 JSON");
+        let legacy_loaded = UiStateStore::load(Some(&ws));
+        assert_eq!(legacy_loaded.locale, Locale::ZhCn);
+
+        // 2. 切换为 EnUs 并原子落盘，重新加载应保持 EnUs
+        let mut state = UiState::default();
+        assert_eq!(state.locale, Locale::ZhCn);
+        state.locale = Locale::EnUs;
+
+        UiStateStore::save_atomic(Some(&ws), &state).expect("保存 locale=en-us");
+        let loaded = UiStateStore::load(Some(&ws));
+        assert_eq!(loaded.locale, Locale::EnUs);
+
+        let _ = fs::remove_dir_all(&ws);
     }
 }

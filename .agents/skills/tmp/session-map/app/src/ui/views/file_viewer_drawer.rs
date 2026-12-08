@@ -10,6 +10,7 @@ use egui::{
 };
 
 use crate::ui::atoms::{icon_button, pill_badge, toolbar_group};
+use crate::ui::i18n::{fmt_history_back, strings, Locale};
 use crate::ui::icons::{icon_view, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::AppAction;
@@ -204,8 +205,10 @@ pub fn render_file_viewer_drawer(
     state: &mut FileViewerState,
     md_cache: &mut MarkdownCache,
     workspace_root: Option<&Path>,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
     let path = state.current.path.clone();
     let line_range = state.current.line_range;
     let truncated = state.current.truncated;
@@ -242,9 +245,9 @@ pub fn render_file_viewer_drawer(
         let can_go_back = !state.history.is_empty();
         ui.add_enabled_ui(can_go_back, |ui| {
             let tip = if can_go_back {
-                format!("返回上一个文件（历史 {} 条）", state.history.len())
+                fmt_history_back(locale, state.history.len())
             } else {
-                "暂无上一条文件历史".to_string()
+                s.file_viewer_no_history_tip.to_string()
             };
             if icon_button(ui, Icon::Undo, &tip, false).clicked() {
                 actions.push(AppAction::FileViewerBack);
@@ -282,29 +285,29 @@ pub fn render_file_viewer_drawer(
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = spacing::SM;
 
-            if icon_button(ui, Icon::Close, "关闭文件预览 (Esc)", false).clicked() {
+            if icon_button(ui, Icon::Close, s.file_viewer_close_tip, false).clicked() {
                 actions.push(AppAction::CloseFileViewer);
             }
 
-            if has_content && render_copy_file_button(ui, is_copied) {
+            if has_content && render_copy_file_button(ui, is_copied, locale) {
                 copy_clicked = true;
             }
 
             // right_to_left 下先放「原文」再放「预览」，视觉从左到右为 [ 预览 | 原文 ]
             toolbar_group(ui, |ui| {
                 let is_raw = state.raw_mode;
-                if viewer_segment_button(ui, "原文", is_raw)
-                    .on_hover_text("等宽源码视图（带行号与目标行高亮）")
+                if viewer_segment_button(ui, s.file_viewer_mode_raw, is_raw)
+                    .on_hover_text(s.file_viewer_raw_tip)
                     .clicked()
                 {
                     state.raw_mode = true;
                     state.scroll_to_line_pending = line_range.is_some();
                 }
-                if viewer_segment_button(ui, "预览", !is_raw)
+                if viewer_segment_button(ui, s.file_viewer_mode_preview, !is_raw)
                     .on_hover_text(if is_markdown {
-                        "富文本 Markdown 预览（支持继续点击本地链接深入）"
+                        s.file_viewer_md_preview_tip
                     } else {
-                        "语法高亮代码预览（带行号与目标行高亮）"
+                        s.file_viewer_code_preview_tip
                     })
                     .clicked()
                 {
@@ -346,7 +349,7 @@ pub fn render_file_viewer_drawer(
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 pill_badge(
                     ui,
-                    "已截断 (>2MB)",
+                    s.file_viewer_truncated_badge,
                     colors::CROSS_LINK,
                     colors::CROSS_LINK_BG,
                 );
@@ -361,7 +364,7 @@ pub fn render_file_viewer_drawer(
     // ── 3. 正文渲染区 ──
     match &state.current.content {
         Err(err_msg) => {
-            render_error_card(ui, &path, err_msg);
+            render_error_card(ui, &path, err_msg, locale);
         }
         Ok(text) => {
             if is_markdown && !state.raw_mode {
@@ -555,7 +558,8 @@ fn render_code_lines_view(
         });
 }
 
-fn render_error_card(ui: &mut Ui, path: &Path, err_msg: &str) {
+fn render_error_card(ui: &mut Ui, path: &Path, err_msg: &str, locale: Locale) {
+    let s = strings(locale);
     let card = Frame::none()
         .fill(colors::with_alpha(colors::DANGER, 22))
         .stroke(Stroke::new(1.0, colors::with_alpha(colors::DANGER, 180)))
@@ -564,7 +568,7 @@ fn render_error_card(ui: &mut Ui, path: &Path, err_msg: &str) {
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.label(
-                RichText::new("无法预览该本地文件")
+                RichText::new(s.file_viewer_error_title)
                     .size(13.5)
                     .strong()
                     .color(colors::DANGER),
@@ -643,11 +647,12 @@ fn viewer_segment_button(ui: &mut Ui, label: &str, active: bool) -> Response {
 }
 
 /// 顶部「复制全文」紧凑按钮。
-fn render_copy_file_button(ui: &mut Ui, is_copied: bool) -> bool {
+fn render_copy_file_button(ui: &mut Ui, is_copied: bool, locale: Locale) -> bool {
+    let s = strings(locale);
     let (icon, label, fg) = if is_copied {
-        (Icon::Check, "已复制", colors::LIVE_GREEN)
+        (Icon::Check, s.file_viewer_copied, colors::LIVE_GREEN)
     } else {
-        (Icon::Copy, "复制", colors::TEXT_MUTED)
+        (Icon::Copy, s.file_viewer_copy, colors::TEXT_MUTED)
     };
 
     let bg = if is_copied {
@@ -675,7 +680,7 @@ fn render_copy_file_button(ui: &mut Ui, is_copied: bool) -> bool {
         ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
     }
 
-    resp.on_hover_text("复制当前文件全文").clicked()
+    resp.on_hover_text(s.file_viewer_copy_tip).clicked()
 }
 
 #[inline]

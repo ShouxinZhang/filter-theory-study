@@ -7,6 +7,7 @@ use egui::{
 
 use crate::model::{GraphNode, TurnDetail};
 use crate::ui::atoms::{icon_button, pill_badge, toolbar_group};
+use crate::ui::i18n::{fmt_tool_calls, strings, Locale};
 use crate::ui::icons::{icon_view, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::AppAction;
@@ -44,8 +45,11 @@ pub fn render_detail_drawer(
     node: &GraphNode,
     detail: &Result<TurnDetail, String>,
     md_cache: &mut MarkdownCache,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
+
     let badge_text = match node.turn_index {
         Some(idx) => format!("p{}", idx + 1),
         None => node.id.clone(),
@@ -67,7 +71,7 @@ pub fn render_detail_drawer(
 
         icon_view(ui, Icon::Prompt, 16.0, colors::NODE_ACTIVE_TOPIC);
         ui.label(
-            RichText::new("轮次详情")
+            RichText::new(s.detail_title)
                 .size(15.0)
                 .strong()
                 .color(colors::TEXT_PRIMARY),
@@ -83,21 +87,21 @@ pub fn render_detail_drawer(
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = spacing::SM;
 
-            if icon_button(ui, Icon::Close, "关闭详情抽屉", false).clicked() {
+            if icon_button(ui, Icon::Close, s.detail_close_tip, false).clicked() {
                 actions.push(AppAction::CloseDetailDrawer);
             }
 
             // right_to_left 下先放「原文」再放「预览」，视觉从左到右为 [ 预览 | 原文 ]
             toolbar_group(ui, |ui| {
                 let is_raw = md_cache.raw_mode;
-                if drawer_segment_button(ui, "原文", is_raw)
-                    .on_hover_text("查看完整原始 Markdown 与 LaTeX 源码")
+                if drawer_segment_button(ui, s.detail_mode_raw, is_raw)
+                    .on_hover_text(s.detail_mode_raw_tip)
                     .clicked()
                 {
                     md_cache.raw_mode = true;
                 }
-                if drawer_segment_button(ui, "预览", !is_raw)
-                    .on_hover_text("富文本预览（语法高亮代码 + Eq 公式渲染）")
+                if drawer_segment_button(ui, s.detail_mode_preview, !is_raw)
+                    .on_hover_text(s.detail_mode_preview_tip)
                     .clicked()
                 {
                     md_cache.raw_mode = false;
@@ -147,7 +151,7 @@ pub fn render_detail_drawer(
                                     colors::NODE_ACTIVE_TOPIC_BG,
                                 );
                                 ui.label(
-                                    RichText::new("用户提问")
+                                    RichText::new(s.detail_user_prompt)
                                         .size(12.0)
                                         .strong()
                                         .color(colors::TEXT_SECONDARY),
@@ -238,7 +242,7 @@ pub fn render_detail_drawer(
                                 ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
                                 icon_view(ui, Icon::Sparkles, 14.0, colors::PROPOSAL_ACCENT);
                                 ui.label(
-                                    RichText::new("Agent 回答")
+                                    RichText::new(s.detail_agent_reply)
                                         .size(12.5)
                                         .strong()
                                         .color(colors::TEXT_PRIMARY),
@@ -248,7 +252,7 @@ pub fn render_detail_drawer(
                                     ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
 
                                     if md_cache.raw_mode && has_response
-                                        && render_copy_raw_button(ui, is_raw_copied)
+                                        && render_copy_raw_button(ui, is_raw_copied, locale)
                                     {
                                         copy_raw_clicked = true;
                                     }
@@ -256,7 +260,7 @@ pub fn render_detail_drawer(
                                     if tool_calls > 0 {
                                         pill_badge(
                                             ui,
-                                            &format!("{} 次工具调用", tool_calls),
+                                            &fmt_tool_calls(locale, tool_calls),
                                             colors::PROPOSAL_ACCENT,
                                             colors::PROPOSAL_BG,
                                         );
@@ -271,11 +275,9 @@ pub fn render_detail_drawer(
                             if !has_response {
                                 ui.add(
                                     egui::Label::new(
-                                        RichText::new(
-                                            "（该轮次暂无文本回答，可能仅包含工具调用或尚未生成完毕）",
-                                        )
-                                        .size(12.5)
-                                        .color(colors::TEXT_MUTED),
+                                        RichText::new(s.detail_empty_reply)
+                                            .size(12.5)
+                                            .color(colors::TEXT_MUTED),
                                     )
                                     .wrap(),
                                 );
@@ -326,7 +328,7 @@ pub fn render_detail_drawer(
                                         colors::NODE_ACTIVE_TOPIC_BG,
                                     );
                                     ui.label(
-                                        RichText::new("节点摘要")
+                                        RichText::new(s.detail_node_summary)
                                             .size(12.0)
                                             .strong()
                                             .color(colors::TEXT_SECONDARY),
@@ -375,7 +377,7 @@ pub fn render_detail_drawer(
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
                             ui.label(
-                                RichText::new("无法从原始会话记录中按需读取完整回答")
+                                RichText::new(s.detail_load_error_title)
                                     .size(13.0)
                                     .strong()
                                     .color(colors::DANGER),
@@ -470,11 +472,12 @@ fn drawer_segment_button(ui: &mut Ui, label: &str, active: bool) -> Response {
 }
 
 /// 原文模式下的「复制原文」紧凑按钮。
-fn render_copy_raw_button(ui: &mut Ui, is_copied: bool) -> bool {
+fn render_copy_raw_button(ui: &mut Ui, is_copied: bool, locale: Locale) -> bool {
+    let s = strings(locale);
     let (icon, label, fg) = if is_copied {
-        (Icon::Check, "已复制", colors::LIVE_GREEN)
+        (Icon::Check, s.detail_copied, colors::LIVE_GREEN)
     } else {
-        (Icon::Copy, "复制原文", colors::TEXT_MUTED)
+        (Icon::Copy, s.detail_copy_raw, colors::TEXT_MUTED)
     };
 
     let bg = if is_copied {
@@ -502,5 +505,5 @@ fn render_copy_raw_button(ui: &mut Ui, is_copied: bool) -> bool {
         ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
     }
 
-    resp.on_hover_text("复制完整原始 Markdown 回答").clicked()
+    resp.on_hover_text(s.detail_copy_raw_tip).clicked()
 }

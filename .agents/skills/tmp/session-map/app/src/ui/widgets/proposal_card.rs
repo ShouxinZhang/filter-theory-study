@@ -2,6 +2,10 @@ use egui::{pos2, Align, Frame, Layout, Margin, Rect, RichText, Rounding, Stroke,
 
 use crate::model::{AgentProposal, ProposalOp};
 use crate::ui::atoms::{ghost_pill_button, pill_badge, primary_pill_button};
+use crate::ui::i18n::{
+    fmt_proposal_add_link_detail, fmt_proposal_create_topic_detail, fmt_proposal_move_nodes_detail,
+    fmt_proposal_node_count, fmt_proposal_rename_detail, strings, Locale,
+};
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::AppAction;
 
@@ -9,8 +13,10 @@ use crate::ui::views::AppAction;
 pub fn render_proposal_card(
     ui: &mut Ui,
     proposal: &AgentProposal,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
     let (accent_color, badge_label, badge_fg, badge_bg, affected_count, detail_line) =
         match &proposal.op {
             ProposalOp::CreateTopicAndGroup {
@@ -19,50 +25,38 @@ pub fn render_proposal_card(
                 node_ids,
             } => (
                 colors::PROPOSAL_ACCENT,
-                "新建主题归类",
+                s.proposal_badge_create_topic,
                 colors::PROPOSAL_ACCENT,
                 colors::PROPOSAL_BG,
                 node_ids.len(),
-                format!(
-                    "在 {} 下新建主题「{}」并归入 {} 个节点",
-                    parent_id,
-                    title,
-                    node_ids.len()
-                ),
+                fmt_proposal_create_topic_detail(locale, parent_id, title, node_ids.len()),
             ),
             ProposalOp::MoveNodes {
                 target_parent_id,
                 node_ids,
             } => (
                 colors::NODE_ACTIVE_TOPIC,
-                "移动节点",
+                s.proposal_badge_move_nodes,
                 colors::NODE_ACTIVE_TOPIC,
                 colors::NODE_ACTIVE_TOPIC_BG,
                 node_ids.len(),
-                format!("将 {} 个节点移动至 {}", node_ids.len(), target_parent_id),
+                fmt_proposal_move_nodes_detail(locale, node_ids.len(), target_parent_id),
             ),
-            ProposalOp::AddLink { from, to, label } => {
-                let detail = if label.trim().is_empty() {
-                    format!("建立跨枝连线：{} → {}", from, to)
-                } else {
-                    format!("建立跨枝连线：{} → {}（{}）", from, to, label.trim())
-                };
-                (
-                    colors::CROSS_LINK,
-                    "建议连线",
-                    colors::CROSS_LINK,
-                    colors::CROSS_LINK_BG,
-                    2,
-                    detail,
-                )
-            }
+            ProposalOp::AddLink { from, to, label } => (
+                colors::CROSS_LINK,
+                s.proposal_badge_add_link,
+                colors::CROSS_LINK,
+                colors::CROSS_LINK_BG,
+                2,
+                fmt_proposal_add_link_detail(locale, from, to, label),
+            ),
             ProposalOp::RenameTopic { node_id, new_title } => (
                 colors::NODE_ACTIVE_TOPIC,
-                "重命名",
+                s.proposal_badge_rename,
                 colors::NODE_ACTIVE_TOPIC,
                 colors::NODE_ACTIVE_TOPIC_BG,
                 1,
-                format!("将 {} 重命名为「{}」", node_id, new_title),
+                fmt_proposal_rename_detail(locale, node_id, new_title),
             ),
         };
 
@@ -84,7 +78,7 @@ pub fn render_proposal_card(
                 ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
                 pill_badge(ui, badge_label, badge_fg, badge_bg);
                 ui.label(
-                    RichText::new(format!("· {} 节点", affected_count))
+                    RichText::new(fmt_proposal_node_count(locale, affected_count))
                         .size(11.5)
                         .color(colors::TEXT_MUTED),
                 );
@@ -155,14 +149,14 @@ pub fn render_proposal_card(
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     ui.spacing_mut().item_spacing.x = spacing::SM;
 
-                    if primary_pill_button(ui, "采纳", true)
-                        .on_hover_text("应用此提案到当前思维图谱")
+                    if primary_pill_button(ui, s.proposal_accept, true)
+                        .on_hover_text(s.proposal_accept_tip)
                         .clicked()
                     {
                         actions.push(AppAction::AcceptProposal(proposal.id.clone()));
                     }
-                    if ghost_pill_button(ui, "忽略", false)
-                        .on_hover_text("忽略并移除此提案")
+                    if ghost_pill_button(ui, s.proposal_reject, false)
+                        .on_hover_text(s.proposal_reject_tip)
                         .clicked()
                     {
                         actions.push(AppAction::RejectProposal(proposal.id.clone()));

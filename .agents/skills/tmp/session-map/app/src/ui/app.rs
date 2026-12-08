@@ -15,6 +15,7 @@ use crate::store::{
     remove_cross_link, rename_node, set_active_topic, toggle_collapse, CanvasViewState, GraphStore,
     SessionWatcher, UiState, UiStateStore, UndoStack, WatchEvent,
 };
+use crate::ui::i18n::{fmt_live_hot_sync, fmt_live_offline, strings};
 use crate::ui::tokens::{apply_theme, colors, configure_fonts, spacing};
 use crate::ui::views::{
     detail_drawer::render_detail_drawer,
@@ -22,6 +23,7 @@ use crate::ui::views::{
         load_local_file, parse_local_link, render_file_viewer_drawer, FileViewerState,
     },
     proposal_drawer::render_proposal_drawer,
+    settings_modal::render_settings_modal,
     top_bar::render_top_bar,
     AppAction,
 };
@@ -45,6 +47,7 @@ pub struct PromptGraphApp {
     file_viewer: Option<FileViewerState>,
     show_outline: bool,
     show_proposals: bool,
+    show_settings: bool,
     outline_state: OutlineState,
     canvas_state: CanvasState,
     md_cache: MarkdownCache,
@@ -76,14 +79,16 @@ impl PromptGraphApp {
         let sessions = discover_sessions(workspace_root.as_deref());
         let (doc, proposals) = build_demo_state();
         let layout = compute_layout(&doc, layout_mode);
+        let initial_live_status = strings(ui_state.locale).top_bar_demo_status.to_string();
         let mut app = Self {
             workspace_root, sessions, active_session_idx: 0, doc, layout,
             layout_mode, undo_stack: UndoStack::default(),
             proposals, watcher: None, selected_node: None, link_source: None,
             inspected_detail: None, file_viewer: None, show_outline, show_proposals: false,
+            show_settings: false,
             outline_state: OutlineState::default(), canvas_state: CanvasState::default(),
             md_cache, ui_state, ui_state_dirty: false, last_state_save: Instant::now(),
-            live_status: "演示模式 · 可打开 .jsonl".into(), is_demo: true,
+            live_status: initial_live_status, is_demo: true,
         };
         if !app.sessions.is_empty() {
             let cli_session = initial_session.map(str::trim).filter(|q| !q.is_empty());
@@ -124,7 +129,7 @@ impl PromptGraphApp {
             }
             Err(err) => {
                 self.watcher = Some(SessionWatcher::start(session.clone(), 0, 0));
-                self.live_status = format!("离线 · {err}");
+                self.live_status = fmt_live_offline(self.ui_state.locale, &err.to_string());
             }
         }
         if !self
@@ -204,7 +209,9 @@ impl PromptGraphApp {
                     self.save_doc();
                     self.recompute_layout();
                     let n = self.doc.nodes.values().filter(|x| x.kind == NodeKind::Prompt).count();
-                    if added > 0 { self.live_status = format!("热同步 +{added} 轮 · p{n}"); }
+                    if added > 0 {
+                        self.live_status = fmt_live_hot_sync(self.ui_state.locale, added, n);
+                    }
                 }
                 WatchEvent::ProposalsUpdated(q) => self.proposals = q,
                 WatchEvent::Status(msg) => self.live_status = msg,
@@ -214,7 +221,8 @@ impl PromptGraphApp {
 
     fn handle_shortcuts(&self, ctx: &egui::Context, actions: &mut Vec<AppAction>) {
         if ctx.input(|i| i.key_pressed(Key::Escape)) {
-            if self.file_viewer.is_some() { actions.push(AppAction::CloseFileViewer); }
+            if self.show_settings { actions.push(AppAction::ToggleSettings); }
+            else if self.file_viewer.is_some() { actions.push(AppAction::CloseFileViewer); }
             else if self.link_source.is_some() { actions.push(AppAction::CancelLinkMode); }
             else if self.inspected_detail.is_some() { actions.push(AppAction::CloseDetailDrawer); }
             else if self.show_proposals { actions.push(AppAction::ToggleProposalDrawer); }
@@ -262,7 +270,7 @@ impl PromptGraphApp {
             AppAction::InspectPromptReply(id) => if let Some(node) = self.doc.nodes.get(&id) {
                 let idx = node.turn_index.unwrap_or(0);
                 let detail = if self.is_demo {
-                    Ok(TurnDetail { turn_index: idx, user_prompt: node.title.clone(), agent_response: "演示模式懒加载预览。打开本机 .jsonl 后将按字节偏移直读真实回答。".into(), tool_call_count: 2, timestamp_bj: node.timestamp_bj.clone() })
+                    Ok(TurnDetail { turn_index: idx, user_prompt: node.title.clone(), agent_response: strings(self.ui_state.locale).detail_demo_reply.into(), tool_call_count: 2, timestamp_bj: node.timestamp_bj.clone() })
                 } else {
                     load_turn_detail(Path::new(&self.doc.source_path), self.doc.harness, node.byte_offset, node.byte_len, idx)
                 };
@@ -323,6 +331,17 @@ impl PromptGraphApp {
                 self.ui_state_dirty = true;
             }
             AppAction::ToggleProposalDrawer => { self.show_proposals = !self.show_proposals; if self.show_proposals { self.inspected_detail = None; } }
+            AppAction::ToggleSettings => self.show_settings = !self.show_settings,
+            AppAction::SetLocale(loc) => {
+                if self.ui_state.locale != loc {
+                    self.ui_state.locale = loc;
+                    if self.is_demo {
+                        self.live_status = strings(loc).top_bar_demo_status.to_string();
+                    }
+                    self.ui_state_dirty = true;
+                    let _ = UiStateStore::save_atomic(self.workspace_root.as_deref(), &self.ui_state);
+                }
+            }
             AppAction::AcceptProposal(id) => if let Some(pos) = self.proposals.proposals.iter().position(|p| p.id == id) {
                 let prop = self.proposals.proposals[pos].clone();
                 let snap = self.doc.clone();
@@ -365,12 +384,15 @@ impl eframe::App for PromptGraphApp {
         let mut actions = Vec::new();
         self.handle_shortcuts(ctx, &mut actions);
 
+        let locale = self.ui_state.locale;
+
         egui::TopBottomPanel::top("pg_top").exact_height(spacing::TOP_BAR_HEIGHT)
             .frame(panel_frame(Margin::symmetric(spacing::MD, 0.0)))
             .show(ctx, |ui| render_top_bar(
                 ui, &self.sessions, self.active_session_idx, &self.doc, self.layout_mode,
                 self.undo_stack.can_undo(), self.undo_stack.can_redo(),
-                self.link_source.is_some(), self.proposals.proposals.len(), &self.live_status, &mut actions,
+                self.link_source.is_some(), self.show_settings, self.proposals.proposals.len(),
+                &self.live_status, locale, &mut actions,
             ));
 
         if self.show_outline {
@@ -378,7 +400,7 @@ impl eframe::App for PromptGraphApp {
                 .frame(panel_frame(Margin::same(spacing::MD)))
                 .show(ctx, |ui| render_tree_outline(
                     ui, &self.doc, self.selected_node.as_deref(), self.link_source.as_deref(),
-                    &mut self.outline_state, &mut actions,
+                    &mut self.outline_state, locale, &mut actions,
                 ));
         }
         if self
@@ -400,6 +422,7 @@ impl eframe::App for PromptGraphApp {
                         viewer,
                         &mut self.md_cache,
                         workspace_root,
+                        locale,
                         &mut actions,
                     );
                 });
@@ -408,20 +431,23 @@ impl eframe::App for PromptGraphApp {
             if let Some(node) = self.doc.nodes.get(nid) {
                 egui::SidePanel::right("pg_detail").default_width(spacing::DRAWER_WIDTH).min_width(340.0)
                     .frame(panel_frame(Margin::same(spacing::MD)))
-                    .show(ctx, |ui| render_detail_drawer(ui, node, detail, &mut self.md_cache, &mut actions));
+                    .show(ctx, |ui| render_detail_drawer(ui, node, detail, &mut self.md_cache, locale, &mut actions));
             }
         } else if self.show_proposals {
             egui::SidePanel::right("pg_proposals").default_width(spacing::DRAWER_WIDTH).min_width(340.0)
                 .frame(panel_frame(Margin::same(spacing::MD)))
-                .show(ctx, |ui| render_proposal_drawer(ui, &self.proposals, &mut actions));
+                .show(ctx, |ui| render_proposal_drawer(ui, &self.proposals, locale, &mut actions));
         }
 
         egui::CentralPanel::default().frame(Frame::none().fill(colors::BG_CANVAS)).show(ctx, |ui| {
             render_graph_canvas(
                 ui, &self.doc, &self.layout, self.selected_node.as_deref(),
-                self.link_source.as_deref(), &mut self.canvas_state, &mut actions,
+                self.link_source.as_deref(), &mut self.canvas_state, locale, &mut actions,
             );
         });
+        if self.show_settings {
+            render_settings_modal(ctx, locale, &mut actions);
+        }
         for action in actions { self.dispatch_action(action); }
         self.sample_and_persist_ui_state(ctx);
     }

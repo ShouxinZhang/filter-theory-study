@@ -7,6 +7,7 @@ use egui::{
 
 use crate::layout::{CrossEdgeCurve, GraphLayout, NodePlacement, TreeEdge};
 use crate::model::{GraphDoc, GraphNode, NodeKind};
+use crate::ui::i18n::{fmt_canvas_link_banner, strings, Locale};
 use crate::ui::icons::{paint_icon, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::AppAction;
@@ -82,6 +83,7 @@ impl CanvasState {
 }
 
 /// 渲染深邃点阵无限画布、平滑树边、跨枝语义连线与可交互节点卡片。
+#[allow(clippy::too_many_arguments)]
 pub fn render_graph_canvas(
     ui: &mut Ui,
     doc: &GraphDoc,
@@ -89,8 +91,10 @@ pub fn render_graph_canvas(
     selected_node: Option<&str>,
     link_source: Option<&str>,
     state: &mut CanvasState,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
     // 非连线模式下自动清理残留连线草稿
     if link_source.is_none() && state.pending_link_target.is_some() {
         state.pending_link_target = None;
@@ -164,6 +168,7 @@ pub fn render_graph_canvas(
             layout,
             edge,
             active_drag_pos,
+            locale,
             actions,
         );
     }
@@ -221,6 +226,7 @@ pub fn render_graph_canvas(
             pointer_world,
             active_drag_pos,
             &mut finished_drag,
+            locale,
             actions,
         );
     }
@@ -255,7 +261,7 @@ pub fn render_graph_canvas(
         painter.text(
             viewport.center(),
             Align2::CENTER_CENTER,
-            "暂无会话节点 · 选择或导入会话以构建思维图谱",
+            s.canvas_empty_hint,
             FontId::proportional(14.0),
             colors::TEXT_MUTED,
         );
@@ -263,7 +269,7 @@ pub fn render_graph_canvas(
 
     // 6. 连线模式顶栏提示与内联标签确认浮条
     if let Some(src_id) = link_source {
-        render_link_mode_banner(ui, viewport, doc, src_id, state, actions);
+        render_link_mode_banner(ui, viewport, doc, src_id, state, locale, actions);
         if let Some(target_id) = state.pending_link_target.clone() {
             render_link_confirm_popover(
                 ui,
@@ -273,13 +279,14 @@ pub fn render_graph_canvas(
                 src_id,
                 &target_id,
                 state,
+                locale,
                 actions,
             );
         }
     }
 
     // 7. 右下角悬浮画布控制条（Floating Canvas HUD）
-    render_canvas_hud(ui, viewport, state, actions);
+    render_canvas_hud(ui, viewport, state, locale, actions);
 }
 
 /// 构建节点 ID -> 分支语义色映射表：
@@ -600,8 +607,10 @@ fn paint_cross_edge_and_label(
     layout: &GraphLayout,
     edge: &CrossEdgeCurve,
     active_drag_pos: Option<(&str, [f32; 2])>,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
     let from_delta = drag_delta_for_node(&edge.from, layout, active_drag_pos);
     let to_delta = drag_delta_for_node(&edge.to, layout, active_drag_pos);
     let mid_delta = [
@@ -655,7 +664,7 @@ fn paint_cross_edge_and_label(
 
     // 中点标签胶囊 + 右侧删除按钮
     let label_raw = if edge.label.trim().is_empty() {
-        "关联".to_string()
+        s.canvas_default_link_label.to_string()
     } else {
         truncate_chars(edge.label.trim(), 18)
     };
@@ -714,8 +723,8 @@ fn paint_cross_edge_and_label(
     if delete_clicked {
         actions.push(AppAction::RemoveCrossLink(edge.link_id.clone()));
     }
-    close_resp.on_hover_text("删除跨枝连线");
-    pill_resp.on_hover_text("右键或点击右侧 × 删除连线");
+    close_resp.on_hover_text(s.canvas_delete_link_tip);
+    pill_resp.on_hover_text(s.canvas_delete_link_pill_tip);
 }
 
 /// 连线模式下的实时暖琥珀引导线。
@@ -761,8 +770,10 @@ fn render_node_card(
     pointer_world: Option<[f32; 2]>,
     active_drag_pos: Option<(&str, [f32; 2])>,
     finished_drag: &mut Option<(String, [f32; 2])>,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
     let world_pos = effective_node_pos(placement, active_drag_pos);
     let top_left = world_to_screen(viewport, state, world_pos);
     let size = vec2(placement.size[0] * state.zoom, placement.size[1] * state.zoom);
@@ -846,6 +857,7 @@ fn render_node_card(
                 is_link_source || is_pending_target,
                 hovered,
                 has_children,
+                s.canvas_unnamed_topic,
             );
         }
         NodeKind::Prompt => {
@@ -860,6 +872,7 @@ fn render_node_card(
                 hovered,
                 reply_btn_rect,
                 reply_resp.as_ref().is_some_and(|r| r.hovered()),
+                s.canvas_empty_input,
             );
         }
     }
@@ -899,7 +912,7 @@ fn render_node_card(
         if resp.clicked_by(PointerButton::Primary) {
             actions.push(AppAction::InspectPromptReply(node.id.clone()));
         }
-        resp.on_hover_text("懒加载查看 Agent 回复");
+        resp.on_hover_text(s.canvas_inspect_reply_tip);
     }
 
     if let Some(resp) = collapse_resp {
@@ -907,9 +920,9 @@ fn render_node_card(
             actions.push(AppAction::ToggleCollapse(node.id.clone()));
         }
         resp.on_hover_text(if node.collapsed {
-            "展开分支"
+            s.canvas_expand_branch_tip
         } else {
-            "折叠分支"
+            s.canvas_collapse_branch_tip
         });
     }
 
@@ -975,6 +988,7 @@ fn paint_topic_card(
     is_link_highlight: bool,
     hovered: bool,
     has_children: bool,
+    unnamed_fallback: &str,
 ) {
     let radius = (radii::LG * zoom).clamp(6.0, 18.0);
     let rounding = Rounding::same(radius);
@@ -1127,7 +1141,7 @@ fn paint_topic_card(
 
     let font_size = (13.5 * zoom).clamp(9.0, 20.0);
     let font_id = FontId::proportional(font_size);
-    let first_line = first_non_empty_line(&node.title, "未命名主题");
+    let first_line = first_non_empty_line(&node.title, unnamed_fallback);
     let display = fit_text_to_width(painter, first_line, &font_id, avail_w);
 
     let galley = painter.layout_no_wrap(display, font_id, colors::TEXT_PRIMARY);
@@ -1149,6 +1163,7 @@ fn paint_prompt_card(
     hovered: bool,
     reply_btn_rect: Option<Rect>,
     reply_hovered: bool,
+    empty_fallback: &str,
 ) {
     let radius = (radii::MD * zoom).clamp(4.0, 14.0);
     let rounding = Rounding::same(radius);
@@ -1289,7 +1304,7 @@ fn paint_prompt_card(
     let text_left = badge_rect.right() + gap;
     let avail_w = (text_right - text_left).max(10.0);
     let text_font = FontId::proportional((12.5 * zoom).clamp(8.5, 19.0));
-    let first_line = first_non_empty_line(&node.title, "(空输入)");
+    let first_line = first_non_empty_line(&node.title, empty_fallback);
     let display = fit_text_to_width(painter, first_line, &text_font, avail_w);
     let galley = painter.layout_no_wrap(display, text_font, colors::TEXT_PRIMARY);
     painter.galley(
@@ -1360,8 +1375,10 @@ fn render_link_mode_banner(
     doc: &GraphDoc,
     src_id: &str,
     state: &mut CanvasState,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
     let src_title = doc
         .nodes
         .get(src_id)
@@ -1387,9 +1404,9 @@ fn render_link_mode_banner(
                         paint_icon(ui.painter(), icon_rect, Icon::Link, colors::CROSS_LINK);
                         ui.colored_label(
                             colors::TEXT_PRIMARY,
-                            format!("跨枝连线中（起点：{src_title}）· 点击目标节点 · Esc 取消"),
+                            fmt_canvas_link_banner(locale, &src_title),
                         );
-                        if ui.small_button("取消").clicked() {
+                        if ui.small_button(s.canvas_cancel).clicked() {
                             state.pending_link_target = None;
                             state.link_label_draft.clear();
                             actions.push(AppAction::CancelLinkMode);
@@ -1409,8 +1426,10 @@ fn render_link_confirm_popover(
     src_id: &str,
     target_id: &str,
     state: &mut CanvasState,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
     let anchor = match (layout.placements.get(src_id), layout.placements.get(target_id)) {
         (Some(s), Some(t)) => {
             let mid_world = [
@@ -1450,7 +1469,7 @@ fn render_link_confirm_popover(
                         let edit_resp = ui.add(
                             TextEdit::singleline(&mut state.link_label_draft)
                                 .desired_width(156.0)
-                                .hint_text("关系标签（如：引理依赖）"),
+                                .hint_text(s.canvas_link_label_hint),
                         );
                         if !edit_resp.has_focus() && !ui.input(|i| i.pointer.any_down()) {
                             edit_resp.request_focus();
@@ -1460,7 +1479,7 @@ fn render_link_confirm_popover(
                             edit_resp.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
 
                         let confirm_btn = egui::Button::new(
-                            egui::RichText::new("确认").color(colors::PILL_ACTIVE_FG),
+                            egui::RichText::new(s.canvas_confirm).color(colors::PILL_ACTIVE_FG),
                         )
                         .fill(colors::PILL_ACTIVE_BG)
                         .rounding(Rounding::same(radii::SM));
@@ -1491,8 +1510,10 @@ fn render_canvas_hud(
     ui: &mut Ui,
     viewport: Rect,
     state: &mut CanvasState,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
     if viewport.width() < 120.0 || viewport.height() < 60.0 {
         return;
     }
@@ -1522,7 +1543,7 @@ fn render_canvas_hud(
                         ui.spacing_mut().item_spacing.x = 2.0;
 
                         // 缩小 `-`
-                        let zoom_out_resp = hud_minus_button(ui, "缩小画布");
+                        let zoom_out_resp = hud_minus_button(ui, s.canvas_hud_zoom_out_tip);
                         if zoom_out_resp.clicked() {
                             zoom_around_screen_point(
                                 viewport,
@@ -1561,10 +1582,10 @@ fn render_canvas_hud(
                         if pct_resp.clicked() {
                             zoom_around_screen_point(viewport, state, viewport.center(), 1.0);
                         }
-                        pct_resp.on_hover_text("点击复原 100% 缩放");
+                        pct_resp.on_hover_text(s.canvas_hud_zoom_reset_tip);
 
                         // 放大 `+`
-                        if hud_icon_button(ui, Icon::Plus, "放大画布").clicked() {
+                        if hud_icon_button(ui, Icon::Plus, s.canvas_hud_zoom_in_tip).clicked() {
                             zoom_around_screen_point(
                                 viewport,
                                 state,
@@ -1584,12 +1605,12 @@ fn render_canvas_hud(
                         );
 
                         // 适应画布
-                        if hud_icon_button(ui, Icon::Center, "适应画布").clicked() {
+                        if hud_icon_button(ui, Icon::Center, s.canvas_hud_fit_tip).clicked() {
                             actions.push(AppAction::FitCanvas);
                         }
 
                         // 重置手动位置
-                        if hud_icon_button(ui, Icon::Refresh, "重置手动位置").clicked() {
+                        if hud_icon_button(ui, Icon::Refresh, s.canvas_hud_reset_pos_tip).clicked() {
                             actions.push(AppAction::ResetPositions);
                         }
                     });

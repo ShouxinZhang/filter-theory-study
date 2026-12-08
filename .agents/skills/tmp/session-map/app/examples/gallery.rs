@@ -13,6 +13,7 @@ use prompt_graph::ui::atoms::{
     pill_badge, primary_pill_button, search_input, section_header, styled_input, toolbar_divider,
     toolbar_group,
 };
+use prompt_graph::ui::i18n::Locale;
 use prompt_graph::ui::icons::{icon_view, Icon};
 use prompt_graph::ui::tokens::{apply_theme, colors, configure_fonts, radii, spacing};
 use prompt_graph::ui::views::{detail_drawer::render_detail_drawer, AppAction};
@@ -259,6 +260,7 @@ impl GalleryApp {
                         self.selected_node.as_deref(),
                         self.link_source.as_deref(),
                         &mut self.outline_state,
+                        Locale::ZhCn,
                         actions,
                     );
                 });
@@ -275,6 +277,7 @@ impl GalleryApp {
                         self.selected_node.as_deref(),
                         self.link_source.as_deref(),
                         &mut self.canvas_state,
+                        Locale::ZhCn,
                         actions,
                     );
                 });
@@ -288,7 +291,7 @@ impl GalleryApp {
                 ui.add_space(spacing::SM);
                 ScrollArea::vertical().id_salt("gallery_proposals").show(ui, |ui| {
                     for prop in &self.proposals {
-                        render_proposal_card(ui, prop, actions);
+                        render_proposal_card(ui, prop, Locale::ZhCn, actions);
                         ui.add_space(spacing::SM);
                     }
                 });
@@ -311,7 +314,14 @@ impl GalleryApp {
                         .rounding(Rounding::same(radii::LG))
                         .inner_margin(Margin::same(spacing::MD))
                         .show(ui, |ui| {
-                            render_detail_drawer(ui, node, &detail, &mut self.md_cache, actions)
+                            render_detail_drawer(
+                                ui,
+                                node,
+                                &detail,
+                                &mut self.md_cache,
+                                Locale::ZhCn,
+                                actions,
+                            )
                         });
                 }
             });

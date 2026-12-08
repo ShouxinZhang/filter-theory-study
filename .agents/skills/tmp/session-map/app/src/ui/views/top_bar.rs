@@ -9,6 +9,7 @@ use crate::ui::atoms::{
     ghost_pill_button, icon_button, icon_label_button, live_dot_badge, toolbar_divider,
     toolbar_group,
 };
+use crate::ui::i18n::{fmt_proposal_btn, strings, Locale};
 use crate::ui::icons::{paint_icon, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::AppAction;
@@ -38,7 +39,9 @@ fn is_live_status(status: &str) -> bool {
         || trimmed.contains("错误")
         || trimmed.contains("失败")
         || trimmed.contains("未连接")
+        || trimmed.contains("未监听")
         || lower.contains("offline")
+        || lower.contains("not watching")
         || lower.contains("error"))
 }
 
@@ -53,16 +56,23 @@ pub fn render_top_bar(
     can_undo: bool,
     can_redo: bool,
     link_mode_active: bool,
+    settings_open: bool,
     proposal_count: usize,
     live_status: &str,
+    locale: Locale,
     actions: &mut Vec<AppAction>,
 ) {
+    let s = strings(locale);
+
     ui.horizontal_centered(|ui| {
         ui.spacing_mut().item_spacing.x = spacing::XS;
 
-        // ── 左侧功能区：[Tree] | 会话选择器 + [Refresh] + [打开 .jsonl] | live_dot_badge ──
+        // ── 左侧功能区：[Settings][Tree] | 会话选择器 + [Refresh] + [打开 .jsonl] | live_dot_badge ──
         toolbar_group(ui, |ui| {
-            if icon_button(ui, Icon::Tree, "折叠 / 展开左侧大纲树", false).clicked() {
+            if icon_button(ui, Icon::Settings, s.top_bar_settings_tip, settings_open).clicked() {
+                actions.push(AppAction::ToggleSettings);
+            }
+            if icon_button(ui, Icon::Tree, s.top_bar_toggle_outline_tip, false).clicked() {
                 actions.push(AppAction::ToggleOutline);
             }
         });
@@ -73,14 +83,14 @@ pub fn render_top_bar(
             let current_label = sessions
                 .get(active_session_idx)
                 .map(format_session_label)
-                .unwrap_or_else(|| "暂无可用会话".to_string());
+                .unwrap_or_else(|| s.top_bar_no_sessions.to_string());
 
             ComboBox::from_id_salt("top_bar_session_selector")
                 .width(224.0)
                 .selected_text(current_label)
                 .show_ui(ui, |ui| {
                     if sessions.is_empty() {
-                        ui.weak("未发现会话，可点击右侧打开 .jsonl");
+                        ui.weak(s.top_bar_no_sessions_hint);
                     } else {
                         for (idx, session) in sessions.iter().enumerate() {
                             let label = format_session_label(session);
@@ -92,12 +102,12 @@ pub fn render_top_bar(
                     }
                 });
 
-            if icon_button(ui, Icon::Refresh, "刷新会话列表", false).clicked() {
+            if icon_button(ui, Icon::Refresh, s.top_bar_refresh_tip, false).clicked() {
                 actions.push(AppAction::RefreshSessions);
             }
 
-            if ghost_pill_button(ui, "打开 .jsonl", false)
-                .on_hover_text("从本机选择任意外部会话 .jsonl 文件")
+            if ghost_pill_button(ui, s.top_bar_open_jsonl, false)
+                .on_hover_text(s.top_bar_open_jsonl_tip)
                 .clicked()
             {
                 actions.push(AppAction::OpenExternalTranscript);
@@ -107,7 +117,7 @@ pub fn render_top_bar(
         toolbar_divider(ui);
 
         let status_text = if live_status.trim().is_empty() {
-            "未监听"
+            s.top_bar_not_watching
         } else {
             live_status.trim()
         };
@@ -119,7 +129,7 @@ pub fn render_top_bar(
             ui.spacing_mut().item_spacing.x = spacing::XS;
 
             // 4. AI 提案 (N)
-            if proposal_pill_button(ui, proposal_count).clicked() {
+            if proposal_pill_button(ui, proposal_count, locale).clicked() {
                 actions.push(AppAction::ToggleProposalDrawer);
             }
 
@@ -128,12 +138,12 @@ pub fn render_top_bar(
             // 3. [Undo][Redo]（right_to_left 下先放 Redo 再放 Undo）
             toolbar_group(ui, |ui| {
                 ui.add_enabled_ui(can_redo, |ui| {
-                    if icon_button(ui, Icon::Redo, "重做 (Ctrl+Y)", false).clicked() {
+                    if icon_button(ui, Icon::Redo, s.top_bar_redo_tip, false).clicked() {
                         actions.push(AppAction::Redo);
                     }
                 });
                 ui.add_enabled_ui(can_undo, |ui| {
-                    if icon_button(ui, Icon::Undo, "撤销 (Ctrl+Z)", false).clicked() {
+                    if icon_button(ui, Icon::Undo, s.top_bar_undo_tip, false).clicked() {
                         actions.push(AppAction::Undo);
                     }
                 });
@@ -144,9 +154,9 @@ pub fn render_top_bar(
             // 2. [连线显隐] + [连线模式]（right_to_left 下先放连线模式再放显隐）
             toolbar_group(ui, |ui| {
                 let link_tooltip = if link_mode_active {
-                    "退出跨枝连线模式 (Esc)"
+                    s.top_bar_exit_link_mode_tip
                 } else {
-                    "进入跨枝连线模式（从当前活跃主题出发）"
+                    s.top_bar_enter_link_mode_tip
                 };
                 if icon_button(ui, Icon::Link, link_tooltip, link_mode_active).clicked() {
                     if link_mode_active {
@@ -167,12 +177,18 @@ pub fn render_top_bar(
                     Icon::EyeOff
                 };
                 let cross_tooltip = if doc.show_cross_links {
-                    "隐藏所有跨枝语义连线"
+                    s.top_bar_hide_cross_links_tip
                 } else {
-                    "显示所有跨枝语义连线"
+                    s.top_bar_show_cross_links_tip
                 };
-                if icon_label_button(ui, cross_icon, "连线", cross_tooltip, doc.show_cross_links)
-                    .clicked()
+                if icon_label_button(
+                    ui,
+                    cross_icon,
+                    s.top_bar_cross_links,
+                    cross_tooltip,
+                    doc.show_cross_links,
+                )
+                .clicked()
                 {
                     actions.push(AppAction::ToggleShowCrossLinks);
                 }
@@ -182,22 +198,22 @@ pub fn render_top_bar(
 
             // 1. [横向|纵向] + [Center]（单层胶囊内 right_to_left 逆序排布，彻底消除嵌套错位）
             toolbar_group(ui, |ui| {
-                if icon_button(ui, Icon::Center, "居中适应画布", false).clicked() {
+                if icon_button(ui, Icon::Center, s.top_bar_fit_canvas_tip, false).clicked() {
                     actions.push(AppAction::FitCanvas);
                 }
 
                 let is_h = layout_mode == LayoutMode::HorizontalMindMap;
                 let is_v = layout_mode == LayoutMode::VerticalTree;
 
-                if compact_segment_button(ui, "纵向", is_v)
-                    .on_hover_text("纵向层次树布局")
+                if compact_segment_button(ui, s.top_bar_layout_vertical, is_v)
+                    .on_hover_text(s.top_bar_layout_vertical_tip)
                     .clicked()
                     && !is_v
                 {
                     actions.push(AppAction::SetLayoutMode(LayoutMode::VerticalTree));
                 }
-                if compact_segment_button(ui, "横向", is_h)
-                    .on_hover_text("横向思维导图布局")
+                if compact_segment_button(ui, s.top_bar_layout_horizontal, is_h)
+                    .on_hover_text(s.top_bar_layout_horizontal_tip)
                     .clicked()
                     && !is_h
                 {
@@ -266,9 +282,10 @@ fn compact_segment_button(ui: &mut Ui, label: &str, active: bool) -> Response {
     response
 }
 
-fn proposal_pill_button(ui: &mut Ui, proposal_count: usize) -> Response {
+fn proposal_pill_button(ui: &mut Ui, proposal_count: usize, locale: Locale) -> Response {
+    let s = strings(locale);
     let has_proposals = proposal_count > 0;
-    let label = format!("AI 提案 ({})", proposal_count);
+    let label = fmt_proposal_btn(locale, proposal_count);
     let font = FontId::proportional(12.5);
     let galley = ui
         .painter()
@@ -363,5 +380,5 @@ fn proposal_pill_button(ui: &mut Ui, proposal_count: usize) -> Response {
         painter.text(text_pos, Align2::LEFT_CENTER, &label, font, fg);
     }
 
-    response.on_hover_text("打开 / 关闭 Agent 归纳提案审批抽屉")
+    response.on_hover_text(s.top_bar_proposals_tip)
 }

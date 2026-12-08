@@ -1,5 +1,6 @@
 pub mod app;
 pub mod atoms;
+pub mod i18n;
 pub mod icons;
 pub mod tokens;
 pub mod views;

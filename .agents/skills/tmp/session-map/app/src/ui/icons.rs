@@ -1,7 +1,7 @@
 use egui::{Align2, Color32, FontId, Painter, Rect, Response, Sense, Ui, Vec2};
 use egui_phosphor::regular;
 
-/// L1 图标枚举（共 19 枚，全部由开源 Phosphor Icons 矢量字体渲染，高分抗锯齿、零手绘锯齿）。
+/// L1 图标枚举（共 23 枚，全部由开源 Phosphor Icons 矢量字体渲染，高分抗锯齿、零手绘锯齿）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Icon {
     Logo,
@@ -26,10 +26,11 @@ pub enum Icon {
     Copy,
     Check,
     Code,
+    Settings,
 }
 
 impl Icon {
-    pub fn all() -> [Icon; 22] {
+    pub fn all() -> [Icon; 23] {
         [
             Icon::Logo,
             Icon::Tree,
@@ -53,6 +54,7 @@ impl Icon {
             Icon::Copy,
             Icon::Check,
             Icon::Code,
+            Icon::Settings,
         ]
     }
 
@@ -80,6 +82,7 @@ impl Icon {
             Icon::Copy => "Copy",
             Icon::Check => "Check",
             Icon::Code => "Code",
+            Icon::Settings => "Settings",
         }
     }
 
@@ -108,6 +111,7 @@ impl Icon {
             Icon::Copy => regular::COPY,
             Icon::Check => regular::CHECK,
             Icon::Code => regular::CODE,
+            Icon::Settings => regular::GEAR_SIX,
         }
     }
 }
