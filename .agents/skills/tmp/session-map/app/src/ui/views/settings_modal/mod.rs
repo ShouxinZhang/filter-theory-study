@@ -42,7 +42,7 @@ pub fn render_settings_modal(
 
 fn render_backdrop(ctx: &egui::Context, screen_rect: Rect, actions: &mut Vec<AppAction>) {
     Area::new(Id::new("settings_modal_backdrop"))
-        .order(Order::Foreground)
+        .order(Order::Middle)
         .fixed_pos(screen_rect.min)
         .interactable(true)
         .show(ctx, |ui| {
@@ -212,21 +212,39 @@ fn render_right_scroll_pane(
     Frame::none()
         .inner_margin(Margin::symmetric(spacing::LG, spacing::MD))
         .show(ui, |ui| {
-            ui.set_width(inner_width);
-            ui.set_min_height(body_height);
-            ScrollArea::vertical()
-                .id_salt("settings_content_scroll")
-                .max_height(body_height)
-                .auto_shrink([false, false])
-                .show(ui, |ui| {
-                    ui.set_width(inner_width);
-                    match active_tab {
-                        SettingsTab::General => render_general_pane(ui, locale, s, actions),
-                        SettingsTab::Appearance => {
-                            appearance::render_appearance_pane(ui, theme, s, actions);
-                        }
+            ui.vertical(|ui| {
+                ui.set_width(inner_width);
+                ui.set_min_height(body_height);
+                render_right_scroll_body(ui, inner_width, body_height, locale, theme, active_tab, s, actions);
+            });
+        });
+}
+
+#[allow(clippy::too_many_arguments)]
+fn render_right_scroll_body(
+    ui: &mut Ui,
+    inner_width: f32,
+    body_height: f32,
+    locale: Locale,
+    theme: &ThemeConfig,
+    active_tab: SettingsTab,
+    s: &Strings,
+    actions: &mut Vec<AppAction>,
+) {
+    ScrollArea::vertical()
+        .id_salt("settings_content_scroll")
+        .max_height(body_height)
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            ui.vertical(|ui| {
+                ui.set_width(inner_width);
+                match active_tab {
+                    SettingsTab::General => render_general_pane(ui, locale, s, actions),
+                    SettingsTab::Appearance => {
+                        appearance::render_appearance_pane(ui, theme, s, actions);
                     }
-                });
+                }
+            });
         });
 }
 
