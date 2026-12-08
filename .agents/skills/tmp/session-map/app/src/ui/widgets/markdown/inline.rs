@@ -102,7 +102,8 @@ impl InlineStyle {
             } else {
                 Stroke::NONE
             },
-            line_height: Some((self.font_size * 1.55).round()),
+            // 行内代码不设 line_height：底色只包住字形，并与正文底部基线对齐
+            line_height: None,
             ..Default::default()
         }
     }

@@ -2,7 +2,7 @@ mod window_chrome;
 
 use egui::{Align, Layout, Ui};
 
-use crate::ui::atoms::{icon_button, live_dot_badge, toolbar_divider, toolbar_group};
+use crate::ui::atoms::{icon_button, live_dot_badge, toolbar_divider};
 use crate::ui::i18n::{strings, Locale};
 use crate::ui::icons::Icon;
 use crate::ui::tokens::spacing;
@@ -53,17 +53,15 @@ fn render_left_controls(ui: &mut Ui, props: &TopBarProps<'_>, actions: &mut Vec<
     render_file_menu(ui, props.locale, actions);
     toolbar_divider(ui);
 
-    toolbar_group(ui, |ui| {
-        ui.add_enabled_ui(props.can_undo, |ui| {
-            if icon_button(ui, Icon::Undo, s.top_bar_undo_tip, false).clicked() {
-                actions.push(AppAction::Undo);
-            }
-        });
-        ui.add_enabled_ui(props.can_redo, |ui| {
-            if icon_button(ui, Icon::Redo, s.top_bar_redo_tip, false).clicked() {
-                actions.push(AppAction::Redo);
-            }
-        });
+    ui.add_enabled_ui(props.can_undo, |ui| {
+        if icon_button(ui, Icon::Undo, s.top_bar_undo_tip, false).clicked() {
+            actions.push(AppAction::Undo);
+        }
+    });
+    ui.add_enabled_ui(props.can_redo, |ui| {
+        if icon_button(ui, Icon::Redo, s.top_bar_redo_tip, false).clicked() {
+            actions.push(AppAction::Redo);
+        }
     });
     toolbar_divider(ui);
 
