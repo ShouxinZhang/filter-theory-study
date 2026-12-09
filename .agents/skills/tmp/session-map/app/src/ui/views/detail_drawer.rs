@@ -12,7 +12,8 @@ use crate::ui::icons::{icon_view, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::detail_drawer_worked::render_worked_section;
 use crate::ui::views::AppAction;
-use crate::ui::widgets::{render_markdown_with_links, MarkdownCache};
+use crate::ui::widgets::markdown::{render_markdown_virtual_body, text_doc_key};
+use crate::ui::widgets::MarkdownCache;
 
 /// 复制原文反馈持续时长（秒）。
 const COPY_RAW_FEEDBACK_SECS: f64 = 1.8;
@@ -166,7 +167,12 @@ fn render_markdown_or_raw(
         return;
     }
     let mut clicked_links = Vec::new();
-    render_markdown_with_links(ui, text, md_cache, &mut clicked_links);
+    let perf_scope = crate::ui::perf::scope("md_detail");
+    let doc_key = text_doc_key(text);
+    let salt = ("detail_reply", ui.id(), doc_key);
+    let stats = render_markdown_virtual_body(ui, salt, doc_key, text, md_cache, &mut clicked_links);
+    drop(perf_scope);
+    crate::ui::perf::note("md_detail", || stats.summary());
     for url in clicked_links {
         actions.push(AppAction::OpenLocalLink { url, base_dir: None });
     }

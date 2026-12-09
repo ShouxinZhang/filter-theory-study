@@ -5,6 +5,7 @@ pub mod atoms;
 mod demo;
 pub mod i18n;
 pub mod icons;
+pub mod perf;
 pub mod tokens;
 pub mod views;
 pub mod widgets;

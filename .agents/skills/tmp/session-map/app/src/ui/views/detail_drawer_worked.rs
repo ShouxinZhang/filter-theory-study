@@ -9,7 +9,8 @@ use crate::ui::i18n::{
 use crate::ui::icons::{icon_view, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::AppAction;
-use crate::ui::widgets::{render_markdown_with_links, MarkdownCache};
+use crate::ui::widgets::markdown::{render_markdown_virtual_body, text_doc_key};
+use crate::ui::widgets::MarkdownCache;
 
 fn load_bool_state(ui: &Ui, id: Id) -> bool {
     ui.ctx().data(|d| d.get_temp::<bool>(id).unwrap_or(false))
@@ -354,7 +355,9 @@ fn render_subagent_markdown_box(
         })
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            render_markdown_with_links(ui, body_md, md_cache, &mut clicked_links);
+            let doc_key = text_doc_key(body_md);
+            let salt = ("detail_subagent", ui.id(), doc_key);
+            render_markdown_virtual_body(ui, salt, doc_key, body_md, md_cache, &mut clicked_links);
         });
     paint_indent_guide(ui, frame.response.rect);
     for url in clicked_links {

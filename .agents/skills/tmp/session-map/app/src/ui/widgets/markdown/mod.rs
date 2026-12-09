@@ -1,4 +1,6 @@
 pub mod code_block;
+mod frame_lru;
+pub mod layout_cache;
 pub mod math_block;
 pub mod math_engine;
 pub mod parser;
@@ -6,6 +8,12 @@ pub mod parser;
 mod inline;
 mod preprocess;
 mod table;
+mod virtual_list;
+
+pub use self::virtual_list::{
+    render_markdown_virtual, render_markdown_virtual_body, render_markdown_virtual_with,
+    VirtualMdOptions, VirtualRenderStats,
+};
 
 use std::collections::hash_map::DefaultHasher;
 use std::collections::{HashMap, VecDeque};
@@ -18,6 +26,7 @@ use crate::ui::tokens::{colors, spacing};
 
 use self::code_block::CodeHighlighter;
 use self::inline::{render_inlines, InlineStyle};
+use self::layout_cache::VirtualStore;
 use self::math_block::MathCache;
 use self::parser::{parse_markdown, MdBlock};
 
@@ -31,10 +40,9 @@ pub struct MarkdownCache {
     pub raw_mode: bool,
     pub copied_raw_at: Option<f64>,
     pub font_scale: f32,
-    pub is_panel_resizing: bool,
     ast_cache: HashMap<(u64, usize), Arc<Vec<MdBlock>>>,
     ast_order: VecDeque<(u64, usize)>,
-    stable_wrap_widths: HashMap<egui::Id, f32>,
+    virtual_store: VirtualStore,
 }
 
 impl Default for MarkdownCache {
@@ -45,10 +53,9 @@ impl Default for MarkdownCache {
             raw_mode: false,
             copied_raw_at: None,
             font_scale: 1.0,
-            is_panel_resizing: false,
             ast_cache: HashMap::new(),
             ast_order: VecDeque::new(),
-            stable_wrap_widths: HashMap::new(),
+            virtual_store: VirtualStore::default(),
         }
     }
 }
@@ -58,26 +65,19 @@ impl MarkdownCache {
         Self::default()
     }
 
-    /// 面板拖拽期间冻结折行宽度，避免每帧触发 `egui` `GalleyCache` 重排抖动。
-    pub fn resolve_wrap_width(&mut self, scope_id: egui::Id, avail_w: f32) -> f32 {
-        if !self.is_panel_resizing {
-            self.stable_wrap_widths.insert(scope_id, avail_w);
-            return avail_w;
-        }
-        self.stable_wrap_widths
-            .get(&scope_id)
-            .copied()
-            .unwrap_or(avail_w)
-    }
-
     /// 获取或解析 Markdown AST（O(1) `Arc` 克隆，避免每帧重复跑 `pulldown-cmark`）。
     fn get_or_parse(&mut self, text: &str) -> Arc<Vec<MdBlock>> {
+        self.get_or_parse_keyed(text).1
+    }
+
+    /// 同 `get_or_parse`，并返回源文本签名 `(hash, byte_len)`（虚拟化高度表据此判断内容是否变化）。
+    fn get_or_parse_keyed(&mut self, text: &str) -> ((u64, usize), Arc<Vec<MdBlock>>) {
         let mut hasher = DefaultHasher::new();
         text.hash(&mut hasher);
         let key = (hasher.finish(), text.len());
 
         if let Some(cached) = self.ast_cache.get(&key) {
-            return Arc::clone(cached);
+            return (key, Arc::clone(cached));
         }
 
         let parsed = Arc::new(parse_markdown(text));
@@ -88,8 +88,16 @@ impl MarkdownCache {
         }
         self.ast_order.push_back(key);
         self.ast_cache.insert(key, Arc::clone(&parsed));
-        parsed
+        (key, parsed)
     }
+}
+
+/// 以源文本内容求文档键（供虚拟化渲染的高度表键控；内容相同即复用测量结果）。
+pub fn text_doc_key(text: &str) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    text.hash(&mut hasher);
+    text.len().hash(&mut hasher);
+    hasher.finish()
 }
 
 /// 将完整 Markdown 文本解析并渲染为 X Dark 风格富文本、语法高亮代码块与 Eq 数学公式。
@@ -106,7 +114,7 @@ pub fn render_markdown_with_links(
     clicked_links: &mut Vec<String>,
 ) {
     let blocks = cache.get_or_parse(text);
-    let wrap_w = cache.resolve_wrap_width(ui.id(), ui.available_width());
+    let wrap_w = ui.available_width();
     let base_style = InlineStyle::body(cache.font_scale);
     let mut table_counter = 0usize;
     render_blocks(
@@ -146,6 +154,7 @@ fn render_blocks(
 }
 
 fn block_gap(block: &MdBlock) -> f32 {
+    // 虚拟化渲染（`virtual_list`）与整篇渲染共用同一块间距，保证两条路径高度一致。
     match block {
         MdBlock::Heading { level: 1 | 2, .. } => spacing::MD + 2.0,
         MdBlock::Heading { .. } => spacing::MD,
@@ -156,6 +165,7 @@ fn block_gap(block: &MdBlock) -> f32 {
     }
 }
 
+/// 渲染单个顶层块（整篇渲染与虚拟化渲染共用）。
 fn render_block(
     ui: &mut Ui,
     block: &MdBlock,

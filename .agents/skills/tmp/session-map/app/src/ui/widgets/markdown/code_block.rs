@@ -1,5 +1,4 @@
 use std::collections::hash_map::DefaultHasher;
-use std::collections::{HashMap, VecDeque};
 use std::hash::{Hash, Hasher};
 use std::sync::OnceLock;
 use std::time::Duration;
@@ -15,9 +14,11 @@ use syntect::util::LinesWithEndings;
 use crate::ui::icons::{icon_view, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 
+use super::frame_lru::FrameLru;
+
 /// 复制反馈保持时长（秒）。
 const COPY_FEEDBACK_SECS: f64 = 1.8;
-/// 语法高亮 LayoutJob 热缓存容量上限（防止长会话内存膨胀）。
+/// 语法高亮 LayoutJob 热缓存软容量（帧感知 LRU：不淘汰本帧条目，防颠簸亦防长会话膨胀）。
 const MAX_HIGHLIGHT_JOBS: usize = 64;
 
 /// 进程级只读冷资产：全局共享的 `syntect` 语法集，首次懒加载一次，永不随面板开关重复反序列化与释放。
@@ -32,8 +33,7 @@ fn global_syntax_set() -> &'static SyntaxSet {
 #[derive(Default)]
 pub struct CodeHighlighter {
     /// 热计算缓存：`(code_hash, font_size_bits) -> LayoutJob`。
-    job_cache: HashMap<(u64, u32), LayoutJob>,
-    job_order: VecDeque<(u64, u32)>,
+    job_cache: FrameLru<(u64, u32), LayoutJob>,
     /// 记录最近一次复制的代码块 `(content_hash, copied_at_time)`。
     copied_hash: Option<(u64, f64)>,
 }
@@ -75,25 +75,20 @@ impl CodeHighlighter {
         job
     }
 
-    /// 带 LRU 容量上限的 `LayoutJob` 热缓存查询，避免每帧重跑正则分词。
+    /// 帧感知 LRU 的 `LayoutJob` 热缓存查询，避免每帧重跑正则分词；`frame` 取 `ctx.cumulative_pass_nr()`。
     pub fn get_or_build_layout_job(
         &mut self,
         lang: &str,
         code: &str,
         font_id: FontId,
+        frame: u64,
     ) -> LayoutJob {
         let key = (compute_code_hash(lang, code), font_id.size.to_bits());
-        if let Some(cached) = self.job_cache.get(&key) {
+        if let Some(cached) = self.job_cache.get(&key, frame) {
             return cached.clone();
         }
         let job = self.build_layout_job(lang, code, font_id);
-        if self.job_cache.len() >= MAX_HIGHLIGHT_JOBS {
-            if let Some(oldest) = self.job_order.pop_front() {
-                self.job_cache.remove(&oldest);
-            }
-        }
-        self.job_order.push_back(key);
-        self.job_cache.insert(key, job.clone());
+        self.job_cache.insert(key, job.clone(), frame, MAX_HIGHLIGHT_JOBS);
         job
     }
 
@@ -298,7 +293,7 @@ fn render_code_body(
         .inner_margin(Margin::symmetric(spacing::MD, spacing::SM + 2.0))
         .show(ui, |ui| {
             let font_id = FontId::monospace(12.5 * safe_scale);
-            let job = highlighter.get_or_build_layout_job(lang, code, font_id);
+            let job = highlighter.get_or_build_layout_job(lang, code, font_id, ui.ctx().cumulative_pass_nr());
 
             ScrollArea::horizontal()
                 .id_salt(("code_block_scroll", hash))

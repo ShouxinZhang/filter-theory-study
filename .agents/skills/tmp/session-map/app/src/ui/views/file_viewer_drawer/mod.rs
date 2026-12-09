@@ -2,12 +2,14 @@ mod code_view;
 mod link_parser;
 mod md_editor;
 
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use egui::{
     pos2, Align, Align2, Color32, CursorIcon, FontId, Frame, Key, Layout, Margin, Modifiers,
-    Painter, Rect, Response, RichText, Rounding, ScrollArea, Sense, Stroke, Ui, Vec2,
+    Painter, Rect, Response, RichText, Rounding, Sense, Stroke, Ui, Vec2,
 };
 
 use crate::ui::atoms::{icon_button, pill_badge, toolbar_group, zoom_reset_pill};
@@ -15,7 +17,8 @@ use crate::ui::i18n::{fmt_history_back, strings, Locale};
 use crate::ui::icons::{icon_view, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::views::AppAction;
-use crate::ui::widgets::{render_markdown_with_links, MarkdownCache};
+use crate::ui::widgets::markdown::{render_markdown_virtual_with, VirtualMdOptions};
+use crate::ui::widgets::MarkdownCache;
 
 pub use link_parser::{load_local_file, parse_local_link};
 pub use md_editor::ensure_link_note_file;
@@ -428,21 +431,23 @@ fn render_markdown_preview(
     actions: &mut Vec<AppAction>,
 ) {
     let mut clicked_links = Vec::new();
-    ScrollArea::vertical()
-        .id_salt(("file_viewer_md_scroll", path))
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
-            Frame::none()
-                .fill(colors::TOOLBAR_GROUP_BG)
-                .stroke(Stroke::new(1.0, colors::DIVIDER))
-                .rounding(Rounding::same(radii::LG))
-                .inner_margin(Margin::symmetric(spacing::LG, spacing::MD + 2.0))
-                .show(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    render_markdown_with_links(ui, text, md_cache, &mut clicked_links);
-                });
-            ui.add_space(spacing::LG);
-        });
+    let card = Frame::none()
+        .fill(colors::TOOLBAR_GROUP_BG)
+        .stroke(Stroke::new(1.0, colors::DIVIDER))
+        .rounding(Rounding::same(radii::LG))
+        .inner_margin(Margin::symmetric(spacing::LG, spacing::MD + 2.0));
+    let opts = VirtualMdOptions { frame: Some(card), bottom_padding: spacing::LG };
+    let mut hasher = DefaultHasher::new();
+    path.hash(&mut hasher);
+    let doc_key = hasher.finish();
+    {
+        let _perf = crate::ui::perf::scope("md_file_viewer");
+        let scroll_id = ("file_viewer_md_scroll", path);
+        let stats = render_markdown_virtual_with(
+            ui, scroll_id, doc_key, text, md_cache, &mut clicked_links, &opts,
+        );
+        crate::ui::perf::note("md_file_viewer", || stats.summary());
+    }
 
     if !clicked_links.is_empty() {
         let base_dir = path.parent().map(Path::to_path_buf);

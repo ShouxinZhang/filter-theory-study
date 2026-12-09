@@ -1,6 +1,4 @@
-use std::time::{Duration, Instant};
-
-use eframe::egui::{self, Align, Frame, Id, Key, Layout, Margin, Modifiers, RichText, Rounding, Stroke, Vec2};
+use eframe::egui::{self, Align, Frame, Key, Layout, Margin, Modifiers, RichText, Rounding, Stroke, Vec2};
 
 use crate::ui::atoms::primary_pill_button;
 use crate::ui::i18n::{strings, Locale};
@@ -19,20 +17,6 @@ const MIN_GRAPH_CANVAS_WIDTH: f32 = 260.0;
 const MIN_DETAIL_PANEL_WIDTH: f32 = 340.0;
 const MIN_FILE_VIEWER_WIDTH: f32 = 360.0;
 const MIN_DOCK_FALLBACK_WIDTH: f32 = 360.0;
-
-fn is_workspace_panel_resizing(ctx: &egui::Context) -> bool {
-    ctx.dragged_id().is_some_and(|id| {
-        [
-            Id::new("pg_file_viewer"),
-            Id::new("pg_detail"),
-            Id::new("pg_detail_reader"),
-            Id::new("pg_right_dock"),
-            Id::new("pg_outline"),
-        ]
-        .iter()
-        .any(|p| id == p.with("__resize"))
-    })
-}
 
 impl PromptGraphApp {
     pub(super) fn handle_shortcuts(&self, ctx: &egui::Context, actions: &mut Vec<AppAction>) {
@@ -77,29 +61,12 @@ impl PromptGraphApp {
         });
     }
 
-    fn is_window_resizing(&mut self, ctx: &egui::Context) -> bool {
-        let cur_w = ctx.screen_rect().width();
-        if self.last_viewport_width > 0.0 && (cur_w - self.last_viewport_width).abs() > 0.5 {
-            self.last_viewport_resize_at = Some(Instant::now());
-        }
-        self.last_viewport_width = cur_w;
-        let active = self
-            .last_viewport_resize_at
-            .is_some_and(|t| t.elapsed() < Duration::from_millis(160));
-        if active {
-            ctx.request_repaint_after(Duration::from_millis(170));
-        }
-        active
-    }
-
     pub(super) fn render_main_workspace(
         &mut self,
         ctx: &egui::Context,
         locale: Locale,
         actions: &mut Vec<AppAction>,
     ) {
-        self.md_cache.is_panel_resizing =
-            is_workspace_panel_resizing(ctx) || self.is_window_resizing(ctx);
         if self.show_graph {
             self.render_workspace_with_graph(ctx, locale, actions);
         } else {

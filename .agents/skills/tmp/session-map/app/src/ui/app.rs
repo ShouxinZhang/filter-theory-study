@@ -57,8 +57,6 @@ pub struct PromptGraphApp {
     pub(super) last_state_save: Instant,
     live_status: String,
     pub(super) is_demo: bool,
-    pub(super) last_viewport_width: f32,
-    pub(super) last_viewport_resize_at: Option<Instant>,
 }
 
 impl PromptGraphApp {
@@ -96,7 +94,6 @@ impl PromptGraphApp {
             outline_state: OutlineState::default(), canvas_state: CanvasState::default(),
             md_cache, turn_cache: TurnDetailCache::default(), ui_state, ui_state_dirty: false, last_state_save: Instant::now(),
             live_status: initial_live_status, is_demo: true,
-            last_viewport_width: 0.0, last_viewport_resize_at: None,
         };
         if !app.sessions.is_empty() {
             let cli_session = initial_session.map(str::trim).filter(|q| !q.is_empty());
@@ -541,6 +538,7 @@ impl PromptGraphApp {
 
 impl eframe::App for PromptGraphApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        crate::ui::perf::frame_begin();
         ctx.request_repaint_after(Duration::from_millis(500));
         handle_window_resize(ctx);
         self.poll_watcher();
@@ -573,6 +571,7 @@ impl eframe::App for PromptGraphApp {
             self.dispatch_action(ctx, action);
         }
         self.sample_and_persist_ui_state(ctx);
+        crate::ui::perf::frame_end(ctx);
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {

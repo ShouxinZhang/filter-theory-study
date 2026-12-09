@@ -185,7 +185,7 @@ pub(super) fn render_inlines(
             ui.add_space(spacing::XS);
         }
         if !line_tokens.is_empty() {
-            render_wrapped_inline_line(ui, line_tokens, wrap_width, cache, clicked_links);
+            render_wrapped_inline_line(ui, line_tokens, cache, clicked_links);
         }
     }
 }
@@ -193,25 +193,18 @@ pub(super) fn render_inlines(
 fn render_wrapped_inline_line(
     ui: &mut Ui,
     line_tokens: &[FlatInline<'_>],
-    wrap_width: f32,
     cache: &mut MarkdownCache,
     clicked_links: &mut Vec<String>,
 ) {
-    let freeze_width = cache.is_panel_resizing;
-    ui.scope(|ui| {
-        if freeze_width {
-            ui.set_width(wrap_width.max(1.0));
-        }
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing.x = 0.0;
-            ui.spacing_mut().item_spacing.y = 4.0;
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+        ui.spacing_mut().item_spacing.y = 4.0;
 
-            let mut pending_job = LayoutJob::default();
-            for token in line_tokens {
-                render_wrapped_token(ui, token, &mut pending_job, cache, clicked_links);
-            }
-            flush_layout_job(ui, &mut pending_job, false);
-        });
+        let mut pending_job = LayoutJob::default();
+        for token in line_tokens {
+            render_wrapped_token(ui, token, &mut pending_job, cache, clicked_links);
+        }
+        flush_layout_job(ui, &mut pending_job, false);
     });
 }
 

@@ -1,6 +1,6 @@
 //! L3 数学公式 UI 展示与 LRU 纹理缓存层（纯渲染逻辑已解耦至 `math_engine.rs`）。
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 use egui::load::SizedTexture;
 use egui::{
@@ -10,11 +10,13 @@ use egui::{
 
 use crate::ui::tokens::{colors, radii, spacing};
 
+use super::frame_lru::FrameLru;
+
 pub use super::math_engine::{
     hash_tex, latex_to_unicode_fallback, normalize_latex, render_tex_to_rgba, HIDPI_RENDER_SCALE,
 };
 
-/// 纹理缓存容量上限，兼顾详情抽屉与右侧长公式文档共享复用且防止显存无限增长。
+/// 纹理缓存软容量：满容时只淘汰非本帧条目；本帧用到的公式超出容量则临时扩容（杜绝颠簸）。
 pub const MAX_MATH_TEXTURES: usize = 512;
 
 /// 复制反馈展示时长（秒）。
@@ -22,11 +24,6 @@ const COPY_FEEDBACK_SECS: f64 = 1.6;
 
 /// 缓存键：`(tex_hash, display_mode, scale_pct)`。
 type MathCacheKey = (u64, bool, u16);
-
-struct MathCacheEntry {
-    value: CachedMath,
-    last_used: u64,
-}
 
 fn sanitize_font_scale(font_scale: f32) -> f32 {
     if font_scale.is_finite() {
@@ -51,11 +48,10 @@ pub enum CachedMath {
     Fallback(String),
 }
 
-/// 带容量上限（O(1) 访问时间戳 LRU）的公式纹理缓存与复制交互状态。
+/// 帧感知 LRU（O(1) 均摊淘汰、不淘汰本帧条目）的公式纹理缓存与复制交互状态。
 #[derive(Default)]
 pub struct MathCache {
-    entries: HashMap<MathCacheKey, MathCacheEntry>,
-    access_clock: u64,
+    entries: FrameLru<MathCacheKey, CachedMath>,
     /// 单条公式「原文 / 渲染」切换集合（按公式内容哈希）。
     pub raw_toggles: HashSet<u64>,
     /// 最近一次复制反馈 `(tex_hash, copied_at_secs)`。
@@ -71,12 +67,7 @@ impl MathCache {
         self.entries.is_empty()
     }
 
-    fn next_clock(&mut self) -> u64 {
-        self.access_clock = self.access_clock.wrapping_add(1);
-        self.access_clock
-    }
-
-    /// 按 `(hash, display_mode, scale_pct)` 查询或渲染并缓存公式（命中 O(1)，满容淘汰最久未用项）。
+    /// 按 `(hash, display_mode, scale_pct)` 查询或渲染并缓存公式（命中 O(1)，满容淘汰最久未用的非本帧项）。
     pub fn get_or_render(
         &mut self,
         ctx: &egui::Context,
@@ -88,12 +79,10 @@ impl MathCache {
         let scale_pct = font_scale_to_pct(font_scale);
         let key = (hash, display_mode, scale_pct);
 
-        if self.entries.contains_key(&key) {
-            let stamp = self.next_clock();
-            if let Some(entry) = self.entries.get_mut(&key) {
-                entry.last_used = stamp;
-            }
-            return (hash, &self.entries[&key].value);
+        let frame = ctx.cumulative_pass_nr();
+        if self.entries.contains(&key) {
+            let cached = self.entries.get(&key, frame).expect("entry checked above");
+            return (hash, cached);
         }
 
         let scale = ctx
@@ -119,36 +108,9 @@ impl MathCache {
             _ => CachedMath::Fallback(latex_to_unicode_fallback(tex)),
         };
 
-        self.insert_lru(key, value);
-        (hash, &self.entries[&key].value)
-    }
-
-    fn insert_lru(&mut self, key: MathCacheKey, value: CachedMath) {
-        let stamp = self.next_clock();
-        if let Some(entry) = self.entries.get_mut(&key) {
-            entry.value = value;
-            entry.last_used = stamp;
-            return;
-        }
-        while self.entries.len() >= MAX_MATH_TEXTURES {
-            let evict_key = self
-                .entries
-                .iter()
-                .min_by_key(|(_, entry)| entry.last_used)
-                .map(|(k, _)| *k);
-            if let Some(evict) = evict_key {
-                self.entries.remove(&evict);
-            } else {
-                break;
-            }
-        }
-        self.entries.insert(
-            key,
-            MathCacheEntry {
-                value,
-                last_used: stamp,
-            },
-        );
+        self.entries.insert(key, value, frame, MAX_MATH_TEXTURES);
+        let cached = self.entries.get(&key, frame).expect("entry just inserted");
+        (hash, cached)
     }
 }
 
