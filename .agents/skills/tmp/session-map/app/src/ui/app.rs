@@ -57,6 +57,8 @@ pub struct PromptGraphApp {
     pub(super) last_state_save: Instant,
     live_status: String,
     pub(super) is_demo: bool,
+    pub(super) last_viewport_width: f32,
+    pub(super) last_viewport_resize_at: Option<Instant>,
 }
 
 impl PromptGraphApp {
@@ -94,6 +96,7 @@ impl PromptGraphApp {
             outline_state: OutlineState::default(), canvas_state: CanvasState::default(),
             md_cache, turn_cache: TurnDetailCache::default(), ui_state, ui_state_dirty: false, last_state_save: Instant::now(),
             live_status: initial_live_status, is_demo: true,
+            last_viewport_width: 0.0, last_viewport_resize_at: None,
         };
         if !app.sessions.is_empty() {
             let cli_session = initial_session.map(str::trim).filter(|q| !q.is_empty());

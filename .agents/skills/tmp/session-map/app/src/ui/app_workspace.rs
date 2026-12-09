@@ -1,3 +1,5 @@
+use std::time::{Duration, Instant};
+
 use eframe::egui::{self, Align, Frame, Id, Key, Layout, Margin, Modifiers, RichText, Rounding, Stroke, Vec2};
 
 use crate::ui::atoms::primary_pill_button;
@@ -23,6 +25,7 @@ fn is_workspace_panel_resizing(ctx: &egui::Context) -> bool {
         [
             Id::new("pg_file_viewer"),
             Id::new("pg_detail"),
+            Id::new("pg_detail_reader"),
             Id::new("pg_right_dock"),
             Id::new("pg_outline"),
         ]
@@ -74,13 +77,29 @@ impl PromptGraphApp {
         });
     }
 
+    fn is_window_resizing(&mut self, ctx: &egui::Context) -> bool {
+        let cur_w = ctx.screen_rect().width();
+        if self.last_viewport_width > 0.0 && (cur_w - self.last_viewport_width).abs() > 0.5 {
+            self.last_viewport_resize_at = Some(Instant::now());
+        }
+        self.last_viewport_width = cur_w;
+        let active = self
+            .last_viewport_resize_at
+            .is_some_and(|t| t.elapsed() < Duration::from_millis(160));
+        if active {
+            ctx.request_repaint_after(Duration::from_millis(170));
+        }
+        active
+    }
+
     pub(super) fn render_main_workspace(
         &mut self,
         ctx: &egui::Context,
         locale: Locale,
         actions: &mut Vec<AppAction>,
     ) {
-        self.md_cache.is_panel_resizing = is_workspace_panel_resizing(ctx);
+        self.md_cache.is_panel_resizing =
+            is_workspace_panel_resizing(ctx) || self.is_window_resizing(ctx);
         if self.show_graph {
             self.render_workspace_with_graph(ctx, locale, actions);
         } else {
@@ -255,11 +274,45 @@ impl PromptGraphApp {
             .inspected_detail
             .as_ref()
             .is_some_and(|(nid, _)| self.doc.nodes.contains_key(nid));
+        let has_file = self.file_viewer.is_some();
+
+        if has_detail && has_file {
+            let avail = ctx.available_rect().width();
+            let detail_max_w = (avail - MIN_FILE_VIEWER_WIDTH).max(MIN_DETAIL_PANEL_WIDTH);
+            let detail_min_w = MIN_DETAIL_PANEL_WIDTH.min(detail_max_w);
+            let detail_default_w = (avail * 0.44)
+                .clamp(380.0, 620.0)
+                .clamp(detail_min_w, detail_max_w);
+
+            egui::SidePanel::left("pg_detail_reader")
+                .resizable(true)
+                .default_width(detail_default_w)
+                .min_width(detail_min_w)
+                .max_width(detail_max_w)
+                .frame(panel_frame(Margin::same(spacing::MD)))
+                .show(ctx, |ui| {
+                    self.render_inspected_detail_contents(ui, locale, actions);
+                });
+
+            if let Some(viewer) = &mut self.file_viewer {
+                let workspace_root = self.workspace_root.as_deref();
+                egui::CentralPanel::default()
+                    .frame(panel_frame(Margin::same(spacing::MD)))
+                    .show(ctx, |ui| {
+                        render_file_viewer_drawer(
+                            ui,
+                            viewer,
+                            &mut self.md_cache,
+                            workspace_root,
+                            locale,
+                            actions,
+                        );
+                    });
+            }
+            return;
+        }
 
         if has_detail {
-            let avail = ctx.available_rect().width();
-            let max_w = (avail - MIN_DETAIL_PANEL_WIDTH).max(MIN_DETAIL_PANEL_WIDTH);
-            self.render_single_file_viewer_panel(ctx, max_w, locale, actions);
             egui::CentralPanel::default()
                 .frame(panel_frame(Margin::same(spacing::MD)))
                 .show(ctx, |ui| {
