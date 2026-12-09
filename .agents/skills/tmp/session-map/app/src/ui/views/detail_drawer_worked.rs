@@ -40,7 +40,7 @@ pub(crate) fn render_worked_section(
     let mut is_open = load_bool_state(ui, toggle_id);
 
     let header = WorkedHeader { duration_secs, timing_source, step_count: steps.len() };
-    if render_worked_header_row(ui, toggle_id, &header, is_open, locale) {
+    if render_worked_header_row(ui, toggle_id, &header, is_open, md_cache.font_scale, locale) {
         is_open = !is_open;
         store_bool_state(ui, toggle_id, is_open);
     }
@@ -65,6 +65,7 @@ fn render_worked_header_row(
     toggle_id: Id,
     header: &WorkedHeader,
     is_open: bool,
+    scale: f32,
     locale: Locale,
 ) -> bool {
     let label = fmt_worked_header(locale, header.duration_secs, header.step_count);
@@ -85,7 +86,8 @@ fn render_worked_header_row(
         .horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = spacing::XS;
             let text_resp = ui.add(
-                egui::Label::new(RichText::new(&label).size(12.0).color(fg)).sense(Sense::click()),
+                egui::Label::new(RichText::new(&label).size(12.0 * scale).color(fg))
+                    .sense(Sense::click()),
             );
             let icon_resp = icon_view(ui, chevron, 11.0, fg).interact(Sense::click());
             text_resp.union(icon_resp)
@@ -131,7 +133,7 @@ fn render_worked_body(
                 ui.add(
                     egui::Label::new(
                         RichText::new(&summary)
-                            .size(12.0)
+                            .size(12.0 * md_cache.font_scale)
                             .color(colors::TEXT_SECONDARY),
                     )
                     .wrap(),
@@ -180,13 +182,14 @@ fn render_work_step_row(
         WorkStepKind::Command | WorkStepKind::SubagentMessage
     ) && step.detail.is_some();
 
+    let scale = md_cache.font_scale;
     if is_expandable {
         let tip = if step.kind == WorkStepKind::Command {
             Some(s.detail_worked_toggle_cmd_tip)
         } else {
             None
         };
-        if render_plain_toggle_row(ui, step_id, verb, &step.target, step_open, tip) {
+        if render_plain_toggle_row(ui, step_id, verb, &step.target, step_open, scale, tip) {
             step_open = !step_open;
             store_bool_state(ui, step_id, step_open);
         }
@@ -196,7 +199,7 @@ fn render_work_step_row(
                 if step.kind == WorkStepKind::SubagentMessage {
                     render_subagent_markdown_box(ui, detail, md_cache, actions);
                 } else {
-                    render_command_detail_box(ui, detail);
+                    render_command_detail_box(ui, detail, scale);
                 }
             }
         }
@@ -205,10 +208,10 @@ fn render_work_step_row(
 
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = spacing::XS + 1.0;
-        ui.label(RichText::new(verb).size(11.5).color(colors::TEXT_MUTED));
+        ui.label(RichText::new(verb).size(11.5 * scale).color(colors::TEXT_MUTED));
 
         if let Some(url) = &step.link_url {
-            if render_file_badge(ui, &step.target, url, s.detail_worked_open_file_tip) {
+            if render_file_badge(ui, &step.target, url, scale, s.detail_worked_open_file_tip) {
                 actions.push(AppAction::OpenLocalLink {
                     url: url.clone(),
                     base_dir: None,
@@ -217,12 +220,12 @@ fn render_work_step_row(
         } else {
             ui.label(
                 RichText::new(&step.target)
-                    .size(11.5)
+                    .size(11.5 * scale)
                     .color(colors::TEXT_SECONDARY),
             );
         }
 
-        render_step_meta(ui, step);
+        render_step_meta(ui, step, scale);
     });
 }
 
@@ -233,6 +236,7 @@ fn render_plain_toggle_row(
     verb: &str,
     target: &str,
     is_open: bool,
+    scale: f32,
     tip: Option<&str>,
 ) -> bool {
     let hover_id = step_id.with("hover");
@@ -252,12 +256,20 @@ fn render_plain_toggle_row(
         .horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing.x = spacing::XS + 1.0;
             let verb_resp = ui.add(
-                egui::Label::new(RichText::new(verb).size(11.5).color(colors::TEXT_MUTED))
-                    .sense(Sense::click()),
+                egui::Label::new(
+                    RichText::new(verb)
+                        .size(11.5 * scale)
+                        .color(colors::TEXT_MUTED),
+                )
+                .sense(Sense::click()),
             );
             let target_resp = ui.add(
-                egui::Label::new(RichText::new(target).size(11.5).color(target_color))
-                    .sense(Sense::click()),
+                egui::Label::new(
+                    RichText::new(target)
+                        .size(11.5 * scale)
+                        .color(target_color),
+                )
+                .sense(Sense::click()),
             );
             let icon_resp =
                 icon_view(ui, chevron, 10.0, colors::TEXT_MUTED).interact(Sense::click());
@@ -277,11 +289,11 @@ fn render_plain_toggle_row(
     row.clicked()
 }
 
-fn render_step_meta(ui: &mut Ui, step: &WorkStep) {
+fn render_step_meta(ui: &mut Ui, step: &WorkStep, scale: f32) {
     if let Some(hint) = &step.line_hint {
         ui.label(
             RichText::new(hint)
-                .font(FontId::monospace(11.0))
+                .font(FontId::monospace(11.0 * scale))
                 .color(colors::TEXT_MUTED),
         );
     }
@@ -289,21 +301,21 @@ fn render_step_meta(ui: &mut Ui, step: &WorkStep) {
         if added > 0 {
             ui.label(
                 RichText::new(format!("+{added}"))
-                    .font(FontId::monospace(11.0))
+                    .font(FontId::monospace(11.0 * scale))
                     .color(colors::LIVE_GREEN),
             );
         }
         if removed > 0 {
             ui.label(
                 RichText::new(format!("-{removed}"))
-                    .font(FontId::monospace(11.0))
+                    .font(FontId::monospace(11.0 * scale))
                     .color(colors::DANGER),
             );
         }
     }
 }
 
-fn render_file_badge(ui: &mut Ui, filename: &str, url: &str, tip: &str) -> bool {
+fn render_file_badge(ui: &mut Ui, filename: &str, url: &str, scale: f32, tip: &str) -> bool {
     let resp = Frame::none()
         .fill(colors::BG_ELEVATED)
         .stroke(Stroke::new(1.0, colors::with_alpha(colors::DIVIDER, 140)))
@@ -312,7 +324,7 @@ fn render_file_badge(ui: &mut Ui, filename: &str, url: &str, tip: &str) -> bool 
         .show(ui, |ui| {
             ui.label(
                 RichText::new(filename)
-                    .font(FontId::monospace(11.0))
+                    .font(FontId::monospace(11.0 * scale))
                     .color(colors::TEXT_PRIMARY),
             );
         })
@@ -353,7 +365,7 @@ fn render_subagent_markdown_box(
     }
 }
 
-fn render_command_detail_box(ui: &mut Ui, cmd_line: &str) {
+fn render_command_detail_box(ui: &mut Ui, cmd_line: &str, scale: f32) {
     Frame::none()
         .fill(colors::BG_CANVAS)
         .stroke(Stroke::new(1.0, colors::DIVIDER))
@@ -364,7 +376,7 @@ fn render_command_detail_box(ui: &mut Ui, cmd_line: &str) {
             ui.add(
                 egui::Label::new(
                     RichText::new(cmd_line)
-                        .font(FontId::monospace(11.0))
+                        .font(FontId::monospace(11.0 * scale))
                         .color(colors::TEXT_SECONDARY),
                 )
                 .wrap()

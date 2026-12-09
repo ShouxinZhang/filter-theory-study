@@ -55,4 +55,7 @@ pub enum AppAction {
     RejectProposal(String),
     Undo,
     Redo,
+    ContentZoomIn,
+    ContentZoomOut,
+    ContentZoomReset,
 }

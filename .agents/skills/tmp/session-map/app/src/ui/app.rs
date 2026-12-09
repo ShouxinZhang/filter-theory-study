@@ -1,12 +1,13 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use eframe::egui::{self, Frame, Key, Margin, Modifiers, Stroke};
+use eframe::egui::{self, Frame, Margin, Stroke};
 
 use crate::ingest::{discover_sessions, parse_turns_incremental, TurnDetailCache};
 use crate::layout::{compute_layout, GraphLayout, LayoutMode};
 use crate::model::{GraphDoc, ProposalQueue, SessionInfo, TurnDetail};
 use crate::ui::demo::{empty_initial_state, session_from_external_path};
+use crate::store::ui_state::CONTENT_FONT_SCALE_STEP;
 use crate::store::{
     add_cross_link, apply_proposal, collapse_to_top_level, create_topic,
     delete_topic_promote_children, find_workspace_root, ingest_new_turns, move_node,
@@ -35,7 +36,7 @@ pub struct PromptGraphApp {
     pub(super) doc: GraphDoc,
     pub(super) layout: GraphLayout,
     pub(super) layout_mode: LayoutMode,
-    undo_stack: UndoStack,
+    pub(super) undo_stack: UndoStack,
     pub(super) proposals: ProposalQueue,
     watcher: Option<SessionWatcher>,
     pub(super) selected_node: Option<String>,
@@ -45,7 +46,7 @@ pub struct PromptGraphApp {
     show_outline: bool,
     pub(super) show_graph: bool,
     pub(super) show_proposals: bool,
-    show_settings: bool,
+    pub(super) show_settings: bool,
     settings_tab: SettingsTab,
     outline_state: OutlineState,
     pub(super) canvas_state: CanvasState,
@@ -69,6 +70,7 @@ impl PromptGraphApp {
     ) -> Self {
         configure_fonts(&cc.egui_ctx);
         apply_theme(&cc.egui_ctx);
+        cc.egui_ctx.options_mut(|o| o.zoom_with_keyboard = false);
         let workspace_root = find_workspace_root();
         let ui_state = UiStateStore::load(workspace_root.as_deref());
         sync_runtime_theme(&cc.egui_ctx, &ui_state.theme);
@@ -77,6 +79,7 @@ impl PromptGraphApp {
         let show_graph = ui_state.show_graph;
         let mut md_cache = MarkdownCache::default();
         md_cache.raw_mode = ui_state.md_raw_mode;
+        md_cache.font_scale = ui_state.content_font_scale;
 
         let sessions = discover_sessions(workspace_root.as_deref());
         let (doc, proposals) = empty_initial_state();
@@ -242,26 +245,6 @@ impl PromptGraphApp {
         }
     }
 
-    fn handle_shortcuts(&self, ctx: &egui::Context, actions: &mut Vec<AppAction>) {
-        if ctx.input(|i| i.key_pressed(Key::Escape)) {
-            if self.show_settings { actions.push(AppAction::ToggleSettings); }
-            else if self.file_viewer.is_some() { actions.push(AppAction::CloseFileViewer); }
-            else if self.link_source.is_some() { actions.push(AppAction::CancelLinkMode); }
-            else if self.inspected_detail.is_some() { actions.push(AppAction::CloseDetailDrawer); }
-            else if self.show_proposals { actions.push(AppAction::ToggleProposalDrawer); }
-            return;
-        }
-        if ctx.wants_keyboard_input() { return; }
-        ctx.input(|i| {
-            let redo = (i.modifiers.matches_logically(Modifiers::COMMAND | Modifiers::SHIFT) && i.key_pressed(Key::Z))
-                || (i.modifiers.matches_logically(Modifiers::COMMAND) && i.key_pressed(Key::Y));
-            if redo && self.undo_stack.can_redo() { actions.push(AppAction::Redo); }
-            else if i.modifiers.matches_logically(Modifiers::COMMAND) && i.key_pressed(Key::Z) && self.undo_stack.can_undo() {
-                actions.push(AppAction::Undo);
-            }
-        });
-    }
-
     fn dispatch_action(&mut self, ctx: &egui::Context, action: AppAction) {
         match action {
             AppAction::SwitchSession(idx) => self.open_session(idx),
@@ -324,6 +307,9 @@ impl PromptGraphApp {
             AppAction::RejectProposal(id) => { self.proposals.proposals.retain(|p| p.id != id); self.save_proposals(); }
             AppAction::Undo => if let Some(prev) = self.undo_stack.undo(self.doc.clone()) { self.doc = prev; self.save_doc(); self.recompute_layout(); },
             AppAction::Redo => if let Some(next) = self.undo_stack.redo(self.doc.clone()) { self.doc = next; self.save_doc(); self.recompute_layout(); },
+            AppAction::ContentZoomIn => self.adjust_content_font_scale(CONTENT_FONT_SCALE_STEP),
+            AppAction::ContentZoomOut => self.adjust_content_font_scale(-CONTENT_FONT_SCALE_STEP),
+            AppAction::ContentZoomReset => self.set_content_font_scale(1.0),
         }
     }
 
@@ -527,6 +513,7 @@ impl PromptGraphApp {
             egui::SidePanel::left("pg_outline")
                 .default_width(spacing::OUTLINE_WIDTH)
                 .min_width(220.0)
+                .max_width((ctx.available_rect().width() * 0.45).max(260.0))
                 .frame(panel_frame(Margin::same(spacing::MD)))
                 .show(ctx, |ui| {
                     if self.show_proposals {

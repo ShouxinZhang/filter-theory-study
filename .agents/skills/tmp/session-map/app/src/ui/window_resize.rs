@@ -5,6 +5,9 @@ pub const RESIZE_BORDER: f32 = 5.0;
 
 /// 检测鼠标是否位于无边框窗口的 5px 边缘或四角，显示对应缩放光标并在左键按下时触发系统缩放。
 pub fn handle_window_resize(ctx: &Context) {
+    if ctx.dragged_id().is_some() {
+        return;
+    }
     let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
     if maximized {
         return;

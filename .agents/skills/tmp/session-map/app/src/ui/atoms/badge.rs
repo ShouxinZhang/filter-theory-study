@@ -1,6 +1,28 @@
-use egui::{Color32, Frame, Margin, RichText, Rounding, Sense, Stroke, Ui, Vec2};
+use egui::{Color32, CursorIcon, Frame, Margin, RichText, Rounding, Sense, Stroke, Ui, Vec2};
 
 use crate::ui::tokens::{colors, radii, spacing};
+
+/// 内容缩放比例重置胶囊按钮：仅在 `font_scale != 1.0` 时渲染，点击返回 `true`。
+pub fn zoom_reset_pill(ui: &mut Ui, font_scale: f32) -> bool {
+    if (font_scale - 1.0).abs() <= 0.005 {
+        return false;
+    }
+    let label = format!("{}%", (font_scale * 100.0).round() as i32);
+    let resp = Frame::none()
+        .fill(colors::BG_PILL)
+        .stroke(Stroke::new(1.0, colors::DIVIDER))
+        .rounding(Rounding::same(radii::PILL))
+        .inner_margin(Margin::symmetric(7.0, 2.5))
+        .show(ui, |ui| {
+            ui.label(RichText::new(label).size(11.0).color(colors::TEXT_SECONDARY));
+        })
+        .response
+        .interact(Sense::click());
+    if resp.hovered() {
+        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+    }
+    resp.on_hover_text("Ctrl+0").clicked()
+}
 
 /// 紧凑语义胶囊标签（附带 1px 柔和语义描边）。
 pub fn pill_badge(ui: &mut Ui, text: &str, fg: Color32, bg: Color32) {

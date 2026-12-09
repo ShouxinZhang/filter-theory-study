@@ -2,8 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use egui::{
-    CursorIcon, Frame, Margin, RichText, Rounding, ScrollArea, Sense, Stroke, TextEdit, TextStyle,
-    Ui,
+    CursorIcon, FontId, Frame, Margin, RichText, Rounding, ScrollArea, Sense, Stroke, TextEdit, Ui,
 };
 
 use crate::model::CrossLink;
@@ -89,9 +88,10 @@ pub(super) fn render_markdown_editor(
     path: &Path,
     text: &mut String,
     dirty: &mut bool,
+    font_scale: f32,
 ) {
     let avail_h = ui.available_height().max(260.0);
-    let min_rows = ((avail_h / 18.0) as usize).max(16);
+    let min_rows = ((avail_h / (18.0 * font_scale)) as usize).max(16);
 
     ScrollArea::vertical()
         .id_salt(("file_viewer_md_editor", path))
@@ -108,7 +108,7 @@ pub(super) fn render_markdown_editor(
                         TextEdit::multiline(text)
                             .desired_width(f32::INFINITY)
                             .desired_rows(min_rows)
-                            .font(TextStyle::Monospace)
+                            .font(FontId::monospace(12.5 * font_scale))
                             .text_color(colors::TEXT_PRIMARY)
                             .frame(false),
                     );

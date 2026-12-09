@@ -58,19 +58,14 @@ fn render_table_header_row(
     cache: &mut MarkdownCache,
     clicked_links: &mut Vec<String>,
 ) {
+    let header_style = InlineStyle::table_header(cache.font_scale);
     for cell in headers {
         Frame::none()
             .fill(colors::BG_ELEVATED)
             .rounding(Rounding::same(radii::SM))
             .inner_margin(Margin::symmetric(8.0, 4.0))
             .show(ui, |ui| {
-                render_table_cell_inlines(
-                    ui,
-                    cell,
-                    InlineStyle::table_header(),
-                    cache,
-                    clicked_links,
-                );
+                render_table_cell_inlines(ui, cell, header_style, cache, clicked_links);
             });
     }
     ui.end_row();
@@ -82,9 +77,10 @@ fn render_table_body_rows(
     cache: &mut MarkdownCache,
     clicked_links: &mut Vec<String>,
 ) {
+    let cell_style = InlineStyle::table_cell(cache.font_scale);
     for row in rows {
         for cell in row {
-            render_table_cell_inlines(ui, cell, InlineStyle::table_cell(), cache, clicked_links);
+            render_table_cell_inlines(ui, cell, cell_style, cache, clicked_links);
         }
         ui.end_row();
     }

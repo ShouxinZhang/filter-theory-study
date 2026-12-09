@@ -10,7 +10,7 @@ use egui::{
     Painter, Rect, Response, RichText, Rounding, ScrollArea, Sense, Stroke, Ui, Vec2,
 };
 
-use crate::ui::atoms::{icon_button, pill_badge, toolbar_group};
+use crate::ui::atoms::{icon_button, pill_badge, toolbar_group, zoom_reset_pill};
 use crate::ui::i18n::{fmt_history_back, strings, Locale};
 use crate::ui::icons::{icon_view, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
@@ -140,6 +140,7 @@ pub fn render_file_viewer_drawer(
         editable_md,
         is_copied,
         is_saved,
+        md_cache.font_scale,
         locale,
         actions,
     );
@@ -164,21 +165,57 @@ pub fn render_file_viewer_drawer(
     ui.separator();
     ui.add_space(spacing::SM);
 
+    render_viewer_body(
+        ui,
+        state,
+        &path,
+        &ext,
+        is_markdown,
+        line_range,
+        truncated,
+        md_cache,
+        locale,
+        actions,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+fn render_viewer_body(
+    ui: &mut Ui,
+    state: &mut FileViewerState,
+    path: &Path,
+    ext: &str,
+    is_markdown: bool,
+    line_range: Option<(usize, usize)>,
+    truncated: bool,
+    md_cache: &mut MarkdownCache,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let avail_size = ui.available_size().max(Vec2::splat(1.0));
+    let (body_rect, _) = ui.allocate_exact_size(avail_size, Sense::hover());
+    let mut body_ui = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(body_rect)
+            .layout(Layout::top_down(Align::Min)),
+    );
+    body_ui.set_clip_rect(body_rect.intersect(ui.clip_rect()));
+
+    let font_scale = md_cache.font_scale;
     match &mut state.current.content {
-        Err(err_msg) => render_error_card(ui, &path, err_msg, locale),
+        Err(err_msg) => render_error_card(&mut body_ui, path, err_msg, font_scale, locale),
         Ok(text) if is_markdown && !state.raw_mode => {
-            render_markdown_preview(ui, &path, text, md_cache, actions);
+            render_markdown_preview(&mut body_ui, path, text, md_cache, actions);
         }
         Ok(text) if is_markdown && state.raw_mode && !truncated => {
-            render_markdown_editor(ui, &path, text, &mut state.dirty);
+            render_markdown_editor(&mut body_ui, path, text, &mut state.dirty, font_scale);
         }
         Ok(text) => {
-            let text_owned = text.clone();
             render_code_lines_view(
-                ui,
-                &path,
-                &ext,
-                &text_owned,
+                &mut body_ui,
+                path,
+                ext,
+                text.as_str(),
                 line_range,
                 state.raw_mode,
                 md_cache,
@@ -212,6 +249,7 @@ fn render_viewer_header(
     editable_md: bool,
     is_copied: bool,
     is_saved: bool,
+    font_scale: f32,
     locale: Locale,
     actions: &mut Vec<AppAction>,
 ) -> (bool, bool, bool) {
@@ -225,13 +263,60 @@ fn render_viewer_header(
         .unwrap_or_else(|| path.display().to_string());
     let (mut copy_clicked, mut save_clicked, mut preview_clicked) = (false, false, false);
 
-    ui.horizontal(|ui| {
+    let row_height = ui.spacing().interact_size.y.max(24.0);
+    let row_size = Vec2::new(ui.available_width().max(1.0), row_height);
+    ui.allocate_ui_with_layout(row_size, Layout::right_to_left(Align::Center), |ui| {
         ui.spacing_mut().item_spacing.x = spacing::SM;
 
-        let can_go_back = !state.history.is_empty();
+        if icon_button(ui, Icon::Close, s.file_viewer_close_tip, false).clicked() {
+            actions.push(AppAction::CloseFileViewer);
+        }
+        if has_content && render_copy_file_button(ui, is_copied, locale) {
+            copy_clicked = true;
+        }
+        if editable_md && render_save_file_button(ui, state.dirty, is_saved, locale) {
+            save_clicked = true;
+        }
+        if zoom_reset_pill(ui, font_scale) {
+            actions.push(AppAction::ContentZoomReset);
+        }
+        preview_clicked = render_mode_toggle(ui, state, is_markdown, line_range.is_some(), locale);
+
+        render_viewer_header_title(
+            ui,
+            path,
+            &file_name,
+            is_markdown,
+            line_range,
+            state.history.len(),
+            locale,
+            actions,
+        );
+    });
+
+    (copy_clicked, save_clicked, preview_clicked)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn render_viewer_header_title(
+    ui: &mut Ui,
+    path: &Path,
+    file_name: &str,
+    is_markdown: bool,
+    line_range: Option<(usize, usize)>,
+    history_len: usize,
+    locale: Locale,
+    actions: &mut Vec<AppAction>,
+) {
+    let s = strings(locale);
+    ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+        ui.set_clip_rect(ui.max_rect().intersect(ui.clip_rect()));
+        ui.spacing_mut().item_spacing.x = spacing::SM;
+
+        let can_go_back = history_len > 0;
         ui.add_enabled_ui(can_go_back, |ui| {
             let tip = if can_go_back {
-                fmt_history_back(locale, state.history.len())
+                fmt_history_back(locale, history_len)
             } else {
                 s.file_viewer_no_history_tip.to_string()
             };
@@ -242,35 +327,31 @@ fn render_viewer_header(
 
         let file_icon = if is_markdown { Icon::Prompt } else { Icon::Code };
         icon_view(ui, file_icon, 15.0, colors::NODE_ACTIVE_TOPIC);
-        ui.add(
-            egui::Label::new(
-                RichText::new(&file_name).size(14.5).strong().color(colors::TEXT_PRIMARY),
-            )
-            .truncate(),
-        )
-        .on_hover_text(path.display().to_string());
 
-        if let Some((start, end)) = line_range {
-            let badge = if start == end { format!("L{start}") } else { format!("L{start}-L{end}") };
+        let badge = line_range.map(|(start, end)| {
+            if start == end {
+                format!("L{start}")
+            } else {
+                format!("L{start}-L{end}")
+            }
+        });
+        let badge_reserve = badge.as_ref().map_or(0.0, |b| b.len() as f32 * 6.8 + 24.0);
+        let max_name_w = (ui.available_width() - badge_reserve).max(24.0);
+        ui.scope(|ui| {
+            ui.set_max_width(max_name_w);
+            ui.add(
+                egui::Label::new(
+                    RichText::new(file_name).size(14.5).strong().color(colors::TEXT_PRIMARY),
+                )
+                .truncate(),
+            )
+            .on_hover_text(path.display().to_string());
+        });
+
+        if let Some(badge) = badge {
             pill_badge(ui, &badge, colors::NODE_ACTIVE_TOPIC, colors::NODE_ACTIVE_TOPIC_BG);
         }
-
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            ui.spacing_mut().item_spacing.x = spacing::SM;
-            if icon_button(ui, Icon::Close, s.file_viewer_close_tip, false).clicked() {
-                actions.push(AppAction::CloseFileViewer);
-            }
-            if has_content && render_copy_file_button(ui, is_copied, locale) {
-                copy_clicked = true;
-            }
-            if editable_md && render_save_file_button(ui, state.dirty, is_saved, locale) {
-                save_clicked = true;
-            }
-            preview_clicked = render_mode_toggle(ui, state, is_markdown, line_range.is_some(), locale);
-        });
     });
-
-    (copy_clicked, save_clicked, preview_clicked)
 }
 
 fn render_mode_toggle(
@@ -371,7 +452,13 @@ fn render_markdown_preview(
     }
 }
 
-fn render_error_card(ui: &mut Ui, path: &Path, err_msg: &str, locale: Locale) {
+fn render_error_card(
+    ui: &mut Ui,
+    path: &Path,
+    err_msg: &str,
+    font_scale: f32,
+    locale: Locale,
+) {
     let s = strings(locale);
     let card = Frame::none()
         .fill(colors::with_alpha(colors::DANGER, 22))
@@ -381,19 +468,26 @@ fn render_error_card(ui: &mut Ui, path: &Path, err_msg: &str, locale: Locale) {
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.label(
-                RichText::new(s.file_viewer_error_title).size(13.5).strong().color(colors::DANGER),
+                RichText::new(s.file_viewer_error_title)
+                    .size(13.5 * font_scale)
+                    .strong()
+                    .color(colors::DANGER),
             );
             ui.add_space(spacing::XS + 2.0);
             ui.add(
-                egui::Label::new(RichText::new(err_msg).size(12.5).color(colors::TEXT_SECONDARY))
-                    .wrap()
-                    .selectable(true),
+                egui::Label::new(
+                    RichText::new(err_msg)
+                        .size(12.5 * font_scale)
+                        .color(colors::TEXT_SECONDARY),
+                )
+                .wrap()
+                .selectable(true),
             );
             ui.add_space(spacing::SM);
             ui.add(
                 egui::Label::new(
                     RichText::new(path.display().to_string())
-                        .size(11.5)
+                        .size(11.5 * font_scale)
                         .monospace()
                         .color(colors::TEXT_MUTED),
                 )

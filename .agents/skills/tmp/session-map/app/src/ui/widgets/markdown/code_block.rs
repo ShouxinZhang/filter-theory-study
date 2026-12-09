@@ -7,7 +7,7 @@ use std::time::Duration;
 use egui::text::LayoutJob;
 use egui::{
     pos2, vec2, Align, Color32, FontId, Frame, Layout, Margin, RichText, Rounding, ScrollArea,
-    Sense, Stroke, TextFormat, TextStyle, Ui,
+    Sense, Stroke, TextFormat, Ui,
 };
 use syntect::parsing::{ParseState, ScopeStack, SyntaxReference, SyntaxSet};
 use syntect::util::LinesWithEndings;
@@ -155,11 +155,22 @@ fn push_line_slice(
     }
 }
 
-/// 渲染 X Dark 风格语法高亮代码块卡片。
+/// 渲染 X Dark 风格语法高亮代码块卡片（默认 1.0 缩放）。
 pub fn render_code_block(
     ui: &mut Ui,
     lang: &str,
     code: &str,
+    highlighter: &mut CodeHighlighter,
+) {
+    render_code_block_scaled(ui, lang, code, 1.0, highlighter);
+}
+
+/// 渲染 X Dark 风格语法高亮代码块卡片，支持按 `font_scale` 缩放等宽字号。
+pub fn render_code_block_scaled(
+    ui: &mut Ui,
+    lang: &str,
+    code: &str,
+    font_scale: f32,
     highlighter: &mut CodeHighlighter,
 ) {
     let hash = compute_code_hash(lang, code);
@@ -180,7 +191,7 @@ pub fn render_code_block(
             ui.set_width(ui.available_width());
             render_code_header(ui, display_lang, code, hash, now, is_copied, highlighter);
             paint_code_divider(ui);
-            render_code_body(ui, lang, code, hash, highlighter);
+            render_code_body(ui, lang, code, hash, font_scale, highlighter);
         });
 
     paint_card_top_highlight(ui, card_resp.response.rect);
@@ -275,12 +286,18 @@ fn render_code_body(
     lang: &str,
     code: &str,
     hash: u64,
+    font_scale: f32,
     highlighter: &mut CodeHighlighter,
 ) {
+    let safe_scale = if font_scale.is_finite() {
+        font_scale.clamp(0.5, 3.0)
+    } else {
+        1.0
+    };
     Frame::none()
         .inner_margin(Margin::symmetric(spacing::MD, spacing::SM + 2.0))
         .show(ui, |ui| {
-            let font_id = TextStyle::Monospace.resolve(ui.style());
+            let font_id = FontId::monospace(12.5 * safe_scale);
             let job = highlighter.get_or_build_layout_job(lang, code, font_id);
 
             ScrollArea::horizontal()

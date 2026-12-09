@@ -9,13 +9,11 @@ use egui::{
 use crate::ui::tokens::{colors, radii, spacing};
 use crate::ui::widgets::MarkdownCache;
 
-/// 代码/原文视图单行固定高度（便于虚拟滚动与精准跳转）。
-const CODE_ROW_HEIGHT: f32 = 19.0;
-
 struct CodeRowStyle<'a> {
     ext: &'a str,
     raw_mode: bool,
     digits: usize,
+    row_height: f32,
     gutter_width: f32,
     font_id: FontId,
 }
@@ -37,14 +35,17 @@ pub(super) fn render_code_lines_view(
     } else {
         content.lines().collect()
     };
+    let scale = md_cache.font_scale;
+    let row_height = (19.0 * scale).round();
     let total_lines = lines.len();
     let digits = total_lines.max(1).to_string().len().max(3);
     let style = CodeRowStyle {
         ext,
         raw_mode,
         digits,
-        gutter_width: (digits as f32) * 7.8 + 16.0,
-        font_id: FontId::monospace(12.2),
+        row_height,
+        gutter_width: (digits as f32) * 7.8 * scale + 16.0,
+        font_id: FontId::monospace(12.2 * scale),
     };
 
     Frame::none()
@@ -62,14 +63,14 @@ pub(super) fn render_code_lines_view(
 
             if *scroll_to_line_pending {
                 if let Some((start, _)) = line_range {
-                    let row_step = CODE_ROW_HEIGHT + ui.spacing().item_spacing.y;
+                    let row_step = row_height + ui.spacing().item_spacing.y;
                     let target_y = ((start.saturating_sub(1) as f32) * row_step - 120.0).max(0.0);
                     scroll = scroll.vertical_scroll_offset(target_y);
                 }
                 *scroll_to_line_pending = false;
             }
 
-            scroll.show_rows(ui, CODE_ROW_HEIGHT, total_lines, |ui, row_range| {
+            scroll.show_rows(ui, row_height, total_lines, |ui, row_range| {
                 ui.spacing_mut().item_spacing.y = 0.0;
                 for idx in row_range {
                     let line_no = idx + 1;
@@ -104,13 +105,13 @@ fn render_code_row(
         .fill(row_bg)
         .inner_margin(Margin::symmetric(spacing::SM, 0.0))
         .show(ui, |ui| {
-            ui.set_min_height(CODE_ROW_HEIGHT);
+            ui.set_min_height(style.row_height);
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = spacing::SM;
 
                 let num_str = format!("{line_no:>width$}", width = style.digits);
                 ui.add_sized(
-                    vec2(style.gutter_width, CODE_ROW_HEIGHT),
+                    vec2(style.gutter_width, style.row_height),
                     egui::Label::new(
                         RichText::new(num_str)
                             .font(style.font_id.clone())
@@ -118,7 +119,7 @@ fn render_code_row(
                     ),
                 );
 
-                let (_, sep_rect) = ui.allocate_space(vec2(1.0, CODE_ROW_HEIGHT));
+                let (_, sep_rect) = ui.allocate_space(vec2(1.0, style.row_height));
                 if ui.is_rect_visible(sep_rect) {
                     ui.painter().line_segment(
                         [sep_rect.center_top(), sep_rect.center_bottom()],

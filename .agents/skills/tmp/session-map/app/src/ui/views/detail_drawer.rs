@@ -6,7 +6,7 @@ use egui::{
 };
 
 use crate::model::{GraphNode, TurnDetail};
-use crate::ui::atoms::{icon_button, pill_badge, toolbar_group};
+use crate::ui::atoms::{icon_button, pill_badge, toolbar_group, zoom_reset_pill};
 use crate::ui::i18n::{fmt_tool_calls, strings, Locale};
 use crate::ui::icons::{icon_view, Icon};
 use crate::ui::tokens::{colors, radii, spacing};
@@ -67,10 +67,19 @@ pub fn render_detail_drawer(
     ui.separator();
     ui.add_space(spacing::MD);
 
+    let avail_size = ui.available_size().max(Vec2::splat(1.0));
+    let (body_rect, _) = ui.allocate_exact_size(avail_size, Sense::hover());
+    let mut body_ui = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(body_rect)
+            .layout(Layout::top_down(Align::Min)),
+    );
+    body_ui.set_clip_rect(body_rect.intersect(ui.clip_rect()));
+
     ScrollArea::vertical()
         .id_salt("detail_drawer_scroll")
         .auto_shrink([false, false])
-        .show(ui, |ui| {
+        .show(&mut body_ui, |ui| {
             match detail {
                 Ok(turn_detail) => {
                     let prompt_text = if turn_detail.user_prompt.trim().is_empty() {
@@ -83,7 +92,15 @@ pub fn render_detail_drawer(
                     render_agent_response_card(ui, turn_detail, md_cache, locale, actions);
                 }
                 Err(err_msg) => {
-                    render_detail_error_view(ui, node, &badge_text, timestamp_text, err_msg, locale);
+                    render_detail_error_view(
+                        ui,
+                        node,
+                        &badge_text,
+                        timestamp_text,
+                        err_msg,
+                        md_cache.font_scale,
+                        locale,
+                    );
                 }
             }
             ui.add_space(spacing::LG);
@@ -116,6 +133,9 @@ fn render_detail_header(
             if icon_button(ui, Icon::Close, s.detail_close_tip, false).clicked() {
                 actions.push(AppAction::CloseDetailDrawer);
             }
+            if zoom_reset_pill(ui, md_cache.font_scale) {
+                actions.push(AppAction::ContentZoomReset);
+            }
             toolbar_group(ui, |ui| {
                 let is_raw = md_cache.raw_mode;
                 if drawer_segment_button(ui, s.detail_mode_raw, is_raw)
@@ -142,7 +162,7 @@ fn render_markdown_or_raw(
     actions: &mut Vec<AppAction>,
 ) {
     if md_cache.raw_mode {
-        render_raw_markdown(ui, text);
+        render_raw_markdown(ui, text, md_cache.font_scale);
         return;
     }
     let mut clicked_links = Vec::new();
@@ -302,9 +322,9 @@ fn render_agent_response_card(
 
             if md_cache.raw_mode {
                 if has_response {
-                    render_raw_markdown(ui, &raw_text);
+                    render_raw_markdown(ui, &raw_text, md_cache.font_scale);
                 } else {
-                    render_empty_reply_hint(ui, s.detail_empty_reply);
+                    render_empty_reply_hint(ui, s.detail_empty_reply, md_cache.font_scale);
                 }
             } else if !turn_detail.segments.is_empty() {
                 render_response_segments(ui, turn_detail, md_cache, locale, actions);
@@ -323,7 +343,7 @@ fn render_agent_response_card(
                 if has_response {
                     render_markdown_or_raw(ui, &turn_detail.agent_response, md_cache, actions);
                 } else if turn_detail.work_steps.is_empty() {
-                    render_empty_reply_hint(ui, s.detail_empty_reply);
+                    render_empty_reply_hint(ui, s.detail_empty_reply, md_cache.font_scale);
                 }
             }
         });
@@ -338,9 +358,14 @@ fn render_agent_response_card(
     }
 }
 
-fn render_empty_reply_hint(ui: &mut Ui, hint: &str) {
+fn render_empty_reply_hint(ui: &mut Ui, hint: &str, scale: f32) {
     ui.add(
-        egui::Label::new(RichText::new(hint).size(12.5).color(colors::TEXT_MUTED)).wrap(),
+        egui::Label::new(
+            RichText::new(hint)
+                .size(12.5 * scale)
+                .color(colors::TEXT_MUTED),
+        )
+        .wrap(),
     );
 }
 
@@ -386,6 +411,7 @@ fn render_detail_error_view(
     badge_text: &str,
     timestamp_text: &str,
     err_msg: &str,
+    scale: f32,
     locale: Locale,
 ) {
     let s = strings(locale);
@@ -403,7 +429,9 @@ fn render_detail_error_view(
                 ui.add_space(spacing::SM);
                 ui.add(
                     egui::Label::new(
-                        RichText::new(&node.title).size(13.5).color(colors::TEXT_PRIMARY),
+                        RichText::new(&node.title)
+                            .size(13.5 * scale)
+                            .color(colors::TEXT_PRIMARY),
                     )
                     .wrap()
                     .selectable(true),
@@ -424,15 +452,19 @@ fn render_detail_error_view(
             ui.set_width(ui.available_width());
             ui.label(
                 RichText::new(s.detail_load_error_title)
-                    .size(13.0)
+                    .size(13.0 * scale)
                     .strong()
                     .color(colors::DANGER),
             );
             ui.add_space(spacing::XS + 2.0);
             ui.add(
-                egui::Label::new(RichText::new(err_msg).size(12.0).color(colors::TEXT_SECONDARY))
-                    .wrap()
-                    .selectable(true),
+                egui::Label::new(
+                    RichText::new(err_msg)
+                        .size(12.0 * scale)
+                        .color(colors::TEXT_SECONDARY),
+                )
+                .wrap()
+                .selectable(true),
             );
         });
     if ui.is_rect_visible(err_card.response.rect) {
@@ -441,7 +473,7 @@ fn render_detail_error_view(
 }
 
 /// 以清晰等宽字体展示完整原始 Markdown 源码，支持框选核对 LaTeX 与代码块。
-fn render_raw_markdown(ui: &mut Ui, raw_text: &str) {
+fn render_raw_markdown(ui: &mut Ui, raw_text: &str, scale: f32) {
     Frame::none()
         .fill(colors::BG_CANVAS)
         .stroke(Stroke::new(1.0, colors::DIVIDER))
@@ -452,8 +484,8 @@ fn render_raw_markdown(ui: &mut Ui, raw_text: &str) {
             ui.add(
                 egui::Label::new(
                     RichText::new(raw_text)
-                        .font(FontId::monospace(12.0))
-                        .line_height(Some(18.5))
+                        .font(FontId::monospace(12.0 * scale))
+                        .line_height(Some((18.5 * scale).round()))
                         .color(colors::TEXT_PRIMARY),
                 )
                 .wrap()

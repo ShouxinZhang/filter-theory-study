@@ -74,17 +74,23 @@ pub fn render_tex_to_rgba(
     tex: &str,
     display_mode: bool,
     scale: f32,
+    font_scale: f32,
 ) -> Result<(usize, usize, Vec<u8>), String> {
     let normalized = normalize_latex(tex);
     if normalized.is_empty() {
         return Err("LaTeX 公式为空".to_string());
     }
 
+    let safe_font_scale = if font_scale.is_finite() {
+        font_scale.clamp(0.5, 3.0)
+    } else {
+        1.0
+    };
     let base_font_size = if display_mode {
         DISPLAY_BASE_FONT_SIZE
     } else {
         INLINE_BASE_FONT_SIZE
-    };
+    } * f64::from(safe_font_scale);
 
     let picture = leaf_math::typeset(&normalized, display_mode, base_font_size, MATH_INK_RGBA)
         .map_err(|e| format!("leaf-math 排版失败: {e}"))?;
@@ -209,7 +215,7 @@ mod tests {
     #[test]
     fn test_render_gaussian_integral_to_rgba() {
         let tex = r"\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}";
-        let res = render_tex_to_rgba(tex, true, 2.0);
+        let res = render_tex_to_rgba(tex, true, 2.0, 1.0);
         assert!(res.is_ok(), "高斯积分公式渲染失败: {:?}", res.err());
 
         let (w, h, rgba) = res.unwrap();
@@ -221,12 +227,19 @@ mod tests {
             non_transparent_pixels > 0,
             "渲染结果全透明，未绘制任何公式墨迹"
         );
+
+        let (w_zoomed, h_zoomed, _) =
+            render_tex_to_rgba(tex, true, 2.0, 1.5).expect("1.5x 缩放渲染应成功");
+        assert!(
+            w_zoomed > w && h_zoomed > h,
+            "矢量缩放后尺寸应增大: 1.0x=({w}x{h}), 1.5x=({w_zoomed}x{h_zoomed})"
+        );
     }
 
     #[test]
     fn test_invalid_tex_triggers_unicode_fallback_without_panic() {
         let invalid = r"\definitelyUnknownMacro{\alpha + \beta \to \infty";
-        let render_res = render_tex_to_rgba(invalid, true, 2.0);
+        let render_res = render_tex_to_rgba(invalid, true, 2.0, 1.0);
         assert!(render_res.is_err(), "预期非法/未知宏 TeX 返回 Err");
 
         let fallback = latex_to_unicode_fallback(invalid);

@@ -10,6 +10,20 @@ const STATE_FILE_NAME: &str = ".prompt-graph-state.json";
 const FALLBACK_STATE_FILE_NAME: &str = "prompt-graph-state.json";
 const MAX_CANVAS_VIEWS: usize = 32;
 const DEFAULT_WINDOW_SIZE: [f32; 2] = [1440.0, 900.0];
+pub const CONTENT_FONT_SCALE_MIN: f32 = 0.75;
+pub const CONTENT_FONT_SCALE_MAX: f32 = 1.80;
+pub const CONTENT_FONT_SCALE_STEP: f32 = 0.10;
+
+fn default_content_font_scale() -> f32 {
+    1.0
+}
+
+pub fn clamp_content_font_scale(v: f32) -> f32 {
+    if !v.is_finite() {
+        return 1.0;
+    }
+    (v.clamp(CONTENT_FONT_SCALE_MIN, CONTENT_FONT_SCALE_MAX) * 100.0).round() / 100.0
+}
 
 fn default_window_size() -> [f32; 2] {
     DEFAULT_WINDOW_SIZE
@@ -185,6 +199,8 @@ pub struct UiState {
     pub md_raw_mode: bool,
     #[serde(default)]
     pub file_viewer_raw_mode: bool,
+    #[serde(default = "default_content_font_scale")]
+    pub content_font_scale: f32,
     #[serde(default)]
     pub locale: crate::ui::i18n::Locale,
     #[serde(default)]
@@ -211,6 +227,7 @@ impl Default for UiState {
             open_file_line_range: None,
             md_raw_mode: false,
             file_viewer_raw_mode: false,
+            content_font_scale: default_content_font_scale(),
             locale: crate::ui::i18n::Locale::default(),
             theme: ThemeConfig::default(),
             canvas_views: BTreeMap::new(),
@@ -280,6 +297,7 @@ impl UiStateStore {
             return UiState::default();
         };
         let mut state = serde_json::from_str::<UiState>(&raw).unwrap_or_default();
+        state.content_font_scale = clamp_content_font_scale(state.content_font_scale);
         state.trim_canvas_views(None);
         state
     }
@@ -490,6 +508,45 @@ mod tests {
         UiStateStore::save_atomic(Some(&ws), &state).expect("保存自定义主题");
         let loaded = UiStateStore::load(Some(&ws));
         assert_eq!(loaded.theme, slate);
+
+        let _ = fs::remove_dir_all(&ws);
+    }
+
+    #[test]
+    fn test_content_font_scale_persistence_and_clamping() {
+        let ws = make_temp_workspace("content_font_scale");
+        let path = resolve_state_path(Some(&ws)).unwrap();
+
+        // 1. 旧版 JSON 缺省 content_font_scale 字段时回退至 1.0
+        fs::write(&path, r#"{"show_outline": true}"#).expect("写入旧版 JSON");
+        let legacy = UiStateStore::load(Some(&ws));
+        assert_eq!(legacy.content_font_scale, 1.0);
+
+        // 2. 合法值往返持久化
+        let state = UiState {
+            content_font_scale: 1.30,
+            ..UiState::default()
+        };
+        UiStateStore::save_atomic(Some(&ws), &state).expect("保存 content_font_scale=1.30");
+        let loaded = UiStateStore::load(Some(&ws));
+        assert_eq!(loaded.content_font_scale, 1.30);
+
+        // 3. 越界值加载时自动钳制，非有限值回退至 1.0
+        fs::write(&path, r#"{"content_font_scale": 0.25}"#).expect("写入过小缩放值");
+        assert_eq!(
+            UiStateStore::load(Some(&ws)).content_font_scale,
+            CONTENT_FONT_SCALE_MIN
+        );
+
+        fs::write(&path, r#"{"content_font_scale": 3.5}"#).expect("写入过大缩放值");
+        assert_eq!(
+            UiStateStore::load(Some(&ws)).content_font_scale,
+            CONTENT_FONT_SCALE_MAX
+        );
+
+        assert_eq!(clamp_content_font_scale(f32::NAN), 1.0);
+        assert_eq!(clamp_content_font_scale(f32::INFINITY), 1.0);
+        assert_eq!(clamp_content_font_scale(1.234), 1.23);
 
         let _ = fs::remove_dir_all(&ws);
     }

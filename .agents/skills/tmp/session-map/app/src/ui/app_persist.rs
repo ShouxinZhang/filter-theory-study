@@ -2,11 +2,27 @@ use std::time::{Duration, Instant};
 
 use eframe::egui;
 
+use crate::store::ui_state::clamp_content_font_scale;
 use crate::store::{CanvasViewState, UiStateStore};
 
 use super::app::PromptGraphApp;
 
 impl PromptGraphApp {
+    pub(super) fn adjust_content_font_scale(&mut self, delta: f32) {
+        self.set_content_font_scale(self.md_cache.font_scale + delta);
+    }
+
+    pub(super) fn set_content_font_scale(&mut self, target: f32) {
+        let next = clamp_content_font_scale(target);
+        if (self.md_cache.font_scale - next).abs() > 0.001
+            || (self.ui_state.content_font_scale - next).abs() > 0.001
+        {
+            self.md_cache.font_scale = next;
+            self.ui_state.content_font_scale = next;
+            self.ui_state_dirty = true;
+        }
+    }
+
     pub(super) fn sample_and_persist_ui_state(&mut self, ctx: &egui::Context) {
         let (maximized, inner_rect, outer_rect) = ctx.input(|i| {
             let vp = i.viewport();

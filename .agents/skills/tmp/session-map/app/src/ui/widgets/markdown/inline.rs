@@ -20,9 +20,17 @@ pub(super) struct InlineStyle {
 }
 
 impl InlineStyle {
-    pub(super) fn body() -> Self {
+    fn sanitize_scale(scale: f32) -> f32 {
+        if scale.is_finite() {
+            scale.clamp(0.5, 3.0)
+        } else {
+            1.0
+        }
+    }
+
+    pub(super) fn body(scale: f32) -> Self {
         Self {
-            font_size: 13.5,
+            font_size: 13.5 * Self::sanitize_scale(scale),
             color: colors::TEXT_SECONDARY,
             strong: false,
             italic: false,
@@ -30,15 +38,15 @@ impl InlineStyle {
         }
     }
 
-    pub(super) fn heading(level: u8) -> Self {
-        let font_size = match level {
+    pub(super) fn heading(level: u8, scale: f32) -> Self {
+        let base_size = match level {
             1 => 18.0,
             2 => 16.0,
             3 => 14.5,
             _ => 13.5,
         };
         Self {
-            font_size,
+            font_size: base_size * Self::sanitize_scale(scale),
             color: colors::TEXT_PRIMARY,
             strong: true,
             italic: false,
@@ -46,9 +54,9 @@ impl InlineStyle {
         }
     }
 
-    pub(super) fn table_header() -> Self {
+    pub(super) fn table_header(scale: f32) -> Self {
         Self {
-            font_size: 12.5,
+            font_size: 12.5 * Self::sanitize_scale(scale),
             color: colors::TEXT_PRIMARY,
             strong: true,
             italic: false,
@@ -56,9 +64,9 @@ impl InlineStyle {
         }
     }
 
-    pub(super) fn table_cell() -> Self {
+    pub(super) fn table_cell(scale: f32) -> Self {
         Self {
-            font_size: 12.5,
+            font_size: 12.5 * Self::sanitize_scale(scale),
             color: colors::TEXT_SECONDARY,
             strong: false,
             italic: false,
@@ -91,7 +99,7 @@ impl InlineStyle {
     }
 
     fn to_code_format(self) -> TextFormat {
-        let code_size = (self.font_size - 1.0).max(11.0);
+        let code_size = (self.font_size - 1.0).max(9.0);
         TextFormat {
             font_id: FontId::new(code_size, FontFamily::Monospace),
             color: colors::TEXT_PRIMARY,
@@ -145,12 +153,13 @@ pub(super) fn render_table_cell_inlines(
 }
 
 /// 渲染一行或一段行内元素：
-/// - 若不含 `InlineMath` 或 `Link`，整体编译为单个 `LayoutJob`，自动换行流畅且支持跨格式自由框选复制；
+/// - 若不含 `InlineMath` 或 `Link`，整体编译为单个 `LayoutJob` 并按 `wrap_width` 缓存 `Galley`，拖拽面板时可保持 ~100% 命中率；
 /// - 若包含 `InlineMath` 或 `Link`，按 `HardBreak` 分行后在 `horizontal_wrapped` 中混合排版。
 pub(super) fn render_inlines(
     ui: &mut Ui,
     inlines: &[MdInline],
     base_style: InlineStyle,
+    wrap_width: f32,
     cache: &mut MarkdownCache,
     clicked_links: &mut Vec<String>,
 ) {
@@ -160,8 +169,10 @@ pub(super) fn render_inlines(
 
     if !contains_interactive_or_math(inlines) {
         let mut job = LayoutJob::default();
+        job.wrap.max_width = wrap_width.max(1.0);
         append_inlines_to_job(&mut job, inlines, base_style);
-        ui.add(egui::Label::new(job).wrap().selectable(true));
+        let galley = ui.ctx().fonts(|f| f.layout_job(job));
+        ui.add(egui::Label::new(galley).selectable(true));
         return;
     }
 
@@ -174,7 +185,7 @@ pub(super) fn render_inlines(
             ui.add_space(spacing::XS);
         }
         if !line_tokens.is_empty() {
-            render_wrapped_inline_line(ui, line_tokens, cache, clicked_links);
+            render_wrapped_inline_line(ui, line_tokens, wrap_width, cache, clicked_links);
         }
     }
 }
@@ -182,18 +193,25 @@ pub(super) fn render_inlines(
 fn render_wrapped_inline_line(
     ui: &mut Ui,
     line_tokens: &[FlatInline<'_>],
+    wrap_width: f32,
     cache: &mut MarkdownCache,
     clicked_links: &mut Vec<String>,
 ) {
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing.x = 0.0;
-        ui.spacing_mut().item_spacing.y = 4.0;
-
-        let mut pending_job = LayoutJob::default();
-        for token in line_tokens {
-            render_wrapped_token(ui, token, &mut pending_job, cache, clicked_links);
+    let freeze_width = cache.is_panel_resizing;
+    ui.scope(|ui| {
+        if freeze_width {
+            ui.set_width(wrap_width.max(1.0));
         }
-        flush_layout_job(ui, &mut pending_job, false);
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            ui.spacing_mut().item_spacing.y = 4.0;
+
+            let mut pending_job = LayoutJob::default();
+            for token in line_tokens {
+                render_wrapped_token(ui, token, &mut pending_job, cache, clicked_links);
+            }
+            flush_layout_job(ui, &mut pending_job, false);
+        });
     });
 }
 
@@ -221,7 +239,7 @@ fn render_table_cell_token(
         FlatInline::InlineMath(tex) => {
             flush_layout_job(ui, pending_job, true);
             ui.add_space(2.0);
-            math_block::render_inline_math(ui, tex, &mut cache.math);
+            math_block::render_inline_math(ui, tex, cache.font_scale, &mut cache.math);
             ui.add_space(2.0);
         }
         FlatInline::Link { text, url, style } => {
@@ -251,7 +269,7 @@ fn render_wrapped_token(
         FlatInline::InlineMath(tex) => {
             flush_layout_job(ui, pending_job, false);
             ui.add_space(2.0);
-            math_block::render_inline_math(ui, tex, &mut cache.math);
+            math_block::render_inline_math(ui, tex, cache.font_scale, &mut cache.math);
             ui.add_space(2.0);
         }
         FlatInline::Link { text, url, style } => {

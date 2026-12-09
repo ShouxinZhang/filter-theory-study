@@ -25,17 +25,51 @@ use self::parser::{parse_markdown, MdBlock};
 const MAX_PARSED_DOCS: usize = 16;
 
 /// Markdown 渲染缓存与抽屉显示状态（挂载于顶层 App，跨面板共享热缓存）。
-#[derive(Default)]
 pub struct MarkdownCache {
     pub code: CodeHighlighter,
     pub math: MathCache,
     pub raw_mode: bool,
     pub copied_raw_at: Option<f64>,
+    pub font_scale: f32,
+    pub is_panel_resizing: bool,
     ast_cache: HashMap<(u64, usize), Arc<Vec<MdBlock>>>,
     ast_order: VecDeque<(u64, usize)>,
+    stable_wrap_widths: HashMap<egui::Id, f32>,
+}
+
+impl Default for MarkdownCache {
+    fn default() -> Self {
+        Self {
+            code: CodeHighlighter::default(),
+            math: MathCache::default(),
+            raw_mode: false,
+            copied_raw_at: None,
+            font_scale: 1.0,
+            is_panel_resizing: false,
+            ast_cache: HashMap::new(),
+            ast_order: VecDeque::new(),
+            stable_wrap_widths: HashMap::new(),
+        }
+    }
 }
 
 impl MarkdownCache {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// 面板拖拽期间冻结折行宽度，避免每帧触发 `egui` `GalleyCache` 重排抖动。
+    pub fn resolve_wrap_width(&mut self, scope_id: egui::Id, avail_w: f32) -> f32 {
+        if !self.is_panel_resizing {
+            self.stable_wrap_widths.insert(scope_id, avail_w);
+            return avail_w;
+        }
+        self.stable_wrap_widths
+            .get(&scope_id)
+            .copied()
+            .unwrap_or(avail_w)
+    }
+
     /// 获取或解析 Markdown AST（O(1) `Arc` 克隆，避免每帧重复跑 `pulldown-cmark`）。
     fn get_or_parse(&mut self, text: &str) -> Arc<Vec<MdBlock>> {
         let mut hasher = DefaultHasher::new();
@@ -72,12 +106,15 @@ pub fn render_markdown_with_links(
     clicked_links: &mut Vec<String>,
 ) {
     let blocks = cache.get_or_parse(text);
+    let wrap_w = cache.resolve_wrap_width(ui.id(), ui.available_width());
+    let base_style = InlineStyle::body(cache.font_scale);
     let mut table_counter = 0usize;
     render_blocks(
         ui,
         &blocks,
         cache,
-        InlineStyle::body(),
+        base_style,
+        wrap_w,
         &mut table_counter,
         clicked_links,
     );
@@ -88,6 +125,7 @@ fn render_blocks(
     blocks: &[MdBlock],
     cache: &mut MarkdownCache,
     base_style: InlineStyle,
+    wrap_w: f32,
     table_counter: &mut usize,
     clicked_links: &mut Vec<String>,
 ) {
@@ -95,7 +133,15 @@ fn render_blocks(
         if idx > 0 {
             ui.add_space(block_gap(block));
         }
-        render_block(ui, block, cache, base_style, table_counter, clicked_links);
+        render_block(
+            ui,
+            block,
+            cache,
+            base_style,
+            wrap_w,
+            table_counter,
+            clicked_links,
+        );
     }
 }
 
@@ -115,29 +161,38 @@ fn render_block(
     block: &MdBlock,
     cache: &mut MarkdownCache,
     base_style: InlineStyle,
+    wrap_w: f32,
     table_counter: &mut usize,
     clicked_links: &mut Vec<String>,
 ) {
     match block {
         MdBlock::Heading { level, inlines } => {
-            let style = InlineStyle::heading(*level);
-            render_inlines(ui, inlines, style, cache, clicked_links);
+            let style = InlineStyle::heading(*level, cache.font_scale);
+            render_inlines(ui, inlines, style, wrap_w, cache, clicked_links);
             if *level <= 2 {
                 ui.add_space(spacing::XS + 1.0);
                 paint_divider_line(ui, colors::with_alpha(colors::DIVIDER, 200));
             }
         }
         MdBlock::Paragraph(inlines) => {
-            render_inlines(ui, inlines, base_style, cache, clicked_links);
+            render_inlines(ui, inlines, base_style, wrap_w, cache, clicked_links);
         }
         MdBlock::CodeBlock { lang, code } => {
-            code_block::render_code_block(ui, lang, code, &mut cache.code);
+            code_block::render_code_block_scaled(ui, lang, code, cache.font_scale, &mut cache.code);
         }
         MdBlock::MathBlock { tex } => {
-            math_block::render_math_block(ui, tex, &mut cache.math);
+            math_block::render_math_block(ui, tex, cache.font_scale, &mut cache.math);
         }
         MdBlock::Quote(children) => {
-            render_quote_block(ui, children, cache, base_style, table_counter, clicked_links);
+            render_quote_block(
+                ui,
+                children,
+                cache,
+                base_style,
+                wrap_w,
+                table_counter,
+                clicked_links,
+            );
         }
         MdBlock::List {
             ordered_start,
@@ -149,6 +204,7 @@ fn render_block(
                 items,
                 cache,
                 base_style,
+                wrap_w,
                 table_counter,
                 clicked_links,
             );
@@ -171,6 +227,7 @@ fn render_quote_block(
     children: &[MdBlock],
     cache: &mut MarkdownCache,
     base_style: InlineStyle,
+    wrap_w: f32,
     table_counter: &mut usize,
     clicked_links: &mut Vec<String>,
 ) {
@@ -178,6 +235,7 @@ fn render_quote_block(
         color: colors::TEXT_MUTED,
         ..base_style
     };
+    let inner_wrap_w = (wrap_w - (spacing::MD + 3.0 + spacing::XS)).max(48.0);
     let resp = Frame::none()
         .inner_margin(Margin {
             left: spacing::MD + 3.0,
@@ -187,7 +245,15 @@ fn render_quote_block(
         })
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            render_blocks(ui, children, cache, quote_style, table_counter, clicked_links);
+            render_blocks(
+                ui,
+                children,
+                cache,
+                quote_style,
+                inner_wrap_w,
+                table_counter,
+                clicked_links,
+            );
         });
 
     paint_quote_bar(ui, resp.response.rect);
@@ -207,16 +273,25 @@ fn paint_quote_bar(ui: &Ui, rect: egui::Rect) {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn render_list_block(
     ui: &mut Ui,
     ordered_start: Option<u64>,
     items: &[Vec<MdBlock>],
     cache: &mut MarkdownCache,
     base_style: InlineStyle,
+    wrap_w: f32,
     table_counter: &mut usize,
     clicked_links: &mut Vec<String>,
 ) {
-    let marker_width = if ordered_start.is_some() { 22.0 } else { 14.0 };
+    let scale = if cache.font_scale.is_finite() {
+        cache.font_scale.clamp(0.5, 3.0)
+    } else {
+        1.0
+    };
+    let marker_width = if ordered_start.is_some() { 22.0 } else { 14.0 } * scale;
+    let row_min_h = 20.0 * scale;
+    let item_wrap_w = (wrap_w - marker_width - (spacing::XS + 2.0)).max(48.0);
     for (i, item_blocks) in items.iter().enumerate() {
         if i > 0 {
             ui.add_space(spacing::XS + 2.0);
@@ -228,10 +303,11 @@ fn render_list_block(
         render_list_item(
             ui,
             &marker,
-            marker_width,
+            vec2(marker_width, row_min_h),
             item_blocks,
             cache,
             base_style,
+            item_wrap_w,
             table_counter,
             clicked_links,
         );
@@ -242,17 +318,18 @@ fn render_list_block(
 fn render_list_item(
     ui: &mut Ui,
     marker: &str,
-    marker_width: f32,
+    marker_size: egui::Vec2,
     item_blocks: &[MdBlock],
     cache: &mut MarkdownCache,
     base_style: InlineStyle,
+    wrap_w: f32,
     table_counter: &mut usize,
     clicked_links: &mut Vec<String>,
 ) {
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing.x = spacing::XS + 2.0;
         ui.add_sized(
-            vec2(marker_width, 20.0),
+            marker_size,
             egui::Label::new(
                 RichText::new(marker)
                     .size(base_style.font_size)
@@ -261,7 +338,15 @@ fn render_list_item(
         );
         ui.vertical(|ui| {
             ui.set_width(ui.available_width());
-            render_blocks(ui, item_blocks, cache, base_style, table_counter, clicked_links);
+            render_blocks(
+                ui,
+                item_blocks,
+                cache,
+                base_style,
+                wrap_w,
+                table_counter,
+                clicked_links,
+            );
         });
     });
 }
