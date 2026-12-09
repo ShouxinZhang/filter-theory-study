@@ -31,6 +31,14 @@ class TestGraphLauncher(unittest.TestCase):
             self.assertFalse(graph.needs_build(app_dir, bin_path))
 
             even_newer = newer + 10.0
+            vendored = app_dir / "vendor" / "winit" / "src" / "window.rs"
+            vendored.parent.mkdir(parents=True)
+            (vendored.parent.parent / "Cargo.toml").touch()
+            vendored.touch()
+            os.utime(vendored, (even_newer, even_newer))
+            self.assertTrue(graph.needs_build(app_dir, bin_path))
+
+            os.utime(vendored, (newer, newer))
             os.utime(rs_file, (even_newer, even_newer))
             self.assertTrue(graph.needs_build(app_dir, bin_path))
 

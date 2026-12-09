@@ -16,6 +16,9 @@ def newest_source_mtime(app_dir: Path = APP_DIR) -> float:
     src_dir = app_dir / "src"
     if src_dir.is_dir():
         candidates.extend(src_dir.rglob("*.rs"))
+    for crate in (app_dir / "vendor").glob("*/Cargo.toml"):
+        candidates.extend((crate, crate.parent / "build.rs"))
+        candidates.extend((crate.parent / "src").rglob("*.rs"))
     mtimes = [p.stat().st_mtime for p in candidates if p.is_file()]
     return max(mtimes, default=0.0)
 
